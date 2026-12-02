@@ -1,0 +1,27 @@
+type checking took 103ms
+type checking took 105ms
+type checking took 103ms
+type checking took 103ms
+type checking took 146ms
+type checking took 141ms
+type checking took 141ms
+type checking took 143ms
+type checking took 137ms
+type checking took 166ms
+type checking took 199ms
+type checking took 203ms
+'AEGIS.HfinPackedRow003.row_exact' depends on axioms: [propext]
+'AEGIS.HfinPackedRow003.row_checked' depends on axioms: [propext]
+cumulative profiling times:
+	attribute application 0.389ms
+	elaboration 10.9ms
+	fix level params 0.156ms
+	instantiate metavars 0.161ms
+	let-to-have transformation 0.202ms
+	overlappingInstancesLinter 7.3ms
+	process pre-definitions 5.02ms
+	share common exprs 0.572ms
+	tactic execution 17.4ms
+	tacticAnalysis 16.8ms
+	type checking 3.13s
+	typeclass inference 18.5ms

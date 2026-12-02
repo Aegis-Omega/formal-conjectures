@@ -1,0 +1,29 @@
+ProbeArchiveP22.lean:43:3: error: (deterministic) timeout at `«synthesize pending MVars»`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+ProbeArchiveP22.lean:164:17: error(lean.unknownIdentifier): Unknown identifier `tTable`
+ProbeArchiveP22.lean:164:40: error(lean.unknownIdentifier): Unknown identifier `tTable`
+ProbeArchiveP22.lean:171:2: error: Tactic `decide` failed for proposition
+  archiveP tArchive dArchive 2 2 =
+    17246643384844989849405733961268045385380992996485190866434587431683598206232962727565510359354758830063505692781272548455040262421493216464138416675649530909868163072
+because its `Decidable` instance
+  (archiveP tArchive dArchive 2 2).instDecidableEq
+    17246643384844989849405733961268045385380992996485190866434587431683598206232962727565510359354758830063505692781272548455040262421493216464138416675649530909868163072
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match archiveP tArchive dArchive 2 2,
+    17246643384844989849405733961268045385380992996485190866434587431683598206232962727565510359354758830063505692781272548455040262421493216464138416675649530909868163072 with
+  | Int.ofNat a, Int.ofNat b =>
+    match decEq a b with
+    | isTrue h => isTrue ⋯
+    | isFalse h => isFalse ⋯
+  | Int.ofNat a, Int.negSucc a_1 => isFalse ⋯
+  | Int.negSucc a, Int.ofNat a_1 => isFalse ⋯
+  | Int.negSucc a, Int.negSucc b =>
+    match decEq a b with
+    | isTrue h => isTrue ⋯
+    | isFalse h => isFalse ⋯
+archiveP (2,2) [exit 1]

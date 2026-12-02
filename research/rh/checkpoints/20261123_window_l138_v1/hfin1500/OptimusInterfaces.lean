@@ -1,0 +1,27 @@
+import CvSSharpMomentWindowV1
+import CvSDiagL138OneV1
+import CvSDiagL138V1
+import Hfin1500RankOne
+import WeilPrimeDistanceBandsV1
+import RHFinalClosureSpineV1
+import WeilPrimeSumCharacterV1
+import OptimusCharacterLedger
+
+set_option pp.numericTypes true
+
+#check AEGIS.CvSSharpMomentWindowV1.window_of_certificate_gram2_moment
+#check AEGIS.Hfin1500Binding.lam
+#print AEGIS.Hfin1500Binding.Hfin
+#check AEGIS.Hfin1500Binding.low_correction_energy_le
+#check AEGIS.CvSDiagL138V1.cvsEntry_diag_eq
+#check AEGIS.CvSDiagL138V1.diag_mem_one
+#check ExactFarPrime.actualPacketPrimeLedger
+#check AEGIS.WeilPrimeDistanceBandsV1.prime_distance_bands
+#check AEGIS.WeilPrimeDistanceBandsV1.prime_support_disjoint
+#check AEGIS.WeilPrimeDistanceBandsV1.prime_real_neg_preserves_log_support
+#check AEGIS.WeilPrimeSumCharacterV1.classTerm_eq_character_average
+#check AEGIS.WeilPrimeSumCharacterV1.classSum_eq_character_average
+#check AEGIS.OptimusCharacterLedger.supported_class_eq_character_average
+#check NearFarReplay.actualPacketArithmeticIdentity
+#print AEGIS.RHFinalClosureV1.FinalSignResidualV1
+#check _root_.RiemannHypothesis

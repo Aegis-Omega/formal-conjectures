@@ -1,0 +1,15 @@
+'AEGIS.HfinPackedRow002.row_exact' depends on axioms: [propext]
+'AEGIS.HfinPackedRow002.row_checked' depends on axioms: [propext]
+cumulative profiling times:
+	attribute application 0.256ms
+	elaboration 9.53ms
+	fix level params 0.171ms
+	instantiate metavars 0.158ms
+	let-to-have transformation 0.304ms
+	overlappingInstancesLinter 7.58ms
+	process pre-definitions 4.44ms
+	share common exprs 0.583ms
+	tactic execution 13.5ms
+	tacticAnalysis 16.3ms
+	type checking 1.68s
+	typeclass inference 20.3ms

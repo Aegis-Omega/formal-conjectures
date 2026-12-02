@@ -1,0 +1,23 @@
+{
+  "status": "PASS_exact_matrix_positive_definite",
+  "dimension": 719,
+  "q": 96,
+  "eps": 1694784494023919104,
+  "stored_eta": 66684703906832391,
+  "recomputed_eta": 66684703906832391,
+  "stored_eta_matches": true,
+  "positive_integer_margin": 1628099790117086713,
+  "enclosed_entries": 516961,
+  "source_Pscale": 528,
+  "certificate_Pscale": 512,
+  "positive_rescale_pow2": 16,
+  "matrix_sha256": "876520105b5e10ce8a3088ee5a4d8e6dde76b535e7f34eb59e58986f90712398",
+  "certificate_sha256": "73801bd26650f0422c3f7a3b42c4519493d8acf631c8720edab3570f3a0555e8",
+  "verifier_sha256": "82395df61909ef476c4461bfd9a1df48d300f9c3acf0372c08cafb04f6b57819",
+  "elapsed_seconds": 6.038,
+  "peak_rss_KiB": 114176,
+  "scope": "Exact positivity of the saved integer-scaled matrix only. Analytic interval enclosures and the Lean window theorem are not verified by this program.",
+  "input_endpoint_sha256": "d85f69ca51e8e55c4a9ddcadf2217808ea3337d039d1bd003e24177045e49a7a",
+  "outward_endpoint_sha256": "4524bc06c1a4236dc416eddef0ac9878c0589e070a24f321dd07c98518576484",
+  "exact_generator_sha256": "41c86cbdfc46ba0380ce77c60d442c6dddda2c5f4beedcd3de933c64c080c38d"
+}

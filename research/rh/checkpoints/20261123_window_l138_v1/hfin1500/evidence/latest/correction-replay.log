@@ -1,0 +1,37 @@
+'AEGIS.Hfin1500Binding.numerator_error_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean --trust=0 Hfin1500NumeratorError [exit 0]
+leanchecker Hfin1500NumeratorError [exit 0]
+'AEGIS.Hfin1500Binding.correctionError_le_capIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean --trust=0 Hfin1500CorrectionCap [exit 0]
+leanchecker Hfin1500CorrectionCap [exit 0]
+lean --trust=0 ProbeCorrectionBounds [exit 0]
+ProbeCorrectionParity.lean:7:2: error: Type mismatch
+  correction_energy (yRow c)
+has type
+  ∑ n ∈ freq, ‖correction (yRow c) n‖ ^ 2 = ‖α0 (yRow c)‖ ^ 2 * A0 + ‖α1 (yRow c)‖ ^ 2 * A1
+but is expected to have type
+  correctionError (entryInt t d) c ≤ capIn * energyMid c
+lean --trust=0 ProbeCorrectionParity [exit 1]
+OpenHfin1500GapAfterCorrection.lean:14:12: error: unsolved goals
+case refine_1
+t d : ℤ → ℤ
+c : Fin 719 → ℂ
+ht : ∀ m ∈ freq, |tau 5 (13 / 8) m - ↑(t m) / 2 ^ 49| ≤ 30 / 2 ^ 49
+htmax : ∀ m ∈ freq, |↑(t m) / 2 ^ 49| ≤ 9659839763251539 / 2 ^ 49
+hd : ∀ n ∈ freq, |cvsEntry 5 (13 / 8) n n - ↑(d n) / 2 ^ 49| ≤ 18 / 2 ^ 49
+hD : ∀ n ∈ freq, |↑(d n) / 2 ^ 49| ≤ 5671392523127411 / 2 ^ 49
+⊢ ∑ n ∈ highFreq, ‖yRow c n‖ ^ 2 ≤ (midQuad (archiveHigh t) c).re + capOut * energyMid c
+OpenHfin1500GapAfterCorrection.lean:14:12: error: unsolved goals
+case refine_2
+t d : ℤ → ℤ
+c : Fin 719 → ℂ
+ht : ∀ m ∈ freq, |tau 5 (13 / 8) m - ↑(t m) / 2 ^ 49| ≤ 30 / 2 ^ 49
+htmax : ∀ m ∈ freq, |↑(t m) / 2 ^ 49| ≤ 9659839763251539 / 2 ^ 49
+hd : ∀ n ∈ freq, |cvsEntry 5 (13 / 8) n n - ↑(d n) / 2 ^ 49| ≤ 18 / 2 ^ 49
+hD : ∀ n ∈ freq, |↑(d n) / 2 ^ 49| ≤ 5671392523127411 / 2 ^ 49
+⊢ AEGIS.CvSGramTail2V1.gramTail2 5 (13 / 8) (lowFreq fun i => AEGIS.CvSMomentBasisV1.sinSqSupport (center i))
+      (lowCoeff (13 / 8) (fun i => AEGIS.CvSMomentBasisV1.sinSqSupport (center i))
+        (fun i => AEGIS.CvSMomentBasisV1.sinSqWeight (center i)) c)
+      19 (7 / 5) 1500 ≤
+    (midQuad (archiveTail t) c).re + capTail * energyMid c
+lean --trust=0 OpenHfin1500GapAfterCorrection [exit 1]

@@ -1,0 +1,9 @@
+'v0_at_neg358' depends on axioms: [propext, Classical.choice, Quot.sound]
+'v1_at_neg358' depends on axioms: [propext, Classical.choice, Quot.sound]
+'v0_at_neg357' depends on axioms: [propext, Classical.choice, Quot.sound]
+'v1_at_neg357' depends on axioms: [propext, Classical.choice, Quot.sound]
+'v0_at_neg356' depends on axioms: [propext, Classical.choice, Quot.sound]
+'v1_at_neg356' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean --trust=0 HfinPackedArchiveV22 [exit 0]
+leanchecker HfinPackedArchiveV22 [exit 0]
+elapsed=42.353s
