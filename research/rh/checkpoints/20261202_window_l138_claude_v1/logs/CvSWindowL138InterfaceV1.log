@@ -1,0 +1,130 @@
+@AEGIS.CvSWindowL138InterfaceV1.window_13_16_of_gram : ∀ {ε : ℝ},
+  (0 : ℝ) < ε →
+    ∀ (lam : (Fin (719 : ℕ) → ℂ) → Fin (719 : ℕ) → ℂ) (Brow : (Fin (719 : ℕ) → ℂ) → ℝ),
+      (∀ (c : Fin (719 : ℕ) → ℂ),
+          ∑ a ∈ Finset.Icc (-↑(1500 : ℕ)) ↑(1500 : ℕ),
+                ‖AEGIS.CvSCrossCertV1.crossRow (5 : ℕ) (13 / 8 : ℝ)
+                        (AEGIS.CvSLowBlockMatrixV1.lowFreq fun (i : Fin (719 : ℕ)) =>
+                          AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+                        (AEGIS.CvSLowBlockMatrixV1.lowCoeff (13 / 8 : ℝ)
+                          (fun (i : Fin (719 : ℕ)) =>
+                            AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+                          (fun (i : Fin (719 : ℕ)) =>
+                            AEGIS.CvSMomentBasisV1.sinSqWeight (AEGIS.CvSWindowL138ProbeV1.center i))
+                          c)
+                        a -
+                      ∑ i : Fin (719 : ℕ),
+                        lam c i *
+                          AEGIS.CvSCrossCertV1.atomRow (13 / 8 : ℝ)
+                            (fun (i : Fin (719 : ℕ)) =>
+                              AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+                            (fun (i : Fin (719 : ℕ)) =>
+                              AEGIS.CvSMomentBasisV1.sinSqWeight (AEGIS.CvSWindowL138ProbeV1.center i))
+                            i a‖ ^
+                  (2 : ℕ) +
+              AEGIS.CvSGramTail2V1.gramTail2 (5 : ℕ) (13 / 8 : ℝ)
+                (AEGIS.CvSLowBlockMatrixV1.lowFreq fun (i : Fin (719 : ℕ)) =>
+                  AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+                (AEGIS.CvSLowBlockMatrixV1.lowCoeff (13 / 8 : ℝ)
+                  (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+                  (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqWeight (AEGIS.CvSWindowL138ProbeV1.center i))
+                  c)
+                (19 : ℝ) ε (1500 : ℕ) ≤
+            Brow c) →
+        (∀ (c : Fin (719 : ℕ) → ℂ),
+            Brow c / ((2 : ℝ) * Real.pi * (13 / 8 : ℝ)) / ((11 / 10 : ℝ) - (21 / 50 : ℝ) / ((2 : ℝ) * Real.pi)) ≤
+              (2 : ℝ) * Real.pi *
+                (∑
+                    a ∈
+                      AEGIS.CvSLowBlockMatrixV1.lowFreq fun (i : Fin (719 : ℕ)) =>
+                        AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i),
+                    ∑
+                      b ∈
+                        AEGIS.CvSLowBlockMatrixV1.lowFreq fun (i : Fin (719 : ℕ)) =>
+                          AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i),
+                      AEGIS.CvSLowBlockMatrixV1.lowCoeff (13 / 8 : ℝ)
+                            (fun (i : Fin (719 : ℕ)) =>
+                              AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+                            (fun (i : Fin (719 : ℕ)) =>
+                              AEGIS.CvSMomentBasisV1.sinSqWeight (AEGIS.CvSWindowL138ProbeV1.center i))
+                            c a *
+                          (starRingEnd ℂ)
+                            (AEGIS.CvSLowBlockMatrixV1.lowCoeff (13 / 8 : ℝ)
+                              (fun (i : Fin (719 : ℕ)) =>
+                                AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+                              (fun (i : Fin (719 : ℕ)) =>
+                                AEGIS.CvSMomentBasisV1.sinSqWeight (AEGIS.CvSWindowL138ProbeV1.center i))
+                              c b) *
+                        ↑(AEGIS.CvSLowBlockMatrixV1.cvsEntry (5 : ℕ) (13 / 8 : ℝ) a b)).re) →
+          ∀ (g : WeilCompactSmoothGV1),
+            WeilMomentConditionsV1 g →
+              ∀ (r a : ℝ),
+                AEGIS.RHDyadicDiagonalV13.HalfWidthAt g r a →
+                  (2 : ℝ) * r ≤ (13 / 8 : ℝ) →
+                    (0 : ℝ) ≤
+                      (∑' (rho : RiemannNontrivialZeroIndexV2), WeilZeroIndexSummandV1 (WeilAutocorrelationV1 g) rho).re
+AEGIS.CvSWindowL138InterfaceV1.window_13_16_of_hB : ∀ (lam : (Fin (719 : ℕ) → ℂ) → Fin (719 : ℕ) → ℂ),
+  (∀ (c : Fin (719 : ℕ) → ℂ),
+      AEGIS.CvSWindowL138GramV1.rowBudget lam c ≤ (63 : ℝ) * AEGIS.CvSWindowL138GramV1.lowForm c) →
+    ∀ (g : WeilCompactSmoothGV1),
+      WeilMomentConditionsV1 g →
+        ∀ (r a : ℝ),
+          AEGIS.RHDyadicDiagonalV13.HalfWidthAt g r a →
+            (2 : ℝ) * r ≤ (13 / 8 : ℝ) →
+              (0 : ℝ) ≤
+                (∑' (rho : RiemannNontrivialZeroIndexV2), WeilZeroIndexSummandV1 (WeilAutocorrelationV1 g) rho).re
+def AEGIS.CvSWindowL138GramV1.rowBudget : ((Fin (719 : ℕ) → ℂ) → Fin (719 : ℕ) → ℂ) → (Fin (719 : ℕ) → ℂ) → ℝ :=
+fun (lam : (Fin (719 : ℕ) → ℂ) → Fin (719 : ℕ) → ℂ) (c : Fin (719 : ℕ) → ℂ) =>
+  ∑ a ∈ Finset.Icc (-↑(1500 : ℕ)) ↑(1500 : ℕ),
+      ‖AEGIS.CvSCrossCertV1.crossRow (5 : ℕ) (13 / 8 : ℝ)
+              (AEGIS.CvSLowBlockMatrixV1.lowFreq fun (i : Fin (719 : ℕ)) =>
+                AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+              (AEGIS.CvSLowBlockMatrixV1.lowCoeff (13 / 8 : ℝ)
+                (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+                (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqWeight (AEGIS.CvSWindowL138ProbeV1.center i)) c)
+              a -
+            ∑ i : Fin (719 : ℕ),
+              lam c i *
+                AEGIS.CvSCrossCertV1.atomRow (13 / 8 : ℝ)
+                  (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+                  (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqWeight (AEGIS.CvSWindowL138ProbeV1.center i))
+                  i a‖ ^
+        (2 : ℕ) +
+    AEGIS.CvSGramTail2V1.gramTail2 (5 : ℕ) (13 / 8 : ℝ)
+      (AEGIS.CvSLowBlockMatrixV1.lowFreq fun (i : Fin (719 : ℕ)) =>
+        AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+      (AEGIS.CvSLowBlockMatrixV1.lowCoeff (13 / 8 : ℝ)
+        (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+        (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqWeight (AEGIS.CvSWindowL138ProbeV1.center i)) c)
+      (19 : ℝ) (7 / 5 : ℝ) (1500 : ℕ)
+def AEGIS.CvSWindowL138GramV1.lowForm : (Fin (719 : ℕ) → ℂ) → ℝ :=
+fun (c : Fin (719 : ℕ) → ℂ) =>
+  (∑
+      a ∈
+        AEGIS.CvSLowBlockMatrixV1.lowFreq fun (i : Fin (719 : ℕ)) =>
+          AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i),
+      ∑
+        b ∈
+          AEGIS.CvSLowBlockMatrixV1.lowFreq fun (i : Fin (719 : ℕ)) =>
+            AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i),
+        AEGIS.CvSLowBlockMatrixV1.lowCoeff (13 / 8 : ℝ)
+              (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+              (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqWeight (AEGIS.CvSWindowL138ProbeV1.center i)) c
+              a *
+            (starRingEnd ℂ)
+              (AEGIS.CvSLowBlockMatrixV1.lowCoeff (13 / 8 : ℝ)
+                (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqSupport (AEGIS.CvSWindowL138ProbeV1.center i))
+                (fun (i : Fin (719 : ℕ)) => AEGIS.CvSMomentBasisV1.sinSqWeight (AEGIS.CvSWindowL138ProbeV1.center i)) c
+                b) *
+          ↑(AEGIS.CvSLowBlockMatrixV1.cvsEntry (5 : ℕ) (13 / 8 : ℝ) a b)).re
+AEGIS.CvSWindowL138GramV1.hlow_of_hB : ∀ (lam : (Fin (719 : ℕ) → ℂ) → Fin (719 : ℕ) → ℂ),
+  (∀ (c : Fin (719 : ℕ) → ℂ),
+      AEGIS.CvSWindowL138GramV1.rowBudget lam c ≤ (63 : ℝ) * AEGIS.CvSWindowL138GramV1.lowForm c) →
+    ∀ (c : Fin (719 : ℕ) → ℂ),
+      AEGIS.CvSWindowL138GramV1.rowBudget lam c / ((2 : ℝ) * Real.pi * (13 / 8 : ℝ)) /
+          ((11 / 10 : ℝ) - (21 / 50 : ℝ) / ((2 : ℝ) * Real.pi)) ≤
+        (2 : ℝ) * Real.pi * AEGIS.CvSWindowL138GramV1.lowForm c
+'AEGIS.CvSWindowL138InterfaceV1.dC_eq_dR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSWindowL138InterfaceV1.center_eq' does not depend on any axioms
+'AEGIS.CvSWindowL138InterfaceV1.window_13_16_of_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSWindowL138InterfaceV1.window_13_16_of_hB' depends on axioms: [propext, Classical.choice, Quot.sound]
