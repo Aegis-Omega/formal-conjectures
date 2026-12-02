@@ -1,0 +1,118 @@
+import CvSL138WitnessSoundV1
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.Ring.Int
+
+open scoped BigOperators ComplexConjugate
+open Finset
+
+namespace AEGIS.CvSL138WitnessTransferV1
+
+open AEGIS.CvSL138IntegerCheckV1
+open AEGIS.CvSL138WitnessSoundV1
+
+structure VerifiedRow (bits B : ℕ) (cols : List (FactorRow × ℕ)) where
+  index : ℕ
+  exponent : ℕ
+  packed : FactorRow
+  factor : List ℤ
+  entries : List Entry
+  valid : packed.valid bits B factor = true
+  checked : checkRow bits B index exponent entries packed cols = true
+
+variable {bits B : ℕ} {cols : List (FactorRow × ℕ)}
+
+/-- View the checked list in the certificate's finite index type. -/
+def indexed (rows : List (VerifiedRow bits B cols)) (h : rows.length = dim)
+    (i : Fin dim) : VerifiedRow bits B cols :=
+  rows[i.val]'(by rw [h]; exact i.isLt)
+
+theorem indexed_index (rows : List (VerifiedRow bits B cols)) (h : rows.length = dim)
+    (hi : rows.map (·.index) = List.range dim) (i : Fin dim) :
+    (indexed rows h i).index = i.val := by
+  have hlt : i.val < rows.length := by simpa only [h] using i.isLt
+  have he := congrArg (fun l : List Nat => l.getD i.val 0) hi
+  simpa only [indexed, List.getD_eq_getElem?_getD, List.getElem?_map,
+    List.getElem?_eq_getElem hlt, Option.map_some, Option.getD_some,
+    List.getElem?_range, i.isLt, if_pos] using he
+
+theorem indexed_column (rows : List (VerifiedRow bits B cols)) (h : rows.length = dim)
+    (hc : rows.map (fun r => (r.packed, r.exponent)) = cols) (i : Fin dim) :
+    cols.getD i.val ⟨⟨0, 0, 0⟩, 0⟩ = ((indexed rows h i).packed, (indexed rows h i).exponent) := by
+  have hlt : i.val < rows.length := by simpa only [h] using i.isLt
+  conv_lhs => rw [← hc]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hlt]
+  rfl
+
+/-- The exported rows agree with the packed columns used by the verifier. -/
+theorem exponents_fit (w : VerifiedRow bits B cols) {c : FactorRow × ℕ} (hc : c ∈ cols) :
+    w.exponent + c.2 ≤ gramBits - matrixBits := by
+  have h := w.checked
+  simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
+  exact h.1.2 c hc
+
+/-- Soundness of all checked rows at the original matrix scale. -/
+theorem positive_of_checked (w : Fin dim → VerifiedRow bits B cols)
+    (wi : ∀ i, (w i).index = i.val)
+    (wc : ∀ j, cols.getD j.val ⟨⟨0, 0, 0⟩, 0⟩ = ((w j).packed, (w j).exponent))
+    (hb : dim * dim * (2 * B * (2 * B)) < 2 ^ bits)
+    (A : Fin dim → Fin dim → ℝ) (hA : ∀ i j, A i j = A j i)
+    (hbox : ∀ i j,
+      let e := (w i).entries.getD j.val ⟨0, 0⟩
+      |A i j - (e.mid : ℝ) / 2 ^ matrixBits| ≤ (e.rad : ℝ) / 2 ^ matrixBits)
+    (z : Fin dim → ℂ) :
+    0 ≤ (∑ i, ∑ j, conj (z i) * z j * (A i j : ℂ)).re := by
+  let D (i k : Fin dim) : ℝ := ((w i).factor.getD k.val 0 : ℤ)
+  let G (i j : Fin dim) : ℝ := (∑ k, D i k * D j k) + if i = j then (shift : ℝ) else 0
+  let R (i j : Fin dim) : ℝ :=
+    |(2 : ℝ) ^ gramBits * (A i j / (2 ^ (w i).exponent * 2 ^ (w j).exponent)) - G i j|
+  have hR (i j) : R i j = R j i := by
+    have hG : G i j = G j i := by
+      unfold G
+      rw [show (∑ k, D i k * D j k) = ∑ k, D j k * D i k from
+        sum_congr rfl fun k _ => mul_comm _ _]
+      by_cases h : i = j
+      · subst j
+        rfl
+      · simp [h, Ne.symm h]
+    unfold R
+    rw [hA i j, mul_comm ((2 : ℝ) ^ (w i).exponent), hG]
+  have hd (i j : Fin dim) :
+      (dot bits B (w i).packed (w j).packed : ℝ) = ∑ k, D i k * D j k := by
+    rw [dot_correct (w i).valid (w j).valid hb, ← Fin.sum_univ_eq_sum_range]
+    push_cast
+    rfl
+  have hrow (i : Fin dim) : ∑ j, R i j ≤ (eta : ℝ) := by
+    have h := checkRow_sound (w i).checked
+    rw [wi i, ← Fin.sum_univ_eq_sum_range] at h
+    have h' : (∑ j : Fin dim, (entryError bits B (w i).packed i.val (w i).exponent j.val
+        (cols.getD j.val ⟨⟨0, 0, 0⟩, 0⟩) ((w i).entries.getD j.val ⟨0, 0⟩) : ℝ)) ≤ (eta : ℝ) := by
+      exact_mod_cast h
+    refine (sum_le_sum fun j _ => ?_).trans h'
+    have hc : ((w j).packed, (w j).exponent) ∈ cols := by
+      rw [← wc j]
+      apply CvSL138PackSoundV1.getD_mem
+      have hl := (w i).checked
+      simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq] at hl
+      rw [hl.1.1.1]
+      exact j.isLt
+    have hE := CvSL138CertificateScaleV1.entry_scale _ _ (w i).exponent (w j).exponent
+      (exponents_fit (w i) hc) (hbox i j) (G i j)
+    rw [wc j]
+    have hAbsCast (t : ℤ) : ((t.natAbs : ℤ) : ℝ) = |(t : ℝ)| := by
+      rw [Int.cast_natCast, Nat.cast_natAbs, Int.cast_abs]
+    simp only [entryError, Int.cast_add, hAbsCast, Int.cast_sub, Int.cast_mul, Int.cast_pow,
+      Int.cast_ofNat, Int.cast_natCast, hd]
+    have hdiagonal :
+        ((if i.val = j.val then shift else 0 : ℤ) : ℝ) =
+          if i = j then (shift : ℝ) else 0 := by
+      by_cases hij : i = j
+      · simp [hij]
+      · simp [Fin.val_inj, hij]
+    rw [hdiagonal]
+    simpa only [R, G, sub_add_eq_sub_sub] using hE
+  exact CvSL138CertificateScaleV1.hermitian_nonneg A D R (fun i => (w i).exponent)
+    hR hrow (fun _ _ => le_rfl) z
+
+end AEGIS.CvSL138WitnessTransferV1
+
+#print axioms AEGIS.CvSL138WitnessTransferV1.positive_of_checked

@@ -1,0 +1,170 @@
+import CvSL138PerturbationV1
+import CvSFiniteCongruenceV1
+
+open Finset
+open scoped BigOperators ComplexConjugate
+
+noncomputable section
+
+namespace AEGIS.CvSL138GramFormV1
+
+open AEGIS.CvSL138PerturbationV1
+open AEGIS.CvSFiniteCongruenceV1
+
+variable {ι κ : Type*} [Fintype ι] [Fintype κ]
+
+/-- The real part of the CvS Hermitian form. -/
+def form (A : ι → ι → ℝ) (z : ι → ℂ) : ℝ :=
+  (∑ i, ∑ j, z i * conj (z j) * (A i j : ℂ)).re
+
+theorem form_conj_first (A : ι → ι → ℝ) (z : ι → ℂ) :
+    form A z = (∑ i, ∑ j, conj (z i) * z j * (A i j : ℂ)).re := by
+  simp only [form, Complex.re_sum]
+  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+  simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
+    Complex.ofReal_re, Complex.ofReal_im]
+  ring
+
+def gram (Y : κ → ι → ℝ) (i j : ι) : ℝ := ∑ k, Y k i * Y k j
+
+def compress (B : κ → ι → ℝ) (A : κ → κ → ℝ) (i j : ι) : ℝ :=
+  ∑ k, ∑ l, B k i * B l j * A k l
+
+theorem form_compress (B : κ → ι → ℝ) (A : κ → κ → ℝ) (z : ι → ℂ) :
+    form (compress B A) z = form A (rowEval B z) :=
+  congrArg Complex.re (quadratic_form_real_congruence A B z)
+
+/-- Changing coefficients before applying a row map gives the same Gram
+matrix as congruence of the original Gram. -/
+theorem compress_gram {ρ : Type*} [Fintype ρ] (B : κ → ι → ℝ) (Y : ρ → κ → ℝ)
+    (i j : ι) :
+    compress B (gram Y) i j = gram (fun r a => ∑ k, Y r k * B k a) i j := by
+  unfold compress gram
+  simp_rw [mul_sum, sum_mul]
+  calc
+    _ = ∑ k, ∑ r, ∑ l, B k i * B l j * (Y r k * Y r l) := by
+      refine sum_congr rfl fun _ _ => sum_comm
+    _ = ∑ r, ∑ k, ∑ l, B k i * B l j * (Y r k * Y r l) := sum_comm
+    _ = _ := by
+      refine sum_congr rfl fun _ _ => ?_
+      conv_rhs => rw [sum_comm]
+      refine sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => ?_
+      ring
+
+omit [Fintype ι] in
+/-- Transport every entry radius through both factors of a congruence. -/
+theorem compress_error (B : κ → ι → ℝ) (A A₀ R : κ → κ → ℝ)
+    (h : ∀ k l, |A k l - A₀ k l| ≤ R k l) (i j : ι) :
+    |compress B A i j - compress B A₀ i j| ≤ compress (fun k a => |B k a|) R i j := by
+  unfold compress
+  simp only [← sum_sub_distrib, ← mul_sub]
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun k _ => ?_)
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun l _ => ?_)
+  rw [abs_mul, abs_mul]
+  exact mul_le_mul_of_nonneg_left (h k l) (mul_nonneg (abs_nonneg _) (abs_nonneg _))
+
+omit [Fintype ι] in
+/-- Transport entry radii through a weighted projection row. -/
+theorem projection_error (v : κ → ℝ) (A A₀ R : κ → ι → ℝ)
+    (h : ∀ k j, |A k j - A₀ k j| ≤ R k j) (j : ι) :
+    |(∑ k, v k * A k j) - ∑ k, v k * A₀ k j| ≤ ∑ k, |v k| * R k j := by
+  simp only [← sum_sub_distrib, ← mul_sub]
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun k _ => ?_)
+  rw [abs_mul]
+  exact mul_le_mul_of_nonneg_left (h k j) (abs_nonneg _)
+
+/-- The divided difference used off the diagonal propagates both tau radii. -/
+theorem divided_difference_error (p d a b a₀ b₀ r s : ℝ)
+    (ha : |a - a₀| ≤ r) (hb : |b - b₀| ≤ s) :
+    |p * ((a - b) / d) - p * ((a₀ - b₀) / d)| ≤ |p| * ((r + s) / |d|) := by
+  rw [← mul_sub, ← sub_div, abs_mul, abs_div]
+  apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
+  apply div_le_div_of_nonneg_right _ (abs_nonneg _)
+  have h : (a - b) - (a₀ - b₀) = (a - a₀) + (-(b - b₀)) := by ring
+  rw [h]
+  exact (abs_add_le _ _).trans (add_le_add ha (by rwa [abs_neg]))
+
+theorem form_sub (A B : ι → ι → ℝ) (z : ι → ℂ) :
+    form (fun i j => A i j - B i j) z = form A z - form B z := by
+  simp only [form, Complex.ofReal_sub, mul_sub, sum_sub_distrib, Complex.sub_re]
+
+/-- The matrix of a finite row energy is the real Gram matrix also on
+complex coefficients. -/
+theorem form_gram (Y : κ → ι → ℝ) (z : ι → ℂ) :
+    form (gram Y) z = energy (rowEval Y z) := by
+  classical
+  let Id : κ → κ → ℝ := fun i j => if i = j then 1 else 0
+  have hG : compress Y Id = gram Y := by
+    funext i j
+    unfold compress gram
+    refine sum_congr rfl fun k _ => ?_
+    simp only [Id, mul_ite, mul_one, mul_zero, sum_ite_eq, mem_univ, if_true]
+  rw [← hG, form_compress]
+  unfold form energy
+  rw [Complex.re_sum]
+  refine sum_congr rfl fun k _ => ?_
+  rw [sum_eq_single k]
+  · simp [Id, Complex.mul_conj, Complex.sq_norm]
+  · intro j _ hj
+    simp [Id, Ne.symm hj]
+  · simp
+
+/-- The gramTail2 kernel in the units of the row budget. -/
+def tail (G : ι → ι → ℝ) (τ : ι → ℝ) (c₁ c₀ : ℝ) (i j : ι) : ℝ :=
+  G i j * (c₁ * τ i * τ j + c₀)
+
+theorem form_tail (G : ι → ι → ℝ) (τ : ι → ℝ) (c₁ c₀ : ℝ) (z : ι → ℂ) :
+    form (tail G τ c₁ c₀) z =
+      c₁ * form G (fun i => z i * (τ i : ℂ)) + c₀ * form G z := by
+  simp only [form, ← Complex.re_ofReal_mul, ← Complex.add_re]
+  simp only [mul_sum, ← sum_add_distrib]
+  congr 1
+  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+  simp only [tail, Complex.ofReal_add, Complex.ofReal_mul, map_mul, Complex.conj_ofReal]
+  ring
+
+omit [Fintype ι] in
+theorem tail_entry_error (G : ι → ι → ℝ) (τ τ₀ r : ι → ℝ)
+    (c₁ c₀ : ℝ) (hc : 0 ≤ c₁)
+    (hτ : ∀ i, |τ i - τ₀ i| ≤ r i) (i j : ι) :
+    |tail G τ c₁ c₀ i j - tail G τ₀ c₁ c₀ i j| ≤
+      c₁ * |G i j| * (|τ₀ i| * r j + |τ₀ j| * r i + r i * r j) := by
+  have h : tail G τ c₁ c₀ i j - tail G τ₀ c₁ c₀ i j =
+      (c₁ * G i j) * (τ i * τ j - τ₀ i * τ₀ j) := by
+    unfold tail
+    ring
+  rw [h, abs_mul, abs_mul, abs_of_nonneg hc]
+  exact mul_le_mul_of_nonneg_left
+    (product_error _ _ _ _ _ _ (hτ i) (hτ j)) (mul_nonneg hc (abs_nonneg _))
+
+/-- A symmetric radius matrix bounds the whole complex quadratic
+perturbation by its largest row sum. -/
+theorem form_error_le (A A₀ R : ι → ι → ℝ) (e : ℝ) (z : ι → ℂ)
+    (hA : ∀ i j, |A i j - A₀ i j| ≤ R i j)
+    (hR : ∀ i j, R i j = R j i) (hr : ∀ i, ∑ j, R i j ≤ e) :
+    form A z - form A₀ z ≤ e * energy z := by
+  rw [← form_sub]
+  have hsplit (D : ι → ι → ℝ) :
+      form D z = ∑ i, ∑ j, (z i).re * (z j).re * D i j +
+        ∑ i, ∑ j, (z i).im * (z j).im * D i j := by
+    simp only [form, Complex.re_sum, ← sum_add_distrib]
+    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+    simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
+      Complex.ofReal_re, Complex.ofReal_im]
+    ring
+  have he : energy z = ∑ i, (z i).re ^ 2 + ∑ i, (z i).im ^ 2 := by
+    simp only [energy, Complex.sq_norm, Complex.normSq_apply, ← sum_add_distrib]
+    exact sum_congr rfl fun i _ => by ring
+  rw [hsplit, he, mul_add]
+  exact add_le_add
+    (AEGIS.CvSResidualCertificateV1.residual_quadratic_le _ R e hA hR hr fun i => (z i).re)
+    (AEGIS.CvSResidualCertificateV1.residual_quadratic_le _ R e hA hR hr fun i => (z i).im)
+
+end AEGIS.CvSL138GramFormV1
+
+#print axioms AEGIS.CvSL138GramFormV1.form_conj_first
+#print axioms AEGIS.CvSL138GramFormV1.compress_gram
+#print axioms AEGIS.CvSL138GramFormV1.form_gram
+#print axioms AEGIS.CvSL138GramFormV1.form_tail
+#print axioms AEGIS.CvSL138GramFormV1.tail_entry_error
+#print axioms AEGIS.CvSL138GramFormV1.form_error_le

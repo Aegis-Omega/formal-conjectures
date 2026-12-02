@@ -1,0 +1,129 @@
+import CvSL138GramFormV1
+
+open scoped BigOperators ComplexConjugate
+open Finset
+
+noncomputable section
+
+namespace AEGIS.CvSL138GapBoundV1
+
+open AEGIS.CvSL138GramFormV1 AEGIS.CvSL138PerturbationV1
+
+variable {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
+
+def gap (low : ι → ι → ℝ) (near : κ → ι → ℝ) (far : ν → ι → ℝ)
+    (tail : ι → ι → ℝ) (i j : ι) : ℝ :=
+  63 * low i j - gram near i j - gram far i j - tail i j
+
+theorem form_scale (s : ℝ) (A : ι → ι → ℝ) (z : ι → ℂ) :
+    form (fun i j => s * A i j) z = s * form A z := by
+  simp only [form, ← Complex.re_ofReal_mul, mul_sum]
+  congr 1
+  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+  push_cast
+  ring
+
+theorem gap_form (E : ι → ι → ℝ) (X : κ → ι → ℝ) (Y : ν → ι → ℝ)
+    (T : ι → ι → ℝ) (z : ι → ℂ) :
+    form (gap E X Y T) z =
+      63 * form E z - energy (rowEval X z) - energy (rowEval Y z) - form T z := by
+  unfold gap
+  rw [form_sub, form_sub, form_sub, form_scale, form_gram, form_gram]
+
+/-- Entrywise congruence matches the two composed rectangular row maps. -/
+theorem compress_gap {ρ : Type*} [Fintype ρ]
+    (B : ρ → ι → ℝ) (E T : ρ → ρ → ℝ) (X : κ → ρ → ℝ) (Y : ν → ρ → ℝ) :
+    compress B (gap E X Y T) =
+      gap (compress B E) (fun k i => ∑ n, X k n * B n i)
+        (fun m i => ∑ n, Y m n * B n i) (compress B T) := by
+  funext i j
+  have hs (A C : ρ → ρ → ℝ) :
+      compress B (fun m n => A m n - C m n) i j =
+        compress B A i j - compress B C i j := by
+    simp only [compress, mul_sub, sum_sub_distrib]
+  have hm :
+      compress B (fun m n => 63 * E m n) i j = 63 * compress B E i j := by
+    simp only [compress, mul_sum]
+    exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
+  unfold gap
+  rw [hs, hs, hs, hm, compress_gram, compress_gram]
+
+def diagonal [DecidableEq ι] (δ : ℝ) (i j : ι) : ℝ := if i = j then δ else 0
+
+theorem diagonal_form [DecidableEq ι] (δ : ℝ) (z : ι → ℂ) :
+    form (diagonal δ) z = δ * energy z := by
+  simp only [form, energy, Complex.re_sum, mul_sum]
+  refine sum_congr rfl fun i _ => ?_
+  rw [sum_eq_single i]
+  · rw [Complex.mul_conj, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      zero_mul, sub_zero, Complex.sq_norm]
+    simp [diagonal, mul_comm]
+  · intro j _ hij
+    simp [diagonal, Ne.symm hij]
+  · simp
+
+omit [Fintype κ] in
+theorem row_difference (P P₀ : κ → ι → ℝ) (z : ι → ℂ) :
+    rowEval P z = fun i => rowEval P₀ z i + rowEval (fun i j => P i j - P₀ i j) z i := by
+  funext i
+  simp only [rowEval, Complex.ofReal_sub, sub_mul, sum_sub_distrib, add_sub_cancel]
+
+/-- The coefficient row of a normalized complement vector. -/
+def normalizedRow (v : κ → ℝ) (X : κ → ι → ℝ) (i : ι) : ℝ :=
+  (∑ k, v k * X k i) / Real.sqrt (∑ k, v k ^ 2)
+
+theorem normalizedRow_energy (v : κ → ℝ) (X : κ → ι → ℝ) (z : ι → ℂ)
+    (h : 0 < ∑ k, v k ^ 2) :
+    ‖(∑ i, (normalizedRow v X i : ℂ) * z i)‖ ^ 2 =
+      ‖∑ k, (v k : ℂ) * rowEval X z k‖ ^ 2 / ∑ k, v k ^ 2 := by
+  let s := Real.sqrt (∑ k, v k ^ 2)
+  have hs : 0 < s := Real.sqrt_pos_of_pos h
+  have hsc : (s : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
+  have he :
+      (∑ i, (normalizedRow v X i : ℂ) * z i) =
+        (∑ k, (v k : ℂ) * rowEval X z k) / (s : ℂ) := by
+    apply (eq_div_iff hsc).2
+    rw [sum_mul]
+    change (∑ i, (((∑ k, v k * X k i) / s : ℝ) : ℂ) * z i * (s : ℂ)) =
+      ∑ k, (v k : ℂ) * rowEval X z k
+    simp only [rowEval, Complex.ofReal_div, Complex.ofReal_sum, Complex.ofReal_mul]
+    have hc (i : ι) :
+        ((∑ k, (v k : ℂ) * (X k i : ℂ)) / (s : ℂ) * z i) * (s : ℂ) =
+          (∑ k, (v k : ℂ) * (X k i : ℂ)) * z i := by field_simp
+    simp_rw [hc, sum_mul, mul_sum]
+    rw [sum_comm]
+    exact sum_congr rfl fun k _ => sum_congr rfl fun i _ => mul_assoc _ _ _
+  rw [he, Complex.norm_div, div_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hs]
+  rw [show s ^ 2 = ∑ k, v k ^ 2 from Real.sq_sqrt h.le]
+
+/-- The centred low, near, far and tail matrices lose a single diagonal
+allowance. The two squared row energies include their mixed terms. -/
+theorem box_gap_lower [DecidableEq ι]
+    (E E₀ T T₀ R S : ι → ι → ℝ) (X X₀ : κ → ι → ℝ) (Y Y₀ : ν → ι → ℝ)
+    (z : ι → ℂ) (u v b e d f δ : ℝ)
+    (hE : ∀ i j, |E i j - E₀ i j| ≤ R i j)
+    (hR : ∀ i j, R i j = R j i) (hRsum : ∀ i, ∑ j, R i j ≤ u)
+    (hT : ∀ i j, |T i j - T₀ i j| ≤ S i j)
+    (hS : ∀ i j, S i j = S j i) (hSsum : ∀ i, ∑ j, S i j ≤ v)
+    (hb : 0 ≤ b) (he : 0 ≤ e) (hd : 0 ≤ d) (hf : 0 ≤ f)
+    (hX : energy (rowEval X₀ z) ≤ b ^ 2 * energy z)
+    (hDX : energy (rowEval (fun i j => X i j - X₀ i j) z) ≤ e ^ 2 * energy z)
+    (hY : energy (rowEval Y₀ z) ≤ d ^ 2 * energy z)
+    (hDY : energy (rowEval (fun i j => Y i j - Y₀ i j) z) ≤ f ^ 2 * energy z)
+    (hδ : 63 * u + (2 * b * e + e ^ 2) + (2 * d * f + f ^ 2) + v ≤ δ) :
+    form (fun i j => gap E₀ X₀ Y₀ T₀ i j - diagonal δ i j) z ≤ form (gap E X Y T) z := by
+  have hnorm : 0 ≤ energy z := sum_nonneg fun _ _ => sq_nonneg _
+  have hlo := form_error_le E₀ E R u z (fun i j => by rw [abs_sub_comm]; exact hE i j) hR hRsum
+  have htail := form_error_le T T₀ S v z hT hS hSsum
+  have hnear := energy_add_le _ _ hnorm hb he hX hDX
+  have hfar := energy_add_le _ _ hnorm hd hf hY hDY
+  rw [← row_difference X X₀ z] at hnear
+  rw [← row_difference Y Y₀ z] at hfar
+  rw [form_sub, diagonal_form, gap_form, gap_form]
+  nlinarith only [hlo, htail, hnear, hfar, mul_le_mul_of_nonneg_right hδ hnorm]
+
+end AEGIS.CvSL138GapBoundV1
+
+#print axioms AEGIS.CvSL138GapBoundV1.normalizedRow_energy
+#print axioms AEGIS.CvSL138GapBoundV1.gap_form
+#print axioms AEGIS.CvSL138GapBoundV1.box_gap_lower
