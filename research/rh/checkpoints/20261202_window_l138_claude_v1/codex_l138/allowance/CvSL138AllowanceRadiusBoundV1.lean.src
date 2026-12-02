@@ -1,0 +1,138 @@
+import CvSL138AllowanceLowDataV1
+
+/-! Integer checks on the endpoint table give simple upper bounds for the low box radii. -/
+
+namespace AEGIS.CvSL138AllowanceRadiusBoundV1
+
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceUpperV1
+open AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138AllowanceLowDataV1
+open AEGIS.CvSL138CentreScalarsV1 (precision offScaleIv mem_offScale invInt)
+open AEGIS.CvSL138FastBoxDataV1
+
+local notation "P" => precision
+local notation "U" => upper P
+local notation "S" => ((2 : ℤ) ^ P)
+
+theorem rat_nonnegative {a : ℤ} (ha : 0 ≤ a) {d : ℕ} (hd : 0 < d) :
+    Nonnegative (Iv.rat P a d) := by
+  have hd' : (0 : ℤ) < d := by exact_mod_cast hd
+  refine ⟨Int.ediv_nonneg (mul_nonneg ha (by positivity)) hd'.le, ?_⟩
+  exact ordered_of_mem P (Iv.mem_rat P a hd)
+
+theorem rat_upper (a : ℤ) {d : ℕ} (hd : 0 < d) :
+    U (Iv.rat P a d) ≤ (a : ℝ) / d + 1 / 2 ^ P := by
+  have hd' : (0 : ℤ) < d := by exact_mod_cast hd
+  have hs := two_pow_pos P
+  have hr : (0 : ℝ) < d := by exact_mod_cast hd
+  let b : ℤ := -(a * S)
+  have hdiv := (Int.ediv_le_iff_le_mul hd').mp (le_rfl : b / d ≤ b / d)
+  have hi : ((Iv.rat P a d).hi : ℝ) * (d : ℝ) ≤ (a : ℝ) * 2 ^ P + d := by
+    have hiZ : (Iv.rat P a d).hi * (d : ℤ) ≤ a * S + (d : ℤ) := by
+      change -(b / d) * (d : ℤ) ≤ a * S + (d : ℤ)
+      rw [neg_mul]
+      dsimp [b] at hdiv ⊢
+      linarith
+    exact_mod_cast hiZ
+  unfold upper
+  have e := div_le_div_of_nonneg_right (div_le_div_of_nonneg_right hi hr.le) hs.le
+  convert e using 1 <;> first | rfl | field_simp
+
+private theorem tauRadius_nonneg (n : ℤ) : Nonnegative (tauRadiusIv n) :=
+  rat_nonnegative (tau_width n).1 (by decide)
+
+private theorem radiusDiag_nonneg (n : ℤ) : Nonnegative (radiusIv (fastDiagBox n)) :=
+  rat_nonnegative (diag_width n).1 (by decide)
+
+private theorem scale_nonneg : Nonnegative offScaleIv.abs :=
+  nonnegative_abs (ordered_of_mem P mem_offScale)
+
+private theorem radius_inv (k : ℕ) : invInt (k : ℤ) = Iv.rat P 1 k := by
+  simp [invInt, Int.natAbs_natCast]
+
+theorem entryRadius_nonnegative (n m : ℤ) : Nonnegative (entryRadiusIv n m) := by
+  by_cases h : n = m
+  · simpa only [entryRadiusIv, if_pos h] using radiusDiag_nonneg n
+  · simp only [entryRadiusIv, if_neg h, radius_inv]
+    exact nonnegative_mul P (nonnegative_mul P scale_nonneg
+      (nonnegative_add (tauRadius_nonneg n) (tauRadius_nonneg m)))
+      (rat_nonnegative (by norm_num) (by omega : 0 < (n - m).natAbs))
+
+theorem upper_entryRadius_diag (n : ℤ) : U (entryRadiusIv n n) ≤ 33 / (10 : ℝ) ^ 15 := by
+  rw [entryRadiusIv, if_pos rfl]
+  unfold radiusIv
+  refine (rat_upper _ (by decide)).trans ?_
+  have hw : ((fastDiagBox n).2 - (fastDiagBox n).1 : ℤ) ≤ 18 := (diag_width n).2
+  have hw' : (((fastDiagBox n).2 - (fastDiagBox n).1 : ℤ) : ℝ) ≤ 18 := by exact_mod_cast hw
+  have hm := div_le_div_of_nonneg_right hw' (by norm_num : (0 : ℝ) ≤ (2 ^ 49 : ℕ))
+  norm_num [precision] at hm ⊢
+  linarith
+
+private theorem upper_tauRadius (n : ℤ) :
+    U (tauRadiusIv n) ≤ (30 : ℝ) / 2 ^ 49 + 1 / 2 ^ P := by
+  unfold tauRadiusIv radiusIv
+  refine (rat_upper _ (by decide)).trans ?_
+  have hw : (((fastTauBox n).2 - (fastTauBox n).1 : ℤ) : ℝ) ≤ 30 := by
+    exact_mod_cast (tau_width n).2
+  have h := div_le_div_of_nonneg_right hw (by norm_num : (0 : ℝ) ≤ 2 ^ 49)
+  simpa only [Nat.cast_pow, Nat.cast_ofNat] using
+    add_le_add h (le_rfl : (1 : ℝ) / 2 ^ P ≤ 1 / 2 ^ P)
+
+private theorem scale_upper : U offScaleIv.abs ≤ 1 / 12 := by
+  have hc : 12 * offScaleIv.abs.hi ≤ S := by decide +kernel
+  have hc' : (12 : ℝ) * offScaleIv.abs.hi ≤ 2 ^ P := by exact_mod_cast hc
+  unfold upper
+  rw [div_le_iff₀ (two_pow_pos P)]
+  calc
+    _ = (1 / 12 : ℝ) * (12 * offScaleIv.abs.hi) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hc' (by norm_num)
+
+theorem upper_entryRadius_off_far (n m : ℤ) (hne : n ≠ m) (hbound : (n - m).natAbs ≤ 1860) :
+    U (entryRadiusIv n m) ≤ (9 / (10 : ℝ) ^ 15) / ((n - m).natAbs : ℝ) := by
+  let k := (n - m).natAbs
+  let B : Iv := offScaleIv.abs.mul P ((tauRadiusIv n).add (tauRadiusIv m))
+  have hk : 0 < k := by dsimp [k]; omega
+  have hk' : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkB : (k : ℝ) ≤ 1860 := by exact_mod_cast hbound
+  have hsum := nonnegative_add (tauRadius_nonneg n) (tauRadius_nonneg m)
+  have hB := nonnegative_mul P scale_nonneg hsum
+  have hBcap : U B ≤ 89 / (10 : ℝ) ^ 16 := by
+    calc
+      _ ≤ U offScaleIv.abs * (U (tauRadiusIv n) + U (tauRadiusIv m)) + 1 / 2 ^ P := by
+        simpa only [B, upper_add] using upper_mul_le P scale_nonneg hsum
+      _ ≤ (1 / 12 : ℝ) * ((30 / 2 ^ 49 + 1 / 2 ^ P) + (30 / 2 ^ 49 + 1 / 2 ^ P)) + 1 / 2 ^ P := by
+        have ha := upper_tauRadius n
+        have hb := upper_tauRadius m
+        have hnonneg := upper_nonneg P hsum
+        rw [upper_add] at hnonneg
+        exact add_le_add
+          (mul_le_mul scale_upper (add_le_add ha hb) hnonneg (by norm_num)) le_rfl
+      _ ≤ _ := by norm_num [precision]
+  have hinv := rat_nonnegative (a := 1) (by decide) hk
+  have hcap : U (B.mul P (Iv.rat P 1 k)) ≤
+      (89 / (10 : ℝ) ^ 16) * ((1 : ℝ) / (k : ℝ) + 1 / 2 ^ P) + 1 / 2 ^ P := by
+    refine (upper_mul_le P hB hinv).trans ?_
+    have h := rat_upper 1 hk
+    have hp := upper_nonneg P hinv
+    exact add_le_add
+      (mul_le_mul hBcap (by simpa only [Int.cast_one] using h) hp (by norm_num)) le_rfl
+  rw [entryRadiusIv, if_neg hne, radius_inv]
+  refine hcap.trans ?_
+  rw [le_div_iff₀ hk']
+  calc
+    _ = (89 / (10 : ℝ) ^ 16) + (89 / (10 : ℝ) ^ 16 + 1) * (k : ℝ) / 2 ^ P := by
+      field_simp
+      ring
+    _ ≤ (89 / (10 : ℝ) ^ 16) + (89 / (10 : ℝ) ^ 16 + 1) * 1860 / 2 ^ P := by
+      exact add_le_add le_rfl (div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hkB (by norm_num : (0 : ℝ) ≤ 89 / (10 : ℝ) ^ 16 + 1))
+        (two_pow_pos P).le)
+    _ ≤ _ := by norm_num [precision]
+
+theorem upper_entryRadius_off (n m : ℤ) (hne : n ≠ m) (hbound : (n - m).natAbs ≤ 720) :
+    U (entryRadiusIv n m) ≤ (9 / (10 : ℝ) ^ 15) / ((n - m).natAbs : ℝ) :=
+  upper_entryRadius_off_far n m hne (hbound.trans (by decide))
+
+end AEGIS.CvSL138AllowanceRadiusBoundV1
+
+#print axioms AEGIS.CvSL138AllowanceRadiusBoundV1.entryRadius_nonnegative
+#print axioms AEGIS.CvSL138AllowanceRadiusBoundV1.upper_entryRadius_off

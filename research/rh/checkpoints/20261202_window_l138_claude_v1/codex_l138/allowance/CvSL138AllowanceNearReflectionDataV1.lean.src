@@ -1,0 +1,30 @@
+import CvSL138AllowanceNearReflectionV1
+
+namespace AEGIS.CvSL138AllowanceNearReflectionDataV1
+
+open AEGIS.CvSL138AllowanceRangeV1 AEGIS.CvSL138AllowanceNearReflectionV1
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+theorem reflect0 : checkRange reflectionCheck 0 64 = true := by decide +kernel
+theorem reflect64 : checkRange reflectionCheck 64 64 = true := by decide +kernel
+theorem reflect128 : checkRange reflectionCheck 128 64 = true := by decide +kernel
+theorem reflect192 : checkRange reflectionCheck 192 64 = true := by decide +kernel
+theorem reflect256 : checkRange reflectionCheck 256 64 = true := by decide +kernel
+theorem reflect320 : checkRange reflectionCheck 320 64 = true := by decide +kernel
+theorem reflect384 : checkRange reflectionCheck 384 64 = true := by decide +kernel
+theorem reflect448 : checkRange reflectionCheck 448 64 = true := by decide +kernel
+theorem reflect512 : checkRange reflectionCheck 512 64 = true := by decide +kernel
+theorem reflect576 : checkRange reflectionCheck 576 64 = true := by decide +kernel
+theorem reflect640 : checkRange reflectionCheck 640 64 = true := by decide +kernel
+theorem reflect704 : checkRange reflectionCheck 704 17 = true := by decide +kernel
+
+theorem reflect_all : checkRange reflectionCheck 0 721 = true := by
+  rw [← show checkRanges reflectionCheck 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 17] = checkRange reflectionCheck 0 721 from
+    checkRanges_eq reflectionCheck 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 17]]
+  simp only [checkRanges, Nat.reduceAdd, reflect0, reflect64, reflect128, reflect192, reflect256, reflect320, reflect384, reflect448, reflect512, reflect576, reflect640, reflect704, Bool.and_self]
+
+end AEGIS.CvSL138AllowanceNearReflectionDataV1
+
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect_all

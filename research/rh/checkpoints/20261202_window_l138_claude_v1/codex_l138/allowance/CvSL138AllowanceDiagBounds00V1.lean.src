@@ -1,0 +1,17 @@
+import CvSL138AllowanceRangeV1
+
+namespace AEGIS.CvSL138AllowanceLowProofsV1
+
+open AEGIS.CvSL138AllowanceRangeV1
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+theorem diag0 : checkRange diagWidthAt 0 32 = true := by decide +kernel
+theorem diag32 : checkRange diagWidthAt 32 32 = true := by decide +kernel
+theorem diag64 : checkRange diagWidthAt 64 32 = true := by decide +kernel
+theorem diag96 : checkRange diagWidthAt 96 32 = true := by decide +kernel
+theorem diag128 : checkRange diagWidthAt 128 32 = true := by decide +kernel
+theorem diag160 : checkRange diagWidthAt 160 32 = true := by decide +kernel
+
+end AEGIS.CvSL138AllowanceLowProofsV1

@@ -1,0 +1,40 @@
+import CvSL138AllowanceNearHalfChecksV1
+import CvSL138AllowanceNearTableChecksV1
+import CvSL138AllowanceNearReflectionDataV1
+import CvSL138AllowanceNearTotalV1
+
+/-! The near error sum is checked over the entire band by reflection. -/
+
+namespace AEGIS.CvSL138AllowanceNearClosedV1
+
+open AEGIS.CvSL138AllowanceNearChecksV1 AEGIS.CvSL138AllowanceNearSoundV1
+open AEGIS.CvSL138AllowanceNearReflectionV1 AEGIS.CvSL138AllowanceNearReflectionDataV1
+open AEGIS.CvSL138AllowanceNearTotalV1
+open AEGIS.CvSL138AllowancePartsV1 AEGIS.CvSL138AllowanceEvalV1
+open AEGIS.CvSL138AllowanceNumeralsV1 (values)
+open AEGIS.CvSL138CentreEvalV1 (normNearIv nearDenomIv farBaseIv)
+
+theorem tables_ok : TablesOK := by
+  refine ⟨tau_all, diag_all, inv_all, ?_, ?_⟩
+  · intro b
+    cases b
+    · exact unit0_all
+    · exact unit1_all
+  · intro b
+    cases b
+    · exact fastCheck_of_half reflect_all false raw0_half
+    · exact fastCheck_of_half reflect_all true raw1_half
+
+theorem nearErrorSum_eq : nearErrorSum = values.nearErrorSquares :=
+  nearErrorSum_of_tables tables_ok
+
+theorem allowance_ok_of_models
+    (hNearModel : nearModelSum normNearIv nearDenomIv = values.nearModelSquares)
+    (hFarModel : farModelSum farBaseIv = values.farModelSquares) :
+    checkAllowance = true :=
+  allowance_ok_of_models_of_tables tables_ok hNearModel hFarModel
+
+end AEGIS.CvSL138AllowanceNearClosedV1
+
+#print axioms AEGIS.CvSL138AllowanceNearClosedV1.nearErrorSum_eq
+#print axioms AEGIS.CvSL138AllowanceNearClosedV1.allowance_ok_of_models
