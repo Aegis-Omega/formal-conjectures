@@ -7,3 +7,6 @@
 | Conditional row bound | `CvSL138HBV1.hB_of_checks` | `3a01c48ae2426704a647d1a2d1206a6e981c05d2` | pending assembly replay | pending |
 | Allowance maxima and integer comparison | `CvSL138AllowanceFarMaxV1.lowRows_eq`, `farRows_eq`, `CvSL138AllowanceFarColumnsV1.farColumns_eq`, `CvSL138AllowanceNumeralsV1.scalarCheck` | `ea26403812aee5dab6cfaff21569a2cd4bf14dc7` | 0 (86 modules) | 0 (86 modules) |
 | Allowance assembly | `CvSL138AllowanceRemainingV1.allowance_ok_of_remaining` | `ea26403812aee5dab6cfaff21569a2cd4bf14dc7` | 0 | 0 |
+| Tail maximum and allowance assembly | `CvSL138AllowanceTailMaxV1.tailRows_eq`, `allowance_ok_of_sums` | `ad74218c76750b332ba9fe80e6afc552945978a7` | 0 (185 modules) | 0 (185 modules) |
+| Physical matrix margin | `CvSL138MatrixMarginV1.centre_margin` | `ad74218c76750b332ba9fe80e6afc552945978a7` | 0 | 0 |
+| Combined checkpoint replay | `CvSL138ActualGapV1`, `CvSL138HBV1.hB_of_checks`, `CvSWindowL138OfChecksV1.window_13_16_of_checks` | `1d297248e18ce5d622fa1f55d77c75be464f2b57` | 0 | 0 |
