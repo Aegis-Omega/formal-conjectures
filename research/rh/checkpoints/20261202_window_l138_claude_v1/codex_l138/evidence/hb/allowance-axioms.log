@@ -1083,6 +1083,7 @@
 'AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect640' does not depend on any axioms
 'AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect704' does not depend on any axioms
 'AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect_all' depends on axioms: [propext]
+'AEGIS.CvSL138AllowanceNearDenomV1.denomData_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AEGIS.CvSL138AllowanceNearSoundV1.nearSquare_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AEGIS.CvSL138AllowanceNearSoundV1.nearErrorSum_eq_cached' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AEGIS.CvSL138AllowanceNearSumsV1.false_0' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1140,5 +1141,5 @@
 'AEGIS.CvSL138AllowanceNearClosedV1.tables_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AEGIS.CvSL138AllowanceNearClosedV1.nearErrorSum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AEGIS.CvSL138AllowanceNearClosedV1.allowance_ok_of_models' depends on axioms: [propext, Classical.choice, Quot.sound]
-elapsed=4.61s peak_rss=3109044 KiB
+elapsed=3.17s peak_rss=3111212 KiB
 lean --trust=0 exit=0

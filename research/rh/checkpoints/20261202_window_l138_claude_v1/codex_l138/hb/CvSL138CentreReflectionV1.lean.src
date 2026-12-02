@@ -219,6 +219,32 @@ theorem nearNumer_true_reflect (n : Band) : nearNumerIv true (reflect n) = (near
     (twoPiIv.mul precision (entryIv m (reflect n))))]
   simp only [complement_true_reflect, h, mul_neg_left, neg_band_sum]
 
+private theorem neg_neg_iv (I : Iv) : I.neg.neg = I := by
+  simp only [Iv.neg, neg_neg]
+
+private theorem add_neg_both (I J : Iv) : I.neg.add J.neg = (I.add J).neg := by
+  simp only [Iv.add, Iv.neg, neg_add]
+
+/-- Reflection leaves the fixed-point far base entries invariant before projection. -/
+theorem farBase_reflect (n m : Band) :
+    farBaseIv (reflect n) (reflect m) = farBaseIv n m := by
+  by_cases h : n = m
+  · subst m
+    rw [farBaseIv, farBaseIv, if_pos (rfl : reflect n = reflect n), if_pos (rfl : n = n),
+      farDiag_reflect]
+  · have hn : reflect n ≠ reflect m := fun e => h (reflectEquiv.injective e)
+    have hd : (reflect n).val - (reflect m).val = -(n.val - m.val) := by
+      change -n.val - -m.val = -(n.val - m.val)
+      ring
+    have hz : n.val - m.val ≠ 0 := sub_ne_zero.mpr fun e => h (Subtype.ext e)
+    have ht (u : Band) : tIv (reflect u).val = (tIv u.val).neg := tIv_neg u.val
+    have hp0 (u : Band) : momentIv 0 (reflect u) = (momentIv 0 u).neg :=
+      moment_even_reflect 0 (.inl rfl) u
+    have hp2 (u : Band) : momentIv 2 (reflect u) = (momentIv 2 u).neg :=
+      moment_even_reflect 2 (.inr rfl) u
+    simp only [farBaseIv, if_neg h, if_neg hn, ht, hd, invInt_neg _ hz, hp0, hp2,
+      moment_one_reflect, sub_neg_neg_iv, add_neg_both, mul_neg_left, mul_neg_right, neg_neg_iv]
+
 end AEGIS.CvSL138CentreReflectionV1
 
 #print axioms AEGIS.CvSL138CentreReflectionV1.moment_even_reflect
@@ -228,3 +254,5 @@ end AEGIS.CvSL138CentreReflectionV1
 #print axioms AEGIS.CvSL138CentreReflectionV1.entry_reflect
 #print axioms AEGIS.CvSL138CentreReflectionV1.nearNumer_false_reflect
 #print axioms AEGIS.CvSL138CentreReflectionV1.nearNumer_true_reflect
+
+#print axioms AEGIS.CvSL138CentreReflectionV1.farBase_reflect

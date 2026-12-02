@@ -1,4 +1,5 @@
 import CvSL138AllowanceNearSquaresV1
+import CvSL138AllowanceNearDenomV1
 import CvSL138AllowanceNearRadiusV1
 import CvSL138AllowancePartsV1
 
@@ -10,6 +11,7 @@ open Finset
 open AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138AllowanceRangeV1 AEGIS.CvSL138AllowanceEvalV1
 open AEGIS.CvSL138AllowanceNearRadiusV1 AEGIS.CvSL138AllowanceNearDataV1
 open AEGIS.CvSL138AllowanceNearEvalV1 AEGIS.CvSL138AllowanceNearFastV1
+open AEGIS.CvSL138AllowanceNearDenomV1 (denomData_eq)
 open AEGIS.CvSL138AllowanceNearSquaresV1 AEGIS.CvSL138AllowanceUpperV1
 open AEGIS.CvSL138AllowancePartsV1 AEGIS.CvSL138FixedPointV1
 open AEGIS.CvSL138CentredMatrixV1 (Band)
@@ -43,6 +45,7 @@ private theorem inv_sound (h : TablesOK) (i : ℕ) (hi : i ≤ 720) :
   of_decide_eq_true (range_sound h.inv (Nat.zero_le i) (by omega))
 
 private theorem divisor_sound (b : Bool) : divisor b = normDivisorIv b := by
+  rw [normDivisorIv, ← denomData_eq b]
   cases b <;> decide +kernel
 
 private theorem unit_sound (h : TablesOK) (b : Bool) (i : Fin 721) :

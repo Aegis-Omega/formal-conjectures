@@ -134,6 +134,8 @@ moment_one_reflect (n : Band) :
   momentIv 1 (reflect n) = momentIv 1 n
 farDiag_reflect (n : Band) :
   farDiagIv (reflect n) = farDiagIv n
+farBase_reflect (n m : Band) :
+  farBaseIv (reflect n) (reflect m) = farBaseIv n m
 nearNumer_false_reflect (n : Band) :
   nearNumerIv false (reflect n) = nearNumerIv false n
 nearNumer_true_reflect (n : Band) :
@@ -143,4 +145,5 @@ nearNumer_true_reflect (n : Band) :
 The companion `entry_reflect` states `entryIv (-n) (-m) = entryIv n m`.
 These are equalities of both endpoints at precision 224. The `normNearIv`
 cache can use the recovered near numerators before applying its usual
-column stencil.
+column stencil. `CvSL138AllowanceNearDenomV1.denomData_eq` supplies both
+checked values of `nearDenomIv`.
