@@ -1,0 +1,41 @@
+import CvSL138AllowanceTauBounds00V1
+import CvSL138AllowanceTauBounds06V1
+import CvSL138AllowanceTauBounds12V1
+import CvSL138AllowanceTauBounds18V1
+import CvSL138AllowanceTauBounds24V1
+import CvSL138AllowanceTauBounds30V1
+import CvSL138AllowanceTauBounds36V1
+import CvSL138AllowanceTauBounds42V1
+import CvSL138AllowanceDiagBounds00V1
+import CvSL138AllowanceDiagBounds06V1
+import CvSL138AllowanceWeightsBounds00V1
+import CvSL138AllowanceWeightsBounds06V1
+import CvSL138AllowanceWeightsBounds12V1
+import CvSL138AllowanceWeightsBounds18V1
+
+namespace AEGIS.CvSL138AllowanceLowProofsV1
+
+open AEGIS.CvSL138AllowanceRangeV1
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+theorem tau_ok : checkRange tauWidthAt 0 1501 = true := by
+  rw [← show ([32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 29] : List ℕ).sum = 1501 from by decide, ← checkRanges_eq]
+  simp only [checkRanges, Nat.reduceAdd, tau0, tau32, tau64, tau96, tau128, tau160, tau192, tau224, tau256, tau288, tau320, tau352, tau384, tau416, tau448, tau480, tau512, tau544, tau576, tau608, tau640, tau672, tau704, tau736, tau768, tau800, tau832, tau864, tau896, tau928, tau960, tau992, tau1024, tau1056, tau1088, tau1120, tau1152, tau1184, tau1216, tau1248, tau1280, tau1312, tau1344, tau1376, tau1408, tau1440, tau1472, Bool.and_self]
+
+theorem diag_ok : checkRange diagWidthAt 0 361 = true := by
+  rw [← show ([32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 9] : List ℕ).sum = 361 from by decide, ← checkRanges_eq]
+  simp only [checkRanges, Nat.reduceAdd, diag0, diag32, diag64, diag96, diag128, diag160, diag192, diag224, diag256, diag288, diag320, diag352, Bool.and_self]
+
+theorem weights_ok : checkRange smallWeights 0 719 = true := by
+  rw [← show ([32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 15] : List ℕ).sum = 719 from by decide, ← checkRanges_eq]
+  simp only [checkRanges, Nat.reduceAdd, weights0, weights32, weights64, weights96, weights128, weights160, weights192, weights224, weights256, weights288, weights320, weights352, weights384, weights416, weights448, weights480, weights512, weights544, weights576, weights608, weights640, weights672, weights704, Bool.and_self]
+
+end AEGIS.CvSL138AllowanceLowProofsV1
+
+#print axioms AEGIS.CvSL138AllowanceLowProofsV1.tau_ok
+
+#print axioms AEGIS.CvSL138AllowanceLowProofsV1.diag_ok
+
+#print axioms AEGIS.CvSL138AllowanceLowProofsV1.weights_ok

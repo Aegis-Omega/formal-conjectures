@@ -88,3 +88,25 @@ combined oleans. Its source uses `CvSL138AnalyticInputsV1.tauBoxes` and
 
 Run `bash codex_l138/replay-hb.sh EXISTING_OLEANS OUTPUT_DIR` with the verified
 projector, analytic inputs and certificate oleans on the import path.
+
+## Perturbation allowance
+
+`CvSL138AllowanceRemainingV1.allowance_ok_of_remaining` proves the original
+`CvSL138AllowanceEvalV1.checkAllowance = true` from four interval equalities.
+The names below are in `CvSL138AllowancePartsV1`, `CvSL138CentreEvalV1`,
+`CvSL138AllowanceEvalV1` and `CvSL138AllowanceNumeralsV1`.
+
+```lean
+(hNearModel : nearModelSum normNearIv nearDenomIv = values.nearModelSquares)
+(hNearError : nearErrorSum = values.nearErrorSquares)
+(hFarModel : farModelSum farBaseIv = values.farModelSquares)
+(hTail : maxRowIv tailErrorIv = values.tailRows)
+```
+
+The exact low-row, far-row and far-column maxima and the final integer
+comparison are proved. The four equalities above remain open. Module exit
+codes and the complete axiom reports are in `codex_l138/evidence/hb/`.
+
+Run `bash codex_l138/replay-allowance.sh EXISTING_OLEANS OUTPUT_DIR` with the
+checkpoint numerical oleans and pinned Mathlib on the import path. Each
+Lean and leanchecker process is limited to 120 seconds and 12 GiB.
