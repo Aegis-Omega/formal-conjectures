@@ -1,0 +1,72 @@
+import CvSL138PiNumeratorsV1
+import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
+
+open Finset
+open scoped BigOperators
+
+namespace AEGIS.CvSL138PiBoundsV1
+
+/-- `x^(2n+1)/(2n+1)`, the `n`-th arctan coefficient. -/
+noncomputable def atTerm (x : ℝ) (n : ℕ) : ℝ := x ^ (2 * n + 1) / (2 * n + 1)
+
+theorem arctan_hasSum {x : ℝ} (hx : |x| < 1) :
+    HasSum (fun n : ℕ => (-1) ^ n * atTerm x n) (Real.arctan x) := by
+  have h := Complex.hasSum_arctan (z := (x : ℂ)) (by simpa [Complex.norm_real] using hx)
+  rw [← Complex.ofReal_arctan] at h
+  refine Complex.hasSum_ofReal.mp ?_
+  convert h using 1
+  funext n
+  simp only [atTerm]
+  push_cast
+  ring
+
+theorem atTerm_antitone {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) : Antitone (atTerm x) := by
+  refine antitone_nat_of_succ_le fun n => ?_
+  simp only [atTerm]
+  have h1 : x ^ (2 * (n + 1) + 1) ≤ x ^ (2 * n + 1) :=
+    pow_le_pow_of_le_one hx0 hx1 (by omega)
+  have h2 : (0 : ℝ) < 2 * n + 1 := by positivity
+  push_cast
+  rw [div_le_div_iff₀ (by positivity) h2]
+  have h3 : 0 ≤ x ^ (2 * (n + 1) + 1) := by positivity
+  nlinarith
+
+theorem arctan_le_partial {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) (k : ℕ) :
+    Real.arctan x ≤ ∑ i ∈ range (2 * k + 1), (-1) ^ i * atTerm x i :=
+  (atTerm_antitone hx0 hx1.le).tendsto_le_alternating_series
+    (arctan_hasSum (abs_lt.mpr ⟨by linarith, hx1⟩)).tendsto_sum_nat k
+
+theorem partial_le_arctan {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) (k : ℕ) :
+    ∑ i ∈ range (2 * k), (-1) ^ i * atTerm x i ≤ Real.arctan x :=
+  (atTerm_antitone hx0 hx1.le).alternating_series_le_tendsto
+    (arctan_hasSum (abs_lt.mpr ⟨by linarith, hx1⟩)).tendsto_sum_nat k
+
+
+theorem atanPartial_cast (d n : ℕ) :
+    (atanPartial d n : ℝ) =
+      ∑ i ∈ range n, (-1 : ℝ) ^ i * atTerm ((d : ℝ)⁻¹) i := by
+  unfold atanPartial atTerm
+  push_cast
+  refine sum_congr rfl fun _ _ => ?_
+  ring
+
+theorem pi_mem : (piLo : ℝ) ≤ Real.pi ∧ Real.pi ≤ (piHi : ℝ) := by
+  have h5l := partial_le_arctan (x := (5 : ℝ)⁻¹) (by norm_num) (by norm_num) 26
+  have h5u := arctan_le_partial (x := (5 : ℝ)⁻¹) (by norm_num) (by norm_num) 26
+  have h239l := partial_le_arctan (x := (239 : ℝ)⁻¹) (by norm_num) (by norm_num) 8
+  have h239u := arctan_le_partial (x := (239 : ℝ)⁻¹) (by norm_num) (by norm_num) 8
+  have h54 := Real.four_mul_arctan_inv_5_sub_arctan_inv_239
+  have hlo : (piLo : ℝ) ≤ 16 * (atanPartial 5 52 : ℝ) - 4 * (atanPartial 239 17 : ℝ) := by
+    exact_mod_cast pi_rational_comparisons.1
+  have hhi : 16 * (atanPartial 5 53 : ℝ) - 4 * (atanPartial 239 16 : ℝ) ≤ (piHi : ℝ) := by
+    exact_mod_cast pi_rational_comparisons.2
+  simp only [atanPartial_cast, Nat.cast_ofNat] at hlo hhi
+  exact ⟨by linarith only [hlo, h5l, h239u, h54], by linarith only [hhi, h5u, h239l, h54]⟩
+
+end AEGIS.CvSL138PiBoundsV1
+
+#print axioms AEGIS.CvSL138PiBoundsV1.pi_mem

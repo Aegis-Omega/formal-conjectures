@@ -1,0 +1,3816 @@
+diff --git a/lean/CvSL138IntegerCheckV1.lean b/lean/CvSL138IntegerCheckV1.lean
+new file mode 100644
+index 0000000..e050b4d
+--- /dev/null
++++ b/lean/CvSL138IntegerCheckV1.lean
+@@ -0,0 +1,54 @@
++import Lean
++
++namespace AEGIS.CvSL138IntegerCheckV1
++
++def dim : Nat := 719
++def matrixBits : Nat := 112
++def gramBits : Nat := 128
++def shift : Int := 932365578124365088090488832
++def eta : Int := 478681258468927684330038
++def margin : Int := shift - eta
++
++structure Entry where
++  mid : Int
++  rad : Nat
++
++structure FactorRow where
++  sum : Int
++  forward : Nat
++  backward : Nat
++
++def pack (base : Nat) : List Nat → Nat
++  | [] => 0
++  | h :: t => h + base * pack base t
++
++def FactorRow.valid (b B : Nat) (x : FactorRow) (r : List Int) : Bool :=
++  let u := r.map fun a => (a + (B : Int)).toNat
++  decide (r.length = dim) &&
++  r.all (fun a => decide (-(B : Int) ≤ a ∧ a ≤ B)) &&
++  decide (x.sum = r.sum) &&
++  decide (x.forward = pack (2 ^ b) u) &&
++  decide (x.backward = pack (2 ^ b) u.reverse)
++
++def dot (b B : Nat) (a c : FactorRow) : Int :=
++  (((a.forward * c.backward) >>> (b * (dim - 1))) % (2 ^ b) : Nat) -
++    (B : Int) * (a.sum + c.sum) - (dim : Int) * (B : Int) ^ 2
++
++def rowError (b B : Nat) (a : FactorRow) (i : Nat) (u : Nat) :
++    Nat → List (FactorRow × Nat) → List Entry → Int
++  | j, (c, v) :: cs, e :: es =>
++    let scale : Int := 2 ^ (gramBits - matrixBits - u - v)
++    let x := scale * e.mid - dot b B a c - (if i = j then shift else 0)
++    (x.natAbs : Int) + scale * e.rad + rowError b B a i u (j + 1) cs es
++  | _, _, _ => 0
++
++def checkRow (b B : Nat) (i u : Nat) (r : List Entry) (a : FactorRow)
++    (cols : List (FactorRow × Nat)) : Bool :=
++  decide (cols.length = dim) && decide (r.length = dim) &&
++  cols.all (fun c => decide (u + c.2 ≤ gramBits - matrixBits)) &&
++  decide (rowError b B a i u 0 cols r ≤ eta)
++
++theorem margin_exact : margin = 931886896865896160406158794 ∧ 0 < margin := by
++  decide +kernel
++
++end AEGIS.CvSL138IntegerCheckV1
+diff --git a/lean/CvSL138PackSoundV1.lean b/lean/CvSL138PackSoundV1.lean
+new file mode 100644
+index 0000000..80371d0
+--- /dev/null
++++ b/lean/CvSL138PackSoundV1.lean
+@@ -0,0 +1,194 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    https://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++-/
++import Mathlib.Tactic.Ring
++import Mathlib.Algebra.BigOperators.Ring.Finset
++import Mathlib.Algebra.Order.BigOperators.Ring.Finset
++import Mathlib.Tactic.NormNum
++import Mathlib.Tactic.Linarith
++import Mathlib.Algebra.BigOperators.Intervals
++import Mathlib.Algebra.Ring.Action.Basic
++
++/-! The signed packed dot-product proof from CvSPackedGramV1. -/
++
++open Finset
++
++namespace AEGIS.CvSL138PackSoundV1
++
++/-- Little-endian base-`b` packing `Σ l_i b^i`. -/
++def pack (b : ℕ) : List ℕ → ℕ
++  | [] => 0
++  | a :: l => a + b * pack b l
++
++theorem pack_eq (b : ℕ) : ∀ l : List ℕ, pack b l = ∑ i ∈ range l.length, l.getD i 0 * b ^ i
++  | [] => by simp [pack]
++  | a :: l => by
++    rw [pack, pack_eq b l, List.length_cons, sum_range_succ', mul_sum]
++    simp only [List.getD_cons_succ, List.getD_cons_zero, pow_zero, mul_one, pow_succ]
++    rw [add_comm]
++    exact congrArg (· + a) (sum_congr rfl fun i _ => by ring)
++
++/-- **Kronecker extraction.** If every product `x_i y_j` is at most `Q` and `n² Q < b`, the digit
++of `(Σ x_i b^i)(Σ y_j b^{n-1-j})` at position `n - 1` is the dot product `Σ x_i y_i`. -/
++theorem packDot_core {b n Q : ℕ} (x y : ℕ → ℕ) (hn : 0 < n)
++    (hQ : ∀ i < n, ∀ j < n, x i * y j ≤ Q) (hb : n * n * Q < b) :
++    (∑ i ∈ range n, x i * b ^ i) * (∑ j ∈ range n, y j * b ^ (n - 1 - j)) / b ^ (n - 1) % b =
++      ∑ i ∈ range n, x i * y i := by
++  have hb0 : 0 < b := lt_of_le_of_lt (Nat.zero_le _) hb
++  set lo := ∑ i ∈ range n, ∑ j ∈ range n,
++    if i < j then x i * y j * b ^ (i + (n - 1 - j)) else 0 with hlo_def
++  set hi := ∑ i ∈ range n, ∑ j ∈ range n,
++    if j < i then x i * y j * b ^ (i - 1 - j) else 0 with hhi_def
++  set d := ∑ i ∈ range n, x i * y i with hd_def
++  have hsplit : (∑ i ∈ range n, x i * b ^ i) * (∑ j ∈ range n, y j * b ^ (n - 1 - j)) =
++      lo + b ^ (n - 1) * (d + b * hi) := by
++    rw [sum_mul_sum, mul_add, mul_sum, mul_sum, mul_sum, hlo_def, ← sum_add_distrib,
++      ← sum_add_distrib]
++    refine sum_congr rfl fun i hi => ?_
++    rw [mem_range] at hi
++    have e : b ^ (n - 1) * (x i * y i) =
++        ∑ j ∈ range n, if i = j then b ^ (n - 1) * (x i * y j) else 0 := by
++      rw [sum_ite_eq, if_pos (mem_range.mpr hi)]
++    rw [e, mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
++    refine sum_congr rfl fun j hj => ?_
++    rw [mem_range] at hj
++    rcases lt_trichotomy i j with h | rfl | h
++    · simp only [h, if_true, h.ne, if_false, not_lt.mpr h.le, mul_zero, add_zero]
++      rw [pow_add]; ring
++    · simp only [lt_irrefl, if_false, if_true, mul_zero, zero_add, add_zero]
++      rw [show b ^ (n - 1) = b ^ i * b ^ (n - 1 - i) by rw [← pow_add]; congr 1; omega]; ring
++    · simp only [not_lt.mpr h.le, if_false, h.ne', h, if_true, zero_add]
++      rw [show b ^ (n - 1) * (b * (x i * y j * b ^ (i - 1 - j))) =
++        x i * y j * b ^ (n - 1 + 1 + (i - 1 - j)) by rw [pow_add, pow_succ]; ring]
++      rw [show n - 1 + 1 + (i - 1 - j) = i + (n - 1 - j) by omega, pow_add]; ring
++  have hlo : lo < b ^ (n - 1) := by
++    have h1 : lo * b ≤ n * n * Q * b ^ (n - 1) := by
++      calc lo * b = ∑ i ∈ range n, ∑ j ∈ range n,
++            (if i < j then x i * y j * b ^ (i + (n - 1 - j) + 1) else 0) := by
++            rw [hlo_def, sum_mul]
++            refine sum_congr rfl fun i _ => ?_
++            rw [sum_mul]
++            refine sum_congr rfl fun j _ => ?_
++            split_ifs <;> simp [pow_succ, mul_assoc]
++        _ ≤ ∑ i ∈ range n, ∑ j ∈ range n, Q * b ^ (n - 1) := by
++            refine sum_le_sum fun i hi => sum_le_sum fun j hj => ?_
++            rw [mem_range] at hi hj
++            split_ifs with h
++            · exact Nat.mul_le_mul (hQ i hi j hj) (Nat.pow_le_pow_right hb0 (by omega))
++            · exact Nat.zero_le _
++        _ = n * n * Q * b ^ (n - 1) := by simp only [sum_const, card_range]; ring
++    have h2 : n * n * Q * b ^ (n - 1) < b * b ^ (n - 1) :=
++      Nat.mul_lt_mul_of_pos_right hb (pow_pos hb0 _)
++    by_contra hc
++    have := Nat.mul_le_mul_right b (not_lt.mp hc)
++    linarith [mul_comm (b ^ (n - 1)) b]
++  have hd : d < b := by
++    have : d ≤ n * Q := by
++      calc d ≤ ∑ i ∈ range n, Q := sum_le_sum fun i hi => hQ i (mem_range.mp hi) i (mem_range.mp hi)
++        _ = n * Q := by simp
++    have h3 : n * Q ≤ n * n * Q := by
++      rw [mul_assoc]; exact Nat.le_mul_of_pos_left _ hn
++    omega
++  rw [hsplit, Nat.add_mul_div_left _ _ (pow_pos hb0 _), Nat.div_eq_of_lt hlo, zero_add,
++    Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hd]
++
++
++theorem getD_le {l : List ℕ} {M : ℕ} (h : ∀ a ∈ l, a ≤ M) (k : ℕ) : l.getD k 0 ≤ M := by
++  rw [List.getD_eq_getElem?_getD]
++  cases hk : l[k]? with
++  | none => simp
++  | some a =>
++    obtain ⟨hk', rfl⟩ := List.getElem?_eq_some_iff.mp hk
++    exact h _ (List.getElem_mem hk')
++
++theorem getD_mem {α : Type*} {l : List α} {d : α} {i : ℕ} (h : i < l.length) : l.getD i d ∈ l := by
++  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
++  exact List.getElem_mem h
++
++theorem pack_reverse (b : ℕ) (l : List ℕ) :
++    pack b l.reverse = ∑ j ∈ range l.length, l.getD j 0 * b ^ (l.length - 1 - j) := by
++  rw [pack_eq, List.length_reverse, ← sum_range_reflect]
++  refine sum_congr rfl fun j hj => ?_
++  rw [mem_range] at hj
++  rw [List.getD_eq_getElem?_getD, List.getElem?_reverse (by omega),
++    show l.length - 1 - (l.length - 1 - j) = j by omega, ← List.getD_eq_getElem?_getD]
++
++/-- **Packed dot product.** One big multiplication, one division and one remainder compute
++`Σ u_k v_k` when the entries are at most `M` and `n² M² < b`. -/
++theorem packDot_eq {b M : ℕ} (u v : List ℕ) (hn : 0 < u.length) (hlen : v.length = u.length)
++    (hu : ∀ a ∈ u, a ≤ M) (hv : ∀ a ∈ v, a ≤ M) (hb : u.length * u.length * (M * M) < b) :
++    pack b u * pack b v.reverse / b ^ (u.length - 1) % b =
++      ∑ k ∈ range u.length, u.getD k 0 * v.getD k 0 := by
++  rw [pack_eq, pack_reverse, hlen]
++  exact packDot_core _ _ hn (fun i _ j _ => Nat.mul_le_mul (getD_le hu i) (getD_le hv j)) hb
++
++/-! ## Signed rows -/
++
++/-- Shift a row of integers in `[-B, B]` to naturals. -/
++def offRow (B : ℕ) (r : List ℤ) : List ℕ := r.map fun x : ℤ => (x + (B : ℤ)).toNat
++
++theorem offRow_le {B : ℕ} {r : List ℤ} (hr : ∀ x ∈ r, -(B : ℤ) ≤ x ∧ x ≤ B) :
++    ∀ a ∈ offRow B r, a ≤ 2 * B := by
++  intro a ha
++  obtain ⟨x, hx, rfl⟩ := List.mem_map.mp ha
++  have := hr x hx
++  omega
++
++theorem offRow_getD {B : ℕ} {r : List ℤ} (hr : ∀ x ∈ r, -(B : ℤ) ≤ x ∧ x ≤ B) {k : ℕ}
++    (hk : k < r.length) : (((offRow B r).getD k 0 : ℕ) : ℤ) = r.getD k 0 + B := by
++  have hk' : k < (offRow B r).length := by simpa [offRow] using hk
++  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk', Option.getD_some,
++    List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
++  simp only [offRow, List.getElem_map]
++  have := hr _ (List.getElem_mem hk)
++  omega
++
++theorem sum_eq_range (r : List ℤ) : r.sum = ∑ k ∈ range r.length, r.getD k 0 := by
++  induction r with
++  | nil => simp
++  | cons a l ih =>
++    rw [List.sum_cons, ih, List.length_cons, sum_range_succ']
++    simp only [List.getD_cons_succ, List.getD_cons_zero]
++    ring
++
++/-- A Gram entry from the packed shifted rows: `Σ (x_k + B)(y_k + B) - B(Σx + Σy) - nB²`. -/
++def gramEntry (b B n : ℕ) (P : ℕ) (s : ℤ) (R : ℕ) (t : ℤ) : ℤ :=
++  ((P * R / b ^ (n - 1) % b : ℕ) : ℤ) - B * (s + t) - n * B ^ 2
++
++theorem gramEntry_eq {b B : ℕ} {r r' : List ℤ} (hn : 0 < r.length) (hlen : r'.length = r.length)
++    (hr : ∀ x ∈ r, -(B : ℤ) ≤ x ∧ x ≤ B) (hr' : ∀ x ∈ r', -(B : ℤ) ≤ x ∧ x ≤ B)
++    (hb : r.length * r.length * (2 * B * (2 * B)) < b) :
++    gramEntry b B r.length (pack b (offRow B r)) r.sum (pack b (offRow B r').reverse) r'.sum =
++      ∑ k ∈ range r.length, r.getD k 0 * r'.getD k 0 := by
++  have hlu : (offRow B r).length = r.length := List.length_map _
++  have hlv : (offRow B r').length = r.length := (List.length_map _).trans hlen
++  have key := packDot_eq (offRow B r) (offRow B r') (by omega) (by omega) (offRow_le hr)
++    (offRow_le hr') (by rwa [hlu])
++  rw [hlu] at key
++  unfold gramEntry
++  rw [key, sum_eq_range r, sum_eq_range r', hlen]
++  push_cast
++  have e : ∀ k ∈ range r.length,
++      (((offRow B r).getD k 0 : ℕ) : ℤ) * (((offRow B r').getD k 0 : ℕ) : ℤ) =
++        r.getD k 0 * r'.getD k 0 + B * r.getD k 0 + B * r'.getD k 0 + B ^ 2 := by
++    intro k hk
++    rw [mem_range] at hk
++    rw [offRow_getD hr hk, offRow_getD hr' (by omega)]
++    ring
++  rw [sum_congr rfl e]
++  simp only [sum_add_distrib, ← mul_sum, sum_const, card_range, nsmul_eq_mul]
++  ring
++
++end AEGIS.CvSL138PackSoundV1
+diff --git a/lean/CvSL138CertificateScaleV1.lean b/lean/CvSL138CertificateScaleV1.lean
+new file mode 100644
+index 0000000..4109212
+--- /dev/null
++++ b/lean/CvSL138CertificateScaleV1.lean
+@@ -0,0 +1,120 @@
++import CvSL138IntegerCheckV1
++import CvSResidualCertificateV1
++import Mathlib.Tactic.Positivity
++
++open scoped BigOperators ComplexConjugate
++open Finset
++
++noncomputable section
++
++namespace AEGIS.CvSL138CertificateScaleV1
++
++open AEGIS.CvSL138IntegerCheckV1
++open AEGIS.CvSResidualCertificateV1
++
++/-- The enclosure stored in the pinned matrix uses denominator 2^112. The
++certificate rows treat 2^128 times the diagonally scaled matrix. -/
++theorem entry_scale (e : Entry) (a : ℝ) (u v : ℕ)
++    (h : u + v ≤ gramBits - matrixBits)
++    (hbox : |a - (e.mid : ℝ) / 2 ^ matrixBits| ≤ (e.rad : ℝ) / 2 ^ matrixBits)
++    (g : ℝ) :
++    |(2 : ℝ) ^ gramBits * (a / ((2 : ℝ) ^ u * (2 : ℝ) ^ v)) - g| ≤
++      |(2 : ℝ) ^ (gramBits - matrixBits - u - v) * e.mid - g| +
++        (2 : ℝ) ^ (gramBits - matrixBits - u - v) * e.rad := by
++  let s : ℝ := (2 : ℝ) ^ (gramBits - matrixBits - u - v)
++  have hs : 0 ≤ s := by dsimp [s]; positivity
++  have hpow : gramBits = (gramBits - matrixBits - u - v) + matrixBits + (u + v) := by
++    dsimp [gramBits, matrixBits] at *
++    omega
++  have hd : (2 : ℝ) ^ gramBits / ((2 : ℝ) ^ u * (2 : ℝ) ^ v) =
++      s * (2 : ℝ) ^ matrixBits := by
++    rw [← pow_add, div_eq_iff (by positivity : (2 : ℝ) ^ (u + v) ≠ 0)]
++    conv_lhs => rw [hpow, pow_add, pow_add]
++  have hterm : (2 : ℝ) ^ gramBits * (a / ((2 : ℝ) ^ u * (2 : ℝ) ^ v)) - g =
++      s * (2 : ℝ) ^ matrixBits * (a - (e.mid : ℝ) / 2 ^ matrixBits) +
++        (s * (e.mid : ℝ) - g) := by
++    rw [mul_div_assoc', ← div_mul_eq_mul_div, hd]
++    have hn : (2 : ℝ) ^ matrixBits ≠ 0 := by positivity
++    field_simp
++    ring
++  rw [hterm]
++  refine (abs_add_le _ _).trans ?_
++  rw [abs_mul, abs_of_nonneg (mul_nonneg hs (by positivity))]
++  have he : s * (2 : ℝ) ^ matrixBits * ((e.rad : ℝ) / 2 ^ matrixBits) =
++      s * (e.rad : ℝ) := by
++    field_simp
++  have herr := mul_le_mul_of_nonneg_left hbox (mul_nonneg hs (show 0 ≤ (2 : ℝ) ^ matrixBits by positivity))
++  rw [he] at herr
++  simpa only [s, add_comm] using add_le_add_right herr |s * (e.mid : ℝ) - g|
++
++variable {ι : Type*} [Fintype ι]
++
++/-- A real factor provides a lower bound on the exact real Gram form. -/
++theorem gram_quadratic_nonneg (D : ι → ι → ℝ) (x : ι → ℝ) :
++    0 ≤ ∑ i, ∑ j, x i * x j * ∑ k, D i k * D j k := by
++  have hsum :
++      (∑ i, ∑ j, x i * x j * ∑ k, D i k * D j k) =
++        ∑ k, (∑ i, x i * D i k) ^ 2 := by
++    simp_rw [mul_sum]
++    rw [sum_comm]
++    -- Sum over the factor columns first.
++    rw [show (∑ j : ι, ∑ i : ι, ∑ k : ι, x i * x j * (D i k * D j k)) =
++        ∑ k : ι, ∑ i : ι, ∑ j : ι, x i * x j * (D i k * D j k) by
++      rw [sum_comm]
++      simp_rw [sum_comm (s := (univ : Finset ι)) (t := (univ : Finset ι))
++        (f := fun j k => x _ * x j * (D _ k * D j k))]
++      rw [sum_comm]]
++    refine sum_congr rfl fun k _ => ?_
++    rw [sq, sum_mul_sum]
++    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
++  rw [hsum]
++  exact sum_nonneg fun _ _ => sq_nonneg _
++
++/-- Apply the residual certificate to a complex vector with the inverse
++diagonal scaling. The integer margin is used in the certificate's units. -/
++theorem hermitian_nonneg [DecidableEq ι] (A D R : ι → ι → ℝ) (u : ι → ℕ)
++    (hR : ∀ i j, R i j = R j i)
++    (hrow : ∀ i, ∑ j, R i j ≤ (eta : ℝ))
++    (hentry : ∀ i j,
++      |(2 : ℝ) ^ gramBits * (A i j / ((2 : ℝ) ^ u i * (2 : ℝ) ^ u j)) -
++        ((∑ k, D i k * D j k) + if i = j then (shift : ℝ) else 0)| ≤ R i j)
++    (z : ι → ℂ) :
++    0 ≤ (∑ i, ∑ j, conj (z i) * z j * (A i j : ℂ)).re := by
++  classical
++  let A' : ι → ι → ℝ := fun i j => (2 : ℝ) ^ gramBits *
++    (A i j / ((2 : ℝ) ^ u i * (2 : ℝ) ^ u j))
++  let G : ι → ι → ℝ := fun i j => (∑ k, D i k * D j k) +
++    if i = j then (shift : ℝ) else 0
++  let w : ι → ℂ := fun i => ((2 : ℝ) ^ u i : ℝ) * z i
++  have hmargin : (eta : ℝ) ≤ shift := by norm_num [eta, shift]
++  have hg (x : ι → ℝ) : (eta : ℝ) * ∑ i, x i ^ 2 ≤ ∑ i, ∑ j, x i * x j * G i j := by
++    have hdiag : (∑ i, ∑ j, x i * x j * (if i = j then (shift : ℝ) else 0)) =
++        (shift : ℝ) * ∑ i, x i ^ 2 := by
++      rw [mul_sum]
++      refine sum_congr rfl fun i _ => ?_
++      rw [sum_eq_single i]
++      · simp
++        ring
++      · intro j _ hj
++        simp [Ne.symm hj]
++      · simp
++    simp only [G, mul_add, sum_add_distrib]
++    rw [hdiag]
++    have hn : 0 ≤ ∑ i, x i ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
++    linarith [gram_quadratic_nonneg D x, mul_le_mul_of_nonneg_right hmargin hn]
++  have hw := actual_hermitian_nonneg A' G R (eta : ℝ) hentry hR hrow hg w
++  have hscale :
++      (∑ i, ∑ j, conj (w i) * w j * (A' i j : ℂ)) =
++        ((2 : ℝ) ^ gramBits : ℝ) * ∑ i, ∑ j, conj (z i) * z j * (A i j : ℂ) := by
++    simp only [mul_sum]
++    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
++    simp only [w, A', map_mul, Complex.conj_ofReal]
++    push_cast
++    field_simp
++  rw [hscale, Complex.re_ofReal_mul] at hw
++  exact nonneg_of_mul_nonneg_right hw (by positivity)
++
++end AEGIS.CvSL138CertificateScaleV1
++
++#print axioms AEGIS.CvSL138CertificateScaleV1.entry_scale
++#print axioms AEGIS.CvSL138CertificateScaleV1.hermitian_nonneg
+diff --git a/lean/CvSL138WitnessSoundV1.lean b/lean/CvSL138WitnessSoundV1.lean
+new file mode 100644
+index 0000000..9c5efce
+--- /dev/null
++++ b/lean/CvSL138WitnessSoundV1.lean
+@@ -0,0 +1,75 @@
++import CvSL138CertificateScaleV1
++import CvSL138PackSoundV1
++
++open Finset
++
++namespace AEGIS.CvSL138WitnessSoundV1
++
++open AEGIS.CvSL138IntegerCheckV1
++
++theorem pack_eq (base : ℕ) (r : List ℕ) :
++    CvSL138IntegerCheckV1.pack base r = CvSL138PackSoundV1.pack base r := by
++  induction r with
++  | nil => rfl
++  | cons a r ih => simp only [CvSL138IntegerCheckV1.pack, CvSL138PackSoundV1.pack, ih]
++
++/-- The checked packed values recover the dot product of the signed factor
++rows. A valid row includes its length, entry bound, sum and both packings. -/
++theorem dot_correct {bits B : ℕ} {a c : FactorRow} {r s : List ℤ}
++    (ha : a.valid bits B r = true) (hc : c.valid bits B s = true)
++    (hb : dim * dim * (2 * B * (2 * B)) < 2 ^ bits) :
++    dot bits B a c = ∑ k ∈ range dim, r.getD k 0 * s.getD k 0 := by
++  simp only [FactorRow.valid, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
++    pack_eq] at ha hc
++  obtain ⟨⟨⟨⟨hL, hbound⟩, hsum⟩, hfwd⟩, _⟩ := ha
++  obtain ⟨⟨⟨⟨hL', hbound'⟩, hsum'⟩, _⟩, hbwd⟩ := hc
++  rw [← hL]
++  simp only [dot, Nat.shiftRight_eq_div_pow, pow_mul, hfwd, hbwd, hsum, hsum']
++  have hbase : r.length * r.length * (2 * B * (2 * B)) < 2 ^ bits := by
++    simpa only [hL] using hb
++  have hlen : s.length = r.length := hL'.trans hL.symm
++  have hpos : 0 < r.length := by rw [hL]; decide
++  have hs := CvSL138PackSoundV1.gramEntry_eq (b := 2 ^ bits) (B := B)
++    (r := r) (r' := s) hpos hlen hbound hbound' hbase
++  simpa only [CvSL138PackSoundV1.gramEntry, CvSL138PackSoundV1.offRow, hL] using hs
++
++/-- The exact integer contribution of one boxed entry to a residual row. -/
++def entryError (bits B : ℕ) (a : FactorRow) (i u j : ℕ)
++    (c : FactorRow × ℕ) (e : Entry) : ℤ :=
++  let scale : ℤ := 2 ^ (gramBits - matrixBits - u - c.2)
++  let x := scale * e.mid - dot bits B a c.1 - (if i = j then shift else 0)
++  (x.natAbs : ℤ) + scale * e.rad
++
++theorem rowError_eq (bits B : ℕ) (a : FactorRow) (i u : ℕ) :
++    ∀ (j : ℕ) (cs : List (FactorRow × ℕ)) (es : List Entry),
++      es.length = cs.length →
++      rowError bits B a i u j cs es =
++        ∑ k ∈ range cs.length,
++          entryError bits B a i u (j + k) (cs.getD k ⟨⟨0, 0, 0⟩, 0⟩)
++            (es.getD k ⟨0, 0⟩)
++  | _, [], _, _ => by simp [rowError]
++  | _, _ :: _, [], h => by simp at h
++  | j, (c, v) :: cs, e :: es, h => by
++    rw [rowError, rowError_eq _ _ _ _ _ (j + 1) cs es (by simpa using h),
++      List.length_cons, sum_range_succ']
++    simp only [List.getD_cons_succ, List.getD_cons_zero, add_zero, entryError]
++    rw [add_comm]
++    congr 1
++    exact sum_congr rfl fun k _ => by rw [show j + 1 + k = j + (k + 1) by omega]
++
++/-- Each residual row is bounded against all boxed entries, with scale
++computed from both diagonal exponents. -/
++theorem checkRow_sound {bits B i u : ℕ} {a : FactorRow}
++    {cols : List (FactorRow × ℕ)} {entries : List Entry}
++    (h : checkRow bits B i u entries a cols = true) :
++    (∑ j ∈ range dim, entryError bits B a i u j
++      (cols.getD j ⟨⟨0, 0, 0⟩, 0⟩) (entries.getD j ⟨0, 0⟩)) ≤ eta := by
++  simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq] at h
++  obtain ⟨⟨⟨hl, he⟩, _⟩, hr⟩ := h
++  rw [rowError_eq _ _ _ _ _ _ _ _ (he.trans hl.symm), hl] at hr
++  simpa only [zero_add] using hr
++
++end AEGIS.CvSL138WitnessSoundV1
++
++#print axioms AEGIS.CvSL138WitnessSoundV1.dot_correct
++#print axioms AEGIS.CvSL138WitnessSoundV1.checkRow_sound
+diff --git a/lean/CvSL138WitnessTransferV1.lean b/lean/CvSL138WitnessTransferV1.lean
+new file mode 100644
+index 0000000..dea25c2
+--- /dev/null
++++ b/lean/CvSL138WitnessTransferV1.lean
+@@ -0,0 +1,118 @@
++import CvSL138WitnessSoundV1
++import Mathlib.Algebra.BigOperators.Fin
++import Mathlib.Algebra.Order.Ring.Int
++
++open scoped BigOperators ComplexConjugate
++open Finset
++
++namespace AEGIS.CvSL138WitnessTransferV1
++
++open AEGIS.CvSL138IntegerCheckV1
++open AEGIS.CvSL138WitnessSoundV1
++
++structure VerifiedRow (bits B : ℕ) (cols : List (FactorRow × ℕ)) where
++  index : ℕ
++  exponent : ℕ
++  packed : FactorRow
++  factor : List ℤ
++  entries : List Entry
++  valid : packed.valid bits B factor = true
++  checked : checkRow bits B index exponent entries packed cols = true
++
++variable {bits B : ℕ} {cols : List (FactorRow × ℕ)}
++
++/-- View the checked list in the certificate's finite index type. -/
++def indexed (rows : List (VerifiedRow bits B cols)) (h : rows.length = dim)
++    (i : Fin dim) : VerifiedRow bits B cols :=
++  rows[i.val]'(by rw [h]; exact i.isLt)
++
++theorem indexed_index (rows : List (VerifiedRow bits B cols)) (h : rows.length = dim)
++    (hi : rows.map (·.index) = List.range dim) (i : Fin dim) :
++    (indexed rows h i).index = i.val := by
++  have hlt : i.val < rows.length := by simpa only [h] using i.isLt
++  have he := congrArg (fun l : List Nat => l.getD i.val 0) hi
++  simpa only [indexed, List.getD_eq_getElem?_getD, List.getElem?_map,
++    List.getElem?_eq_getElem hlt, Option.map_some, Option.getD_some,
++    List.getElem?_range, i.isLt, if_pos] using he
++
++theorem indexed_column (rows : List (VerifiedRow bits B cols)) (h : rows.length = dim)
++    (hc : rows.map (fun r => (r.packed, r.exponent)) = cols) (i : Fin dim) :
++    cols.getD i.val ⟨⟨0, 0, 0⟩, 0⟩ = ((indexed rows h i).packed, (indexed rows h i).exponent) := by
++  have hlt : i.val < rows.length := by simpa only [h] using i.isLt
++  conv_lhs => rw [← hc]
++  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hlt]
++  rfl
++
++/-- The exported rows agree with the packed columns used by the verifier. -/
++theorem exponents_fit (w : VerifiedRow bits B cols) {c : FactorRow × ℕ} (hc : c ∈ cols) :
++    w.exponent + c.2 ≤ gramBits - matrixBits := by
++  have h := w.checked
++  simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
++  exact h.1.2 c hc
++
++/-- Soundness of all checked rows at the original matrix scale. -/
++theorem positive_of_checked (w : Fin dim → VerifiedRow bits B cols)
++    (wi : ∀ i, (w i).index = i.val)
++    (wc : ∀ j, cols.getD j.val ⟨⟨0, 0, 0⟩, 0⟩ = ((w j).packed, (w j).exponent))
++    (hb : dim * dim * (2 * B * (2 * B)) < 2 ^ bits)
++    (A : Fin dim → Fin dim → ℝ) (hA : ∀ i j, A i j = A j i)
++    (hbox : ∀ i j,
++      let e := (w i).entries.getD j.val ⟨0, 0⟩
++      |A i j - (e.mid : ℝ) / 2 ^ matrixBits| ≤ (e.rad : ℝ) / 2 ^ matrixBits)
++    (z : Fin dim → ℂ) :
++    0 ≤ (∑ i, ∑ j, conj (z i) * z j * (A i j : ℂ)).re := by
++  let D (i k : Fin dim) : ℝ := ((w i).factor.getD k.val 0 : ℤ)
++  let G (i j : Fin dim) : ℝ := (∑ k, D i k * D j k) + if i = j then (shift : ℝ) else 0
++  let R (i j : Fin dim) : ℝ :=
++    |(2 : ℝ) ^ gramBits * (A i j / (2 ^ (w i).exponent * 2 ^ (w j).exponent)) - G i j|
++  have hR (i j) : R i j = R j i := by
++    have hG : G i j = G j i := by
++      unfold G
++      rw [show (∑ k, D i k * D j k) = ∑ k, D j k * D i k from
++        sum_congr rfl fun k _ => mul_comm _ _]
++      by_cases h : i = j
++      · subst j
++        rfl
++      · simp [h, Ne.symm h]
++    unfold R
++    rw [hA i j, mul_comm ((2 : ℝ) ^ (w i).exponent), hG]
++  have hd (i j : Fin dim) :
++      (dot bits B (w i).packed (w j).packed : ℝ) = ∑ k, D i k * D j k := by
++    rw [dot_correct (w i).valid (w j).valid hb, ← Fin.sum_univ_eq_sum_range]
++    push_cast
++    rfl
++  have hrow (i : Fin dim) : ∑ j, R i j ≤ (eta : ℝ) := by
++    have h := checkRow_sound (w i).checked
++    rw [wi i, ← Fin.sum_univ_eq_sum_range] at h
++    have h' : (∑ j : Fin dim, (entryError bits B (w i).packed i.val (w i).exponent j.val
++        (cols.getD j.val ⟨⟨0, 0, 0⟩, 0⟩) ((w i).entries.getD j.val ⟨0, 0⟩) : ℝ)) ≤ (eta : ℝ) := by
++      exact_mod_cast h
++    refine (sum_le_sum fun j _ => ?_).trans h'
++    have hc : ((w j).packed, (w j).exponent) ∈ cols := by
++      rw [← wc j]
++      apply CvSL138PackSoundV1.getD_mem
++      have hl := (w i).checked
++      simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq] at hl
++      rw [hl.1.1.1]
++      exact j.isLt
++    have hE := CvSL138CertificateScaleV1.entry_scale _ _ (w i).exponent (w j).exponent
++      (exponents_fit (w i) hc) (hbox i j) (G i j)
++    rw [wc j]
++    have hAbsCast (t : ℤ) : ((t.natAbs : ℤ) : ℝ) = |(t : ℝ)| := by
++      rw [Int.cast_natCast, Nat.cast_natAbs, Int.cast_abs]
++    simp only [entryError, Int.cast_add, hAbsCast, Int.cast_sub, Int.cast_mul, Int.cast_pow,
++      Int.cast_ofNat, Int.cast_natCast, hd]
++    have hdiagonal :
++        ((if i.val = j.val then shift else 0 : ℤ) : ℝ) =
++          if i = j then (shift : ℝ) else 0 := by
++      by_cases hij : i = j
++      · simp [hij]
++      · simp [Fin.val_inj, hij]
++    rw [hdiagonal]
++    simpa only [R, G, sub_add_eq_sub_sub] using hE
++  exact CvSL138CertificateScaleV1.hermitian_nonneg A D R (fun i => (w i).exponent)
++    hR hrow (fun _ _ => le_rfl) z
++
++end AEGIS.CvSL138WitnessTransferV1
++
++#print axioms AEGIS.CvSL138WitnessTransferV1.positive_of_checked
+diff --git a/lean/CvSL138FrequencyBasisV1.lean b/lean/CvSL138FrequencyBasisV1.lean
+new file mode 100644
+index 0000000..de35ca4
+--- /dev/null
++++ b/lean/CvSL138FrequencyBasisV1.lean
+@@ -0,0 +1,106 @@
++import CvSResidualCertificateV1
++import Mathlib.Tactic.FieldSimp
++import Mathlib.Tactic.NormNum
++import Mathlib.Tactic.LinearCombination
++import Mathlib.Tactic.Abel
++import Mathlib.Data.Int.Interval
++
++open scoped BigOperators
++open Finset
++
++noncomputable section
++
++namespace AEGIS.CvSL138FrequencyBasisV1
++
++/-- All Fourier frequencies in the low block. -/
++def modes : Finset ℤ := Icc (-360) 360
++
++/-- The certified matrix omits exactly the two pivot modes 0 and 1. -/
++def mode (i : Fin 719) : ℤ :=
++  if i.val < 360 then (i.val : ℤ) - 360 else (i.val : ℤ) - 358
++
++theorem mode_injective : Function.Injective mode := by
++  intro i j h
++  have hi := i.isLt
++  have hj := j.isLt
++  apply Fin.ext
++  unfold mode at h
++  split_ifs at h <;> omega
++
++theorem mode_image : (univ : Finset (Fin 719)).image mode = (modes.erase 0).erase 1 := by
++  ext n
++  simp only [mem_image, mem_univ, true_and, mem_erase, modes, mem_Icc]
++  constructor
++  · rintro ⟨i, rfl⟩
++    have hi := i.isLt
++    unfold mode
++    split_ifs <;> omega
++  · intro h
++    by_cases hn : n < 0
++    · let i : Fin 719 := ⟨(n + 360).toNat, by omega⟩
++      exact ⟨i, by unfold mode; dsimp [i]; split_ifs <;> omega⟩
++    · let i : Fin 719 := ⟨(n + 358).toNat, by omega⟩
++      exact ⟨i, by unfold mode; dsimp [i]; split_ifs <;> omega⟩
++
++theorem sum_modes (f : ℤ → ℂ) : (∑ n ∈ modes, f n) = f 0 + f 1 + ∑ i, f (mode i) := by
++  have h0 : (0 : ℤ) ∈ modes := by norm_num [modes]
++  have h1 : (1 : ℤ) ∈ modes.erase 0 := by norm_num [modes]
++  rw [← sum_erase_add _ _ h0, ← sum_erase_add _ _ h1, ← mode_image,
++    sum_image mode_injective.injOn]
++  abel
++
++/-- The real coordinate map used for both sides of the matrix congruence. -/
++def basis (w : ℤ → ℝ) (n : ℤ) (i : Fin 719) : ℝ :=
++  if n = 0 then (mode i - 1) * w (mode i) / w 0
++  else if n = 1 then -(mode i * w (mode i)) / w 1
++  else if mode i = n then 1 else 0
++
++theorem apply_basis (w : ℤ → ℝ) (a : ℤ → ℂ)
++    (hw0 : w 0 ≠ 0) (hw1 : w 1 ≠ 0)
++    (h0 : ∑ n ∈ modes, (w n : ℂ) * a n = 0)
++    (h1 : ∑ n ∈ modes, (n : ℂ) * (w n : ℂ) * a n = 0)
++    {n : ℤ} (hn : n ∈ modes) :
++    (∑ i, (basis w n i : ℂ) * a (mode i)) = a n := by
++  rw [sum_modes] at h0 h1
++  have hw0c : (w 0 : ℂ) ≠ 0 := by exact_mod_cast hw0
++  have hw1c : (w 1 : ℂ) ≠ 0 := by exact_mod_cast hw1
++  simp only [Int.cast_zero, Int.cast_one, zero_mul, one_mul, zero_add] at h1
++  by_cases hz : n = 0
++  · subst n
++    simp only [basis, if_true, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_sub,
++      Complex.ofReal_one, Complex.ofReal_intCast]
++    apply mul_right_cancel₀ hw0c
++    rw [sum_mul]
++    have hs (i : Fin 719) :
++        (((mode i : ℂ) - 1) * (w (mode i) : ℂ) / (w 0 : ℂ) * a (mode i)) *
++          (w 0 : ℂ) =
++        (mode i : ℂ) * (w (mode i) : ℂ) * a (mode i) - (w (mode i) : ℂ) * a (mode i) := by
++      field_simp
++    simp_rw [hs, sum_sub_distrib]
++    linear_combination h1 - h0
++  · by_cases ho : n = 1
++    · subst n
++      simp only [basis, if_neg (by norm_num : (1 : ℤ) ≠ 0), if_true,
++        Complex.ofReal_div, Complex.ofReal_neg, Complex.ofReal_mul, Complex.ofReal_intCast]
++      apply mul_right_cancel₀ hw1c
++      rw [sum_mul]
++      have hs (i : Fin 719) :
++          (-((mode i : ℂ) * (w (mode i) : ℂ)) / (w 1 : ℂ) * a (mode i)) * (w 1 : ℂ) =
++          -((mode i : ℂ) * (w (mode i) : ℂ) * a (mode i)) := by
++        field_simp
++      simp_rw [hs, sum_neg_distrib]
++      linear_combination -h1
++    · have hm : n ∈ (univ : Finset (Fin 719)).image mode := by
++        rw [mode_image, mem_erase, mem_erase]
++        exact ⟨ho, hz, hn⟩
++      obtain ⟨i, _, rfl⟩ := mem_image.mp hm
++      rw [sum_eq_single i]
++      · simp [basis, hz, ho]
++      · intro j _ hj
++        have hji : mode j ≠ mode i := fun h => hj (mode_injective h)
++        simp [basis, hz, ho, hji]
++      · simp
++
++end AEGIS.CvSL138FrequencyBasisV1
++
++#print axioms AEGIS.CvSL138FrequencyBasisV1.apply_basis
+diff --git a/lean/CvSL138PerturbationV1.lean b/lean/CvSL138PerturbationV1.lean
+new file mode 100644
+index 0000000..34f5531
+--- /dev/null
++++ b/lean/CvSL138PerturbationV1.lean
+@@ -0,0 +1,119 @@
++import CvSResidualCertificateV1
++import Mathlib.Tactic.Positivity
++import Mathlib.Analysis.Complex.Norm
++
++open scoped BigOperators ComplexConjugate
++open Finset
++
++noncomputable section
++
++namespace AEGIS.CvSL138PerturbationV1
++
++variable {ι κ : Type*} [Fintype ι] [Fintype κ]
++
++def rowEval (A : κ → ι → ℝ) (z : ι → ℂ) (i : κ) : ℂ :=
++  ∑ j, (A i j : ℂ) * z j
++
++def energy (y : κ → ℂ) : ℝ := ∑ i, ‖y i‖ ^ 2
++
++omit [Fintype κ] in
++/-- Weighted Cauchy–Schwarz, including weights that vanish. -/
++theorem row_energy_le (A : κ → ι → ℝ) (z : ι → ℂ) (i : κ) (R : ι → ℝ)
++    (hR : ∀ j, |A i j| ≤ R j) :
++    ‖rowEval A z i‖ ^ 2 ≤ (∑ j, R j) * ∑ j, R j * ‖z j‖ ^ 2 := by
++  have hn (j : ι) : 0 ≤ R j := (abs_nonneg _).trans (hR j)
++  have htri : ‖rowEval A z i‖ ≤ ∑ j, R j * ‖z j‖ := by
++    unfold rowEval
++    refine (norm_sum_le _ _).trans (sum_le_sum fun j _ => ?_)
++    rw [Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs]
++    exact mul_le_mul_of_nonneg_right (hR j) (norm_nonneg _)
++  refine (pow_le_pow_left₀ (norm_nonneg _) htri 2).trans ?_
++  exact sum_sq_le_sum_mul_sum_of_sq_le_mul univ (fun j _ => hn j)
++    (fun j _ => mul_nonneg (hn j) (sq_nonneg _))
++    (fun j _ => by ring_nf; exact le_rfl)
++
++/-- A rectangular entry bound with maximum row and column sums controls the
++entire complex row energy. -/
++theorem row_col_bound (A : κ → ι → ℝ) (z : ι → ℂ) (R : κ → ι → ℝ) {r c : ℝ}
++    (hR : ∀ i j, |A i j| ≤ R i j) (hr : ∀ i, ∑ j, R i j ≤ r)
++    (hc : ∀ j, ∑ i, R i j ≤ c) (hr0 : 0 ≤ r) :
++    energy (rowEval A z) ≤ r * c * energy z := by
++  calc
++    energy (rowEval A z) ≤ ∑ i, r * ∑ j, R i j * ‖z j‖ ^ 2 := by
++      refine sum_le_sum fun i _ => (row_energy_le A z i (R i) (hR i)).trans ?_
++      exact mul_le_mul_of_nonneg_right (hr i)
++        (sum_nonneg fun j _ => mul_nonneg ((abs_nonneg _).trans (hR i j)) (sq_nonneg _))
++    _ = r * ∑ j, (∑ i, R i j) * ‖z j‖ ^ 2 := by
++      calc
++        _ = r * ∑ i, ∑ j, R i j * ‖z j‖ ^ 2 := by rw [mul_sum]
++        _ = r * ∑ j, ∑ i, R i j * ‖z j‖ ^ 2 := by
++          congr 1
++          exact Finset.sum_comm
++        _ = _ := by simp_rw [sum_mul]
++    _ ≤ r * ∑ j, c * ‖z j‖ ^ 2 :=
++      mul_le_mul_of_nonneg_left
++        (sum_le_sum fun j _ => mul_le_mul_of_nonneg_right (hc j) (sq_nonneg _)) hr0
++    _ = r * c * energy z := by rw [← mul_sum, mul_assoc, energy]
++
++/-- Squared Frobenius norm bounds the complex row energy. -/
++theorem frobenius_bound (A : κ → ι → ℝ) (z : ι → ℂ) :
++    energy (rowEval A z) ≤ (∑ i, ∑ j, A i j ^ 2) * energy z := by
++  rw [sum_mul]
++  refine sum_le_sum fun i _ => ?_
++  have htri : ‖rowEval A z i‖ ≤ ∑ j, |A i j| * ‖z j‖ := by
++    simpa [rowEval, Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs] using
++      (norm_sum_le (s := (univ : Finset ι)) (fun j => (A i j : ℂ) * z j))
++  refine (pow_le_pow_left₀ (norm_nonneg _) htri 2).trans ?_
++  simpa [sq_abs, energy] using
++    sum_mul_sq_le_sq_mul_sq univ (fun j => |A i j|) (fun j => ‖z j‖)
++
++/-- Bound the cross term and the square of the perturbation in the Gram energy. -/
++theorem energy_add_le (x d : κ → ℂ) {s b e : ℝ}
++    (hs : 0 ≤ s) (hb : 0 ≤ b) (he : 0 ≤ e)
++    (hx : energy x ≤ b ^ 2 * s) (hd : energy d ≤ e ^ 2 * s) :
++    energy (fun i => x i + d i) ≤ energy x + (2 * b * e + e ^ 2) * s := by
++  let mixed := ∑ i, ‖x i‖ * ‖d i‖
++  have hcs : mixed ^ 2 ≤ energy x * energy d :=
++    sum_mul_sq_le_sq_mul_sq univ (fun i => ‖x i‖) (fun i => ‖d i‖)
++  have hprod := mul_le_mul hx hd
++    (show 0 ≤ energy d from sum_nonneg fun _ _ => sq_nonneg _) (by positivity)
++  have hsquare : mixed ^ 2 ≤ (b * e * s) ^ 2 := by
++    calc
++      mixed ^ 2 ≤ energy x * energy d := hcs
++      _ ≤ (b ^ 2 * s) * (e ^ 2 * s) := hprod
++      _ = (b * e * s) ^ 2 := by ring
++  have hm : mixed ≤ b * e * s := le_of_pow_le_pow_left₀ (by decide : 2 ≠ 0)
++    (by positivity) hsquare
++  have hsum : energy (fun i => x i + d i) ≤ energy x + 2 * mixed + energy d := by
++    unfold energy mixed
++    simp only [mul_sum, ← sum_add_distrib]
++    refine sum_le_sum fun i _ => ?_
++    calc
++      ‖x i + d i‖ ^ 2 ≤ (‖x i‖ + ‖d i‖) ^ 2 :=
++        pow_le_pow_left₀ (norm_nonneg _) (norm_add_le _ _) 2
++      _ = ‖x i‖ ^ 2 + 2 * (‖x i‖ * ‖d i‖) + ‖d i‖ ^ 2 := by ring
++  nlinarith only [hsum, hm, hd]
++
++/-- The two first-order terms and their product all enter the tail radius. -/
++theorem product_error (x y x₀ y₀ r s : ℝ)
++    (hx : |x - x₀| ≤ r) (hy : |y - y₀| ≤ s) :
++    |x * y - x₀ * y₀| ≤ |x₀| * s + |y₀| * r + r * s := by
++  have hr : 0 ≤ r := (abs_nonneg _).trans hx
++  have hsplit : x * y - x₀ * y₀ =
++      x₀ * (y - y₀) + y₀ * (x - x₀) + (x - x₀) * (y - y₀) := by ring
++  rw [hsplit]
++  refine (abs_add_le _ _).trans ?_
++  rw [abs_mul]
++  refine add_le_add ?_ (mul_le_mul hx hy (abs_nonneg _) hr)
++  refine (abs_add_le _ _).trans ?_
++  simp only [abs_mul]
++  exact add_le_add
++    (mul_le_mul_of_nonneg_left hy (abs_nonneg _))
++    (mul_le_mul_of_nonneg_left hx (abs_nonneg _))
++
++end AEGIS.CvSL138PerturbationV1
++
++#print axioms AEGIS.CvSL138PerturbationV1.row_col_bound
++#print axioms AEGIS.CvSL138PerturbationV1.frobenius_bound
++#print axioms AEGIS.CvSL138PerturbationV1.energy_add_le
++#print axioms AEGIS.CvSL138PerturbationV1.product_error
+diff --git a/lean/CvSL138GramFormV1.lean b/lean/CvSL138GramFormV1.lean
+new file mode 100644
+index 0000000..17ce02f
+--- /dev/null
++++ b/lean/CvSL138GramFormV1.lean
+@@ -0,0 +1,170 @@
++import CvSL138PerturbationV1
++import CvSFiniteCongruenceV1
++
++open Finset
++open scoped BigOperators ComplexConjugate
++
++noncomputable section
++
++namespace AEGIS.CvSL138GramFormV1
++
++open AEGIS.CvSL138PerturbationV1
++open AEGIS.CvSFiniteCongruenceV1
++
++variable {ι κ : Type*} [Fintype ι] [Fintype κ]
++
++/-- The real part of the CvS Hermitian form. -/
++def form (A : ι → ι → ℝ) (z : ι → ℂ) : ℝ :=
++  (∑ i, ∑ j, z i * conj (z j) * (A i j : ℂ)).re
++
++theorem form_conj_first (A : ι → ι → ℝ) (z : ι → ℂ) :
++    form A z = (∑ i, ∑ j, conj (z i) * z j * (A i j : ℂ)).re := by
++  simp only [form, Complex.re_sum]
++  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
++  simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
++    Complex.ofReal_re, Complex.ofReal_im]
++  ring
++
++def gram (Y : κ → ι → ℝ) (i j : ι) : ℝ := ∑ k, Y k i * Y k j
++
++def compress (B : κ → ι → ℝ) (A : κ → κ → ℝ) (i j : ι) : ℝ :=
++  ∑ k, ∑ l, B k i * B l j * A k l
++
++theorem form_compress (B : κ → ι → ℝ) (A : κ → κ → ℝ) (z : ι → ℂ) :
++    form (compress B A) z = form A (rowEval B z) :=
++  congrArg Complex.re (quadratic_form_real_congruence A B z)
++
++/-- Changing coefficients before applying a row map gives the same Gram
++matrix as congruence of the original Gram. -/
++theorem compress_gram {ρ : Type*} [Fintype ρ] (B : κ → ι → ℝ) (Y : ρ → κ → ℝ)
++    (i j : ι) :
++    compress B (gram Y) i j = gram (fun r a => ∑ k, Y r k * B k a) i j := by
++  unfold compress gram
++  simp_rw [mul_sum, sum_mul]
++  calc
++    _ = ∑ k, ∑ r, ∑ l, B k i * B l j * (Y r k * Y r l) := by
++      refine sum_congr rfl fun _ _ => sum_comm
++    _ = ∑ r, ∑ k, ∑ l, B k i * B l j * (Y r k * Y r l) := sum_comm
++    _ = _ := by
++      refine sum_congr rfl fun _ _ => ?_
++      conv_rhs => rw [sum_comm]
++      refine sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => ?_
++      ring
++
++omit [Fintype ι] in
++/-- Transport every entry radius through both factors of a congruence. -/
++theorem compress_error (B : κ → ι → ℝ) (A A₀ R : κ → κ → ℝ)
++    (h : ∀ k l, |A k l - A₀ k l| ≤ R k l) (i j : ι) :
++    |compress B A i j - compress B A₀ i j| ≤ compress (fun k a => |B k a|) R i j := by
++  unfold compress
++  simp only [← sum_sub_distrib, ← mul_sub]
++  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun k _ => ?_)
++  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun l _ => ?_)
++  rw [abs_mul, abs_mul]
++  exact mul_le_mul_of_nonneg_left (h k l) (mul_nonneg (abs_nonneg _) (abs_nonneg _))
++
++omit [Fintype ι] in
++/-- Transport entry radii through a weighted projection row. -/
++theorem projection_error (v : κ → ℝ) (A A₀ R : κ → ι → ℝ)
++    (h : ∀ k j, |A k j - A₀ k j| ≤ R k j) (j : ι) :
++    |(∑ k, v k * A k j) - ∑ k, v k * A₀ k j| ≤ ∑ k, |v k| * R k j := by
++  simp only [← sum_sub_distrib, ← mul_sub]
++  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun k _ => ?_)
++  rw [abs_mul]
++  exact mul_le_mul_of_nonneg_left (h k j) (abs_nonneg _)
++
++/-- The divided difference used off the diagonal propagates both tau radii. -/
++theorem divided_difference_error (p d a b a₀ b₀ r s : ℝ)
++    (ha : |a - a₀| ≤ r) (hb : |b - b₀| ≤ s) :
++    |p * ((a - b) / d) - p * ((a₀ - b₀) / d)| ≤ |p| * ((r + s) / |d|) := by
++  rw [← mul_sub, ← sub_div, abs_mul, abs_div]
++  apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
++  apply div_le_div_of_nonneg_right _ (abs_nonneg _)
++  have h : (a - b) - (a₀ - b₀) = (a - a₀) + (-(b - b₀)) := by ring
++  rw [h]
++  exact (abs_add_le _ _).trans (add_le_add ha (by rwa [abs_neg]))
++
++theorem form_sub (A B : ι → ι → ℝ) (z : ι → ℂ) :
++    form (fun i j => A i j - B i j) z = form A z - form B z := by
++  simp only [form, Complex.ofReal_sub, mul_sub, sum_sub_distrib, Complex.sub_re]
++
++/-- The matrix of a finite row energy is the real Gram matrix also on
++complex coefficients. -/
++theorem form_gram (Y : κ → ι → ℝ) (z : ι → ℂ) :
++    form (gram Y) z = energy (rowEval Y z) := by
++  classical
++  let Id : κ → κ → ℝ := fun i j => if i = j then 1 else 0
++  have hG : compress Y Id = gram Y := by
++    funext i j
++    unfold compress gram
++    refine sum_congr rfl fun k _ => ?_
++    simp only [Id, mul_ite, mul_one, mul_zero, sum_ite_eq, mem_univ, if_true]
++  rw [← hG, form_compress]
++  unfold form energy
++  rw [Complex.re_sum]
++  refine sum_congr rfl fun k _ => ?_
++  rw [sum_eq_single k]
++  · simp [Id, Complex.mul_conj, Complex.sq_norm]
++  · intro j _ hj
++    simp [Id, Ne.symm hj]
++  · simp
++
++/-- The gramTail2 kernel in the units of the row budget. -/
++def tail (G : ι → ι → ℝ) (τ : ι → ℝ) (c₁ c₀ : ℝ) (i j : ι) : ℝ :=
++  G i j * (c₁ * τ i * τ j + c₀)
++
++theorem form_tail (G : ι → ι → ℝ) (τ : ι → ℝ) (c₁ c₀ : ℝ) (z : ι → ℂ) :
++    form (tail G τ c₁ c₀) z =
++      c₁ * form G (fun i => z i * (τ i : ℂ)) + c₀ * form G z := by
++  simp only [form, ← Complex.re_ofReal_mul, ← Complex.add_re]
++  simp only [mul_sum, ← sum_add_distrib]
++  congr 1
++  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
++  simp only [tail, Complex.ofReal_add, Complex.ofReal_mul, map_mul, Complex.conj_ofReal]
++  ring
++
++omit [Fintype ι] in
++theorem tail_entry_error (G : ι → ι → ℝ) (τ τ₀ r : ι → ℝ)
++    (c₁ c₀ : ℝ) (hc : 0 ≤ c₁)
++    (hτ : ∀ i, |τ i - τ₀ i| ≤ r i) (i j : ι) :
++    |tail G τ c₁ c₀ i j - tail G τ₀ c₁ c₀ i j| ≤
++      c₁ * |G i j| * (|τ₀ i| * r j + |τ₀ j| * r i + r i * r j) := by
++  have h : tail G τ c₁ c₀ i j - tail G τ₀ c₁ c₀ i j =
++      (c₁ * G i j) * (τ i * τ j - τ₀ i * τ₀ j) := by
++    unfold tail
++    ring
++  rw [h, abs_mul, abs_mul, abs_of_nonneg hc]
++  exact mul_le_mul_of_nonneg_left
++    (product_error _ _ _ _ _ _ (hτ i) (hτ j)) (mul_nonneg hc (abs_nonneg _))
++
++/-- A symmetric radius matrix bounds the whole complex quadratic
++perturbation by its largest row sum. -/
++theorem form_error_le (A A₀ R : ι → ι → ℝ) (e : ℝ) (z : ι → ℂ)
++    (hA : ∀ i j, |A i j - A₀ i j| ≤ R i j)
++    (hR : ∀ i j, R i j = R j i) (hr : ∀ i, ∑ j, R i j ≤ e) :
++    form A z - form A₀ z ≤ e * energy z := by
++  rw [← form_sub]
++  have hsplit (D : ι → ι → ℝ) :
++      form D z = ∑ i, ∑ j, (z i).re * (z j).re * D i j +
++        ∑ i, ∑ j, (z i).im * (z j).im * D i j := by
++    simp only [form, Complex.re_sum, ← sum_add_distrib]
++    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
++    simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
++      Complex.ofReal_re, Complex.ofReal_im]
++    ring
++  have he : energy z = ∑ i, (z i).re ^ 2 + ∑ i, (z i).im ^ 2 := by
++    simp only [energy, Complex.sq_norm, Complex.normSq_apply, ← sum_add_distrib]
++    exact sum_congr rfl fun i _ => by ring
++  rw [hsplit, he, mul_add]
++  exact add_le_add
++    (AEGIS.CvSResidualCertificateV1.residual_quadratic_le _ R e hA hR hr fun i => (z i).re)
++    (AEGIS.CvSResidualCertificateV1.residual_quadratic_le _ R e hA hR hr fun i => (z i).im)
++
++end AEGIS.CvSL138GramFormV1
++
++#print axioms AEGIS.CvSL138GramFormV1.form_conj_first
++#print axioms AEGIS.CvSL138GramFormV1.compress_gram
++#print axioms AEGIS.CvSL138GramFormV1.form_gram
++#print axioms AEGIS.CvSL138GramFormV1.form_tail
++#print axioms AEGIS.CvSL138GramFormV1.tail_entry_error
++#print axioms AEGIS.CvSL138GramFormV1.form_error_le
+diff --git a/lean/CvSL138GapBoundV1.lean b/lean/CvSL138GapBoundV1.lean
+new file mode 100644
+index 0000000..618de30
+--- /dev/null
++++ b/lean/CvSL138GapBoundV1.lean
+@@ -0,0 +1,129 @@
++import CvSL138GramFormV1
++
++open scoped BigOperators ComplexConjugate
++open Finset
++
++noncomputable section
++
++namespace AEGIS.CvSL138GapBoundV1
++
++open AEGIS.CvSL138GramFormV1 AEGIS.CvSL138PerturbationV1
++
++variable {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
++
++def gap (low : ι → ι → ℝ) (near : κ → ι → ℝ) (far : ν → ι → ℝ)
++    (tail : ι → ι → ℝ) (i j : ι) : ℝ :=
++  63 * low i j - gram near i j - gram far i j - tail i j
++
++theorem form_scale (s : ℝ) (A : ι → ι → ℝ) (z : ι → ℂ) :
++    form (fun i j => s * A i j) z = s * form A z := by
++  simp only [form, ← Complex.re_ofReal_mul, mul_sum]
++  congr 1
++  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
++  push_cast
++  ring
++
++theorem gap_form (E : ι → ι → ℝ) (X : κ → ι → ℝ) (Y : ν → ι → ℝ)
++    (T : ι → ι → ℝ) (z : ι → ℂ) :
++    form (gap E X Y T) z =
++      63 * form E z - energy (rowEval X z) - energy (rowEval Y z) - form T z := by
++  unfold gap
++  rw [form_sub, form_sub, form_sub, form_scale, form_gram, form_gram]
++
++/-- Entrywise congruence matches the two composed rectangular row maps. -/
++theorem compress_gap {ρ : Type*} [Fintype ρ]
++    (B : ρ → ι → ℝ) (E T : ρ → ρ → ℝ) (X : κ → ρ → ℝ) (Y : ν → ρ → ℝ) :
++    compress B (gap E X Y T) =
++      gap (compress B E) (fun k i => ∑ n, X k n * B n i)
++        (fun m i => ∑ n, Y m n * B n i) (compress B T) := by
++  funext i j
++  have hs (A C : ρ → ρ → ℝ) :
++      compress B (fun m n => A m n - C m n) i j =
++        compress B A i j - compress B C i j := by
++    simp only [compress, mul_sub, sum_sub_distrib]
++  have hm :
++      compress B (fun m n => 63 * E m n) i j = 63 * compress B E i j := by
++    simp only [compress, mul_sum]
++    exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
++  unfold gap
++  rw [hs, hs, hs, hm, compress_gram, compress_gram]
++
++def diagonal [DecidableEq ι] (δ : ℝ) (i j : ι) : ℝ := if i = j then δ else 0
++
++theorem diagonal_form [DecidableEq ι] (δ : ℝ) (z : ι → ℂ) :
++    form (diagonal δ) z = δ * energy z := by
++  simp only [form, energy, Complex.re_sum, mul_sum]
++  refine sum_congr rfl fun i _ => ?_
++  rw [sum_eq_single i]
++  · rw [Complex.mul_conj, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
++      zero_mul, sub_zero, Complex.sq_norm]
++    simp [diagonal, mul_comm]
++  · intro j _ hij
++    simp [diagonal, Ne.symm hij]
++  · simp
++
++omit [Fintype κ] in
++theorem row_difference (P P₀ : κ → ι → ℝ) (z : ι → ℂ) :
++    rowEval P z = fun i => rowEval P₀ z i + rowEval (fun i j => P i j - P₀ i j) z i := by
++  funext i
++  simp only [rowEval, Complex.ofReal_sub, sub_mul, sum_sub_distrib, add_sub_cancel]
++
++/-- The coefficient row of a normalized complement vector. -/
++def normalizedRow (v : κ → ℝ) (X : κ → ι → ℝ) (i : ι) : ℝ :=
++  (∑ k, v k * X k i) / Real.sqrt (∑ k, v k ^ 2)
++
++theorem normalizedRow_energy (v : κ → ℝ) (X : κ → ι → ℝ) (z : ι → ℂ)
++    (h : 0 < ∑ k, v k ^ 2) :
++    ‖(∑ i, (normalizedRow v X i : ℂ) * z i)‖ ^ 2 =
++      ‖∑ k, (v k : ℂ) * rowEval X z k‖ ^ 2 / ∑ k, v k ^ 2 := by
++  let s := Real.sqrt (∑ k, v k ^ 2)
++  have hs : 0 < s := Real.sqrt_pos_of_pos h
++  have hsc : (s : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
++  have he :
++      (∑ i, (normalizedRow v X i : ℂ) * z i) =
++        (∑ k, (v k : ℂ) * rowEval X z k) / (s : ℂ) := by
++    apply (eq_div_iff hsc).2
++    rw [sum_mul]
++    change (∑ i, (((∑ k, v k * X k i) / s : ℝ) : ℂ) * z i * (s : ℂ)) =
++      ∑ k, (v k : ℂ) * rowEval X z k
++    simp only [rowEval, Complex.ofReal_div, Complex.ofReal_sum, Complex.ofReal_mul]
++    have hc (i : ι) :
++        ((∑ k, (v k : ℂ) * (X k i : ℂ)) / (s : ℂ) * z i) * (s : ℂ) =
++          (∑ k, (v k : ℂ) * (X k i : ℂ)) * z i := by field_simp
++    simp_rw [hc, sum_mul, mul_sum]
++    rw [sum_comm]
++    exact sum_congr rfl fun k _ => sum_congr rfl fun i _ => mul_assoc _ _ _
++  rw [he, Complex.norm_div, div_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hs]
++  rw [show s ^ 2 = ∑ k, v k ^ 2 from Real.sq_sqrt h.le]
++
++/-- The centred low, near, far and tail matrices lose a single diagonal
++allowance. The two squared row energies include their mixed terms. -/
++theorem box_gap_lower [DecidableEq ι]
++    (E E₀ T T₀ R S : ι → ι → ℝ) (X X₀ : κ → ι → ℝ) (Y Y₀ : ν → ι → ℝ)
++    (z : ι → ℂ) (u v b e d f δ : ℝ)
++    (hE : ∀ i j, |E i j - E₀ i j| ≤ R i j)
++    (hR : ∀ i j, R i j = R j i) (hRsum : ∀ i, ∑ j, R i j ≤ u)
++    (hT : ∀ i j, |T i j - T₀ i j| ≤ S i j)
++    (hS : ∀ i j, S i j = S j i) (hSsum : ∀ i, ∑ j, S i j ≤ v)
++    (hb : 0 ≤ b) (he : 0 ≤ e) (hd : 0 ≤ d) (hf : 0 ≤ f)
++    (hX : energy (rowEval X₀ z) ≤ b ^ 2 * energy z)
++    (hDX : energy (rowEval (fun i j => X i j - X₀ i j) z) ≤ e ^ 2 * energy z)
++    (hY : energy (rowEval Y₀ z) ≤ d ^ 2 * energy z)
++    (hDY : energy (rowEval (fun i j => Y i j - Y₀ i j) z) ≤ f ^ 2 * energy z)
++    (hδ : 63 * u + (2 * b * e + e ^ 2) + (2 * d * f + f ^ 2) + v ≤ δ) :
++    form (fun i j => gap E₀ X₀ Y₀ T₀ i j - diagonal δ i j) z ≤ form (gap E X Y T) z := by
++  have hnorm : 0 ≤ energy z := sum_nonneg fun _ _ => sq_nonneg _
++  have hlo := form_error_le E₀ E R u z (fun i j => by rw [abs_sub_comm]; exact hE i j) hR hRsum
++  have htail := form_error_le T T₀ S v z hT hS hSsum
++  have hnear := energy_add_le _ _ hnorm hb he hX hDX
++  have hfar := energy_add_le _ _ hnorm hd hf hY hDY
++  rw [← row_difference X X₀ z] at hnear
++  rw [← row_difference Y Y₀ z] at hfar
++  rw [form_sub, diagonal_form, gap_form, gap_form]
++  nlinarith only [hlo, htail, hnear, hfar, mul_le_mul_of_nonneg_right hδ hnorm]
++
++end AEGIS.CvSL138GapBoundV1
++
++#print axioms AEGIS.CvSL138GapBoundV1.normalizedRow_energy
++#print axioms AEGIS.CvSL138GapBoundV1.gap_form
++#print axioms AEGIS.CvSL138GapBoundV1.box_gap_lower
+diff --git a/lean/CvSL138CentredMatrixV1.lean b/lean/CvSL138CentredMatrixV1.lean
+new file mode 100644
+index 0000000..80314ce
+--- /dev/null
++++ b/lean/CvSL138CentredMatrixV1.lean
+@@ -0,0 +1,158 @@
++import CvSL138BoxDataV1
++import CvSL138FrequencyBasisV1
++import CvSL138GapBoundV1
++import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
++import Mathlib.NumberTheory.Harmonic.Defs
++
++open Finset
++open scoped BigOperators
++
++noncomputable section
++
++namespace AEGIS.CvSL138CentredMatrixV1
++
++open AEGIS.CvSL138BoxDataV1 AEGIS.CvSL138FrequencyBasisV1
++open AEGIS.CvSL138GramFormV1 AEGIS.CvSL138GapBoundV1
++
++local notation "L" => (13 / 8 : ℝ)
++abbrev Band := ↥modes
++abbrev Far := ↥(Icc (-1500 : ℤ) 1500 \ modes)
++
++def midpoint (b : ℤ × ℤ) : ℝ := ((b.1 : ℝ) + (b.2 : ℝ)) / 2 ^ 49
++def radius (b : ℤ × ℤ) : ℝ := ((b.2 : ℝ) - (b.1 : ℝ)) / 2 ^ 49
++
++def frequencyWeight (n : ℤ) : ℝ := 1 / ((2 * Real.pi * (n : ℝ) / L) ^ 2 + 1 / 4)
++
++def coeffMatrix (n : Band) (i : Fin 719) : ℝ := basis frequencyWeight n i
++
++def entryMid (n m : ℤ) : ℝ :=
++  if n = m then midpoint (diagonalBox n) else
++    L / (2 * Real.pi ^ 2) * ((midpoint (tauBox n) - midpoint (tauBox m)) / (n - m))
++
++def entryRadius (n m : ℤ) : ℝ :=
++  if n = m then radius (diagonalBox n) else
++    |L / (2 * Real.pi ^ 2)| * ((radius (tauBox n) + radius (tauBox m)) / |(n : ℝ) - m|)
++
++def complement (b : Bool) (m : Band) : ℝ :=
++  if b then (m.val : ℝ) * frequencyWeight m else frequencyWeight m
++
++def unitComplement (b : Bool) (m : Band) : ℝ :=
++  complement b m / Real.sqrt (∑ k, complement b k ^ 2)
++
++def near (b : Bool) (n : Band) : ℝ :=
++  ∑ m, unitComplement b m * (2 * Real.pi * entryMid m n)
++
++def far (m : Far) (n : Band) : ℝ := 2 * Real.pi * entryMid m n
++
++def psi (x : ℝ) : ℝ := 1 / x + 1 / (2 * x ^ 2) + 1 / (6 * x ^ 3)
++
++def H (k : ℤ) : ℝ := (harmonic k.toNat : ℝ)
++
++def tailGram (n m : ℤ) : ℝ :=
++  if n = m then psi ((1500 : ℝ) - n + 1) + psi ((1500 : ℝ) + n + 1)
++  else (H (1500 - m) - H (1500 - n) + (H (1500 + n) - H (1500 + m))) / ((n : ℝ) - m)
++
++def c₁ : ℝ := (L / Real.pi) ^ 2 * (1 + 7 / 5)
++def c₀ : ℝ := (L / Real.pi) ^ 2 * (1 + 1 / (7 / 5 : ℝ)) * 19 ^ 2
++
++def tailMid : Band → Band → ℝ :=
++  tail (fun n m => tailGram n m) (fun n => midpoint (tauBox n)) c₁ c₀
++
++def composeRows {κ : Type*} (Y : κ → Band → ℝ) (k : κ) (i : Fin 719) : ℝ :=
++  ∑ n, Y k n * coeffMatrix n i
++
++def allowance : ℝ := 331193072669257693603099 / 2 ^ 112
++
++/-- The exact real centre expression enclosed by the stored intervals. -/
++def lowerForm (i j : Fin 719) : ℝ :=
++  gap (compress coeffMatrix fun n m => entryMid n m) (composeRows near)
++    (composeRows far) (compress coeffMatrix tailMid) i j - diagonal allowance i j
++
++def lowError : Fin 719 → Fin 719 → ℝ :=
++  compress (fun n i => |coeffMatrix n i|) (fun n m => entryRadius n m)
++
++def nearError (b : Bool) (i : Fin 719) : ℝ :=
++  ∑ n : Band, (∑ m : Band, |unitComplement b m| * (2 * Real.pi * entryRadius m n)) * |coeffMatrix n i|
++
++def farError (m : Far) (i : Fin 719) : ℝ :=
++  ∑ n : Band, (2 * Real.pi * entryRadius m n) * |coeffMatrix n i|
++
++def tailError : Fin 719 → Fin 719 → ℝ :=
++  compress (fun n i => |coeffMatrix n i|) fun n m =>
++    c₁ * |tailGram n m| *
++      (|midpoint (tauBox n)| * radius (tauBox m) +
++       |midpoint (tauBox m)| * radius (tauBox n) +
++       radius (tauBox n) * radius (tauBox m))
++
++private theorem far_nonempty : Nonempty Far := by
++  refine ⟨⟨1500, ?_⟩⟩
++  norm_num [modes]
++
++attribute [local instance] far_nonempty
++
++def frobenius {κ : Type*} [Fintype κ] (Y : κ → Fin 719 → ℝ) : ℝ :=
++  Real.sqrt (∑ i, ∑ j, Y i j ^ 2)
++
++def maxRow {κ μ : Type*} [Fintype κ] [Fintype μ] [Nonempty κ] (Y : κ → μ → ℝ) : ℝ :=
++  Finset.univ.sup' Finset.univ_nonempty fun i => ∑ j, Y i j
++
++def nearErrorNorm : ℝ := frobenius nearError
++def farErrorNorm : ℝ :=
++  Real.sqrt (maxRow farError * maxRow (fun i m => farError m i))
++
++def requiredAllowance : ℝ :=
++  63 * maxRow lowError +
++    (2 * frobenius (composeRows near) + nearErrorNorm) * nearErrorNorm +
++    (2 * frobenius (composeRows far) + farErrorNorm) * farErrorNorm +
++    maxRow tailError
++
++theorem entryMid_symm (n m : ℤ) : entryMid n m = entryMid m n := by
++  by_cases h : n = m
++  · rw [h]
++  simp only [entryMid, if_neg h, if_neg (Ne.symm h)]
++  rw [← neg_sub (midpoint (tauBox n)), ← neg_sub ((n : ℝ)), neg_div_neg_eq]
++
++theorem entryRadius_symm (n m : ℤ) : entryRadius n m = entryRadius m n := by
++  by_cases h : n = m
++  · rw [h]
++  simp only [entryRadius, if_neg h, if_neg (Ne.symm h)]
++  rw [abs_sub_comm, add_comm (radius (tauBox n))]
++
++theorem tailGram_symm (n m : ℤ) : tailGram n m = tailGram m n := by
++  by_cases h : n = m
++  · rw [h]
++  simp only [tailGram, if_neg h, if_neg (Ne.symm h)]
++  have he :
++      H (1500 - n) - H (1500 - m) + (H (1500 + m) - H (1500 + n)) =
++        -(H (1500 - m) - H (1500 - n) + (H (1500 + n) - H (1500 + m))) := by ring
++  rw [he, ← neg_sub ((n : ℝ)), neg_div_neg_eq]
++
++theorem compress_symm {κ ι : Type*} [Fintype κ]
++    (B : κ → ι → ℝ) (A : κ → κ → ℝ) (h : ∀ i j, A i j = A j i)
++    (i j : ι) : compress B A i j = compress B A j i := by
++  unfold compress
++  rw [sum_comm]
++  refine sum_congr rfl fun k _ => sum_congr rfl fun l _ => ?_
++  rw [h l k, mul_comm (B l i)]
++
++theorem gram_symm {κ ι : Type*} [Fintype κ] (Y : κ → ι → ℝ) (i j : ι) :
++    gram Y i j = gram Y j i := by
++  unfold gram
++  exact sum_congr rfl fun _ _ => mul_comm _ _
++
++theorem lowerForm_symm (i j : Fin 719) : lowerForm i j = lowerForm j i := by
++  have hlow := compress_symm coeffMatrix (fun n m => entryMid n m) (fun n m => entryMid_symm n m) i j
++  have htail := compress_symm coeffMatrix tailMid (fun n m => by
++    simp only [tailMid, tail]
++    rw [tailGram_symm n m]
++    ring) i j
++  unfold lowerForm gap
++  rw [hlow, gram_symm (composeRows near) i j, gram_symm (composeRows far) i j, htail]
++  by_cases hij : i = j
++  · subst j
++    rfl
++  · simp [diagonal, hij, Ne.symm hij]
++
++end AEGIS.CvSL138CentredMatrixV1
++
++#print axioms AEGIS.CvSL138CentredMatrixV1.lowerForm_symm
+diff --git a/lean/CvSL138CentredTransferV1.lean b/lean/CvSL138CentredTransferV1.lean
+new file mode 100644
+index 0000000..edb948c
+--- /dev/null
++++ b/lean/CvSL138CentredTransferV1.lean
+@@ -0,0 +1,138 @@
++import CvSL138CentredMatrixV1
++
++open Finset
++open scoped BigOperators ComplexConjugate
++
++noncomputable section
++
++namespace AEGIS.CvSL138CentredTransferV1
++
++open AEGIS.CvSL138BoxDataV1 AEGIS.CvSL138CentredMatrixV1 AEGIS.CvSL138FrequencyBasisV1
++open AEGIS.CvSL138GramFormV1 AEGIS.CvSL138GapBoundV1 AEGIS.CvSL138PerturbationV1
++
++def nearOf (E : ℤ → ℤ → ℝ) (b : Bool) (n : Band) : ℝ :=
++  ∑ m : Band, unitComplement b m * (2 * Real.pi * E m n)
++
++def farOf (E : ℤ → ℤ → ℝ) (m : Far) (n : Band) : ℝ := 2 * Real.pi * E m n
++
++def compressedGap (E : ℤ → ℤ → ℝ) (τ : ℤ → ℝ) : Fin 719 → Fin 719 → ℝ :=
++  gap (compress coeffMatrix fun n m => E n m) (composeRows (nearOf E)) (composeRows (farOf E))
++    (compress coeffMatrix (tail (fun n m => tailGram n m) (fun n => τ n) c₁ c₀))
++
++private theorem rowSum_le_max {κ μ : Type*} [Fintype κ] [Fintype μ] [Nonempty κ]
++    (Y : κ → μ → ℝ) (k : κ) : ∑ j, Y k j ≤ maxRow Y :=
++  Finset.le_sup' (f := fun i => ∑ j, Y i j) (Finset.mem_univ k)
++
++private theorem maxRow_nonneg {κ μ : Type*} [Fintype κ] [Fintype μ] [Nonempty κ]
++    (Y : κ → μ → ℝ) (hY : ∀ i j, 0 ≤ Y i j) : 0 ≤ maxRow Y := by
++  let i : κ := Classical.choice inferInstance
++  exact (sum_nonneg fun j _ => hY i j).trans (rowSum_le_max Y i)
++
++private theorem frobenius_error {κ : Type*} [Fintype κ]
++    (E R : κ → Fin 719 → ℝ) (hE : ∀ i j, |E i j| ≤ R i j) (z : Fin 719 → ℂ) :
++    energy (rowEval E z) ≤ frobenius R ^ 2 * energy z := by
++  have hR : 0 ≤ ∑ i, ∑ j, R i j ^ 2 := sum_nonneg fun _ _ => sum_nonneg fun _ _ => sq_nonneg _
++  refine (frobenius_bound E z).trans ?_
++  rw [frobenius, Real.sq_sqrt hR]
++  refine mul_le_mul_of_nonneg_right ?_ (sum_nonneg fun _ _ => sq_nonneg _)
++  refine sum_le_sum fun i _ => sum_le_sum fun j _ => ?_
++  rw [← sq_abs (E i j)]
++  exact pow_le_pow_left₀ (abs_nonneg _) (hE i j) 2
++
++private theorem ordinary_frobenius {κ : Type*} [Fintype κ]
++    (Y : κ → Fin 719 → ℝ) (z : Fin 719 → ℂ) :
++    energy (rowEval Y z) ≤ frobenius Y ^ 2 * energy z := by
++  rw [frobenius, Real.sq_sqrt (sum_nonneg fun _ _ => sum_nonneg fun _ _ => sq_nonneg _)]
++  exact frobenius_bound Y z
++
++set_option maxRecDepth 1800 in
++set_option maxHeartbeats 400000 in
++/-- Bound transport for the pinned box and matrix formulas at all 719
++coordinates. The remaining scalar computation is the concrete allowance. -/
++theorem lower_bound (E : ℤ → ℤ → ℝ) (τ : ℤ → ℝ)
++    (hE : ∀ (m : ℤ) (n : Band), m ∈ Icc (-1500 : ℤ) 1500 →
++      |E m n - entryMid m n| ≤ entryRadius m n)
++    (hτ : ∀ n : Band, |τ n - midpoint (tauBox n)| ≤ radius (tauBox n))
++    (hδ : requiredAllowance ≤ allowance) (z : Fin 719 → ℂ) :
++    form lowerForm z ≤ form (compressedGap E τ) z := by
++  classical
++  have hband (n : Band) : n.val ∈ Icc (-1500 : ℤ) 1500 := by
++    have hn := n.property
++    simp only [modes, mem_Icc] at *
++    omega
++  have hfar (n : Far) : n.val ∈ Icc (-1500 : ℤ) 1500 := (mem_sdiff.mp n.property).1
++  have cross_bound (m : ℤ) (n : Band) (hm : m ∈ Icc (-1500 : ℤ) 1500) :
++      |2 * Real.pi * E m n - 2 * Real.pi * entryMid m n| ≤ 2 * Real.pi * entryRadius m n := by
++    rw [← mul_sub, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * Real.pi)]
++    exact mul_le_mul_of_nonneg_left (hE m n hm) (by positivity)
++  have hlo : ∀ i j : Fin 719,
++      |compress coeffMatrix (fun n m => E n m) i j -
++        compress coeffMatrix (fun n m => entryMid n m) i j| ≤ lowError i j :=
++    compress_error coeffMatrix _ _ _ (fun n m => hE n m (hband n))
++  have hslo : ∀ i j, lowError i j = lowError j i :=
++    compress_symm _ _ (fun n m : Band => entryRadius_symm n m)
++  have hnear : ∀ b i, |composeRows (nearOf E) b i - composeRows near b i| ≤ nearError b i := by
++    intro b i
++    have hrow (n : Band) :
++        |nearOf E b n - near b n| ≤
++          ∑ m : Band, |unitComplement b m| * (2 * Real.pi * entryRadius m n) :=
++      projection_error (unitComplement b) _ _ _ (fun m n => cross_bound m n (hband m)) n
++    simpa only [nearError, composeRows, mul_comm] using
++      (projection_error (fun n => coeffMatrix n i) (fun n (_ : Unit) => nearOf E b n)
++        (fun n _ => near b n)
++        (fun n _ => ∑ m : Band, |unitComplement b m| * (2 * Real.pi * entryRadius m n))
++        (fun n _ => hrow n) ())
++  have hfar' : ∀ m i, |composeRows (farOf E) m i - composeRows far m i| ≤ farError m i := by
++    intro m i
++    simpa only [farError, composeRows, mul_comm] using
++      (projection_error (fun n => coeffMatrix n i) (fun n (_ : Unit) => farOf E m n)
++        (fun n _ => far m n) (fun n _ => 2 * Real.pi * entryRadius m n)
++        (fun n _ => cross_bound m n (hfar m)) ())
++  let T := tail (fun n m : Band => tailGram n m) (fun n : Band => τ n) c₁ c₀
++  have ht : ∀ i j, |compress coeffMatrix T i j - compress coeffMatrix tailMid i j| ≤ tailError i j :=
++    compress_error coeffMatrix T tailMid _ (fun n m =>
++      tail_entry_error _ _ _ _ _ _ (by unfold c₁; positivity) hτ n m)
++  have hst : ∀ i j, tailError i j = tailError j i := by
++    apply compress_symm
++    intro n m
++    rw [tailGram_symm n m]
++    ring
++  have hnon : Nonempty Far := ⟨⟨1500, by norm_num [modes]⟩⟩
++  let _ : Nonempty Far := hnon
++  have hfnon (m i) : 0 ≤ farError m i := (abs_nonneg _).trans (hfar' m i)
++  have hr : 0 ≤ maxRow farError := maxRow_nonneg _ hfnon
++  have hc : 0 ≤ maxRow (fun i m => farError m i) := maxRow_nonneg _ (fun i m => hfnon m i)
++  have hfarBound :
++      energy (rowEval (fun m i => composeRows (farOf E) m i - composeRows far m i) z) ≤
++        farErrorNorm ^ 2 * energy z := by
++    rw [farErrorNorm, Real.sq_sqrt (mul_nonneg hr hc)]
++    exact row_col_bound _ z farError hfar' (rowSum_le_max farError)
++      (rowSum_le_max (fun i m => farError m i)) hr
++  have hshift :
++      63 * maxRow lowError +
++        (2 * frobenius (composeRows near) * nearErrorNorm + nearErrorNorm ^ 2) +
++        (2 * frobenius (composeRows far) * farErrorNorm + farErrorNorm ^ 2) +
++        maxRow tailError ≤ allowance := by
++    unfold requiredAllowance at hδ
++    nlinarith only [hδ]
++  have hnear₀ :
++      energy (rowEval (composeRows near) z) ≤ frobenius (composeRows near) ^ 2 * energy z :=
++    ordinary_frobenius (κ := Bool) (composeRows near) z
++  have hfar₀ :
++      energy (rowEval (composeRows far) z) ≤ frobenius (composeRows far) ^ 2 * energy z :=
++    ordinary_frobenius (κ := Far) (composeRows far) z
++  exact box_gap_lower (ι := Fin 719) (κ := Bool) (ν := Far)
++    (compress coeffMatrix fun n m => E n m) (compress coeffMatrix fun n m => entryMid n m)
++    (compress coeffMatrix T) (compress coeffMatrix tailMid) lowError tailError
++    (composeRows (nearOf E)) (composeRows near) (composeRows (farOf E)) (composeRows far)
++    z (maxRow lowError) (maxRow tailError) (frobenius (composeRows near)) nearErrorNorm
++    (frobenius (composeRows far)) farErrorNorm allowance
++    hlo hslo (rowSum_le_max lowError) ht hst (rowSum_le_max tailError)
++    (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
++    hnear₀
++    (frobenius_error (fun b i => composeRows (nearOf E) b i - composeRows near b i) nearError hnear z)
++    hfar₀ hfarBound hshift
++
++end AEGIS.CvSL138CentredTransferV1
++
++#print axioms AEGIS.CvSL138CentredTransferV1.lower_bound
+diff --git a/lean/CvSL138CentreGramV1.lean b/lean/CvSL138CentreGramV1.lean
+new file mode 100644
+index 0000000..5e217db
+--- /dev/null
++++ b/lean/CvSL138CentreGramV1.lean
+@@ -0,0 +1,217 @@
++import CvSL138CentredMatrixV1
++
++open Finset
++open scoped BigOperators
++
++noncomputable section
++
++namespace AEGIS.CvSL138CentreGramV1
++
++open AEGIS.CvSL138BoxDataV1 AEGIS.CvSL138CentredMatrixV1
++open AEGIS.CvSL138GramFormV1 AEGIS.CvSL138GapBoundV1
++open AEGIS.CvSL138FrequencyBasisV1 (modes mode basis)
++
++local notation "L" => (13 / 8 : ℝ)
++
++private theorem sum_div' {ι : Type*} [Fintype ι] (f : ι → ℝ) (a : ℝ) :
++    (∑ k, f k) / a = ∑ k, f k / a := by
++  simp only [div_eq_mul_inv, sum_mul]
++
++def t (m : ℤ) : ℝ := midpoint (tauBox m)
++
++def moment (p : ℕ) (n : Band) : ℝ :=
++  ∑ m : Far, t m ^ p / ((m.val : ℝ) - n.val)
++
++def farBase (n j : Band) : ℝ :=
++  (L / Real.pi) ^ 2 *
++    if n = j then
++      ∑ m : Far, ((t m - t n) / ((m.val : ℝ) - n.val)) ^ 2
++    else
++      (moment 2 n - moment 2 j -
++        (t n + t j) * (moment 1 n - moment 1 j) +
++        t n * t j * (moment 0 n - moment 0 j)) / ((n.val : ℝ) - j.val)
++
++theorem far_diff (m : Far) (n : Band) : (m.val : ℝ) - n.val ≠ 0 := by
++  apply sub_ne_zero.mpr
++  intro h
++  have he : m.val = n.val := by exact_mod_cast h
++  exact (Finset.mem_sdiff.mp m.property).2 (he ▸ n.property)
++
++theorem far_eq (m : Far) (n : Band) :
++    far m n = L / Real.pi * ((t m - t n) / ((m.val : ℝ) - n.val)) := by
++  have h : m.val ≠ n.val := fun he => (Finset.mem_sdiff.mp m.property).2 (he ▸ n.property)
++  unfold far entryMid t
++  rw [if_neg h]
++  have hπ := Real.pi_ne_zero
++  field_simp
++
++/-- A partial-fraction identity reduces the off-diagonal far Gram entries to
++three tabulated sums per frequency. The diagonal uses a single sum. -/
++theorem farBase_eq (n j : Band) : gram far n j = farBase n j := by
++  have hmul (m : Far) :
++      far m n * far m j = (L / Real.pi) ^ 2 *
++        (((t m - t n) / ((m.val : ℝ) - n.val)) * ((t m - t j) / ((m.val : ℝ) - j.val))) := by
++    rw [far_eq, far_eq]
++    ring
++  unfold gram farBase
++  simp_rw [hmul]
++  rw [← mul_sum]
++  refine congrArg (fun x : ℝ => (L / Real.pi) ^ 2 * x) ?_
++  by_cases h : n = j
++  · subst j
++    simp only [if_true, pow_two]
++  rw [if_neg h]
++  have hnj : (n.val : ℝ) - j.val ≠ 0 := by
++    apply sub_ne_zero.mpr
++    intro he
++    exact h (Subtype.ext (by exact_mod_cast he))
++  unfold moment
++  simp_rw [← sum_sub_distrib, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
++  rw [sum_div']
++  refine sum_congr rfl fun m _ => ?_
++  have hm := far_diff m n
++  have hm' := far_diff m j
++  field_simp
++  ring
++
++def nearDenom (b : Bool) : ℝ := ∑ m : Band, complement b m ^ 2
++def nearNumer (b : Bool) (n : Band) : ℝ :=
++  ∑ m : Band, complement b m * (2 * Real.pi * entryMid m n)
++
++def normNear (b : Bool) (i : Fin 719) : ℝ := ∑ n, nearNumer b n * coeffMatrix n i
++
++theorem nearDiv (b : Bool) (n : Band) : near b n = nearNumer b n / Real.sqrt (nearDenom b) := by
++  unfold near nearNumer nearDenom unitComplement
++  rw [sum_div']
++  exact sum_congr rfl fun _ _ => by ring
++
++theorem nearDenom_nonneg (b : Bool) : 0 ≤ nearDenom b :=
++  sum_nonneg fun _ _ => sq_nonneg _
++
++theorem compose_near (b : Bool) (i : Fin 719) :
++    composeRows near b i = normNear b i / Real.sqrt (nearDenom b) := by
++  unfold composeRows normNear
++  rw [sum_div']
++  refine sum_congr rfl fun n _ => ?_
++  rw [nearDiv]
++  ring
++
++/-- Squaring the real normalization cancels its square root in the Gram
++entries, including the zero-denominator case by totalized division. -/
++theorem near_gram (i j : Fin 719) :
++    gram (composeRows near) i j = ∑ b, normNear b i * normNear b j / nearDenom b := by
++  unfold gram
++  refine sum_congr rfl fun b _ => ?_
++  rw [compose_near, compose_near, div_mul_div_comm, ← pow_two,
++    Real.sq_sqrt (nearDenom_nonneg b)]
++
++def pivot0 : Band := ⟨0, by norm_num [modes]⟩
++def pivot1 : Band := ⟨1, by norm_num [modes]⟩
++def bandMode (i : Fin 719) : Band := ⟨mode i, by
++  have hi := i.isLt
++  simp only [modes, Finset.mem_Icc]
++  unfold mode
++  split_ifs <;> omega⟩
++
++private theorem mode_ne_zero (i : Fin 719) : mode i ≠ 0 := by
++  have hi := i.isLt
++  unfold mode
++  split_ifs <;> omega
++
++private theorem mode_ne_one (i : Fin 719) : mode i ≠ 1 := by
++  have hi := i.isLt
++  unfold mode
++  split_ifs <;> omega
++
++/-- Apply the three nonzero entries of one column of the basis. -/
++def applyColumn (f : Band → ℝ) (i : Fin 719) : ℝ :=
++  f pivot0 * coeffMatrix pivot0 i + f pivot1 * coeffMatrix pivot1 i + f (bandMode i)
++
++theorem applyColumn_map (f : Band → ℝ) (i : Fin 719) (g : ℝ → ℝ)
++    (hzero : g 0 = 0) (hone : g 1 = 1) :
++    (∑ n, f n * g (coeffMatrix n i)) =
++      f pivot0 * g (coeffMatrix pivot0 i) + f pivot1 * g (coeffMatrix pivot1 i) + f (bandMode i) := by
++  classical
++  have h01 : pivot0 ≠ pivot1 := by
++    intro h
++    have hv := congrArg Subtype.val h
++    norm_num [pivot0, pivot1] at hv
++  have h0 : pivot0 ≠ bandMode i := by
++    intro h
++    exact mode_ne_zero i (congrArg Subtype.val h).symm
++  have h1 : pivot1 ≠ bandMode i := by
++    intro h
++    exact mode_ne_one i (congrArg Subtype.val h).symm
++  let s : Finset Band := {pivot0, pivot1, bandMode i}
++  have hs : s ⊆ univ := subset_univ _
++  rw [← sum_subset hs]
++  · have h0s : pivot0 ∉ ({pivot1, bandMode i} : Finset Band) := by simp [h01, h0]
++    have h1s : pivot1 ∉ ({bandMode i} : Finset Band) := by simp [h1]
++    rw [show s = insert pivot0 (insert pivot1 {bandMode i}) from rfl,
++      sum_insert h0s, sum_insert h1s, sum_singleton]
++    simp only [coeffMatrix, basis, bandMode, if_neg (mode_ne_zero i),
++      if_neg (mode_ne_one i), if_true, hone, mul_one]
++    ring
++  · intro n _ hn
++    have hz : n.val ≠ 0 := fun h => hn (by simpa [s] using Or.inl (Subtype.ext h : n = pivot0))
++    have ho : n.val ≠ 1 := fun h => hn (by simp [s, show n = pivot1 from Subtype.ext h])
++    have hm : mode i ≠ n.val := fun h => hn (by simp [s, show n = bandMode i from Subtype.ext h.symm])
++    simp only [coeffMatrix, basis, if_neg hz, if_neg ho, if_neg hm, hzero, mul_zero]
++
++theorem applyColumn_eq (f : Band → ℝ) (i : Fin 719) :
++    (∑ n, f n * coeffMatrix n i) = applyColumn f i :=
++  applyColumn_map f i id rfl rfl
++
++theorem compress_sparse (A : Band → Band → ℝ) (i j : Fin 719) :
++    compress coeffMatrix A i j = applyColumn (fun n => applyColumn (A n) j) i := by
++  unfold compress
++  calc
++    _ = ∑ k, (∑ l, A k l * coeffMatrix l j) * coeffMatrix k i := by
++      refine sum_congr rfl fun k _ => ?_
++      rw [sum_mul]
++      exact sum_congr rfl fun l _ => by ring
++    _ = _ := by simp_rw [applyColumn_eq]
++
++/-- The finite far Frobenius norm uses just the diagonal of the compressed Gram matrix. -/
++theorem far_frobenius :
++    frobenius (composeRows far) =
++      Real.sqrt (∑ i, applyColumn (fun n => applyColumn (farBase n) i) i) := by
++  unfold frobenius
++  apply congrArg Real.sqrt
++  rw [Finset.sum_comm]
++  refine sum_congr rfl fun i _ => ?_
++  rw [← compress_sparse]
++  have hG : gram far = farBase := funext fun n => funext (farBase_eq n)
++  rw [← hG, compress_gram]
++  simp only [gram, composeRows, pow_two]
++
++/-- The near Frobenius norm needs one square root after summing normalized Gram entries. -/
++theorem near_frobenius :
++    frobenius (composeRows near) =
++      Real.sqrt (∑ i, ∑ b, normNear b i * normNear b i / nearDenom b) := by
++  unfold frobenius
++  apply congrArg Real.sqrt
++  rw [Finset.sum_comm]
++  refine sum_congr rfl fun i _ => ?_
++  rw [← near_gram]
++  simp only [gram, pow_two]
++
++/-- Exact expression for the stored centre with no far row products in a
++matrix entry and no square roots in the near Gram contribution. -/
++theorem lowerForm_eval (i j : Fin 719) :
++    lowerForm i j =
++      63 * compress coeffMatrix (fun n m => entryMid n m) i j -
++      (∑ b, normNear b i * normNear b j / nearDenom b) -
++      compress coeffMatrix farBase i j - compress coeffMatrix tailMid i j -
++      diagonal allowance i j := by
++  unfold lowerForm gap
++  rw [near_gram]
++  change _ - _ - gram (fun m i => ∑ n, far m n * coeffMatrix n i) i j - _ - _ = _
++  rw [← compress_gram, show gram far = farBase from funext fun n => funext (farBase_eq n)]
++
++end AEGIS.CvSL138CentreGramV1
++
++#print axioms AEGIS.CvSL138CentreGramV1.lowerForm_eval
++#print axioms AEGIS.CvSL138CentreGramV1.compress_sparse
++#print axioms AEGIS.CvSL138CentreGramV1.far_frobenius
++#print axioms AEGIS.CvSL138CentreGramV1.near_frobenius
+diff --git a/lean/CvSL138PiNumeratorsV1.lean b/lean/CvSL138PiNumeratorsV1.lean
+new file mode 100644
+index 0000000..7603c4a
+--- /dev/null
++++ b/lean/CvSL138PiNumeratorsV1.lean
+@@ -0,0 +1,23 @@
++import Mathlib.Algebra.BigOperators.Ring.Finset
++import Mathlib.Data.Rat.Defs
++
++open Finset
++
++namespace AEGIS.CvSL138PiBoundsV1
++
++def atanPartial (d n : ℕ) : ℚ :=
++  ∑ i ∈ range n, (-1 : ℚ) ^ i * ((d : ℚ)⁻¹) ^ (2 * i + 1) / (2 * i + 1)
++
++def piLo : ℚ := 84697170390693080676774248196214871167529695045294340224650723654296 / 2 ^ 224
++def piHi : ℚ := 84697170390693080676774248196214871167529695045294340224650723654297 / 2 ^ 224
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++theorem pi_rational_comparisons :
++    piLo ≤ 16 * atanPartial 5 52 - 4 * atanPartial 239 17 ∧
++    16 * atanPartial 5 53 - 4 * atanPartial 239 16 ≤ piHi := by
++  decide +kernel
++
++end AEGIS.CvSL138PiBoundsV1
++
++#print axioms AEGIS.CvSL138PiBoundsV1.pi_rational_comparisons
+diff --git a/lean/CvSL138PiSignsV1.lean b/lean/CvSL138PiSignsV1.lean
+new file mode 100644
+index 0000000..19a7762
+--- /dev/null
++++ b/lean/CvSL138PiSignsV1.lean
+@@ -0,0 +1,19 @@
++import CvSL138PiNumeratorsV1
++
++open Finset
++
++namespace AEGIS.CvSL138PiBoundsV1
++
++def sinePartial (x : ℚ) (n : ℕ) : ℚ :=
++  x - x ^ 3 / 6 +
++    ∑ i ∈ range n, (-1 : ℚ) ^ i * x ^ (2 * (i + 2) + 1) / (Nat.factorial (2 * (i + 2) + 1) : ℚ)
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++theorem pi_rational_signs :
++    0 < sinePartial piLo 40 ∧ sinePartial piHi 41 < 0 := by
++  decide +kernel
++
++end AEGIS.CvSL138PiBoundsV1
++
++#print axioms AEGIS.CvSL138PiBoundsV1.pi_rational_signs
+diff --git a/lean/CvSL138PiSineV1.lean b/lean/CvSL138PiSineV1.lean
+new file mode 100644
+index 0000000..5e70b72
+--- /dev/null
++++ b/lean/CvSL138PiSineV1.lean
+@@ -0,0 +1,91 @@
++import CvSL138PiSignsV1
++import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
++import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
++import Mathlib.Analysis.SpecificLimits.Normed
++import Mathlib.Tactic.Linarith
++import Mathlib.Tactic.NormNum
++import Mathlib.Tactic.Positivity
++import Mathlib.Tactic.Ring
++
++open Finset
++open scoped BigOperators
++
++namespace AEGIS.CvSL138PiBoundsV1
++
++private noncomputable def term (x : ℝ) (k : ℕ) : ℝ :=
++  x ^ (2 * (k + 2) + 1) / (Nat.factorial (2 * (k + 2) + 1) : ℝ)
++
++private theorem term_anti {x : ℝ} (hx : 0 ≤ x) (h4 : x ≤ 4) : Antitone (term x) := by
++  refine antitone_nat_of_succ_le fun k => ?_
++  let n := 2 * (k + 2) + 1
++  have h₁ : 2 * (k + 1 + 2) + 1 = n + 1 + 1 := by dsimp [n]; omega
++  have hn : 5 ≤ n := by dsimp [n]; omega
++  have hna : (5 : ℝ) ≤ n := by exact_mod_cast hn
++  have hden : (0 : ℝ) < ((n.factorial : ℕ) : ℝ) := by
++    exact_mod_cast Nat.factorial_pos n
++  have hsq : x ^ 2 ≤ ((n : ℝ) + 1) * ((n : ℝ) + 1 + 1) := by
++    nlinarith [mul_nonneg hx (sub_nonneg.mpr h4), mul_nonneg (sub_nonneg.mpr hna)
++      (show 0 ≤ (n : ℝ) + 8 by linarith)]
++  change x ^ (2 * (k + 1 + 2) + 1) / _ ≤ x ^ n / _
++  rw [h₁, Nat.factorial_succ, Nat.factorial_succ, show n + 1 + 1 = n + 2 by omega,
++    pow_add]
++  push_cast
++  apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
++  calc
++    _ = x ^ n * (n.factorial : ℝ) * x ^ 2 := by ring
++    _ ≤ x ^ n * (n.factorial : ℝ) * (((n : ℝ) + 1) * ((n : ℝ) + 1 + 1)) :=
++      mul_le_mul_of_nonneg_left hsq (mul_nonneg (pow_nonneg hx _) hden.le)
++    _ = _ := by ring
++
++private theorem tail_hasSum (x : ℝ) :
++    HasSum (fun n : ℕ => (-1 : ℝ) ^ n * term x n) (Real.sin x - (x - x ^ 3 / 6)) := by
++  let f (n : ℕ) := (-1 : ℝ) ^ n * x ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℝ)
++  have h : HasSum f (Real.sin x) := Real.hasSum_sin x
++  have hshift := (hasSum_nat_add_iff' 2).mpr h
++  have hfirst : ∑ i ∈ range 2, f i = x - x ^ 3 / 6 := by
++    rw [sum_range_succ, sum_range_one]
++    norm_num [f, Nat.factorial]
++    ring
++  rw [hfirst] at hshift
++  have he : (fun n : ℕ => (-1 : ℝ) ^ n * term x n) = fun n => f (n + 2) := by
++    funext n
++    simp only [f, term, pow_add (-1 : ℝ) n 2]
++    ring
++  rw [he]
++  exact hshift
++
++private theorem partial_cast (x : ℚ) (n : ℕ) :
++    (sinePartial x n : ℝ) =
++      (x : ℝ) - (x : ℝ) ^ 3 / 6 + ∑ i ∈ range n, (-1 : ℝ) ^ i * term (x : ℝ) i := by
++  unfold sinePartial term
++  push_cast
++  congr 1
++  exact sum_congr rfl fun _ _ => mul_div_assoc _ _ _
++
++theorem pi_mem : (piLo : ℝ) ≤ Real.pi ∧ Real.pi ≤ (piHi : ℝ) := by
++  have hxL : (0 : ℝ) ≤ (piLo : ℝ) := by norm_num [piLo]
++  have hxU : (piLo : ℝ) < 4 := by norm_num [piLo]
++  have hyL : (0 : ℝ) < (piHi : ℝ) := by norm_num [piHi]
++  have hyU : (piHi : ℝ) ≤ 4 := by norm_num [piHi]
++  have e := (term_anti hxL hxU.le).alternating_series_le_tendsto
++    (tail_hasSum (piLo : ℝ)).tendsto_sum_nat 20
++  have f := (term_anti hyL.le hyU).tendsto_le_alternating_series
++    (tail_hasSum (piHi : ℝ)).tendsto_sum_nat 20
++  have h₀ : (0 : ℝ) < (sinePartial piLo 40 : ℝ) := by exact_mod_cast pi_rational_signs.1
++  have h₁ : (sinePartial piHi 41 : ℝ) < 0 := by exact_mod_cast pi_rational_signs.2
++  rw [partial_cast] at h₀ h₁
++  have sinL : 0 < Real.sin (piLo : ℝ) := by linarith only [e, h₀]
++  have sinU : Real.sin (piHi : ℝ) < 0 := by linarith only [f, h₁]
++  constructor
++  · by_contra! h
++    have hp : 0 < (piLo : ℝ) - Real.pi := sub_pos.mpr h
++    have hb : (piLo : ℝ) - Real.pi < Real.pi := by linarith [Real.two_le_pi]
++    have hs := Real.sin_pos_of_pos_of_lt_pi hp hb
++    rw [Real.sin_sub_pi] at hs
++    linarith
++  · by_contra! h
++    linarith only [sinU, Real.sin_pos_of_pos_of_lt_pi hyL h]
++
++end AEGIS.CvSL138PiBoundsV1
++
++#print axioms AEGIS.CvSL138PiBoundsV1.pi_mem
+diff --git a/lean/CvSL138FixedPointV1.lean b/lean/CvSL138FixedPointV1.lean
+new file mode 100644
+index 0000000..01be4ce
+--- /dev/null
++++ b/lean/CvSL138FixedPointV1.lean
+@@ -0,0 +1,360 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    https://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++-/
++
++import Mathlib.Analysis.Real.Sqrt
++import Mathlib.Algebra.Order.BigOperators.Group.Finset
++import Mathlib.Data.Finset.Lattice.Fold
++import Mathlib.Tactic.FieldSimp
++import Mathlib.Tactic.Linarith
++import Mathlib.Tactic.Positivity
++import Mathlib.Tactic.Ring
++import Init.Data.Nat.Sqrt.Lemmas
++
++/-!
++# Fixed-point intervals for the L138 centre and perturbation bounds
++
++Addition, negation and multiplication are from `RHFixIntervalV1`.
++Reciprocals round outwards, and square roots use integer square roots.
++-/
++
++namespace AEGIS.CvSL138FixedPointV1
++
++/-- A fixed-point interval `[lo, hi] · 2^{-p}`. -/
++structure Iv where
++  lo : ℤ
++  hi : ℤ
++  deriving DecidableEq, Repr
++
++variable (p : ℕ)
++
++/-- `I` encloses `x` at scale `2^{-p}`. -/
++def Iv.Mem (I : Iv) (x : ℝ) : Prop := (I.lo : ℝ) / 2 ^ p ≤ x ∧ x ≤ (I.hi : ℝ) / 2 ^ p
++
++/-- Floor division by `2^p`. -/
++def fdiv (m : ℤ) : ℤ := m / 2 ^ p
++
++/-- Ceiling division by `2^p`. -/
++def cdiv (m : ℤ) : ℤ := -((-m) / 2 ^ p)
++
++lemma two_pow_pos : (0 : ℝ) < 2 ^ p := by positivity
++
++lemma fdiv_le (m : ℤ) : ((fdiv p m : ℤ) : ℝ) ≤ (m : ℝ) / 2 ^ p := by
++  rw [le_div_iff₀ (two_pow_pos p)]
++  have h := Int.ediv_mul_le m (show (2 : ℤ) ^ p ≠ 0 by positivity)
++  have : ((m / 2 ^ p * 2 ^ p : ℤ) : ℝ) ≤ (m : ℝ) := by exact_mod_cast h
++  simpa [fdiv] using this
++
++lemma le_cdiv (m : ℤ) : (m : ℝ) / 2 ^ p ≤ ((cdiv p m : ℤ) : ℝ) := by
++  have h := fdiv_le p (-m)
++  simp only [cdiv, Int.cast_neg]
++  simp only [fdiv, Int.cast_neg] at h
++  rw [neg_div] at h; linarith
++
++def Iv.add (I J : Iv) : Iv := ⟨I.lo + J.lo, I.hi + J.hi⟩
++
++def Iv.neg (I : Iv) : Iv := ⟨-I.hi, -I.lo⟩
++
++def Iv.mul (I J : Iv) : Iv :=
++  ⟨fdiv p (min (min (I.lo * J.lo) (I.lo * J.hi)) (min (I.hi * J.lo) (I.hi * J.hi))),
++   cdiv p (max (max (I.lo * J.lo) (I.lo * J.hi)) (max (I.hi * J.lo) (I.hi * J.hi)))⟩
++
++theorem Iv.mem_add {I J : Iv} {x y : ℝ} (hx : I.Mem p x) (hy : J.Mem p y) :
++    (I.add J).Mem p (x + y) := by
++  obtain ⟨h1, h2⟩ := hx; obtain ⟨h3, h4⟩ := hy
++  constructor <;> simp only [Iv.add, Int.cast_add, add_div] <;> linarith
++
++theorem Iv.mem_neg {I : Iv} {x : ℝ} (hx : I.Mem p x) : I.neg.Mem p (-x) := by
++  obtain ⟨h1, h2⟩ := hx
++  constructor <;> simp only [Iv.neg, Int.cast_neg, neg_div] <;> linarith
++
++/-- A product of two points of intervals lies between the extreme corner products. -/
++lemma mul_between {a b c d x y : ℝ} (hx1 : a ≤ x) (hx2 : x ≤ b) (hy1 : c ≤ y) (hy2 : y ≤ d) :
++    min (min (a * c) (a * d)) (min (b * c) (b * d)) ≤ x * y ∧
++      x * y ≤ max (max (a * c) (a * d)) (max (b * c) (b * d)) := by
++  have lin : ∀ {u v w z : ℝ}, u ≤ w → w ≤ v →
++      min (z * u) (z * v) ≤ z * w ∧ z * w ≤ max (z * u) (z * v) := by
++    intro u v w z h1 h2
++    rcases le_total 0 z with hz | hz
++    · exact ⟨min_le_of_left_le (mul_le_mul_of_nonneg_left h1 hz),
++        le_max_of_le_right (mul_le_mul_of_nonneg_left h2 hz)⟩
++    · exact ⟨min_le_of_right_le (mul_le_mul_of_nonpos_left h2 hz),
++        le_max_of_le_left (mul_le_mul_of_nonpos_left h1 hz)⟩
++  obtain ⟨l1, u1⟩ := lin (z := x) hy1 hy2
++  obtain ⟨lc, uc⟩ := lin (z := c) hx1 hx2
++  obtain ⟨ld, ud⟩ := lin (z := d) hx1 hx2
++  simp only [mul_comm c, mul_comm d] at lc uc ld ud
++  constructor
++  · refine le_trans ?_ l1
++    rcases min_choice (x * c) (x * d) with h | h <;> rw [h]
++    · exact le_trans (min_le_min (min_le_left _ _) (min_le_left _ _)) (by
++        rcases min_choice (a * c) (b * c) with h' | h' <;> rw [h'] at lc <;>
++          [exact le_trans (min_le_left _ _) lc; exact le_trans (min_le_right _ _) lc])
++    · exact le_trans (min_le_min (min_le_right _ _) (min_le_right _ _)) (by
++        rcases min_choice (a * d) (b * d) with h' | h' <;> rw [h'] at ld <;>
++          [exact le_trans (min_le_left _ _) ld; exact le_trans (min_le_right _ _) ld])
++  · refine le_trans u1 ?_
++    rcases max_choice (x * c) (x * d) with h | h <;> rw [h]
++    · exact le_trans (by
++        rcases max_choice (a * c) (b * c) with h' | h' <;> rw [h'] at uc <;>
++          [exact le_trans uc (le_max_left _ _); exact le_trans uc (le_max_right _ _)])
++        (max_le_max (le_max_left _ _) (le_max_left _ _))
++    · exact le_trans (by
++        rcases max_choice (a * d) (b * d) with h' | h' <;> rw [h'] at ud <;>
++          [exact le_trans ud (le_max_left _ _); exact le_trans ud (le_max_right _ _)])
++        (max_le_max (le_max_right _ _) (le_max_right _ _))
++
++theorem Iv.mem_mul {I J : Iv} {x y : ℝ} (hx : I.Mem p x) (hy : J.Mem p y) :
++    (I.mul p J).Mem p (x * y) := by
++  obtain ⟨h1, h2⟩ := hx; obtain ⟨h3, h4⟩ := hy
++  obtain ⟨lo, hi⟩ := mul_between h1 h2 h3 h4
++  have hp := two_pow_pos p
++  have e : ∀ m n : ℤ, (m : ℝ) / 2 ^ p * ((n : ℝ) / 2 ^ p) = ((m * n : ℤ) : ℝ) / 2 ^ p / 2 ^ p := by
++    intro m n; push_cast; field_simp
++  simp only [e] at lo hi
++  have cmin : ∀ a b c d : ℤ, min (min ((a : ℝ) / 2 ^ p / 2 ^ p) ((b : ℝ) / 2 ^ p / 2 ^ p))
++      (min ((c : ℝ) / 2 ^ p / 2 ^ p) ((d : ℝ) / 2 ^ p / 2 ^ p)) =
++      ((min (min a b) (min c d) : ℤ) : ℝ) / 2 ^ p / 2 ^ p := by
++    intro a b c d
++    have mono : Monotone (fun z : ℝ => z / 2 ^ p / 2 ^ p) := fun u v h => by
++      simp only; gcongr
++    simp only [Int.cast_min, ← mono.map_min]
++  have cmax : ∀ a b c d : ℤ, max (max ((a : ℝ) / 2 ^ p / 2 ^ p) ((b : ℝ) / 2 ^ p / 2 ^ p))
++      (max ((c : ℝ) / 2 ^ p / 2 ^ p) ((d : ℝ) / 2 ^ p / 2 ^ p)) =
++      ((max (max a b) (max c d) : ℤ) : ℝ) / 2 ^ p / 2 ^ p := by
++    intro a b c d
++    have mono : Monotone (fun z : ℝ => z / 2 ^ p / 2 ^ p) := fun u v h => by
++      simp only; gcongr
++    simp only [Int.cast_max, ← mono.map_max]
++  rw [cmin] at lo; rw [cmax] at hi
++  constructor
++  · refine le_trans ?_ lo
++    exact div_le_div_of_nonneg_right (fdiv_le p _) hp.le
++  · refine le_trans hi ?_
++    exact div_le_div_of_nonneg_right (le_cdiv p _) hp.le
++
++def Iv.square (I : Iv) : Iv :=
++  ⟨max 0 (I.mul p I).lo, (I.mul p I).hi⟩
++
++theorem Iv.mem_square {I : Iv} {x : ℝ} (h : I.Mem p x) : (I.square p).Mem p (x ^ 2) := by
++  obtain ⟨hl, hh⟩ := Iv.mem_mul p h h
++  rw [pow_two]
++  refine ⟨?_, hh⟩
++  simp only [Iv.square, Int.cast_max, Int.cast_zero]
++  rw [div_le_iff₀ (two_pow_pos p)] at hl ⊢
++  exact max_le (mul_nonneg (mul_self_nonneg _) (two_pow_pos p).le) hl
++
++lemma floorBy_le (m d : ℤ) (hd : 0 < d) : ((m / d : ℤ) : ℝ) ≤ (m : ℝ) / d := by
++  rw [le_div_iff₀ (by exact_mod_cast hd)]
++  exact_mod_cast Int.ediv_mul_le m hd.ne'
++
++lemma le_ceilBy (m d : ℤ) (hd : 0 < d) : (m : ℝ) / d ≤ ((-((-m) / d) : ℤ) : ℝ) := by
++  have h := floorBy_le (-m) d hd
++  simp only [Int.cast_neg, neg_div] at h ⊢
++  linarith only [h]
++
++def Iv.exact (z : ℤ) : Iv := ⟨z * 2 ^ p, z * 2 ^ p⟩
++
++theorem Iv.mem_exact (z : ℤ) : (Iv.exact p z).Mem p (z : ℝ) := by
++  unfold Iv.exact Iv.Mem
++  push_cast
++  rw [mul_div_cancel_right₀ _ (two_pow_pos p).ne']
++  exact ⟨le_rfl, le_rfl⟩
++
++def Iv.sub (I J : Iv) : Iv := I.add J.neg
++
++theorem Iv.mem_sub {I J : Iv} {x y : ℝ} (hx : I.Mem p x) (hy : J.Mem p y) :
++    (I.sub J).Mem p (x - y) := by
++  exact Iv.mem_add p hx (Iv.mem_neg p hy)
++
++def Iv.invPos (I : Iv) : Iv :=
++  ⟨2 ^ (p + p) / I.hi, -((-(2 ^ (p + p) : ℤ)) / I.lo)⟩
++
++theorem Iv.mem_invPos {I : Iv} {x : ℝ} (hI : 0 < I.lo) (hx : I.Mem p x) :
++    (I.invPos p).Mem p x⁻¹ := by
++  obtain ⟨hl, hh⟩ := hx
++  have hp := two_pow_pos p
++  have hlo : (0 : ℝ) < I.lo := by exact_mod_cast hI
++  have hxpos : 0 < x := (div_pos hlo hp).trans_le hl
++  have hhir : 0 < (I.hi : ℝ) := (div_pos_iff.mp (hxpos.trans_le hh)).resolve_right
++    (fun h => (not_lt_of_ge hp.le) h.2) |>.1
++  have hhi : 0 < I.hi := by exact_mod_cast hhir
++  have hscale (d : ℤ) (hd : 0 < d) :
++      (((2 ^ (p + p) : ℤ) : ℝ) / d) / 2 ^ p = ((d : ℝ) / 2 ^ p)⁻¹ := by
++    have hd' : (0 : ℝ) < d := by exact_mod_cast hd
++    push_cast
++    rw [pow_add]
++    field_simp
++  constructor
++  · calc
++      _ ≤ (((2 ^ (p + p) : ℤ) : ℝ) / I.hi) / 2 ^ p :=
++        div_le_div_of_nonneg_right (floorBy_le _ _ hhi) hp.le
++      _ = ((I.hi : ℝ) / 2 ^ p)⁻¹ := hscale _ hhi
++      _ ≤ x⁻¹ := by simpa only [one_div] using one_div_le_one_div_of_le hxpos hh
++  · calc
++      x⁻¹ ≤ ((I.lo : ℝ) / 2 ^ p)⁻¹ := by
++        simpa only [one_div] using one_div_le_one_div_of_le (div_pos hlo hp) hl
++      _ = (((2 ^ (p + p) : ℤ) : ℝ) / I.lo) / 2 ^ p := (hscale _ hI).symm
++      _ ≤ _ := div_le_div_of_nonneg_right (le_ceilBy _ _ hI) hp.le
++
++def Iv.sqrt (I : Iv) : Iv :=
++  ⟨Nat.sqrt (I.lo.toNat * 2 ^ p), Nat.sqrt (I.hi.toNat * 2 ^ p) + 1⟩
++
++theorem Iv.mem_sqrt {I : Iv} {x : ℝ} (hI : 0 ≤ I.lo) (hx : I.Mem p x) :
++    (I.sqrt p).Mem p (Real.sqrt x) := by
++  obtain ⟨hl, hh⟩ := hx
++  have hp := two_pow_pos p
++  have hlo : (0 : ℝ) ≤ I.lo := by exact_mod_cast hI
++  have hx0 : 0 ≤ x := (div_nonneg hlo hp.le).trans hl
++  have hhiR : (0 : ℝ) ≤ I.hi :=
++    (mul_nonneg hx0 hp.le).trans ((le_div_iff₀ hp).mp hh)
++  have hhi : 0 ≤ I.hi := by exact_mod_cast hhiR
++  have castNat (d : ℤ) (hd : 0 ≤ d) : (d.toNat : ℝ) = (d : ℝ) := by
++    rw [← Int.cast_natCast, Int.toNat_of_nonneg hd]
++  have hsq := Real.sq_sqrt hx0
++  have hs0 := Real.sqrt_nonneg x
++  have h₀ : ((Nat.sqrt (I.lo.toNat * 2 ^ p) : ℕ) : ℝ) ^ 2 ≤ (I.lo : ℝ) * 2 ^ p := by
++    have he : (((Nat.sqrt (I.lo.toNat * 2 ^ p)) ^ 2 : ℕ) : ℝ) ≤
++        ((I.lo.toNat * 2 ^ p : ℕ) : ℝ) := by
++      exact_mod_cast (by simpa only [pow_two] using Nat.sqrt_le (I.lo.toNat * 2 ^ p))
++    push_cast at he
++    simpa only [castNat _ hI] using he
++  have h₁ : (I.hi : ℝ) * 2 ^ p ≤ ((Nat.sqrt (I.hi.toNat * 2 ^ p) : ℕ) + 1 : ℝ) ^ 2 := by
++    have he : ((I.hi.toNat * 2 ^ p : ℕ) : ℝ) ≤
++        ((((Nat.sqrt (I.hi.toNat * 2 ^ p) + 1) ^ 2 : ℕ)) : ℝ) := by
++      exact_mod_cast (by simpa only [pow_two, Nat.succ_eq_add_one] using
++        (Nat.lt_succ_sqrt (I.hi.toNat * 2 ^ p)).le)
++    push_cast at he
++    simpa only [castNat _ hhi] using he
++  unfold Iv.sqrt Iv.Mem
++  push_cast
++  constructor
++  · apply le_of_pow_le_pow_left₀ (n := 2) (by decide) hs0
++    rw [div_pow, hsq, div_le_iff₀ (pow_pos hp 2)]
++    refine h₀.trans ?_
++    rw [pow_two, ← mul_assoc]
++    exact mul_le_mul_of_nonneg_right ((div_le_iff₀ hp).mp hl) hp.le
++  · apply le_of_pow_le_pow_left₀ (n := 2) (by decide) (by positivity)
++    rw [div_pow, hsq, le_div_iff₀ (pow_pos hp 2)]
++    refine le_trans ?_ h₁
++    rw [pow_two, ← mul_assoc]
++    exact mul_le_mul_of_nonneg_right ((le_div_iff₀ hp).mp hh) hp.le
++
++def Iv.rat (n : ℤ) (d : ℕ) : Iv :=
++  ⟨(n * 2 ^ p) / d, -((-(n * 2 ^ p)) / d)⟩
++
++theorem Iv.mem_rat (n : ℤ) {d : ℕ} (hd : 0 < d) :
++    (Iv.rat p n d).Mem p ((n : ℝ) / d) := by
++  have hd' : 0 < (d : ℤ) := by exact_mod_cast hd
++  have hp := two_pow_pos p
++  have he : (((n * 2 ^ p : ℤ) : ℝ) / d) / 2 ^ p = (n : ℝ) / d := by
++    push_cast
++    rw [mul_div_right_comm, mul_div_cancel_right₀ _ hp.ne']
++  constructor
++  · exact (div_le_div_of_nonneg_right (floorBy_le (n * 2 ^ p) d hd') hp.le).trans_eq he
++  · exact he.symm.trans_le (div_le_div_of_nonneg_right (le_ceilBy (n * 2 ^ p) d hd') hp.le)
++
++def Iv.div (I J : Iv) : Iv := I.mul p (if 0 < J.lo then J.invPos p else (J.neg.invPos p).neg)
++
++theorem Iv.mem_div {I J : Iv} {x y : ℝ} (hJ : 0 < J.lo ∨ J.hi < 0)
++    (hx : I.Mem p x) (hy : J.Mem p y) : (I.div p J).Mem p (x / y) := by
++  unfold Iv.div
++  rw [div_eq_mul_inv]
++  refine Iv.mem_mul p hx ?_
++  split_ifs with hj
++  · exact Iv.mem_invPos p hj hy
++  · have h' : 0 < J.neg.lo := by
++      change 0 < -J.hi
++      exact neg_pos.mpr (hJ.resolve_left hj)
++    have h := Iv.mem_neg p (Iv.mem_invPos p h' (Iv.mem_neg p hy))
++    simpa only [inv_neg, neg_neg] using h
++
++def Iv.sum {ι : Type*} (s : Finset ι) (f : ι → Iv) : Iv :=
++  ⟨s.sum fun i => (f i).lo, s.sum fun i => (f i).hi⟩
++
++theorem Iv.mem_sum {ι : Type*} (s : Finset ι) (f : ι → Iv) (x : ι → ℝ)
++    (h : ∀ i ∈ s, (f i).Mem p (x i)) : (Iv.sum s f).Mem p (s.sum x) := by
++  unfold Iv.sum Iv.Mem
++  push_cast
++  simp only [div_eq_mul_inv, Finset.sum_mul]
++  exact ⟨Finset.sum_le_sum fun i hi => (h i hi).1, Finset.sum_le_sum fun i hi => (h i hi).2⟩
++
++def Iv.abs (I : Iv) : Iv := ⟨max 0 (max I.lo (-I.hi)), max I.hi (-I.lo)⟩
++
++theorem Iv.mem_abs {I : Iv} {x : ℝ} (hx : I.Mem p x) : I.abs.Mem p |x| := by
++  have hp := two_pow_pos p
++  obtain ⟨hl, hh⟩ := hx
++  unfold Iv.abs Iv.Mem
++  push_cast
++  constructor
++  · rw [div_le_iff₀ hp, max_le_iff, max_le_iff]
++    have hL := (div_le_iff₀ hp).mp hl
++    have hH := (le_div_iff₀ hp).mp hh
++    have hAbs := mul_nonneg (abs_nonneg x) hp.le
++    exact ⟨hAbs, hL.trans (mul_le_mul_of_nonneg_right (le_abs_self _) hp.le),
++      (neg_le_neg hH).trans (by simpa only [neg_mul] using
++        mul_le_mul_of_nonneg_right (neg_le_abs _) hp.le)⟩
++  · rw [le_div_iff₀ hp, abs_eq_max_neg, max_mul_of_nonneg _ _ hp.le]
++    have hL := (div_le_iff₀ hp).mp hl
++    have hH := (le_div_iff₀ hp).mp hh
++    exact max_le_max hH (by simpa only [neg_mul] using neg_le_neg hL)
++
++def Iv.clipZero (I : Iv) : Iv := ⟨max 0 I.lo, I.hi⟩
++
++theorem Iv.mem_clipZero {I : Iv} {x : ℝ} (h : I.Mem p x) (hx : 0 ≤ x) :
++    I.clipZero.Mem p x := by
++  refine ⟨?_, h.2⟩
++  unfold Iv.clipZero
++  push_cast
++  rw [div_le_iff₀ (two_pow_pos p)]
++  exact max_le (mul_nonneg hx (two_pow_pos p).le) ((div_le_iff₀ (two_pow_pos p)).mp h.1)
++
++theorem Iv.mem_sqrt_total {I : Iv} {x : ℝ} (h : I.Mem p x) : (I.sqrt p).Mem p (Real.sqrt x) := by
++  rcases le_total 0 x with hx | hx
++  · have hclip := Iv.mem_sqrt p (I := I.clipZero) (le_max_left _ _) (Iv.mem_clipZero p h hx)
++    have he : (max 0 I.lo).toNat = I.lo.toNat := by omega
++    simpa only [Iv.sqrt, Iv.clipZero, he] using hclip
++  · have hlo : I.lo ≤ 0 := by
++      have hr : (I.lo : ℝ) ≤ 0 := by
++        have := (div_le_iff₀ (two_pow_pos p)).mp h.1
++        exact this.trans (mul_nonpos_of_nonpos_of_nonneg hx (two_pow_pos p).le)
++      exact_mod_cast hr
++    rw [Real.sqrt_eq_zero_of_nonpos hx]
++    unfold Iv.Mem Iv.sqrt
++    simp only [Int.toNat_of_nonpos hlo, zero_mul, Nat.sqrt_zero, Int.natCast_zero,
++      Int.cast_zero, zero_div]
++    exact ⟨le_rfl, by positivity⟩
++
++def Iv.sup {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (f : ι → Iv) : Iv :=
++  ⟨s.sup' hs fun i => (f i).lo, s.sup' hs fun i => (f i).hi⟩
++
++theorem Iv.mem_sup {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (f : ι → Iv) (x : ι → ℝ)
++    (h : ∀ i ∈ s, (f i).Mem p (x i)) : (Iv.sup s hs f).Mem p (s.sup' hs x) := by
++  constructor
++  · obtain ⟨i, hi, he⟩ := Finset.exists_mem_eq_sup' hs (fun i => (f i).lo)
++    change ((s.sup' hs fun i => (f i).lo : ℤ) : ℝ) / 2 ^ p ≤ _
++    rw [he]
++    exact (h i hi).1.trans (Finset.le_sup' x hi)
++  · obtain ⟨i, hi, he⟩ := Finset.exists_mem_eq_sup' hs x
++    change _ ≤ ((s.sup' hs fun i => (f i).hi : ℤ) : ℝ) / 2 ^ p
++    rw [he]
++    exact (h i hi).2.trans (div_le_div_of_nonneg_right
++      (by exact_mod_cast Finset.le_sup' (fun i => (f i).hi) hi) (two_pow_pos p).le)
++
++end AEGIS.CvSL138FixedPointV1
++
++#print axioms AEGIS.CvSL138FixedPointV1.Iv.mem_invPos
++#print axioms AEGIS.CvSL138FixedPointV1.Iv.mem_sqrt
++#print axioms AEGIS.CvSL138FixedPointV1.Iv.mem_square
+diff --git a/lean/CvSL138CentreScalarsV1.lean b/lean/CvSL138CentreScalarsV1.lean
+new file mode 100644
+index 0000000..2767fbb
+--- /dev/null
++++ b/lean/CvSL138CentreScalarsV1.lean
+@@ -0,0 +1,112 @@
++import CvSL138CentreGramV1
++import CvSL138FastBoxDataV1
++import CvSL138FixedPointV1
++import CvSL138PiSineV1
++
++open Finset
++
++namespace AEGIS.CvSL138CentreScalarsV1
++
++open AEGIS.CvSL138BoxDataV1 AEGIS.CvSL138CentredMatrixV1
++open AEGIS.CvSL138FastBoxDataV1
++open AEGIS.CvSL138FixedPointV1
++open AEGIS.CvSL138PiBoundsV1 (piLo piHi pi_mem)
++
++abbrev precision : ℕ := 224
++local notation "P" => precision
++local notation "L" => (13 / 8 : ℝ)
++local notation:50 I " ∋ᵢ " x => Iv.Mem P I x
++
++def piIv : Iv :=
++  ⟨84697170390693080676774248196214871167529695045294340224650723654296,
++    84697170390693080676774248196214871167529695045294340224650723654297⟩
++
++theorem mem_pi : piIv ∋ᵢ Real.pi := by
++  have h := pi_mem
++  norm_num [piLo, piHi, piIv, Iv.Mem, precision] at h ⊢
++  exact h
++
++def lengthIv : Iv := Iv.rat P 13 8
++def quarterIv : Iv := Iv.rat P 1 4
++def twoPiIv : Iv := (Iv.exact P 2).mul P piIv
++
++theorem mem_length : lengthIv ∋ᵢ L := by
++  exact Iv.mem_rat P 13 (d := 8) (by decide)
++theorem mem_quarter : quarterIv ∋ᵢ (1 / 4 : ℝ) := by
++  unfold quarterIv
++  simpa only [Int.cast_one, Nat.cast_ofNat] using Iv.mem_rat P 1 (d := 4) (by decide)
++theorem mem_twoPi : twoPiIv ∋ᵢ (2 * Real.pi) := by
++  exact Iv.mem_mul P (Iv.mem_exact P 2) mem_pi
++
++def invInt (k : ℤ) : Iv := Iv.rat P (if 0 ≤ k then 1 else -1) k.natAbs
++
++theorem mem_invInt {k : ℤ} (hk : k ≠ 0) : invInt k ∋ᵢ (k : ℝ)⁻¹ := by
++  have hp : 0 < k.natAbs := by omega
++  unfold invInt
++  split_ifs with h
++  · have h' : (k.natAbs : ℝ) = (k : ℝ) := by rw [Nat.cast_natAbs, abs_of_nonneg (by exact_mod_cast h)]
++    simpa only [Int.cast_one, one_div, h'] using Iv.mem_rat P 1 hp
++  · have h' : (k.natAbs : ℝ) = -(k : ℝ) := by
++      rw [Nat.cast_natAbs, abs_of_neg (by exact_mod_cast lt_of_not_ge h)]
++      exact Int.cast_neg _
++    simpa only [Int.cast_neg, Int.cast_one, h', neg_div_neg_eq, one_div] using Iv.mem_rat P (-1) hp
++
++def midIv (b : ℤ × ℤ) : Iv := Iv.rat P (b.1 + b.2) (2 ^ 49)
++
++theorem mem_mid (b : ℤ × ℤ) : midIv b ∋ᵢ CvSL138CentredMatrixV1.midpoint b := by
++  have h := Iv.mem_rat P (b.1 + b.2) (d := 2 ^ 49) (by decide)
++  rw [show ((2 ^ 49 : ℕ) : ℝ) = (2 : ℝ) ^ 49 by norm_num, Int.cast_add] at h
++  exact h
++
++def tIv (n : ℤ) : Iv := midIv (fastTauBox n)
++
++theorem mem_t (n : ℤ) : tIv n ∋ᵢ CvSL138CentreGramV1.t n := by
++  rw [tIv, fastTauBox_eq]
++  exact mem_mid _
++
++def offScaleIv : Iv :=
++  lengthIv.div P ((Iv.exact P 2).mul P (piIv.square P))
++
++theorem mem_offScale : offScaleIv ∋ᵢ (L / (2 * Real.pi ^ 2)) := by
++  refine Iv.mem_div P (.inl ?_) mem_length (Iv.mem_mul P (Iv.mem_exact P 2) (Iv.mem_square P mem_pi))
++  decide +kernel
++
++def entryIv (n m : ℤ) : Iv :=
++  if n = m then midIv (fastDiagBox n)
++  else offScaleIv.mul P (((tIv n).sub (tIv m)).mul P (invInt (n - m)))
++
++theorem mem_entry (n m : ℤ) : entryIv n m ∋ᵢ entryMid n m := by
++  by_cases h : n = m
++  · simp only [entryIv, entryMid, if_pos h]
++    rw [fastDiagBox_eq]
++    exact mem_mid _
++  · simp only [entryIv, entryMid, if_neg h]
++    rw [div_eq_mul_inv ((midpoint _ : ℝ) - midpoint _)]
++    refine Iv.mem_mul P mem_offScale (Iv.mem_mul P (Iv.mem_sub P (mem_t n) (mem_t m)) ?_)
++    simpa only [Int.cast_sub] using mem_invInt (sub_ne_zero.mpr h)
++
++def freqScaleIv : Iv := twoPiIv.div P lengthIv
++
++theorem mem_freqScale : freqScaleIv ∋ᵢ (2 * Real.pi / L) := by
++  exact Iv.mem_div P (.inl (by decide +kernel)) mem_twoPi mem_length
++
++def denomIv (n : ℤ) : Iv :=
++  ((freqScaleIv.mul P (Iv.exact P n)).square P).add quarterIv
++
++theorem mem_denom (n : ℤ) : denomIv n ∋ᵢ ((2 * Real.pi * (n : ℝ) / L) ^ 2 + 1 / 4) := by
++  rw [mul_div_right_comm]
++  exact Iv.mem_add P (Iv.mem_square P (Iv.mem_mul P mem_freqScale (Iv.mem_exact P n))) mem_quarter
++
++def weightIv (n : ℤ) : Iv := (denomIv n).invPos P
++
++theorem mem_weight (n : ℤ) : weightIv n ∋ᵢ frequencyWeight n := by
++  unfold weightIv frequencyWeight
++  rw [one_div]
++  refine Iv.mem_invPos P ?_ (mem_denom n)
++  change 0 < max 0 _ + quarterIv.lo
++  exact add_pos_of_nonneg_of_pos (le_max_left _ _) (by decide +kernel)
++
++end AEGIS.CvSL138CentreScalarsV1
++
++#print axioms AEGIS.CvSL138CentreScalarsV1.mem_entry
++#print axioms AEGIS.CvSL138CentreScalarsV1.mem_weight
+diff --git a/lean/CvSL138CentreEvalV1.lean b/lean/CvSL138CentreEvalV1.lean
+new file mode 100644
+index 0000000..7ea6934
+--- /dev/null
++++ b/lean/CvSL138CentreEvalV1.lean
+@@ -0,0 +1,322 @@
++import CvSL138CentreScalarsV1
++
++open Finset
++open scoped BigOperators
++
++namespace AEGIS.CvSL138CentreEvalV1
++
++open AEGIS.CvSL138CentredMatrixV1 AEGIS.CvSL138CentreGramV1
++open AEGIS.CvSL138CentreScalarsV1 AEGIS.CvSL138FixedPointV1
++open AEGIS.CvSL138FastBoxDataV1
++open AEGIS.CvSL138FrequencyBasisV1 (basis mode modes)
++open AEGIS.CvSL138GramFormV1 (compress)
++
++local notation "P" => precision
++local notation "L" => (13 / 8 : ℝ)
++local notation:50 I " ∋ᵢ " x => Iv.Mem P I x
++local infixl:65 " +ᵢ " => Iv.add
++local infixl:65 " -ᵢ " => Iv.sub
++local infixl:70 " *ᵢ " => Iv.mul P
++
++def col0 (i : Fin 719) : Iv :=
++  Iv.exact P (mode i - 1) *ᵢ weightIv (mode i) *ᵢ denomIv 0
++
++def col1 (i : Fin 719) : Iv :=
++  (Iv.exact P (mode i) *ᵢ weightIv (mode i)).neg *ᵢ denomIv 1
++
++private theorem weight_as_inv (n : ℤ) :
++    frequencyWeight n = ((2 * Real.pi * (n : ℝ) / L) ^ 2 + 1 / 4)⁻¹ :=
++  one_div _
++
++theorem mem_col0 (i : Fin 719) : col0 i ∋ᵢ coeffMatrix pivot0 i := by
++  unfold coeffMatrix basis
++  simp only [pivot0, if_true]
++  rw [weight_as_inv 0, div_inv_eq_mul]
++  have h := Iv.mem_mul P (Iv.mem_mul P (Iv.mem_exact P (mode i - 1))
++    (mem_weight (mode i))) (mem_denom 0)
++  simpa only [col0, Int.cast_sub, Int.cast_one, Int.cast_zero] using h
++
++theorem mem_col1 (i : Fin 719) : col1 i ∋ᵢ coeffMatrix pivot1 i := by
++  unfold coeffMatrix basis
++  simp only [pivot1, one_ne_zero, if_false, if_true]
++  rw [weight_as_inv 1, div_inv_eq_mul]
++  have h := Iv.mem_mul P (Iv.mem_neg P (Iv.mem_mul P (Iv.mem_exact P (mode i))
++    (mem_weight (mode i)))) (mem_denom 1)
++  simpa only [col1, Int.cast_one] using h
++
++def applyColumnIv (f : Band → Iv) (i : Fin 719) : Iv :=
++  f pivot0 *ᵢ col0 i +ᵢ f pivot1 *ᵢ col1 i +ᵢ f (bandMode i)
++
++theorem mem_applyColumn (f : Band → Iv) (g : Band → ℝ) (i : Fin 719)
++    (h : ∀ n, f n ∋ᵢ g n) :
++    applyColumnIv f i ∋ᵢ applyColumn g i :=
++  Iv.mem_add P (Iv.mem_add P (Iv.mem_mul P (h pivot0) (mem_col0 i))
++    (Iv.mem_mul P (h pivot1) (mem_col1 i))) (h (bandMode i))
++
++def compressIv (A : Band → Band → Iv) (i j : Fin 719) : Iv :=
++  applyColumnIv (fun n => applyColumnIv (A n) j) i
++
++theorem mem_compress (A : Band → Band → Iv) (B : Band → Band → ℝ)
++    (h : ∀ n m, A n m ∋ᵢ B n m) (i j : Fin 719) :
++    compressIv A i j ∋ᵢ compress coeffMatrix B i j := by
++  rw [compress_sparse]
++  exact mem_applyColumn _ _ _ fun n => mem_applyColumn _ _ _ (h n)
++
++def harmonicIv (k : ℤ) : Iv := Iv.sum (range k.toNat) fun j => Iv.rat P 1 (j + 1)
++
++theorem mem_harmonic (k : ℤ) : harmonicIv k ∋ᵢ H k := by
++  unfold harmonicIv H harmonic
++  push_cast
++  refine Iv.mem_sum P _ _ _ fun j _ => ?_
++  simpa only [Int.cast_one, one_div, Nat.cast_add, Nat.cast_one] using
++    Iv.mem_rat P 1 (d := j + 1) (Nat.succ_pos j)
++
++def psiIv (x : ℤ) : Iv :=
++  let u := invInt x
++  u +ᵢ u.square P *ᵢ Iv.rat P 1 2 +ᵢ u.square P *ᵢ u *ᵢ Iv.rat P 1 6
++
++theorem mem_psi (x : ℤ) (hx : x ≠ 0) : psiIv x ∋ᵢ psi x := by
++  have h := mem_invInt hx
++  have h₂ : Iv.rat P 1 2 ∋ᵢ (1 / 2 : ℝ) := by
++    simpa only [Int.cast_one, Nat.cast_ofNat] using Iv.mem_rat P 1 (d := 2) (by decide)
++  have h₆ : Iv.rat P 1 6 ∋ᵢ (1 / 6 : ℝ) := by
++    simpa only [Int.cast_one, Nat.cast_ofNat] using Iv.mem_rat P 1 (d := 6) (by decide)
++  have hs : (x : ℝ) ≠ 0 := by exact_mod_cast hx
++  have he : psi x = (x : ℝ)⁻¹ + ((x : ℝ)⁻¹) ^ 2 * (1 / 2) +
++      (((x : ℝ)⁻¹) ^ 2 * (x : ℝ)⁻¹) * (1 / 6) := by
++    unfold psi
++    field_simp
++  rw [he]
++  exact Iv.mem_add P (Iv.mem_add P h (Iv.mem_mul P (Iv.mem_square P h) h₂))
++    (Iv.mem_mul P (Iv.mem_mul P (Iv.mem_square P h) h) h₆)
++
++def tailGramIv (n m : Band) : Iv :=
++  if n.val = m.val then psiIv (1500 - n.val + 1) +ᵢ psiIv (1500 + n.val + 1)
++  else (harmonicIv (1500 - m.val) -ᵢ harmonicIv (1500 - n.val) +ᵢ
++      (harmonicIv (1500 + n.val) -ᵢ harmonicIv (1500 + m.val))) *ᵢ invInt (n.val - m.val)
++
++theorem mem_tailGram (n m : Band) : tailGramIv n m ∋ᵢ tailGram n m := by
++  by_cases h : n.val = m.val
++  · have hn := n.property
++    simp only [modes, mem_Icc] at hn
++    simp only [tailGramIv, tailGram, if_pos h]
++    have h₁ := mem_psi (1500 - n.val + 1) (by omega)
++    have h₂ := mem_psi (1500 + n.val + 1) (by omega)
++    simpa only [Int.cast_add, Int.cast_sub, Int.cast_ofNat, Int.cast_one] using Iv.mem_add P h₁ h₂
++  · simp only [tailGramIv, tailGram, if_neg h]
++    rw [div_eq_mul_inv]
++    apply Iv.mem_mul P (Iv.mem_add P (Iv.mem_sub P (mem_harmonic _) (mem_harmonic _))
++      (Iv.mem_sub P (mem_harmonic _) (mem_harmonic _)))
++    simpa only [Int.cast_sub] using mem_invInt (sub_ne_zero.mpr h)
++
++def complementIv (b : Bool) (n : Band) : Iv :=
++  if b then Iv.exact P n.val *ᵢ weightIv n else weightIv n
++
++theorem mem_complement (b : Bool) (n : Band) :
++    complementIv b n ∋ᵢ complement b n := by
++  cases b
++  · exact mem_weight n
++  · exact Iv.mem_mul P (Iv.mem_exact P n.val) (mem_weight n)
++
++def nearDenomIv (b : Bool) : Iv := Iv.sum univ fun n : Band => (complementIv b n).square P
++
++theorem mem_nearDenom (b : Bool) : nearDenomIv b ∋ᵢ nearDenom b :=
++  Iv.mem_sum P _ _ _ fun n _ => Iv.mem_square P (mem_complement b n)
++
++set_option maxRecDepth 12000 in
++theorem nearDenomIv_pos (b : Bool) : 0 < (nearDenomIv b).lo := by
++  let pivot := if b then pivot1 else pivot0
++  have hp : 0 < ((complementIv b pivot).square P).lo := by
++    cases b <;> decide +kernel
++  refine hp.trans_le ?_
++  unfold nearDenomIv Iv.sum
++  exact single_le_sum (f := fun n : Band => ((complementIv b n).square P).lo)
++    (fun _ _ => le_max_left _ _) (mem_univ pivot)
++
++def nearNumerIv (b : Bool) (n : Band) : Iv :=
++  Iv.sum univ fun m : Band => complementIv b m *ᵢ (twoPiIv *ᵢ entryIv m n)
++
++theorem mem_nearNumer (b : Bool) (n : Band) : nearNumerIv b n ∋ᵢ nearNumer b n :=
++  Iv.mem_sum P _ _ _ fun m _ =>
++    Iv.mem_mul P (mem_complement b m) (Iv.mem_mul P mem_twoPi (mem_entry m n))
++
++def normNearIv (b : Bool) (i : Fin 719) : Iv := applyColumnIv (nearNumerIv b) i
++
++theorem mem_normNear (b : Bool) (i : Fin 719) : normNearIv b i ∋ᵢ normNear b i := by
++  unfold normNear
++  rw [applyColumn_eq]
++  exact mem_applyColumn _ _ _ (mem_nearNumer b)
++
++def nearGramIv (i j : Fin 719) : Iv :=
++  Iv.sum univ fun b => (normNearIv b i *ᵢ normNearIv b j).div P (nearDenomIv b)
++
++theorem mem_nearGram (i j : Fin 719) :
++    nearGramIv i j ∋ᵢ ∑ b, normNear b i * normNear b j / nearDenom b :=
++  Iv.mem_sum P _ _ _ fun b _ =>
++    Iv.mem_div P (.inl (nearDenomIv_pos b))
++      (Iv.mem_mul P (mem_normNear b i) (mem_normNear b j)) (mem_nearDenom b)
++
++def rateIv : Iv := lengthIv.div P piIv
++theorem mem_rate : rateIv ∋ᵢ (L / Real.pi) :=
++  Iv.mem_div P (.inl (by decide +kernel)) mem_length mem_pi
++
++theorem far_sub_ne (m : Far) (n : Band) : m.val - n.val ≠ 0 := by
++  intro h
++  exact far_diff m n (by exact_mod_cast h)
++
++private def farNeg : ℕ ↪ ℤ := ⟨fun n => (n : ℤ) - 1500, by
++  intro n m h
++  change (n : ℤ) - 1500 = (m : ℤ) - 1500 at h
++  omega⟩
++
++private def farPos : ℕ ↪ ℤ := ⟨fun n => (n : ℤ) + 361, by
++  intro n m h
++  change (n : ℤ) + 361 = (m : ℤ) + 361 at h
++  omega⟩
++
++def farIndices : Finset ℤ :=
++  ((range 1140).map farNeg).disjUnion ((range 1140).map farPos) (by
++    refine Finset.disjoint_left.mpr fun n hlo hhi => ?_
++    obtain ⟨i, hi, he⟩ := Finset.mem_map.mp hlo
++    obtain ⟨j, _, he'⟩ := Finset.mem_map.mp hhi
++    simp only [mem_range] at hi
++    change (i : ℤ) - 1500 = n at he
++    change (j : ℤ) + 361 = n at he'
++    omega)
++
++theorem farIndices_eq : farIndices = Icc (-1500 : ℤ) 1500 \ modes := by
++  ext n
++  simp only [farIndices, mem_disjUnion, mem_map, mem_range, mem_Icc, mem_sdiff, modes]
++  constructor
++  · rintro (⟨i, hi, he⟩ | ⟨i, hi, he⟩)
++    · change (i : ℤ) - 1500 = n at he
++      omega
++    · change (i : ℤ) + 361 = n at he
++      omega
++  · intro hn
++    by_cases h : n < -360
++    · left
++      exact ⟨(n + 1500).toNat, by omega, by change _ - 1500 = n; omega⟩
++    · right
++      exact ⟨(n - 361).toNat, by omega, by change _ + 361 = n; omega⟩
++
++private def tNumer (n : ℤ) : ℤ :=
++  (fastTauBox n).1 + (fastTauBox n).2
++
++private theorem tNumer_eq (n : ℤ) : t n = (tNumer n : ℝ) / 2 ^ 49 := by
++  rw [t, CvSL138CentredMatrixV1.midpoint, tNumer, fastTauBox_eq, Int.cast_add]
++
++private def scaledRatio (a d : ℤ) (bits : ℕ) : Iv :=
++  Iv.rat P (if 0 ≤ d then a else -a) (d.natAbs * 2 ^ bits)
++
++private theorem mem_scaledRatio (a : ℤ) {d : ℤ} (hd : d ≠ 0) (bits : ℕ) :
++    scaledRatio a d bits ∋ᵢ (a : ℝ) / (d * 2 ^ bits) := by
++  have hpos : 0 < d.natAbs * 2 ^ bits := Nat.mul_pos (by omega) (by positivity)
++  unfold scaledRatio
++  split_ifs with h
++  · have hn : (d.natAbs : ℝ) = d := by
++      rw [Nat.cast_natAbs, abs_of_nonneg (by exact_mod_cast h)]
++    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, hn] using Iv.mem_rat P a hpos
++  · have hn : (d.natAbs : ℝ) = -(d : ℝ) := by
++      rw [Nat.cast_natAbs, abs_of_neg (by exact_mod_cast lt_of_not_ge h), Int.cast_neg]
++    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, hn, Int.cast_neg, neg_mul,
++      neg_div_neg_eq] using Iv.mem_rat P (-a) hpos
++
++def momentIv (p : ℕ) (n : Band) : Iv :=
++  Iv.sum farIndices fun m => scaledRatio (tNumer m ^ p) (m - n.val) (49 * p)
++
++theorem mem_moment (p : ℕ) (n : Band) : momentIv p n ∋ᵢ moment p n := by
++  unfold moment
++  rw [Finset.sum_coe_sort _ (fun m : ℤ => t m ^ p / ((m : ℝ) - n.val)), ← farIndices_eq]
++  refine Iv.mem_sum P _ _ _ fun m hm => ?_
++  rw [farIndices_eq] at hm
++  rw [tNumer_eq, div_pow, ← pow_mul, div_div, mul_comm ((2 : ℝ) ^ (49 * p))]
++  simpa only [Int.cast_sub, Int.cast_pow] using
++    mem_scaledRatio (tNumer m ^ p) (far_sub_ne ⟨m, hm⟩ n) (49 * p)
++
++def farDiagIv (n : Band) : Iv :=
++  Iv.sum farIndices fun m =>
++    scaledRatio ((tNumer m - tNumer n) ^ 2) ((m - n.val) ^ 2) 98
++
++theorem mem_farDiag (n : Band) :
++    farDiagIv n ∋ᵢ ∑ m : Far, ((t m - t n) / ((m.val : ℝ) - n.val)) ^ 2 := by
++  rw [Finset.sum_coe_sort _ (fun m : ℤ => ((t m - t n) / ((m : ℝ) - n.val)) ^ 2),
++    ← farIndices_eq]
++  refine Iv.mem_sum P _ _ _ fun m hm => ?_
++  rw [farIndices_eq] at hm
++  rw [tNumer_eq, tNumer_eq, ← sub_div, div_div, div_pow, mul_pow, ← pow_mul,
++    mul_comm ((2 : ℝ) ^ (49 * 2))]
++  have h := mem_scaledRatio ((tNumer m - tNumer n) ^ 2)
++    (pow_ne_zero 2 (far_sub_ne ⟨m, hm⟩ n)) 98
++  push_cast at h
++  exact h
++
++def farBaseIv (n j : Band) : Iv :=
++  rateIv.square P *ᵢ
++    if n = j then farDiagIv n
++    else ((momentIv 2 n -ᵢ momentIv 2 j) -ᵢ (tIv n +ᵢ tIv j) *ᵢ (momentIv 1 n -ᵢ momentIv 1 j) +ᵢ
++      tIv n *ᵢ tIv j *ᵢ (momentIv 0 n -ᵢ momentIv 0 j)) *ᵢ invInt (n.val - j.val)
++
++theorem mem_farBase (n j : Band) : farBaseIv n j ∋ᵢ farBase n j := by
++  apply Iv.mem_mul P (Iv.mem_square P mem_rate)
++  by_cases h : n = j
++  · simpa only [if_pos h] using mem_farDiag n
++  · simp only [if_neg h]
++    rw [div_eq_mul_inv]
++    refine Iv.mem_mul P (Iv.mem_add P (Iv.mem_sub P ?_ ?_) ?_) ?_
++    · exact Iv.mem_sub P (mem_moment 2 n) (mem_moment 2 j)
++    · exact Iv.mem_mul P (Iv.mem_add P (mem_t n) (mem_t j))
++        (Iv.mem_sub P (mem_moment 1 n) (mem_moment 1 j))
++    · exact Iv.mem_mul P (Iv.mem_mul P (mem_t n) (mem_t j))
++        (Iv.mem_sub P (mem_moment 0 n) (mem_moment 0 j))
++    · simpa only [Int.cast_sub] using mem_invInt (sub_ne_zero.mpr fun e => h (Subtype.ext e))
++
++def c1Iv : Iv := rateIv.square P *ᵢ Iv.rat P 12 5
++def c0Iv : Iv := rateIv.square P *ᵢ Iv.rat P 12 7 *ᵢ Iv.exact P 361
++
++theorem mem_c1 : c1Iv ∋ᵢ c₁ := by
++  unfold c₁
++  rw [show (1 + 7 / 5 : ℝ) = 12 / 5 by norm_num]
++  exact Iv.mem_mul P (Iv.mem_square P mem_rate) (Iv.mem_rat P 12 (d := 5) (by decide))
++
++theorem mem_c0 : c0Iv ∋ᵢ c₀ := by
++  unfold c₀
++  rw [show (1 + 1 / (7 / 5) : ℝ) = 12 / 7 by norm_num, show (19 : ℝ) ^ 2 = 361 by norm_num]
++  exact Iv.mem_mul P (Iv.mem_mul P (Iv.mem_square P mem_rate) (Iv.mem_rat P 12 (d := 7) (by decide)))
++    (Iv.mem_exact P 361)
++
++def tailIv (n m : Band) : Iv :=
++  tailGramIv n m *ᵢ (c1Iv *ᵢ tIv n *ᵢ tIv m +ᵢ c0Iv)
++
++theorem mem_tail (n m : Band) : tailIv n m ∋ᵢ tailMid n m :=
++  Iv.mem_mul P (mem_tailGram n m)
++    (Iv.mem_add P (Iv.mem_mul P (Iv.mem_mul P mem_c1 (mem_t n)) (mem_t m)) mem_c0)
++
++def allowanceIv : Iv := Iv.rat P 331193072669257693603099 (2 ^ 112)
++
++theorem mem_allowance : allowanceIv ∋ᵢ allowance := by
++  have h := Iv.mem_rat P 331193072669257693603099 (d := 2 ^ 112) (by decide)
++  rw [show ((2 ^ 112 : ℕ) : ℝ) = (2 : ℝ) ^ 112 by norm_num] at h
++  exact h
++
++def lowerIv (i j : Fin 719) : Iv :=
++  Iv.exact P 63 *ᵢ compressIv (fun n m => entryIv n m) i j -ᵢ nearGramIv i j -ᵢ
++  compressIv farBaseIv i j -ᵢ compressIv tailIv i j -ᵢ
++  (if i = j then allowanceIv else Iv.exact P 0)
++
++theorem mem_lower (i j : Fin 719) : lowerIv i j ∋ᵢ lowerForm i j := by
++  unfold lowerIv
++  rw [lowerForm_eval]
++  refine Iv.mem_sub P (Iv.mem_sub P (Iv.mem_sub P (Iv.mem_sub P
++    (Iv.mem_mul P (Iv.mem_exact P 63) (mem_compress _ _ (fun n m => mem_entry n m) i j))
++    (mem_nearGram i j)) (mem_compress _ _ mem_farBase i j))
++    (mem_compress _ _ mem_tail i j)) ?_
++  by_cases h : i = j
++  · simpa only [CvSL138GapBoundV1.diagonal, if_pos h] using mem_allowance
++  · simpa only [CvSL138GapBoundV1.diagonal, if_neg h, Int.cast_zero] using Iv.mem_exact P 0
++
++end AEGIS.CvSL138CentreEvalV1
++
++#print axioms AEGIS.CvSL138CentreEvalV1.mem_compress
++#print axioms AEGIS.CvSL138CentreEvalV1.mem_tailGram
++#print axioms AEGIS.CvSL138CentreEvalV1.mem_lower
+diff --git a/lean/CvSL138CentreIntervalV1.lean b/lean/CvSL138CentreIntervalV1.lean
+new file mode 100644
+index 0000000..7a3b889
+--- /dev/null
++++ b/lean/CvSL138CentreIntervalV1.lean
+@@ -0,0 +1,42 @@
++import CvSL138CentreEvalV1
++import CvSL138IntegerCheckV1
++
++namespace AEGIS.CvSL138CentreIntervalV1
++
++open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138IntegerCheckV1
++open AEGIS.CvSL138CentreScalarsV1 (precision)
++open AEGIS.CvSL138CentreEvalV1 (lowerIv mem_lower)
++open AEGIS.CvSL138CentredMatrixV1 (lowerForm)
++
++private def multiplier : ℤ := 2 ^ (precision - matrixBits)
++
++def enclosed (iv : Iv) (e : Entry) : Bool :=
++  decide (multiplier * (e.mid - (e.rad : ℤ)) ≤ iv.lo) &&
++  decide (iv.hi ≤ multiplier * (e.mid + (e.rad : ℤ)))
++
++theorem enclosure_sound (iv : Iv) (e : Entry) (a : ℝ)
++    (h : iv.Mem precision a) (he : enclosed iv e = true) :
++    |a - (e.mid : ℝ) / 2 ^ matrixBits| ≤ (e.rad : ℝ) / 2 ^ matrixBits := by
++  simp only [enclosed, Bool.and_eq_true, decide_eq_true_eq] at he
++  have hl : (multiplier : ℝ) * ((e.mid : ℝ) - e.rad) ≤ iv.lo := by exact_mod_cast he.1
++  have hh : (iv.hi : ℝ) ≤ (multiplier : ℝ) * ((e.mid : ℝ) + e.rad) := by exact_mod_cast he.2
++  have H (x y : ℝ) : ((multiplier : ℝ) * (x + y)) / 2 ^ precision =
++      x / 2 ^ matrixBits + y / 2 ^ matrixBits := by
++    unfold multiplier precision matrixBits
++    push_cast
++    norm_num
++    ring
++  have dLo := div_le_div_of_nonneg_right hl (by positivity : 0 ≤ (2 : ℝ) ^ precision)
++  have dHi := div_le_div_of_nonneg_right hh (by positivity : 0 ≤ (2 : ℝ) ^ precision)
++  rw [sub_eq_add_neg, H, neg_div] at dLo
++  rw [H] at dHi
++  rw [abs_le]
++  exact ⟨by linarith only [dLo, h.1], by linarith only [dHi, h.2]⟩
++
++theorem lower_mem_entry (i j : Fin 719) (e : Entry) (h : enclosed (lowerIv i j) e = true) :
++    |lowerForm i j - (e.mid : ℝ) / 2 ^ matrixBits| ≤ (e.rad : ℝ) / 2 ^ matrixBits :=
++  enclosure_sound _ _ _ (mem_lower i j) h
++
++end AEGIS.CvSL138CentreIntervalV1
++
++#print axioms AEGIS.CvSL138CentreIntervalV1.lower_mem_entry
+diff --git a/lean/CvSL138AllowanceEvalV1.lean b/lean/CvSL138AllowanceEvalV1.lean
+new file mode 100644
+index 0000000..1989f97
+--- /dev/null
++++ b/lean/CvSL138AllowanceEvalV1.lean
+@@ -0,0 +1,204 @@
++import CvSL138CentreEvalV1
++import Mathlib.Data.Nat.Sqrt
++
++open Finset
++open scoped BigOperators
++
++noncomputable section
++
++set_option maxRecDepth 20000
++
++namespace AEGIS.CvSL138AllowanceEvalV1
++
++open AEGIS.CvSL138CentredMatrixV1 AEGIS.CvSL138CentreGramV1
++open AEGIS.CvSL138CentreScalarsV1 AEGIS.CvSL138FixedPointV1
++open AEGIS.CvSL138CentreEvalV1 AEGIS.CvSL138BoxDataV1
++open AEGIS.CvSL138FastBoxDataV1
++open AEGIS.CvSL138GramFormV1 (compress)
++
++local notation "P" => precision
++local notation "L" => (13 / 8 : ℝ)
++local notation:50 I " ∋ᵢ " x => Iv.Mem P I x
++local infixl:65 " +ᵢ " => Iv.add
++local infixl:70 " *ᵢ " => Iv.mul P
++
++def radiusIv (b : ℤ × ℤ) : Iv := Iv.rat P (b.2 - b.1) (2 ^ 49)
++
++theorem mem_radius (b : ℤ × ℤ) : radiusIv b ∋ᵢ radius b := by
++  have h := Iv.mem_rat P (b.2 - b.1) (d := 2 ^ 49) (by decide)
++  rw [show ((2 ^ 49 : ℕ) : ℝ) = (2 : ℝ) ^ 49 by norm_num, Int.cast_sub] at h
++  exact h
++
++def tauRadiusIv (n : ℤ) : Iv := radiusIv (fastTauBox n)
++
++theorem mem_tauRadius (n : ℤ) : tauRadiusIv n ∋ᵢ radius (tauBox n) := by
++  rw [tauRadiusIv, fastTauBox_eq]
++  exact mem_radius _
++
++def entryRadiusIv (n m : ℤ) : Iv :=
++  if n = m then radiusIv (fastDiagBox n)
++  else offScaleIv.abs *ᵢ
++    (tauRadiusIv n +ᵢ tauRadiusIv m) *ᵢ invInt (n - m).natAbs
++
++theorem mem_entryRadius (n m : ℤ) : entryRadiusIv n m ∋ᵢ entryRadius n m := by
++  by_cases h : n = m
++  · simpa only [entryRadiusIv, entryRadius, if_pos h, fastDiagBox_eq] using mem_radius (diagonalBox n)
++  · simp only [entryRadiusIv, entryRadius, if_neg h, div_eq_mul_inv, ← mul_assoc]
++    refine Iv.mem_mul P (Iv.mem_mul P (Iv.mem_abs P mem_offScale)
++      (Iv.mem_add P (mem_tauRadius n) (mem_tauRadius m))) ?_
++    have hn : ((n - m).natAbs : ℤ) ≠ 0 := by omega
++    have hs : ((((n - m).natAbs : ℕ) : ℤ) : ℝ) = |(n : ℝ) - m| := by
++      rw [Int.cast_natCast, Nat.cast_natAbs, Int.cast_abs, Int.cast_sub]
++    have he := mem_invInt hn
++    rw [hs] at he
++    exact he
++
++def applyAbs (f : Band → Iv) (i : Fin 719) : Iv :=
++  f pivot0 *ᵢ (col0 i).abs +ᵢ f pivot1 *ᵢ (col1 i).abs +ᵢ f (bandMode i)
++
++theorem mem_applyAbs (f : Band → Iv) (g : Band → ℝ) (i : Fin 719)
++    (h : ∀ n, f n ∋ᵢ g n) : applyAbs f i ∋ᵢ ∑ n, g n * |coeffMatrix n i| := by
++  rw [applyColumn_map g i abs abs_zero abs_one]
++  exact Iv.mem_add P (Iv.mem_add P (Iv.mem_mul P (h pivot0) (Iv.mem_abs P (mem_col0 i)))
++    (Iv.mem_mul P (h pivot1) (Iv.mem_abs P (mem_col1 i)))) (h (bandMode i))
++
++def compressAbs (A : Band → Band → Iv) (i j : Fin 719) : Iv :=
++  applyAbs (fun n => applyAbs (A n) j) i
++
++theorem mem_compressAbs (A : Band → Band → Iv) (B : Band → Band → ℝ)
++    (h : ∀ n m, A n m ∋ᵢ B n m) (i j : Fin 719) :
++    compressAbs A i j ∋ᵢ compress (fun n k => |coeffMatrix n k|) B i j := by
++  have he :
++      compress (fun n k => |coeffMatrix n k|) B i j =
++        ∑ n, (∑ m, B n m * |coeffMatrix m j|) * |coeffMatrix n i| := by
++    unfold compress
++    refine sum_congr rfl fun n _ => ?_
++    rw [sum_mul]
++    exact sum_congr rfl fun m _ => by ring
++  rw [he]
++  exact mem_applyAbs _ _ i fun n => mem_applyAbs _ _ j (h n)
++
++def lowErrorIv (i j : Fin 719) : Iv := compressAbs (fun n m => entryRadiusIv n m) i j
++
++theorem mem_lowError (i j : Fin 719) : lowErrorIv i j ∋ᵢ lowError i j :=
++  mem_compressAbs _ _ (fun n m => mem_entryRadius n m) i j
++
++def normDivisorIv (b : Bool) : Iv := (nearDenomIv b).sqrt P
++
++theorem normDivisorIv_pos (b : Bool) : 0 < (normDivisorIv b).lo := by
++  have h := nearDenomIv_pos b
++  unfold normDivisorIv Iv.sqrt
++  have hn : 0 < (nearDenomIv b).lo.toNat := by omega
++  have hs := Nat.sqrt_pos.mpr (Nat.mul_pos hn (by positivity : 0 < 2 ^ P))
++  exact Int.ofNat_lt.mpr hs
++
++def unitAbsIv (b : Bool) (n : Band) : Iv :=
++  (complementIv b n).abs.div P (normDivisorIv b)
++
++theorem mem_unitAbs (b : Bool) (n : Band) : unitAbsIv b n ∋ᵢ |unitComplement b n| := by
++  unfold unitComplement
++  change unitAbsIv b n ∋ᵢ |complement b n / Real.sqrt (nearDenom b)|
++  rw [abs_div, abs_of_nonneg (Real.sqrt_nonneg _)]
++  exact Iv.mem_div P (.inl (normDivisorIv_pos b)) (Iv.mem_abs P (mem_complement b n))
++    (Iv.mem_sqrt P (nearDenomIv_pos b).le (mem_nearDenom b))
++
++def nearErrorIv (b : Bool) (i : Fin 719) : Iv :=
++  applyAbs (fun n => Iv.sum univ fun m : Band =>
++    unitAbsIv b m *ᵢ (twoPiIv *ᵢ entryRadiusIv m n)) i
++
++theorem mem_nearError (b : Bool) (i : Fin 719) : nearErrorIv b i ∋ᵢ nearError b i := by
++  unfold nearError
++  refine mem_applyAbs _ _ _ fun n => Iv.mem_sum P _ _ _ fun m _ => ?_
++  exact Iv.mem_mul P (mem_unitAbs b m) (Iv.mem_mul P mem_twoPi (mem_entryRadius m n))
++
++def farErrorIv (m : Far) (i : Fin 719) : Iv :=
++  applyAbs (fun n => twoPiIv *ᵢ entryRadiusIv m n) i
++
++theorem mem_farError (m : Far) (i : Fin 719) : farErrorIv m i ∋ᵢ farError m i :=
++  mem_applyAbs _ _ _ fun n => Iv.mem_mul P mem_twoPi (mem_entryRadius m n)
++
++def tailErrorIv (i j : Fin 719) : Iv :=
++  compressAbs (fun n m => c1Iv *ᵢ (tailGramIv n m).abs *ᵢ
++    ((tIv n).abs *ᵢ tauRadiusIv m +ᵢ (tIv m).abs *ᵢ tauRadiusIv n +ᵢ
++      tauRadiusIv n *ᵢ tauRadiusIv m)) i j
++
++theorem mem_tailError (i j : Fin 719) : tailErrorIv i j ∋ᵢ tailError i j := by
++  refine mem_compressAbs _ _ (fun n m => ?_) i j
++  exact Iv.mem_mul P (Iv.mem_mul P mem_c1 (Iv.mem_abs P (mem_tailGram n m)))
++    (Iv.mem_add P (Iv.mem_add P (Iv.mem_mul P (Iv.mem_abs P (mem_t n)) (mem_tauRadius m))
++      (Iv.mem_mul P (Iv.mem_abs P (mem_t m)) (mem_tauRadius n)))
++      (Iv.mem_mul P (mem_tauRadius n) (mem_tauRadius m)))
++
++def maxRowIv {ι κ : Type*} [Fintype ι] [Fintype κ] [Nonempty ι] (Y : ι → κ → Iv) : Iv :=
++  Iv.sup univ univ_nonempty fun i => Iv.sum univ (Y i)
++
++theorem mem_maxRow {ι κ : Type*} [Fintype ι] [Fintype κ] [Nonempty ι]
++    (Y : ι → κ → Iv) (A : ι → κ → ℝ) (h : ∀ i j, Y i j ∋ᵢ A i j) :
++    maxRowIv Y ∋ᵢ maxRow A :=
++  Iv.mem_sup P _ _ _ _ fun i _ => Iv.mem_sum P _ _ _ fun j _ => h i j
++
++def frobIv {ι κ : Type*} [Fintype ι] [Fintype κ] (Y : ι → κ → Iv) : Iv :=
++  (Iv.sum univ fun i => Iv.sum univ fun j => (Y i j).square P).sqrt P
++
++theorem mem_frob {ι : Type*} [Fintype ι] (Y : ι → Fin 719 → Iv)
++    (A : ι → Fin 719 → ℝ) (h : ∀ i j, Y i j ∋ᵢ A i j) :
++    frobIv Y ∋ᵢ frobenius A := by
++  apply Iv.mem_sqrt P
++  · change 0 ≤ ∑ i : ι, ∑ j : Fin 719, max 0 (((Y i j).mul P (Y i j)).lo)
++    exact sum_nonneg fun _ _ => sum_nonneg fun _ _ => le_max_left _ _
++  · exact Iv.mem_sum P _ _ _ fun i _ => Iv.mem_sum P _ _ _ fun j _ => Iv.mem_square P (h i j)
++
++private instance : Nonempty Far :=
++  ⟨⟨1500, by norm_num [AEGIS.CvSL138FrequencyBasisV1.modes]⟩⟩
++
++def farErrorNormIv : Iv :=
++  (maxRowIv farErrorIv *ᵢ maxRowIv (Function.swap farErrorIv)).sqrt P
++
++theorem mem_farErrorNorm : farErrorNormIv ∋ᵢ farErrorNorm :=
++  Iv.mem_sqrt_total P
++    (Iv.mem_mul P (mem_maxRow _ _ mem_farError) (mem_maxRow _ _ fun i m => mem_farError m i))
++
++def nearModelNormIv : Iv := (Iv.sum univ fun i => nearGramIv i i).sqrt P
++
++theorem mem_nearModelNorm : nearModelNormIv ∋ᵢ frobenius (composeRows near) := by
++  rw [near_frobenius]
++  exact Iv.mem_sqrt_total P (Iv.mem_sum P _ _ _ fun i _ => mem_nearGram i i)
++
++def farModelNormIv : Iv := (Iv.sum univ fun i => compressIv farBaseIv i i).sqrt P
++
++theorem mem_farModelNorm : farModelNormIv ∋ᵢ frobenius (composeRows far) := by
++  rw [far_frobenius]
++  refine Iv.mem_sqrt_total P (Iv.mem_sum P _ _ _ fun i _ => ?_)
++  rw [← compress_sparse]
++  exact mem_compress _ _ mem_farBase i i
++
++def energyErrorIv (base err : Iv) : Iv := (Iv.exact P 2 *ᵢ base +ᵢ err) *ᵢ err
++
++theorem mem_energyError {base err : Iv} {x e : ℝ} (hx : base ∋ᵢ x) (he : err ∋ᵢ e) :
++    energyErrorIv base err ∋ᵢ (2 * x + e) * e :=
++  Iv.mem_mul P (Iv.mem_add P (Iv.mem_mul P (Iv.mem_exact P 2) hx) he) he
++
++def requiredAllowanceIv : Iv :=
++  Iv.exact P 63 *ᵢ maxRowIv lowErrorIv +ᵢ
++    energyErrorIv nearModelNormIv (frobIv nearErrorIv) +ᵢ
++    energyErrorIv farModelNormIv farErrorNormIv +ᵢ maxRowIv tailErrorIv
++
++theorem mem_requiredAllowance : requiredAllowanceIv ∋ᵢ requiredAllowance := by
++  exact Iv.mem_add P (Iv.mem_add P (Iv.mem_add P
++    (Iv.mem_mul P (Iv.mem_exact P 63) (mem_maxRow _ _ mem_lowError))
++    (mem_energyError mem_nearModelNorm (mem_frob _ _ mem_nearError)))
++    (mem_energyError mem_farModelNorm mem_farErrorNorm))
++    (mem_maxRow _ _ mem_tailError)
++
++def checkAllowance : Bool := decide (requiredAllowanceIv.hi ≤ allowanceIv.lo)
++
++theorem allowance_of_check (h : checkAllowance = true) : requiredAllowance ≤ allowance := by
++  have hₙ : requiredAllowanceIv.hi ≤ allowanceIv.lo := of_decide_eq_true h
++  have hₘ : (requiredAllowanceIv.hi : ℝ) ≤ allowanceIv.lo := by exact_mod_cast hₙ
++  exact mem_requiredAllowance.2.trans
++    ((div_le_div_of_nonneg_right hₘ (two_pow_pos P).le).trans mem_allowance.1)
++
++end AEGIS.CvSL138AllowanceEvalV1
++
++#print axioms AEGIS.CvSL138AllowanceEvalV1.mem_requiredAllowance
++#print axioms AEGIS.CvSL138AllowanceEvalV1.allowance_of_check
+diff --git a/lean/CvSL138AtomInverseV1.lean b/lean/CvSL138AtomInverseV1.lean
+new file mode 100644
+index 0000000..9cf5404
+--- /dev/null
++++ b/lean/CvSL138AtomInverseV1.lean
+@@ -0,0 +1,179 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    https://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++-/
++import CvSAtomInversionV1
++import CvSLowBlockMatrixV1
++
++/-!
++# Inverting the 719 sin² atom stencils
++
++Two vanishing moments give a second-difference inverse on the frequency
++interval `[-360, 360]`. The coefficients use `CvSAtomInversionV1.alpha`.
++-/
++
++open Finset
++open AEGIS.CvSAtomInversionV1 AEGIS.CvSMomentBasisV1 AEGIS.CvSLowBlockMatrixV1
++
++noncomputable section
++
++namespace AEGIS.CvSL138AtomInverseV1
++
++/-- The atom centres, in the order used by the window interface. -/
++def center (i : Fin 719) : ℤ := (i.val : ℤ) - 359
++
++/-- The full band of the sin² stencils. -/
++abbrev F : Finset ℤ := Icc (-360) 360
++
++/-- The coefficient of frequency `m` in the unweighted atom stencil. -/
++def wt (m : ℤ) (i : Fin 719) : ℂ :=
++  if m ∈ sinSqSupport (center i) then sinSqWeight (center i) m else 0
++
++theorem support_sub (i : Fin 719) : sinSqSupport (center i) ⊆ F := by
++  intro n hn
++  have hi := i.isLt
++  simp only [sinSqSupport, center, Finset.mem_insert, Finset.mem_singleton] at hn
++  simp only [F, Finset.mem_Icc]
++  omega
++
++theorem mem_F_of_bounds {n : ℤ} (h1 : -360 ≤ n) (h2 : n ≤ 360) : ∃ i : Fin 719, n ∈ sinSqSupport (center i) := by
++  by_cases h : n = -360
++  · refine ⟨⟨0, by norm_num⟩, ?_⟩
++    simp [sinSqSupport, center, h]
++  by_cases h' : n = 360
++  · refine ⟨⟨718, by norm_num⟩, ?_⟩
++    simp [sinSqSupport, center, h']
++  · obtain ⟨k, hk⟩ : ∃ k : ℕ, (k : ℤ) = n + 359 := ⟨(n + 359).toNat, Int.toNat_of_nonneg (by omega)⟩
++    refine ⟨⟨k, by omega⟩, ?_⟩
++    simp only [sinSqSupport, center, Finset.mem_insert, Finset.mem_singleton]
++    omega
++
++theorem lowFreq_eq : lowFreq (fun i : Fin 719 => sinSqSupport (center i)) = F := by
++  ext n
++  simp only [lowFreq, Finset.mem_biUnion, Finset.mem_univ, true_and]
++  constructor
++  · rintro ⟨i, hi⟩; exact support_sub i hi
++  · intro hn
++    rw [Finset.mem_Icc] at hn
++    exact mem_F_of_bounds hn.1 hn.2
++
++/-- The atom coefficients reproducing `x`. -/
++def lamOf (x : ℤ → ℂ) (i : Fin 719) : ℂ := alpha 360 x (i.val + 1)
++
++theorem alpha_zero (x : ℤ → ℂ) : alpha 360 x 0 = 0 := by simp [alpha, dsum_zero]
++
++theorem moments (x : ℤ → ℂ) (h0 : ∑ k ∈ F, x k = 0) (h1 : ∑ k ∈ F, (k : ℂ) * x k = 0) :
++    ∑ j ∈ range (2 * 360 + 1), x ((j : ℤ) - 360) = 0 ∧
++      ∑ j ∈ range (2 * 360 + 1), (j : ℂ) * x ((j : ℤ) - 360) = 0 := by
++  have c0 : ∑ j ∈ range (2 * 360 + 1), x ((j : ℤ) - 360) = 0 := by
++    have := sum_Icc_eq_range 360 x
++    push_cast at this
++    rw [← this]; exact h0
++  refine ⟨c0, ?_⟩
++  have e : ∑ j ∈ range (2 * 360 + 1), (j : ℂ) * x ((j : ℤ) - 360) =
++      ∑ k ∈ F, ((k : ℂ) + 360) * x k := by
++    have := sum_Icc_eq_range 360 (fun k => ((k : ℂ) + 360) * x k)
++    push_cast at this
++    rw [this]
++    refine sum_congr rfl fun j _ => ?_
++    ring
++  rw [e]
++  simp only [add_mul, sum_add_distrib, h1, zero_add]
++  rw [← mul_sum, h0, mul_zero]
++
++theorem alpha_720 (x : ℤ → ℂ) (h0 : ∑ k ∈ F, x k = 0) (h1 : ∑ k ∈ F, (k : ℂ) * x k = 0) :
++    alpha 360 x 720 = 0 := by
++  obtain ⟨c0, c1⟩ := moments x h0 h1
++  simp only [alpha]
++  rw [dsum_end]
++  push_cast at c0 c1 ⊢
++  rw [c0, c1]
++  ring
++
++theorem alpha_721 (x : ℤ → ℂ) (h0 : ∑ k ∈ F, x k = 0) (h1 : ∑ k ∈ F, (k : ℂ) * x k = 0) :
++    alpha 360 x 721 = 0 := by
++  obtain ⟨c0, c1⟩ := moments x h0 h1
++  simp only [alpha]
++  rw [show (721 : ℕ) = 720 + 1 from rfl, dsum_succ, dsum_end]
++  push_cast at c0 c1 ⊢
++  rw [c0, c1]
++  ring
++
++/-- The weight of atom `i` at `m`. -/
++theorem wt_eq (m : ℤ) (i : Fin 719) :
++    wt m i = -(1 / 4) * (if m = center i - 1 then 1 else 0) + (1 / 2) * (if m = center i then 1 else 0) -
++      (1 / 4) * (if m = center i + 1 then 1 else 0) := by
++  unfold wt sinSqWeight
++  have hS : (m ∈ sinSqSupport (center i)) ↔ (m = center i - 1 ∨ m = center i ∨ m = center i + 1) := by
++    simp only [sinSqSupport, mem_insert, mem_singleton]
++  by_cases h1 : m = center i - 1
++  · rw [if_pos (hS.mpr (Or.inl h1)), if_neg (show ¬ m = center i by omega),
++      if_pos (show m = center i - 1 ∨ m = center i + 1 from Or.inl h1), if_pos h1,
++      if_neg (show ¬ m = center i by omega), if_neg (show ¬ m = center i + 1 by omega)]
++    norm_num
++  by_cases h2 : m = center i
++  · rw [if_pos (hS.mpr (Or.inr (Or.inl h2))), if_pos h2, if_neg h1, if_pos h2,
++      if_neg (show ¬ m = center i + 1 by omega)]
++    norm_num
++  by_cases h3 : m = center i + 1
++  · rw [if_pos (hS.mpr (Or.inr (Or.inr h3))), if_neg h2,
++      if_pos (show m = center i - 1 ∨ m = center i + 1 from Or.inr h3), if_neg h1, if_neg h2, if_pos h3]
++    norm_num
++  · rw [if_neg (show m ∉ sinSqSupport (center i) by rw [hS]; omega), if_neg h1, if_neg h2, if_neg h3]
++    norm_num
++
++set_option maxRecDepth 100000 in
++theorem inv_coeff (x : ℤ → ℂ) (h0 : ∑ k ∈ F, x k = 0) (h1 : ∑ k ∈ F, (k : ℂ) * x k = 0)
++    {m : ℤ} (hm : m ∈ F) : ∑ i : Fin 719, lamOf x i * wt m i = x m := by
++  have hmF := mem_Icc.mp hm
++  set p0 := (m + 360).toNat with hp0
++  have hp0' : ((p0 : ℕ) : ℤ) = m + 360 := by omega
++  set E : ℕ → ℂ := fun p => if (p : ℤ) = m + 360 then 1 else 0 with hE
++  have hs := shift_sum (alpha 360 x) E 719 (alpha_zero x) (alpha_720 x h0 h1) (alpha_721 x h0 h1)
++  have lhs : ∑ i : Fin 719, lamOf x i * wt m i =
++      ∑ i ∈ range 719, alpha 360 x (i + 1) * (-(1 / 4) * E i + (1 / 2) * E (i + 1) - (1 / 4) * E (i + 2)) := by
++    rw [← Fin.sum_univ_eq_sum_range (fun i => alpha 360 x (i + 1) *
++      (-(1 / 4) * E i + (1 / 2) * E (i + 1) - (1 / 4) * E (i + 2))) 719]
++    refine sum_congr rfl fun i _ => ?_
++    rw [wt_eq m i]
++    have c1 : (m = center i - 1) ↔ (((i : ℕ) : ℤ) = m + 360) := by simp only [center]; omega
++    have c2 : (m = center i) ↔ ((((i : ℕ) + 1 : ℕ) : ℤ) = m + 360) := by simp only [center]; push_cast; omega
++    have c3 : (m = center i + 1) ↔ ((((i : ℕ) + 2 : ℕ) : ℤ) = m + 360) := by simp only [center]; push_cast; omega
++    simp only [lamOf, hE, c1, c2, c3]
++  rw [lhs, hs]
++  rw [Finset.sum_eq_single p0]
++  · simp only [hE, if_pos hp0', mul_one]
++    rcases Nat.eq_zero_or_pos p0 with h | h
++    · rw [h]
++      simp only [alpha, dsum]
++      have hm' : m = -360 := by omega
++      simp [hm']
++    · obtain ⟨p', hp'⟩ : ∃ p', p0 = p' + 1 := ⟨p0 - 1, by omega⟩
++      rw [hp']
++      have := dsum_second (fun j : ℕ => x ((j : ℤ) - ((360 : ℕ) : ℤ))) p'
++      simp only [alpha, show p' + 1 - 1 = p' by omega, show p' + 1 + 1 = p' + 2 by ring]
++      have hx : x ((((p' + 1 : ℕ)) : ℤ) - ((360 : ℕ) : ℤ)) = x m := by
++        congr 1; push_cast; omega
++      rw [← hx]
++      linear_combination this
++  · intro p _ hp
++    have : ¬ ((p : ℤ) = m + 360) := fun h => hp (by omega)
++    simp only [hE, if_neg this, mul_zero]
++  · intro h
++    exfalso; apply h; rw [mem_range]; omega
++
++end AEGIS.CvSL138AtomInverseV1
++
++#print axioms AEGIS.CvSL138AtomInverseV1.lowFreq_eq
++#print axioms AEGIS.CvSL138AtomInverseV1.inv_coeff
+diff --git a/lean/CvSL138ProjectorV1.lean b/lean/CvSL138ProjectorV1.lean
+new file mode 100644
+index 0000000..aec0e7b
+--- /dev/null
++++ b/lean/CvSL138ProjectorV1.lean
+@@ -0,0 +1,283 @@
++import CvSWindowL138GramV1
++import CvSL138AtomInverseV1
++
++/-!
++# The coefficient projection for the 719 atoms at half-width 13/16
++
++The same 721 Fourier modes support all 719 atoms. The orthogonal complement
++of the atom coefficient subspace is generated by `1 / φ(n)` and `n / φ(n)`,
++where `φ(n) = -((2πn / (13/8))² + 1/4)`. The second-difference inverse
++recovers the atom coefficients of the component in the atom subspace.
++-/
++
++open Finset
++open scoped ComplexConjugate
++
++noncomputable section
++
++namespace AEGIS.CvSL138ProjectorV1
++
++open AEGIS.CvSL138AtomInverseV1
++open AEGIS.CvSMomentBasisV1 AEGIS.CvSLowBlockMatrixV1
++open AEGIS.CvSCrossCertV1 AEGIS.CvSGramTail2V1
++
++local notation "L" => (13 / 8 : ℝ)
++local notation "O" => Finset.Icc (-(1500 : ℤ)) 1500
++
++def φ (n : ℤ) : ℝ := -((2 * Real.pi * (n : ℝ) / L) ^ 2 + 1 / 4)
++
++theorem φ_ne (n : ℤ) : φ n ≠ 0 := by
++  have h : 0 ≤ (2 * Real.pi * (n : ℝ) / L) ^ 2 := sq_nonneg _
++  unfold φ
++  linarith
++
++theorem φ_neg (n : ℤ) : φ (-n) = φ n := by
++  simp only [φ, Int.cast_neg]
++  ring
++
++theorem φ_cast (n : ℤ) : (φ n : ℂ) = iw L n * iw L n - 1 / 4 := by
++  simp only [φ, iw]
++  push_cast
++  ring_nf
++  rw [Complex.I_sq]
++  ring
++
++def g₀ (n : ℤ) : ℝ := 1 / φ n
++
++def g₁ (n : ℤ) : ℝ := (n : ℝ) / φ n
++
++def inner (u : ℤ → ℂ) (v : ℤ → ℝ) : ℂ :=
++  ∑ n ∈ F, u n * (v n : ℂ)
++
++def sqSum (v : ℤ → ℝ) : ℝ := ∑ n ∈ F, v n ^ 2
++
++theorem sqSum_pos (v : ℤ → ℝ) {n : ℤ} (hn : n ∈ F) (hv : v n ≠ 0) :
++    0 < sqSum v := by
++  unfold sqSum
++  exact lt_of_lt_of_le (sq_pos_of_ne_zero hv)
++    (Finset.single_le_sum (fun i _ => sq_nonneg (v i)) hn)
++
++theorem sqSum_g₀_pos : 0 < sqSum g₀ :=
++  sqSum_pos g₀ (n := 0) (by norm_num [F]) (by simp [g₀, φ_ne])
++
++theorem sqSum_g₁_pos : 0 < sqSum g₁ :=
++  sqSum_pos g₁ (n := 1) (by norm_num [F]) (by simp [g₁, φ_ne])
++
++theorem orthogonal : ∑ n ∈ F, g₀ n * g₁ n = 0 := by
++  have h : ∑ n ∈ F, g₀ n * g₁ n = ∑ n ∈ F, g₀ (-n) * g₁ (-n) := by
++    refine Finset.sum_nbij' (fun n => -n) (fun n => -n) ?_ ?_ ?_ ?_ ?_
++    · intro n hn
++      simp only [F, Finset.mem_Icc] at *
++      omega
++    · intro n hn
++      simp only [F, Finset.mem_Icc] at *
++      omega
++    · intro n _
++      simp
++    · intro n _
++      simp
++    · intro n _
++      simp
++  have hg : ∀ n, g₀ (-n) * g₁ (-n) = -(g₀ n * g₁ n) := by
++    intro n
++    simp [g₀, g₁, φ_neg, neg_div]
++  simp_rw [hg, Finset.sum_neg_distrib] at h
++  linarith
++
++def coeff (v : ℤ → ℝ) (y : ℤ → ℂ) : ℂ :=
++  inner y v / (sqSum v : ℂ)
++
++def perp (y : ℤ → ℂ) (n : ℤ) : ℂ :=
++  coeff g₀ y * (g₀ n : ℂ) + coeff g₁ y * (g₁ n : ℂ)
++
++theorem inner_add (x y : ℤ → ℂ) (v : ℤ → ℝ) :
++    inner (fun n => x n + y n) v = inner x v + inner y v := by
++  simp only [inner, add_mul, Finset.sum_add_distrib]
++
++theorem inner_sub (x y : ℤ → ℂ) (v : ℤ → ℝ) :
++    inner (fun n => x n - y n) v = inner x v - inner y v := by
++  simp only [inner, sub_mul, Finset.sum_sub_distrib]
++
++theorem inner_scale (a : ℂ) (u v : ℤ → ℝ) :
++    inner (fun n => a * (u n : ℂ)) v = a * ((∑ n ∈ F, u n * v n : ℝ) : ℂ) := by
++  simp only [inner, Complex.ofReal_sum, Complex.ofReal_mul, mul_assoc, Finset.mul_sum]
++
++theorem inner_self (v : ℤ → ℝ) : ∑ n ∈ F, v n * v n = sqSum v := by
++  simp [sqSum, pow_two]
++
++theorem orthogonal' : ∑ n ∈ F, g₁ n * g₀ n = 0 := by
++  simpa only [mul_comm (g₁ _) (g₀ _)] using orthogonal
++
++theorem inner_perp₀ (y : ℤ → ℂ) : inner (perp y) g₀ = inner y g₀ := by
++  have hn : (sqSum g₀ : ℂ) ≠ 0 := by exact_mod_cast sqSum_g₀_pos.ne'
++  unfold perp
++  rw [inner_add, inner_scale, inner_scale, inner_self, orthogonal']
++  simp [coeff, div_mul_cancel₀ _ hn]
++
++theorem inner_perp₁ (y : ℤ → ℂ) : inner (perp y) g₁ = inner y g₁ := by
++  have hn : (sqSum g₁ : ℂ) ≠ 0 := by exact_mod_cast sqSum_g₁_pos.ne'
++  unfold perp
++  rw [inner_add, inner_scale, inner_scale, inner_self, orthogonal]
++  simp [coeff, div_mul_cancel₀ _ hn]
++
++def projectedOverφ (y : ℤ → ℂ) (n : ℤ) : ℂ :=
++  (y n - perp y n) / (φ n : ℂ)
++
++theorem projectedOverφ_sum (y : ℤ → ℂ) : ∑ n ∈ F, projectedOverφ y n = 0 := by
++  have e : ∑ n ∈ F, projectedOverφ y n = inner (fun n => y n - perp y n) g₀ := by
++    apply Finset.sum_congr rfl
++    intro n _
++    simp [projectedOverφ, g₀, div_eq_mul_inv]
++  rw [e, inner_sub, inner_perp₀, sub_self]
++
++theorem projectedOverφ_moment (y : ℤ → ℂ) :
++    ∑ n ∈ F, (n : ℂ) * projectedOverφ y n = 0 := by
++  have e : ∑ n ∈ F, (n : ℂ) * projectedOverφ y n = inner (fun n => y n - perp y n) g₁ := by
++    apply Finset.sum_congr rfl
++    intro n _
++    simp [projectedOverφ, g₁, div_eq_mul_inv]
++    ring
++  rw [e, inner_sub, inner_perp₁, sub_self]
++
++def acoef (c : Fin 719 → ℂ) : ℤ → ℂ :=
++  lowCoeff L (fun i => sinSqSupport (center i)) (fun i => sinSqWeight (center i)) c
++
++def yrow (c : Fin 719 → ℂ) : ℤ → ℂ := crossRow 5 L F (acoef c)
++
++/-- Coefficients of the orthogonal projection of the in-band cross row onto the atoms. -/
++def lam (c : Fin 719 → ℂ) : Fin 719 → ℂ := lamOf (projectedOverφ (yrow c))
++
++theorem atomRow_eq (i : Fin 719) (n : ℤ) :
++    atomRow L (fun i => sinSqSupport (center i)) (fun i => sinSqWeight (center i)) i n =
++      wt n i * (φ n : ℂ) := by
++  simp only [atomRow, lowCoeff]
++  rw [Finset.sum_eq_single i]
++  · simp only [Pi.single_eq_same, one_mul, wt, φ_cast]
++    split_ifs <;> simp
++  · intro j _ hj
++    simp [Pi.single_eq_of_ne hj]
++  · intro h
++    exact absurd (Finset.mem_univ i) h
++
++theorem acoef_eq (c : Fin 719 → ℂ) (n : ℤ) :
++    acoef c n = ∑ i : Fin 719, c i * wt n i * (φ n : ℂ) := by
++  unfold acoef lowCoeff
++  refine Finset.sum_congr rfl fun i _ => ?_
++  rw [φ_cast]
++  simp only [wt]
++  split_ifs <;> ring
++
++theorem residual_eq (c : Fin 719 → ℂ) (n : ℤ) :
++    yrow c n -
++      ∑ i, lam c i * atomRow L (fun i => sinSqSupport (center i))
++        (fun i => sinSqWeight (center i)) i n =
++    if n ∈ F then perp (yrow c) n else yrow c n := by
++  by_cases h : n ∈ F
++  · rw [if_pos h]
++    have he : ∑ i, lam c i * atomRow L (fun i => sinSqSupport (center i))
++        (fun i => sinSqWeight (center i)) i n =
++        (∑ i, lam c i * wt n i) * (φ n : ℂ) := by
++      simp only [atomRow_eq, Finset.sum_mul, mul_assoc]
++    have hn : (φ n : ℂ) ≠ 0 := by exact_mod_cast φ_ne n
++    rw [he]
++    unfold lam
++    rw [inv_coeff _ (projectedOverφ_sum _) (projectedOverφ_moment _) h, projectedOverφ,
++      div_mul_cancel₀ _ hn]
++    ring
++  · rw [if_neg h]
++    have h' : n ∉ lowFreq (fun i => sinSqSupport (center i)) := by
++      simpa only [lowFreq_eq] using h
++    simp [atomRow, lowCoeff_eq_zero _ _ _ _ h']
++
++/-- The exact low form in frequency coordinates. -/
++theorem lowForm_eq (c : Fin 719 → ℂ) :
++    AEGIS.CvSWindowL138GramV1.lowForm c =
++      (∑ n ∈ F, ∑ m ∈ F, acoef c n * conj (acoef c m) * (cvsEntry 5 L n m : ℂ)).re := by
++  have hc : AEGIS.CvSWindowL138ProbeV1.center = center := rfl
++  simp only [AEGIS.CvSWindowL138GramV1.lowForm, hc, lowFreq_eq, acoef]
++
++theorem perp_norm_sum (y : ℤ → ℂ) :
++    ∑ n ∈ F, ‖perp y n‖ ^ 2 =
++      ‖inner y g₀‖ ^ 2 / sqSum g₀ + ‖inner y g₁‖ ^ 2 / sqSum g₁ := by
++  have hterm : ∀ n, ‖perp y n‖ ^ 2 =
++      ‖coeff g₀ y‖ ^ 2 * g₀ n ^ 2 + ‖coeff g₁ y‖ ^ 2 * g₁ n ^ 2 +
++      (2 * ((coeff g₀ y).re * (coeff g₁ y).re + (coeff g₀ y).im * (coeff g₁ y).im)) *
++        (g₀ n * g₁ n) := by
++    intro n
++    simp only [Complex.sq_norm, Complex.normSq_apply, perp, Complex.add_re, Complex.add_im,
++      Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
++      sub_zero, zero_add]
++    ring
++  simp_rw [hterm]
++  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, orthogonal, mul_zero, add_zero]
++  change ‖coeff g₀ y‖ ^ 2 * sqSum g₀ + ‖coeff g₁ y‖ ^ 2 * sqSum g₁ = _
++  unfold coeff
++  rw [norm_div, norm_div, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
++    abs_of_pos sqSum_g₀_pos, abs_of_pos sqSum_g₁_pos]
++  field_simp [sqSum_g₀_pos.ne', sqSum_g₁_pos.ne']
++
++/-- Every residual with the prescribed two moments has at least as much energy
++as the orthogonal residual. This also permits a bound computed using a dyadic
++approximation to the two complement vectors. -/
++theorem perp_norm_min (y r : ℤ → ℂ)
++    (h₀ : inner r g₀ = inner y g₀) (h₁ : inner r g₁ = inner y g₁) :
++    ∑ n ∈ F, ‖perp y n‖ ^ 2 ≤ ∑ n ∈ F, ‖r n‖ ^ 2 := by
++  let d : ℤ → ℂ := fun n => r n - perp y n
++  have hd₀ : inner d g₀ = 0 := by
++    rw [show d = (fun n => r n - perp y n) from rfl, inner_sub, h₀, inner_perp₀, sub_self]
++  have hd₁ : inner d g₁ = 0 := by
++    rw [show d = (fun n => r n - perp y n) from rfl, inner_sub, h₁, inner_perp₁, sub_self]
++  have e (g : ℤ → ℝ) :
++      ∑ n ∈ F, d n * (conj (coeff g y) * (g n : ℂ)) = conj (coeff g y) * inner d g := by
++    simp only [inner, Finset.mul_sum]
++    exact Finset.sum_congr rfl fun n _ => by ring
++  have hmix : ∑ n ∈ F, d n * conj (perp y n) = 0 := by
++    simp only [perp, map_add, map_mul, Complex.conj_ofReal, mul_add, Finset.sum_add_distrib]
++    rw [e, e, hd₀, hd₁]
++    simp
++  have hterm : ∀ n, ‖r n‖ ^ 2 =
++      ‖d n‖ ^ 2 + ‖perp y n‖ ^ 2 + 2 * (d n * conj (perp y n)).re := by
++    intro n
++    have hr : d n + perp y n = r n := sub_add_cancel _ _
++    rw [← hr, Complex.sq_norm, Complex.normSq_add, ← Complex.sq_norm, ← Complex.sq_norm]
++  simp_rw [hterm]
++  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, ← Complex.re_sum, hmix,
++    Complex.zero_re, mul_zero, add_zero]
++  exact le_add_of_nonneg_left (Finset.sum_nonneg fun _ _ => sq_nonneg _)
++
++/-- The exact row budget of the same `lam` in frequency coordinates. -/
++theorem rowBudget_eq (c : Fin 719 → ℂ) :
++    AEGIS.CvSWindowL138GramV1.rowBudget lam c =
++      ((∑ n ∈ O \ F, ‖yrow c n‖ ^ 2) +
++      (‖inner (yrow c) g₀‖ ^ 2 / sqSum g₀ + ‖inner (yrow c) g₁‖ ^ 2 / sqSum g₁)) +
++      gramTail2 5 L F (acoef c) 19 (7 / 5) 1500 := by
++  have hc : AEGIS.CvSWindowL138ProbeV1.center = center := rfl
++  unfold AEGIS.CvSWindowL138GramV1.rowBudget
++  simp only [hc, lowFreq_eq]
++  change (∑ n ∈ O, ‖yrow c n -
++    ∑ i, lam c i * atomRow L (fun i => sinSqSupport (center i))
++      (fun i => sinSqWeight (center i)) i n‖ ^ 2) + _ = _
++  simp_rw [residual_eq]
++  congr 1
++  have hsub : F ⊆ O := by
++    intro n hn
++    simp only [F, Finset.mem_Icc] at *
++    omega
++  have hsplit := Finset.sum_sdiff hsub (f := fun n =>
++    ‖if n ∈ F then perp (yrow c) n else yrow c n‖ ^ 2)
++  rw [← hsplit]
++  congr 1
++  · apply Finset.sum_congr rfl
++    intro n hn
++    rw [if_neg (Finset.mem_sdiff.mp hn).2]
++  · rw [← perp_norm_sum]
++    apply Finset.sum_congr rfl
++    intro n hn
++    rw [if_pos hn]
++
++end AEGIS.CvSL138ProjectorV1
++
++#print axioms AEGIS.CvSL138ProjectorV1.residual_eq
++#print axioms AEGIS.CvSL138ProjectorV1.lowForm_eq
++#print axioms AEGIS.CvSL138ProjectorV1.rowBudget_eq
++#print axioms AEGIS.CvSL138ProjectorV1.perp_norm_min
+diff --git a/lean/CvSWindowL138HfinIdentitiesV1.lean b/lean/CvSWindowL138HfinIdentitiesV1.lean
+new file mode 100644
+index 0000000..9c5db05
+--- /dev/null
++++ b/lean/CvSWindowL138HfinIdentitiesV1.lean
+@@ -0,0 +1,34 @@
++import CvSWindowL138GramV1
++import CvSL138HfinDefinitionsV1
++
++/-!
++# Identification of the two 13/8 budget conventions
++
++Both sides use the same 719 centres, cross rows, sharp Gram tail and unscaled
++low form. These equalities fix the definitions used by the certificate consumer.
++-/
++
++namespace AEGIS.CvSWindowL138HfinIdentitiesV1
++
++theorem center_eq : Hfin1500Binding.center = CvSWindowL138ProbeV1.center := rfl
++
++theorem rowBudget_eq (lam : (Fin 719 → ℂ) → Fin 719 → ℂ) (c : Fin 719 → ℂ) :
++    Hfin1500Binding.rowBudget lam c = CvSWindowL138GramV1.rowBudget lam c := rfl
++
++theorem brow63_eq (c : Fin 719 → ℂ) :
++    Hfin1500Binding.brow63 5 Hfin1500Binding.center c =
++      63 * CvSWindowL138GramV1.lowForm c := rfl
++
++theorem hB_of_brow63 (lam : (Fin 719 → ℂ) → Fin 719 → ℂ)
++    (h : ∀ c, Hfin1500Binding.rowBudget lam c ≤ Hfin1500Binding.brow63 5 Hfin1500Binding.center c) :
++    ∀ c, CvSWindowL138GramV1.rowBudget lam c ≤ 63 * CvSWindowL138GramV1.lowForm c := by
++  intro c
++  rw [← rowBudget_eq, ← brow63_eq]
++  exact h c
++
++end AEGIS.CvSWindowL138HfinIdentitiesV1
++
++#print axioms AEGIS.CvSWindowL138HfinIdentitiesV1.center_eq
++#print axioms AEGIS.CvSWindowL138HfinIdentitiesV1.rowBudget_eq
++#print axioms AEGIS.CvSWindowL138HfinIdentitiesV1.brow63_eq
++#print axioms AEGIS.CvSWindowL138HfinIdentitiesV1.hB_of_brow63
+diff --git a/lean/CvSL138BoxPremisesV1.lean b/lean/CvSL138BoxPremisesV1.lean
+new file mode 100644
+index 0000000..45d2a7a
+--- /dev/null
++++ b/lean/CvSL138BoxPremisesV1.lean
+@@ -0,0 +1,49 @@
++import CvSL138CentredMatrixV1
++import CvSRowTailV1
++
++open Finset
++
++namespace AEGIS.CvSL138BoxPremisesV1
++
++open AEGIS.CvSL138BoxDataV1 AEGIS.CvSLowBlockMatrixV1 AEGIS.CvSRowTailV1
++open AEGIS.CvSL138FrequencyBasisV1 (modes)
++open AEGIS.CvSL138CentredMatrixV1
++
++def Mem (b : ℤ × ℤ) (x : ℝ) : Prop := (b.1 : ℝ) / 2 ^ 48 ≤ x ∧ x ≤ (b.2 : ℝ) / 2 ^ 48
++
++def TauBoxes : Prop := ∀ k : ℤ, k.natAbs ≤ 1500 → Mem (tauBox k) (tau 5 (13 / 8) k)
++
++def DiagonalBoxes : Prop := ∀ n : ℤ, n.natAbs ≤ 360 →
++  Mem (diagonalBox n) (cvsEntry 5 (13 / 8) n n)
++
++theorem abs_midpoint_le (b : ℤ × ℤ) (x : ℝ) (h : Mem b x) :
++    |x - midpoint b| ≤ radius b := by
++  obtain ⟨hlo, hhi⟩ := h
++  rw [abs_le]
++  constructor <;> unfold midpoint radius <;> linarith
++
++theorem entry_mem (hτ : TauBoxes) (hd : DiagonalBoxes) (m : ℤ) (n : Band)
++    (hm : m ∈ Icc (-1500 : ℤ) 1500) :
++    |cvsEntry 5 (13 / 8) m n - entryMid m n| ≤ entryRadius m n := by
++  have hn := n.property
++  simp only [modes, mem_Icc] at hn
++  have hnAbs : n.val.natAbs ≤ 360 := by omega
++  have hmAbs : m.natAbs ≤ 1500 := by
++    simp only [mem_Icc] at hm
++    omega
++  by_cases h : m = n.val
++  · subst m
++    simpa only [entryMid, entryRadius, if_true] using abs_midpoint_le _ _ (hd n.val hnAbs)
++  · rw [entryMid, entryRadius, if_neg h, if_neg h, cvsEntry_off 5 (by norm_num) h]
++    exact AEGIS.CvSL138GramFormV1.divided_difference_error _ _ _ _ _ _ _ _
++      (abs_midpoint_le _ _ (hτ m hmAbs)) (abs_midpoint_le _ _ (hτ n.val (by omega)))
++
++theorem tau_error (hτ : TauBoxes) (n : Band) :
++    |tau 5 (13 / 8) n - midpoint (tauBox n)| ≤ radius (tauBox n) := by
++  have hn := n.property
++  simp only [modes, mem_Icc] at hn
++  exact abs_midpoint_le _ _ (hτ n.val (by omega))
++
++end AEGIS.CvSL138BoxPremisesV1
++
++#print axioms AEGIS.CvSL138BoxPremisesV1.entry_mem
+diff --git a/lean/CvSL138ActualGapV1.lean b/lean/CvSL138ActualGapV1.lean
+new file mode 100644
+index 0000000..cb90085
+--- /dev/null
++++ b/lean/CvSL138ActualGapV1.lean
+@@ -0,0 +1,191 @@
++import CvSL138ProjectorV1
++import CvSL138FrequencyBasisV1
++import CvSL138CentredTransferV1
++
++open Finset
++open scoped BigOperators ComplexConjugate
++
++noncomputable section
++
++namespace AEGIS.CvSL138ActualGapV1
++
++open AEGIS.CvSL138AtomInverseV1 AEGIS.CvSL138ProjectorV1
++open AEGIS.CvSL138FrequencyBasisV1 AEGIS.CvSL138PerturbationV1
++open AEGIS.CvSL138GramFormV1 AEGIS.CvSL138GapBoundV1
++open AEGIS.CvSLowBlockMatrixV1 AEGIS.CvSCrossCertV1 AEGIS.CvSRowTailV1
++open AEGIS.CvSGramTailV1 (gform)
++open AEGIS.CvSGramTail2V1 (gramTail2 gramUp2)
++open AEGIS.CvSMomentBasisV1
++
++local notation "L" => (13 / 8 : ℝ)
++abbrev Band := ↥F
++abbrev Far := ↥(Icc (-1500 : ℤ) 1500 \ F)
++
++def coeffs (c : Fin 719 → ℂ) : Band → ℂ := fun n => acoef c n
++def coords (c : Fin 719 → ℂ) : Fin 719 → ℂ := fun i => acoef c (mode i)
++
++def lowEntries (n m : Band) : ℝ := cvsEntry 5 L n m
++def crossEntries (m n : ℤ) : ℝ := 2 * Real.pi * cvsEntry 5 L m n
++def nearEntries (i : Bool) (n : Band) : ℝ :=
++  normalizedRow (κ := Band) (fun m => if i then g₁ m else g₀ m)
++    (fun m k => crossEntries m k) n
++def farEntries (m : Far) (n : Band) : ℝ := crossEntries m n
++
++def tailEntries : Band → Band → ℝ :=
++  AEGIS.CvSL138GramFormV1.tail (fun n m => gramUp2 1500 n m) (fun n => tau 5 L n)
++    ((L / Real.pi) ^ 2 * (1 + 7 / 5)) ((L / Real.pi) ^ 2 * (1 + 1 / (7 / 5 : ℝ)) * 19 ^ 2)
++
++def actualGap : Fin 719 → Fin 719 → ℝ :=
++  compress (fun n : Band => basis g₀ n) (gap lowEntries nearEntries farEntries tailEntries)
++
++theorem weight_moments (i : Fin 719) :
++    (∑ n ∈ F, wt n i) = 0 ∧ (∑ n ∈ F, wt n i * (n : ℂ)) = 0 := by
++  have hz (n : ℤ) (hn : n ∉ sinSqSupport (center i)) : wt n i = 0 := by
++    simp [wt, hn]
++  constructor
++  · rw [← sum_subset (support_sub i) (fun n _ hn => hz n hn)]
++    simpa only [wt] using (sum_congr rfl (fun n hn => if_pos hn)).trans (sinSqWeight_sum (center i))
++  · rw [← sum_subset (support_sub i) (fun n _ hn => by rw [hz n hn, zero_mul])]
++    refine (sum_congr rfl fun n hn => ?_).trans (sinSqWeight_sum_k (center i))
++    simp only [wt, if_pos hn]
++
++theorem moment_constraints (c : Fin 719 → ℂ) :
++    (∑ n ∈ F, (g₀ n : ℂ) * acoef c n) = 0 ∧
++    (∑ n ∈ F, (n : ℂ) * (g₀ n : ℂ) * acoef c n) = 0 := by
++  have hφ (n : ℤ) : (g₀ n : ℂ) * (φ n : ℂ) = 1 := by
++    rw [← Complex.ofReal_mul, g₀, div_mul_cancel₀ _ (φ_ne n), Complex.ofReal_one]
++  constructor
++  · simp only [acoef_eq]
++    simp_rw [mul_sum]
++    rw [sum_comm]
++    refine sum_eq_zero fun i _ => ?_
++    have h (n : ℤ) : (g₀ n : ℂ) * (c i * wt n i * (φ n : ℂ)) = c i * wt n i := by
++      calc
++        _ = c i * wt n i * ((g₀ n : ℂ) * (φ n : ℂ)) := by ring
++        _ = _ := by rw [hφ, mul_one]
++    simp_rw [h]
++    rw [← mul_sum, (weight_moments i).1, mul_zero]
++  · simp only [acoef_eq]
++    simp_rw [mul_sum]
++    rw [sum_comm]
++    refine sum_eq_zero fun i _ => ?_
++    have h (n : ℤ) :
++        (n : ℂ) * (g₀ n : ℂ) * (c i * wt n i * (φ n : ℂ)) = c i * (wt n i * (n : ℂ)) := by
++      calc
++        _ = c i * (wt n i * (n : ℂ)) * ((g₀ n : ℂ) * (φ n : ℂ)) := by ring
++        _ = _ := by rw [hφ, mul_one]
++    simp_rw [h]
++    rw [← mul_sum, (weight_moments i).2, mul_zero]
++
++theorem coeffs_eq (c : Fin 719 → ℂ) :
++    rowEval (κ := Band) (fun n => basis g₀ n) (coords c) = coeffs c := by
++  funext n
++  have hg (k : ℤ) : g₀ k ≠ 0 := one_div_ne_zero (φ_ne k)
++  exact apply_basis g₀ (acoef c) (hg 0) (hg 1)
++    (moment_constraints c).1 (moment_constraints c).2 n.property
++
++theorem cross_eval (c : Fin 719 → ℂ) (m : ℤ) :
++    (∑ n : Band, (crossEntries m n : ℂ) * coeffs c n) = yrow c m := by
++  rw [Finset.sum_coe_sort F]
++  unfold yrow crossRow
++  rw [mul_sum]
++  refine sum_congr rfl fun n _ => ?_
++  rw [cvsEntry_symm 5 (by norm_num : (0 : ℝ) < L) n m]
++  simp only [crossEntries, coeffs, Complex.ofReal_mul, Complex.ofReal_ofNat]
++  ring
++
++theorem tail_eq (c : Fin 719 → ℂ) :
++    form tailEntries (coeffs c) = gramTail2 5 L F (acoef c) 19 (7 / 5) 1500 := by
++  unfold tailEntries
++  rw [form_tail]
++  simp only [form, coeffs, Finset.sum_coe_sort F, gramTail2, gform]
++  ring
++
++theorem near_energy (c : Fin 719 → ℂ) :
++    energy (rowEval nearEntries (coeffs c)) =
++      ‖inner (yrow c) g₀‖ ^ 2 / sqSum g₀ + ‖inner (yrow c) g₁‖ ^ 2 / sqSum g₁ := by
++  unfold energy
++  rw [Fintype.sum_bool]
++  have h (v : ℤ → ℝ) (hv : 0 < sqSum v) :
++      ‖(∑ n : Band, (normalizedRow (fun m : Band => v m)
++          (fun m k : Band => crossEntries m k) n : ℂ) * coeffs c n)‖ ^ 2 =
++        ‖inner (yrow c) v‖ ^ 2 / sqSum v := by
++    have e := normalizedRow_energy (fun m : Band => v m)
++      (fun m k : Band => crossEntries m k) (coeffs c)
++      (by simpa only [Finset.sum_coe_sort F, sqSum] using hv)
++    simp only [rowEval, cross_eval] at e
++    simpa only [Finset.sum_coe_sort F, inner, sqSum, mul_comm] using e
++  simp only [nearEntries, rowEval, Bool.false_eq_true, if_false, if_true]
++  rw [h _ sqSum_g₀_pos, h _ sqSum_g₁_pos]
++
++/-- The compressed four terms give the gap for the original rowBudget and lam. -/
++theorem gap_eq (c : Fin 719 → ℂ) :
++    form actualGap (coords c) =
++      63 * CvSWindowL138GramV1.lowForm c - CvSWindowL138GramV1.rowBudget lam c := by
++  unfold actualGap
++  rw [form_compress, coeffs_eq, gap_form, near_energy, tail_eq, rowBudget_eq, lowForm_eq]
++  have hlow : form lowEntries (coeffs c) =
++      (∑ n ∈ F, ∑ m ∈ F, acoef c n * conj (acoef c m) * (cvsEntry 5 L n m : ℂ)).re := by
++    simp only [form, coeffs, lowEntries, Finset.sum_coe_sort F]
++  have hfar : energy (rowEval farEntries (coeffs c)) =
++      ∑ n ∈ Icc (-1500 : ℤ) 1500 \ F, ‖yrow c n‖ ^ 2 := by
++    simp only [energy, rowEval, farEntries, cross_eval, Finset.sum_coe_sort]
++  rw [hlow, hfar]
++  ring
++
++open AEGIS.CvSL138CentredTransferV1 (nearOf farOf compressedGap)
++open AEGIS.CvSL138CentredMatrixV1
++  (frequencyWeight coeffMatrix complement unitComplement tailGram psi c₁ c₀ composeRows)
++
++theorem frequencyWeight_eq (n : ℤ) : frequencyWeight n = -g₀ n := by
++  simp [frequencyWeight, g₀, φ]
++
++theorem coeffMatrix_eq : coeffMatrix = fun n : Band => basis g₀ n := by
++  funext n i
++  simp only [coeffMatrix, basis, frequencyWeight_eq]
++  split_ifs <;> ring_nf <;> simp
++
++theorem complement_eq (b : Bool) (n : Band) :
++    complement b n = -(if b then g₁ n else g₀ n) := by
++  cases b <;> simp [complement, frequencyWeight_eq, g₀, g₁, mul_div_assoc]
++
++theorem nearOf_eq (b : Bool) (n : Band) :
++    nearOf (cvsEntry 5 L) b n = -nearEntries b n := by
++  unfold nearOf nearEntries normalizedRow
++  simp only [unitComplement, complement_eq, neg_sq, neg_div, neg_mul, sum_neg_distrib]
++  apply congrArg Neg.neg
++  simp only [div_eq_mul_inv, sum_mul]
++  exact sum_congr rfl fun _ _ => by ring
++
++theorem tailGram_eq (n m : ℤ) : tailGram n m = gramUp2 1500 n m := by
++  by_cases h : n = m
++  · simp [tailGram, gramUp2, h, psi, AEGIS.CvSGramTail2V1.psiUp]
++  · simp [tailGram, gramUp2, AEGIS.CvSGramTailV1.gramUp, h,
++      AEGIS.CvSL138CentredMatrixV1.H, AEGIS.CvSGramTailV1.H]
++
++theorem compressedGap_eq :
++    compressedGap (cvsEntry 5 L) (tau 5 L) = actualGap := by
++  funext i j
++  unfold actualGap compressedGap
++  rw [compress_gap, coeffMatrix_eq]
++  have ht : tail (fun n m : Band => tailGram n m) (fun n : Band => tau 5 L n) c₁ c₀ =
++      tailEntries := by
++    funext n m
++    rw [tail, tailGram_eq]
++    rfl
++  rw [ht]
++  have hin (b : Bool) (k : Fin 719) :
++      (∑ n : Band, nearOf (cvsEntry 5 L) b n * basis g₀ n k) =
++        -(∑ n : Band, nearEntries b n * basis g₀ n k) := by
++    simp only [nearOf_eq, neg_mul, sum_neg_distrib]
++  have hG : gram (fun b k => ∑ n : Band, nearOf (cvsEntry 5 L) b n * basis g₀ n k) i j =
++      gram (fun b k => ∑ n : Band, nearEntries b n * basis g₀ n k) i j := by
++    simp only [gram, hin, neg_mul_neg]
++  unfold gap composeRows
++  rw [coeffMatrix_eq, hG]
++  rfl
++
++end AEGIS.CvSL138ActualGapV1
++
++#print axioms AEGIS.CvSL138ActualGapV1.gap_eq
++#print axioms AEGIS.CvSL138ActualGapV1.compressedGap_eq
+diff --git a/lean/CvSTauFinalInclL138V1.lean b/lean/CvSTauFinalInclL138V1.lean
+new file mode 100644
+index 0000000..b990b1d
+--- /dev/null
++++ b/lean/CvSTauFinalInclL138V1.lean
+@@ -0,0 +1,82 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    https://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++-/
++import CvSTauV2InclL138V1
++import CvSOddSignedEnclosureV1
++
++/-!
++# The 1500 tau boxes for the length 13/8 window
++
++The lower endpoints are the v2 lower endpoints. The upper endpoints at
++1295 and 1304 are one unit wider at denominator `2^48`.
++-/
++
++namespace AEGIS.CvSTauFinalInclL138V1
++
++open AEGIS.CvSTau2L138AllV1 AEGIS.CvSTauV2InclL138V1 AEGIS.CvSRowTailV1
++open AEGIS.CvSTauPrimeL12V1 (tau_neg tau_zero)
++
++/-- Upper numerator for a positive tau index in the final table. -/
++def hi (k : ℕ) : ℤ :=
++  v2Hi k + if k = 1295 ∨ k = 1304 then 1 else 0
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++/-- Every positive kernel box used by the Gram matrix is inside the final table. -/
++theorem kernel_box_mem {k : ℕ} (h1 : 1 ≤ k) (h2 : k ≤ 1500) :
++    (v2Lo k : ℚ) / S48 ≤ tLoAll k ∧ tHiAll k ≤ (hi k : ℚ) / S48 := by
++  by_cases h1295 : k = 1295
++  · subst k
++    decide +kernel
++  by_cases h1304 : k = 1304
++  · subst k
++    decide +kernel
++  have hk := ok_all h1 h2
++  simp only [ok, Bool.or_eq_true, beq_iff_eq, h1295, h1304, false_or, incl,
++    Bool.and_eq_true, decide_eq_true_eq] at hk
++  simpa only [hi, h1295, h1304, or_self, if_false, add_zero] using hk
++
++/-- The actual tau value lies in the final table for each of its positive indices. -/
++theorem tau_mem {M : ℕ} (hM : 5 ≤ M) {k : ℕ} (h1 : 1 ≤ k) (h2 : k ≤ 1500) :
++    (((v2Lo k : ℚ) / S48 : ℚ) : ℝ) ≤ tau M (13 / 8) (k : ℤ) ∧
++      tau M (13 / 8) (k : ℤ) ≤ (((hi k : ℚ) / S48 : ℚ) : ℝ) := by
++  have hk := kernel_box_mem h1 h2
++  have hm := tau_mem_all hM h1 (by omega)
++  exact ⟨le_trans (by exact_mod_cast hk.1) hm.1, le_trans hm.2 (by exact_mod_cast hk.2)⟩
++
++/-- Lower endpoint at a signed row index, using oddness and the exact zero value. -/
++def signedLo (k : ℤ) : ℚ :=
++  if k < 0 then -((hi k.natAbs : ℚ) / S48)
++  else if k = 0 then 0 else (v2Lo k.natAbs : ℚ) / S48
++
++/-- Upper endpoint at a signed row index, using oddness and the exact zero value. -/
++def signedHi (k : ℤ) : ℚ :=
++  if k < 0 then -((v2Lo k.natAbs : ℚ) / S48)
++  else if k = 0 then 0 else (hi k.natAbs : ℚ) / S48
++
++/-- Every signed tau value used by the finite Gram matrix has the final enclosure. -/
++theorem signed_tau_mem {M : ℕ} (hM : 5 ≤ M) (k : ℤ) (hk : k.natAbs ≤ 1500) :
++    (signedLo k : ℝ) ≤ tau M (13 / 8) k ∧ tau M (13 / 8) k ≤ (signedHi k : ℝ) := by
++  have h := AEGIS.CvSOddSignedEnclosureV1.signed_rational_bounds (tau M (13 / 8))
++    (fun n => (v2Lo n : ℚ) / S48) (fun n => (hi n : ℚ) / S48)
++    1500 (tau_zero M (13 / 8)) (tau_neg M (13 / 8))
++    (fun n hn1 hn => tau_mem hM hn1 hn) k hk
++  simpa only [signedLo, signedHi] using h
++
++end AEGIS.CvSTauFinalInclL138V1
++
++#print axioms AEGIS.CvSTauFinalInclL138V1.kernel_box_mem
++#print axioms AEGIS.CvSTauFinalInclL138V1.tau_mem
++#print axioms AEGIS.CvSTauFinalInclL138V1.signed_tau_mem
+diff --git a/lean/CvSL138AnalyticInputsV1.lean b/lean/CvSL138AnalyticInputsV1.lean
+new file mode 100644
+index 0000000..f15e80a
+--- /dev/null
++++ b/lean/CvSL138AnalyticInputsV1.lean
+@@ -0,0 +1,65 @@
++import CvSL138BoxPremisesV1
++import CvSTauFinalInclL138V1
++import CvSDiagL138V1
++
++namespace AEGIS.CvSL138AnalyticInputsV1
++
++open AEGIS.CvSL138BoxPremisesV1 AEGIS.CvSL138BoxDataV1
++open AEGIS.CvSTauFinalInclL138V1 AEGIS.CvSTauV2InclL138V1
++open AEGIS.CvSDiagL138DataV1 AEGIS.CvSDiagL138V1
++
++private def tauMatch (n : ℕ) : Bool :=
++  decide (tauData[n]?.getD (0, 0) = (v2Lo n, hi n))
++
++private def diagMatch (n : ℕ) : Bool :=
++  decide (diagData[n]?.getD (0, 0) = ((dLoN.getD n 0 : ℤ) - 2 ^ 56, (dHiN.getD n 0 : ℤ) - 2 ^ 56))
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem diagonal_data : (List.range 361).all diagMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data : (List.range' 1 1500).all tauMatch = true := by decide +kernel
++
++private theorem tauData_eq (n : ℕ) (hn₁ : 1 ≤ n) (hn₂ : n ≤ 1500) :
++    tauData[n]?.getD (0, 0) = (v2Lo n, hi n) := by
++  have h := (List.all_eq_true.mp tau_data) n (List.mem_range'.mpr (by omega))
++  exact of_decide_eq_true h
++
++theorem tauBoxes : TauBoxes := by
++  intro k hk
++  have h := signed_tau_mem (M := 5) le_rfl k hk
++  unfold signedLo signedHi at h
++  by_cases hz : k = 0
++  · subst k
++    simpa [Mem, tauBox] using h
++  have hn : 1 ≤ k.natAbs := by omega
++  unfold Mem tauBox
++  rw [tauData_eq _ hn hk]
++  by_cases hs : k < 0
++  · simp only [if_pos hs] at h ⊢
++    push_cast at h ⊢
++    simpa only [S48, neg_div] using h
++  · simp only [if_neg hs, if_neg hz] at h ⊢
++    push_cast at h ⊢
++    simpa only [S48] using h
++
++theorem diagonalBoxes : DiagonalBoxes := by
++  intro n hn
++  have h := (List.all_eq_true.mp diagonal_data) n.natAbs (List.mem_range.mpr (by omega))
++  have hmatch :
++      diagData[n.natAbs]?.getD (0, 0) =
++        ((dLoN.getD n.natAbs 0 : ℤ) - 2 ^ 56, (dHiN.getD n.natAbs 0 : ℤ) - 2 ^ 56) :=
++    of_decide_eq_true h
++  unfold Mem diagonalBox
++  rw [hmatch]
++  have hm := diag_mem_v2 (M := 5) le_rfl hn
++  unfold dLo dHi at hm
++  push_cast at hm
++  exact hm
++
++end AEGIS.CvSL138AnalyticInputsV1
++
++#print axioms AEGIS.CvSL138AnalyticInputsV1.tauBoxes
++#print axioms AEGIS.CvSL138AnalyticInputsV1.diagonalBoxes

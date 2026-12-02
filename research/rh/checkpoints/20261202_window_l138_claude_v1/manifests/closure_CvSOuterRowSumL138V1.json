@@ -1,0 +1,29 @@
+{
+ "pin": "0663bb96d81a59348246972ee519c86f25f34047",
+ "lean": "4.33.1 (819816b2e0a3)",
+ "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+ "targets": [
+  "CvSOuterRowSumL138V1"
+ ],
+ "missing": [],
+ "build_order": [
+  {
+   "module": "CvSOuterRowChunksL138V1",
+   "kind": "new (Claude)",
+   "path": "modules/CvSOuterRowChunksL138V1.lean",
+   "source_sha256": "3edbd2f18841ef5d671265377d304b17e6c618d5b4b66236f7abc0277193c438",
+   "olean_sha256": "f1fc81b08e022b9694c3f679936a22bb5afc42fae069d19e0d2b912831581b65",
+   "imports": []
+  },
+  {
+   "module": "CvSOuterRowSumL138V1",
+   "kind": "new (Claude)",
+   "path": "modules/CvSOuterRowSumL138V1.lean",
+   "source_sha256": "b1ca285a767e89c47057d756b2883eec73a77488a6e79211bae720d907e0a0a5",
+   "olean_sha256": "408a439e917f50b6821300ee1206e369a648a6ee0e4ce583a7ded0cc4911bb44",
+   "imports": [
+    "CvSOuterRowChunksL138V1"
+   ]
+  }
+ ]
+}

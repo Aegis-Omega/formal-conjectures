@@ -1,0 +1,23 @@
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.Defs
+
+open Finset
+
+namespace AEGIS.CvSL138PiBoundsV1
+
+def atanPartial (d n : ℕ) : ℚ :=
+  ∑ i ∈ range n, (-1 : ℚ) ^ i * ((d : ℚ)⁻¹) ^ (2 * i + 1) / (2 * i + 1)
+
+def piLo : ℚ := 84697170390693080676774248196214871167529695045294340224650723654296 / 2 ^ 224
+def piHi : ℚ := 84697170390693080676774248196214871167529695045294340224650723654297 / 2 ^ 224
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem pi_rational_comparisons :
+    piLo ≤ 16 * atanPartial 5 52 - 4 * atanPartial 239 17 ∧
+    16 * atanPartial 5 53 - 4 * atanPartial 239 16 ≤ piHi := by
+  decide +kernel
+
+end AEGIS.CvSL138PiBoundsV1
+
+#print axioms AEGIS.CvSL138PiBoundsV1.pi_rational_comparisons

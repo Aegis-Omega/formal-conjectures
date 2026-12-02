@@ -1,0 +1,49 @@
+import CvSL138CentredMatrixV1
+import CvSRowTailV1
+
+open Finset
+
+namespace AEGIS.CvSL138BoxPremisesV1
+
+open AEGIS.CvSL138BoxDataV1 AEGIS.CvSLowBlockMatrixV1 AEGIS.CvSRowTailV1
+open AEGIS.CvSL138FrequencyBasisV1 (modes)
+open AEGIS.CvSL138CentredMatrixV1
+
+def Mem (b : ℤ × ℤ) (x : ℝ) : Prop := (b.1 : ℝ) / 2 ^ 48 ≤ x ∧ x ≤ (b.2 : ℝ) / 2 ^ 48
+
+def TauBoxes : Prop := ∀ k : ℤ, k.natAbs ≤ 1500 → Mem (tauBox k) (tau 5 (13 / 8) k)
+
+def DiagonalBoxes : Prop := ∀ n : ℤ, n.natAbs ≤ 360 →
+  Mem (diagonalBox n) (cvsEntry 5 (13 / 8) n n)
+
+theorem abs_midpoint_le (b : ℤ × ℤ) (x : ℝ) (h : Mem b x) :
+    |x - midpoint b| ≤ radius b := by
+  obtain ⟨hlo, hhi⟩ := h
+  rw [abs_le]
+  constructor <;> unfold midpoint radius <;> linarith
+
+theorem entry_mem (hτ : TauBoxes) (hd : DiagonalBoxes) (m : ℤ) (n : Band)
+    (hm : m ∈ Icc (-1500 : ℤ) 1500) :
+    |cvsEntry 5 (13 / 8) m n - entryMid m n| ≤ entryRadius m n := by
+  have hn := n.property
+  simp only [modes, mem_Icc] at hn
+  have hnAbs : n.val.natAbs ≤ 360 := by omega
+  have hmAbs : m.natAbs ≤ 1500 := by
+    simp only [mem_Icc] at hm
+    omega
+  by_cases h : m = n.val
+  · subst m
+    simpa only [entryMid, entryRadius, if_true] using abs_midpoint_le _ _ (hd n.val hnAbs)
+  · rw [entryMid, entryRadius, if_neg h, if_neg h, cvsEntry_off 5 (by norm_num) h]
+    exact AEGIS.CvSL138GramFormV1.divided_difference_error _ _ _ _ _ _ _ _
+      (abs_midpoint_le _ _ (hτ m hmAbs)) (abs_midpoint_le _ _ (hτ n.val (by omega)))
+
+theorem tau_error (hτ : TauBoxes) (n : Band) :
+    |tau 5 (13 / 8) n - midpoint (tauBox n)| ≤ radius (tauBox n) := by
+  have hn := n.property
+  simp only [modes, mem_Icc] at hn
+  exact abs_midpoint_le _ _ (hτ n.val (by omega))
+
+end AEGIS.CvSL138BoxPremisesV1
+
+#print axioms AEGIS.CvSL138BoxPremisesV1.entry_mem
