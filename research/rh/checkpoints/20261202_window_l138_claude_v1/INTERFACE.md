@@ -118,3 +118,27 @@ each complex vector `z : Fin 719 → ℂ`. The certified value is
 `realMargin = 931886896865896160406158794 / 2^128`.
 `centre_scaled_margin` retains each coordinate's diagonal multiplier.
 Both statements use the same certificate rows and matrix intervals.
+
+## Reflecting the model caches
+
+`CvSL138CentreReflectionV1.reflect n` sends frequency `n` to `-n` in the
+721-mode band. The following fixed-point identities recover the other side
+of a cache from values at 361 modes, including zero.
+
+```lean
+moment_even_reflect (p : ℕ) (hp : p = 0 ∨ p = 2) (n : Band) :
+  momentIv p (reflect n) = (momentIv p n).neg
+moment_one_reflect (n : Band) :
+  momentIv 1 (reflect n) = momentIv 1 n
+farDiag_reflect (n : Band) :
+  farDiagIv (reflect n) = farDiagIv n
+nearNumer_false_reflect (n : Band) :
+  nearNumerIv false (reflect n) = nearNumerIv false n
+nearNumer_true_reflect (n : Band) :
+  nearNumerIv true (reflect n) = (nearNumerIv true n).neg
+```
+
+The companion `entry_reflect` states `entryIv (-n) (-m) = entryIv n m`.
+These are equalities of both endpoints at precision 224. The `normNearIv`
+cache can use the recovered near numerators before applying its usual
+column stencil.
