@@ -10,3 +10,4 @@
 | Tail maximum and allowance assembly | `CvSL138AllowanceTailMaxV1.tailRows_eq`, `allowance_ok_of_sums` | `ad74218c76750b332ba9fe80e6afc552945978a7` | 0 (185 modules) | 0 (185 modules) |
 | Physical matrix margin | `CvSL138MatrixMarginV1.centre_margin` | `ad74218c76750b332ba9fe80e6afc552945978a7` | 0 | 0 |
 | Combined checkpoint replay | `CvSL138ActualGapV1`, `CvSL138HBV1.hB_of_checks`, `CvSWindowL138OfChecksV1.window_13_16_of_checks` | `1d297248e18ce5d622fa1f55d77c75be464f2b57` | 0 | 0 |
+| Exact reflection of the model caches | `CvSL138CentreReflectionV1.moment_even_reflect`, `moment_one_reflect`, `farDiag_reflect`, `nearNumer_false_reflect`, `nearNumer_true_reflect` | `4f9b4a692fb62660c4171aafe17c76878b1349fb` | 0 | 0 |
