@@ -59,3 +59,32 @@ the same for `CvSTauV2InclL138V1`, `CvSDiagL138V1`. Every source is SHA-checked 
   which differs from v2 only by hi+1 at k = 1295, 1304. `--trust=0` rc=0, `leanchecker` 0.
 * diagonal: `CvSDiagL138V1.diag_mem_v2` data (`CvSDiagL138DataV1`) equal the final table's 361 diagonal boxes.
 * `binding/check_table_binding.py` re-checks both equalities from the table bytes (`binding/binding_receipt.txt`).
+
+## Codex handoff for the conditional row bound
+
+The matrix witness is for SHA-256
+`fc21715829d5cf135cb49a5e6ba9f937ffabf4e307654e277e390bf023f7624b`.
+The bounds use the same `boxes_l138.json` identified above.
+
+```lean
+def AEGIS.CvSL138ChecksV1.CentreIntervals : Prop :=
+  ∀ i j : Fin AEGIS.CvSL138IntegerCheckV1.dim,
+    let e := (AEGIS.CvSL138IntegerCheckV1.witness i).entries.getD j.val ⟨0, 0⟩
+    |AEGIS.CvSL138CentredMatrixV1.lowerForm i j -
+      (e.mid : ℝ) / 2 ^ AEGIS.CvSL138IntegerCheckV1.matrixBits| ≤
+      (e.rad : ℝ) / 2 ^ AEGIS.CvSL138IntegerCheckV1.matrixBits
+
+theorem AEGIS.CvSL138HBV1.hB_of_checks
+    (hCentre : AEGIS.CvSL138ChecksV1.CentreIntervals)
+    (hAllowance : AEGIS.CvSL138AllowanceEvalV1.checkAllowance = true) :
+    ∀ c : Fin 719 → ℂ,
+      AEGIS.CvSWindowL138GramV1.rowBudget AEGIS.CvSL138ProjectorV1.lam c ≤
+        63 * AEGIS.CvSWindowL138GramV1.lowForm c
+```
+
+The second declaration is the proposed interface pending replay against the
+combined oleans. Its source uses `CvSL138AnalyticInputsV1.tauBoxes` and
+`diagonalBoxes` from the checkpoint replay. Both finite checks remain open.
+
+Run `bash codex_l138/replay-hb.sh EXISTING_OLEANS OUTPUT_DIR` with the verified
+projector, analytic inputs and certificate oleans on the import path.
