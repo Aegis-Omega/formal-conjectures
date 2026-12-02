@@ -32,5 +32,7 @@ build() {
 }
 
 build hb/CvSL138ChecksV1.lean.src
+build hb/CvSL138MarginV1.lean.src
+build hb/CvSL138MatrixMarginV1.lean.src
 build codex_patches/CvSL138ActualGapV1.lean.src
 build hb/CvSL138HBV1.lean.src

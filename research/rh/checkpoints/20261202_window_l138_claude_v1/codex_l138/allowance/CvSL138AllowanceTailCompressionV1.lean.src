@@ -1,0 +1,88 @@
+import CvSL138AllowanceUpperV1
+
+/-! Bound the compressed row sums when a nonnegative matrix is bounded by three outer products. -/
+
+namespace AEGIS.CvSL138AllowanceTailCompressionV1
+
+open Finset
+open AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138AllowanceUpperV1 AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138CentredMatrixV1 (Band)
+open AEGIS.CvSL138CentreEvalV1 (col0 col1)
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+open AEGIS.CvSL138CentreGramV1 (pivot0 pivot1 bandMode)
+
+local notation "P" => precision
+local notation "U" => upper P
+local notation "ε" => ((1 : ℝ) / 2 ^ P)
+
+noncomputable def weighted (f : Band → ℝ) (i : Fin 719) : ℝ :=
+  f pivot0 * U (col0 i).abs + f pivot1 * U (col1 i).abs + f (bandMode i)
+
+theorem weighted_le {f g : Band → ℝ} (h : ∀ k, f k ≤ g k) (i : Fin 719) :
+    weighted f i ≤ weighted g i :=
+  add_le_add (add_le_add
+    (mul_le_mul_of_nonneg_right (h pivot0) (upper_nonneg P (nonnegative_col0 i)))
+    (mul_le_mul_of_nonneg_right (h pivot1) (upper_nonneg P (nonnegative_col1 i))))
+    (h (bandMode i))
+
+private theorem upper_mul_ge {I J : Iv} (hI : Nonnegative I) (hJ : Nonnegative J) :
+    U I * U J ≤ U (I.mul P J) := by
+  simp only [upper, mul_hi P hI hJ]
+  rw [← mul_div_mul_comm, ← pow_add]
+  change (I.hi : ℝ) * J.hi / 2 ^ (P + P) ≤ (cdiv P (I.hi * J.hi) : ℝ) / 2 ^ P
+  rw [pow_add, ← div_div]
+  exact div_le_div_of_nonneg_right (by simpa only [Int.cast_mul] using le_cdiv P (I.hi * J.hi))
+    (two_pow_pos P).le
+
+theorem weighted_le_applyAbs (f : Band → Iv) (hf : ∀ n, Nonnegative (f n)) (i : Fin 719) :
+    weighted (fun n => U (f n)) i ≤ U (applyAbs f i) := by
+  simp only [weighted, applyAbs, upper_add]
+  exact add_le_add (add_le_add
+    (upper_mul_ge (hf pivot0) (nonnegative_col0 i)) (upper_mul_ge (hf pivot1) (nonnegative_col1 i))) le_rfl
+
+private theorem first_bound (A : Band → Band → Iv) (hA : ∀ n m, Nonnegative (A n m))
+    (T R : Band → ℝ) (C e : ℝ) (he : 0 ≤ e)
+    (hW : ∀ i, weighted (fun _ => 1) i ≤ 3)
+    (h : ∀ n m, U (A n m) ≤ C * (T n * R m + R n * T m + R n * R m) + e)
+    (n : Band) (j : Fin 719) :
+    U (applyAbs (A n) j) ≤
+      C * (T n * weighted R j + R n * weighted T j + R n * weighted R j) + (3 * e + 2 * ε) := by
+  calc
+    _ ≤ weighted (fun m => U (A n m)) j + 2 * ε := by
+      simpa only [weighted, mul_one_div] using upper_applyAbs_le (A n) (hA n) j
+    _ ≤ weighted (fun m => C * (T n * R m + R n * T m + R n * R m) + e) j + 2 * ε :=
+      add_le_add (weighted_le (h n) j) le_rfl
+    _ = C * (T n * weighted R j + R n * weighted T j + R n * weighted R j) +
+        (weighted (fun _ => 1) j * e + 2 * ε) := by
+      unfold weighted
+      ring
+    _ ≤ _ := add_le_add le_rfl (add_le_add (mul_le_mul_of_nonneg_right (hW j) he) le_rfl)
+
+theorem compress_outer_le (A : Band → Band → Iv) (hA : ∀ n m, Nonnegative (A n m))
+    (T R : Band → ℝ) (C e : ℝ) (he : 0 ≤ e)
+    (hW : ∀ i, weighted (fun _ => 1) i ≤ 3)
+    (h : ∀ n m, U (A n m) ≤ C * (T n * R m + R n * T m + R n * R m) + e)
+    (i j : Fin 719) :
+    U (compressAbs A i j) ≤
+      C * (weighted T i * weighted R j + weighted R i * weighted T j + weighted R i * weighted R j) +
+        (9 * e + 8 * ε) := by
+  unfold compressAbs
+  calc
+    _ ≤ weighted (fun n => U (applyAbs (A n) j)) i + 2 * ε := by
+      simpa only [weighted, mul_one_div] using
+        upper_applyAbs_le _ (fun n => nonnegative_applyAbs (A n) (hA n) j) i
+    _ ≤ weighted (fun n => C * (T n * weighted R j + R n * weighted T j + R n * weighted R j) +
+          (3 * e + 2 * ε)) i + 2 * ε :=
+      add_le_add (weighted_le (fun n => first_bound A hA T R C e he hW h n j) i) le_rfl
+    _ = C * (weighted T i * weighted R j + weighted R i * weighted T j + weighted R i * weighted R j) +
+        (weighted (fun _ => 1) i * (3 * e + 2 * ε) + 2 * ε) := by
+      unfold weighted
+      ring
+    _ ≤ _ := by
+      refine add_le_add le_rfl ?_
+      refine (add_le_add (mul_le_mul_of_nonneg_right (hW i) (by positivity)) le_rfl).trans_eq ?_
+      ring
+
+end AEGIS.CvSL138AllowanceTailCompressionV1
+
+#print axioms AEGIS.CvSL138AllowanceTailCompressionV1.compress_outer_le

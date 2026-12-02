@@ -82,31 +82,39 @@ theorem AEGIS.CvSL138HBV1.hB_of_checks
         63 * AEGIS.CvSWindowL138GramV1.lowForm c
 ```
 
-The second declaration is the proposed interface pending replay against the
-combined oleans. Its source uses `CvSL138AnalyticInputsV1.tauBoxes` and
-`diagonalBoxes` from the checkpoint replay. Both finite checks remain open.
+The checkpoint replay at `1d297248e18ce5d622fa1f55d77c75be464f2b57`
+checks `hB_of_checks` with both analytic enclosures and applies it to
+`window_13_16_of_hB` on the same projector. Both finite checks remain open.
 
 Run `bash codex_l138/replay-hb.sh EXISTING_OLEANS OUTPUT_DIR` with the verified
 projector, analytic inputs and certificate oleans on the import path.
 
 ## Perturbation allowance
 
-`CvSL138AllowanceRemainingV1.allowance_ok_of_remaining` proves the original
-`CvSL138AllowanceEvalV1.checkAllowance = true` from four interval equalities.
-The names below are in `CvSL138AllowancePartsV1`, `CvSL138CentreEvalV1`,
-`CvSL138AllowanceEvalV1` and `CvSL138AllowanceNumeralsV1`.
+`CvSL138AllowanceTailMaxV1.allowance_ok_of_sums` proves the original
+`CvSL138AllowanceEvalV1.checkAllowance = true` from three interval equalities.
+The names below are in `CvSL138AllowancePartsV1`, `CvSL138CentreEvalV1`
+and `CvSL138AllowanceNumeralsV1`.
 
 ```lean
 (hNearModel : nearModelSum normNearIv nearDenomIv = values.nearModelSquares)
 (hNearError : nearErrorSum = values.nearErrorSquares)
 (hFarModel : farModelSum farBaseIv = values.farModelSquares)
-(hTail : maxRowIv tailErrorIv = values.tailRows)
 ```
 
-The exact low-row, far-row and far-column maxima and the final integer
-comparison are proved. The four equalities above remain open. Module exit
-codes and the complete axiom reports are in `codex_l138/evidence/hb/`.
+The low-row, far-row, far-column and tail-row maxima and the final integer
+comparison are proved. The tail maximum is at index 635 (mode 277).
+Module exit codes and axiom reports are in `codex_l138/evidence/hb/`.
 
 Run `bash codex_l138/replay-allowance.sh EXISTING_OLEANS OUTPUT_DIR` with the
 checkpoint numerical oleans and pinned Mathlib on the import path. Each
 Lean and leanchecker process is limited to 120 seconds and 12 GiB.
+
+## Margin in the original coordinates
+
+`CvSL138MatrixMarginV1.centre_margin` proves
+`realMargin * energy z ≤ form lowerForm z` from `CentreIntervals` for
+each complex vector `z : Fin 719 → ℂ`. The certified value is
+`realMargin = 931886896865896160406158794 / 2^128`.
+`centre_scaled_margin` retains each coordinate's diagonal multiplier.
+Both statements use the same certificate rows and matrix intervals.
