@@ -91,19 +91,21 @@ projector, analytic inputs and certificate oleans on the import path.
 
 ## Perturbation allowance
 
-`CvSL138AllowanceTailMaxV1.allowance_ok_of_sums` proves the original
-`CvSL138AllowanceEvalV1.checkAllowance = true` from three interval equalities.
+`CvSL138AllowanceNearClosedV1.allowance_ok_of_models` proves the original
+`CvSL138AllowanceEvalV1.checkAllowance = true` from two interval equalities.
 The names below are in `CvSL138AllowancePartsV1`, `CvSL138CentreEvalV1`
 and `CvSL138AllowanceNumeralsV1`.
 
 ```lean
 (hNearModel : nearModelSum normNearIv nearDenomIv = values.nearModelSquares)
-(hNearError : nearErrorSum = values.nearErrorSquares)
 (hFarModel : farModelSum farBaseIv = values.farModelSquares)
 ```
 
 The low-row, far-row, far-column and tail-row maxima and the final integer
 comparison are proved. The tail maximum is at index 635 (mode 277).
+`CvSL138AllowanceNearClosedV1.nearErrorSum_eq` proves
+`nearErrorSum = values.nearErrorSquares`. It checks 361 rows per family and
+derives the other 360 by exact reflection.
 Module exit codes and axiom reports are in `codex_l138/evidence/hb/`.
 
 Run `bash codex_l138/replay-allowance.sh EXISTING_OLEANS OUTPUT_DIR` with the

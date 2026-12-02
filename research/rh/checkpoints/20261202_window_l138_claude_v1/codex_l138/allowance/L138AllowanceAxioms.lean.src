@@ -183,6 +183,73 @@ import CvSL138AllowanceTailTCapCheck512V1
 import CvSL138AllowanceTailTCapCheck576V1
 import CvSL138AllowanceTailTCapCheck640V1
 import CvSL138AllowanceTailTCapCheck704V1
+import CvSL138AllowanceNearEvalV1
+import CvSL138AllowanceNearFastV1
+import CvSL138AllowanceNearDataV1
+import CvSL138AllowanceNearRadiusV1
+import CvSL138AllowanceNearMidpointV1
+import CvSL138AllowanceNearRaw0Block00V1
+import CvSL138AllowanceNearRaw0Block01V1
+import CvSL138AllowanceNearRaw0Block02V1
+import CvSL138AllowanceNearRaw0Block03V1
+import CvSL138AllowanceNearRaw0Block04V1
+import CvSL138AllowanceNearRaw0Block05V1
+import CvSL138AllowanceNearRaw0Block06V1
+import CvSL138AllowanceNearRaw0Block07V1
+import CvSL138AllowanceNearRaw0Block08V1
+import CvSL138AllowanceNearRaw0Block09V1
+import CvSL138AllowanceNearRaw0Block10V1
+import CvSL138AllowanceNearRaw0Block11V1
+import CvSL138AllowanceNearRaw0Block12V1
+import CvSL138AllowanceNearRaw0Block13V1
+import CvSL138AllowanceNearRaw0Block14V1
+import CvSL138AllowanceNearRaw1Block00V1
+import CvSL138AllowanceNearRaw1Block01V1
+import CvSL138AllowanceNearRaw1Block02V1
+import CvSL138AllowanceNearRaw1Block03V1
+import CvSL138AllowanceNearRaw1Block04V1
+import CvSL138AllowanceNearRaw1Block05V1
+import CvSL138AllowanceNearRaw1Block06V1
+import CvSL138AllowanceNearRaw1Block07V1
+import CvSL138AllowanceNearRaw1Block08V1
+import CvSL138AllowanceNearRaw1Block09V1
+import CvSL138AllowanceNearRaw1Block10V1
+import CvSL138AllowanceNearRaw1Block11V1
+import CvSL138AllowanceNearRaw1Block12V1
+import CvSL138AllowanceNearRaw1Block13V1
+import CvSL138AllowanceNearRaw1Block14V1
+import CvSL138AllowanceNearHalfChecksV1
+import CvSL138AllowanceNearTauBlock00V1
+import CvSL138AllowanceNearTauBlock01V1
+import CvSL138AllowanceNearTauBlock02V1
+import CvSL138AllowanceNearDiagBlock00V1
+import CvSL138AllowanceNearDiagBlock01V1
+import CvSL138AllowanceNearDiagBlock02V1
+import CvSL138AllowanceNearInvBlock00V1
+import CvSL138AllowanceNearInvBlock01V1
+import CvSL138AllowanceNearInvBlock02V1
+import CvSL138AllowanceNearUnit0Block00V1
+import CvSL138AllowanceNearUnit0Block01V1
+import CvSL138AllowanceNearUnit0Block02V1
+import CvSL138AllowanceNearUnit0Block03V1
+import CvSL138AllowanceNearUnit1Block00V1
+import CvSL138AllowanceNearUnit1Block01V1
+import CvSL138AllowanceNearUnit1Block02V1
+import CvSL138AllowanceNearUnit1Block03V1
+import CvSL138AllowanceNearTableChecksV1
+import CvSL138AllowanceNearReflectionV1
+import CvSL138AllowanceNearReflectionDataV1
+import CvSL138AllowanceNearSquaresV1
+import CvSL138AllowanceNearSoundV1
+import CvSL138AllowanceNearSquareFalse00V1
+import CvSL138AllowanceNearSquareFalse08V1
+import CvSL138AllowanceNearSquareFalse16V1
+import CvSL138AllowanceNearSquareTrue00V1
+import CvSL138AllowanceNearSquareTrue08V1
+import CvSL138AllowanceNearSquareTrue16V1
+import CvSL138AllowanceNearSumsV1
+import CvSL138AllowanceNearTotalV1
+import CvSL138AllowanceNearClosedV1
 #print axioms AEGIS.CvSL138AllowanceBlocksV1.sumBlock_append
 #print axioms AEGIS.CvSL138AllowanceBlocksV1.sumBlocks_eq_sumBlock
 #print axioms AEGIS.CvSL138AllowanceBlocksV1.sumBlock_all
@@ -1091,3 +1158,231 @@ import CvSL138AllowanceTailTCapCheck704V1
 #print axioms AEGIS.CvSL138AllowanceTailRowChecksV1.tCapCheck576
 #print axioms AEGIS.CvSL138AllowanceTailRowChecksV1.tCapCheck640
 #print axioms AEGIS.CvSL138AllowanceTailRowChecksV1.tCapCheck704
+#print axioms AEGIS.CvSL138AllowanceNearEvalV1.unitUsing_eq
+#print axioms AEGIS.CvSL138AllowanceNearEvalV1.nearRawUsing_eq
+#print axioms AEGIS.CvSL138AllowanceNearEvalV1.nearErrorUsing_eq
+#print axioms AEGIS.CvSL138AllowanceNearFastV1.posMul_eq
+#print axioms AEGIS.CvSL138AllowanceNearFastV1.radiusFast_eq
+#print axioms AEGIS.CvSL138AllowanceNearFastV1.rawFast_eq
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_midpoint
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_midpoint
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_0
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_12
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_24
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_36
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_48
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_60
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_72
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_84
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_96
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_108
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_120
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_132
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_144
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_156
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_168
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_180
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_192
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_204
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_216
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_228
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_240
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_252
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_264
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_276
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_288
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_300
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_312
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_324
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_336
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_348
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_0
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_12
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_24
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_36
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_48
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_60
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_72
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_84
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_96
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_108
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_120
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_132
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_144
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_156
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_168
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_180
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_192
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_204
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_216
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_228
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_240
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_252
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_264
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_276
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_288
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_300
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_312
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_324
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_336
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_348
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw0_half
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.raw1_half
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_0
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_64
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_128
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_192
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_256
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_320
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_384
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_448
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_512
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_576
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_640
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_704
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_0
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_64
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_128
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_192
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_256
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_320
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_384
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_448
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_512
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_576
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_640
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_704
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_0
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_64
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_128
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_192
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_256
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_320
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_384
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_448
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_512
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_576
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_640
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_704
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_0
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_32
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_64
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_96
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_128
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_160
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_192
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_224
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_256
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_288
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_320
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_352
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_384
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_416
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_448
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_480
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_512
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_544
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_576
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_608
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_640
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_672
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_704
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_0
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_32
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_64
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_96
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_128
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_160
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_192
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_224
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_256
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_288
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_320
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_352
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_384
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_416
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_448
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_480
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_512
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_544
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_576
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_608
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_640
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_672
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_704
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.tau_all
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.diag_all
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.inv_all
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit0_all
+#print axioms AEGIS.CvSL138AllowanceNearChecksV1.unit1_all
+#print axioms AEGIS.CvSL138AllowanceNearReflectionV1.rawFast_rev
+#print axioms AEGIS.CvSL138AllowanceNearReflectionV1.fastCheck_rev
+#print axioms AEGIS.CvSL138AllowanceNearReflectionV1.fastCheck_of_half
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect0
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect64
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect128
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect192
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect256
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect320
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect384
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect448
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect512
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect576
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect640
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect704
+#print axioms AEGIS.CvSL138AllowanceNearReflectionDataV1.reflect_all
+#print axioms AEGIS.CvSL138AllowanceNearSoundV1.nearSquare_eq
+#print axioms AEGIS.CvSL138AllowanceNearSoundV1.nearErrorSum_eq_cached
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_0
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_32
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_64
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_96
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_128
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_160
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_192
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_224
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_256
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_288
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_320
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_352
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_384
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_416
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_448
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_480
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_512
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_544
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_576
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_608
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_640
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_672
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.false_704
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_0
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_32
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_64
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_96
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_128
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_160
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_192
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_224
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_256
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_288
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_320
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_352
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_384
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_416
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_448
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_480
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_512
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_544
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_576
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_608
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_640
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_672
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.true_704
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.sum_false
+#print axioms AEGIS.CvSL138AllowanceNearSumsV1.sum_true
+#print axioms AEGIS.CvSL138AllowanceNearTotalV1.nearErrorSum_of_tables
+#print axioms AEGIS.CvSL138AllowanceNearTotalV1.allowance_ok_of_models_of_tables
+#print axioms AEGIS.CvSL138AllowanceNearClosedV1.tables_ok
+#print axioms AEGIS.CvSL138AllowanceNearClosedV1.nearErrorSum_eq
+#print axioms AEGIS.CvSL138AllowanceNearClosedV1.allowance_ok_of_models

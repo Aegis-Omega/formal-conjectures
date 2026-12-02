@@ -36,4 +36,4 @@ done < "$sources/allowance/replay-order.txt"
 cp "$sources/allowance/L138AllowanceAxioms.lean.src" "$output/src/L138AllowanceAxioms.lean"
 run_logged "$output/axioms/allowance.log" 'lean --trust=0' \
   lean --threads=1 --tstack=65536 --trust=0 "$output/src/L138AllowanceAxioms.lean"
-python3 "$sources/scan_axioms.py" "$output/axioms" --files 1 --count 908
+python3 "$sources/scan_axioms.py" "$output/axioms" --files 1 --count 1136
