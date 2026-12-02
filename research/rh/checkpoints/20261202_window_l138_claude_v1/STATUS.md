@@ -12,3 +12,5 @@
 | Combined checkpoint replay | `CvSL138ActualGapV1`, `CvSL138HBV1.hB_of_checks`, `CvSWindowL138OfChecksV1.window_13_16_of_checks` | `1d297248e18ce5d622fa1f55d77c75be464f2b57` | 0 | 0 |
 | Exact reflection of the model caches | `CvSL138CentreReflectionV1.moment_even_reflect`, `moment_one_reflect`, `farDiag_reflect`, `nearNumer_false_reflect`, `nearNumer_true_reflect` | `4f9b4a692fb62660c4171aafe17c76878b1349fb` | 0 | 0 |
 | Near perturbation sum | `CvSL138AllowanceNearClosedV1.nearErrorSum_eq`, `allowance_ok_of_models` | `e23cba4c3467efc5f3efaee88033c6e54d5b3dd6` | 0 (67 new modules) | 0 (target); per-module replay in progress |
+| Near sum dependency replay | `CvSL138AllowanceNearClosedV1.nearErrorSum_eq`, `CvSL138AllowanceNearDenomV1.denomData_eq` | `0b6328ffc6921f849ab0629e371a4977d9064035` | 0 (68 new modules) | 0 (68 new modules) |
+| Exact far base reflection | `CvSL138CentreReflectionV1.farBase_reflect` | `0b6328ffc6921f849ab0629e371a4977d9064035` | 0 | 0 |
