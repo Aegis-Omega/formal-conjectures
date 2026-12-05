@@ -4,9 +4,9 @@ import RHCofinalSchurAdapterV1
 /-!
 Assembly: the independent triadic Abjad sign theorem feeds the existing
 `PacketSchurFamily` / cofinal Schur consumer for the SAME packet.
-Scope: only packets that are sums of at most 41018 moment-zero atoms of
+Scope: packets that are sums of any number `n+1` of moment-zero atoms of
 half-width `r ≤ 1/256`, `2r ≤ 1/(2·3^(4n))`, centred on consecutive points of
-the lattice `4·log 3·ℤ`. No universal producer is asserted; RH is NOT claimed.
+the lattice `4·log 3·ℤ` (uses the uncapped `independent_triadic_coercive`). No universal producer is asserted; RH is NOT claimed.
 -/
 
 open Filter Topology
@@ -23,15 +23,15 @@ open AEGIS.RHPrimeThreeWindowV1 AEGIS.RHDyadicDiagonalV13
 
 /-- Actual Weil sign of the triadic packet (re-export, strict reserve). -/
 theorem triadic_packet_sign
-    {n : ℕ} (hn : n ≤ 41017) (gs : Fin (n+1) → WeilCompactSmoothGV1)
+    {n : ℕ} (gs : Fin (n+1) → WeilCompactSmoothGV1)
     (center : Fin (n+1) → ℝ) (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
     (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
     (hm : ∀ i, WeilMomentConditionsV1 (gs i))
     (hw : ∀ i, HalfWidthAt (gs i) r (center i))
     (hgap : ∀ i j, i < j → center j-center i = ((4*Nat.dist i j:ℕ):ℝ)*Real.log 3) :
     0 ≤ -(B (packetSum (fun _ => (1:ℂ)) gs) (packetSum (fun _ => (1:ℂ)) gs)).re := by
-  have h := AEGIS.RHAbjadIndependentTriadicV1.independent_triadic_q16_coercive
-    hn gs center r hr hrFine hscale hm hw hgap
+  have h := AEGIS.RHAbjadIndependentTriadicV1.independent_triadic_coercive
+    gs center r hr hrFine hscale hm hw hgap
   have hE : 0 ≤ ∑ i, energy (gs i).1 :=
     Finset.sum_nonneg (fun i _ => energy_nonnegative _)
   nlinarith
@@ -39,7 +39,7 @@ theorem triadic_packet_sign
 /-- The triadic packet carries a genuine `PacketSchurFamily` reproducing its
 own canonical zero quadratic. -/
 def triadic_packet_schur_family
-    {n : ℕ} (hn : n ≤ 41017) (gs : Fin (n+1) → WeilCompactSmoothGV1)
+    {n : ℕ} (gs : Fin (n+1) → WeilCompactSmoothGV1)
     (center : Fin (n+1) → ℝ) (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
     (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
     (hm : ∀ i, WeilMomentConditionsV1 (gs i))
@@ -51,7 +51,7 @@ def triadic_packet_schur_family
   let A : ℝ := -(B g g).re
   let E : ℝ := energy g.1
   have hE : 0 ≤ E := energy_nonnegative g.1
-  have hA : 0 ≤ A := triadic_packet_sign hn gs center r hr hrFine hscale hm hw hgap
+  have hA : 0 ≤ A := triadic_packet_sign gs center r hr hrFine hscale hm hw hgap
   have hrepr : A = (∑' rho : RiemannNontrivialZeroIndexV2,
       WeilZeroIndexSummandV1 (WeilAutocorrelationV1 g) rho).re := by
     have h :=
@@ -105,7 +105,7 @@ def triadic_packet_schur_family
 /-- Cofinal lower certificate for the triadic packet, through the existing
 `cofinal_certificate_of_packet_schur` consumer. -/
 theorem triadic_packet_cofinal_certificate
-    {n : ℕ} (hn : n ≤ 41017) (gs : Fin (n+1) → WeilCompactSmoothGV1)
+    {n : ℕ} (gs : Fin (n+1) → WeilCompactSmoothGV1)
     (center : Fin (n+1) → ℝ) (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
     (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
     (hm : ∀ i, WeilMomentConditionsV1 (gs i))
@@ -122,12 +122,12 @@ theorem triadic_packet_cofinal_certificate
         -(FormalConjecturesUtil.FixedWindowLimitBridge.invFourthError 0 (N j)) *
           normSq j ≤ q j) :=
   AEGIS.RHCofinalSchurAdapterV1.cofinal_certificate_of_packet_schur _
-    (triadic_packet_schur_family hn gs center r hr hrFine hscale hm hw hgap)
+    (triadic_packet_schur_family gs center r hr hrFine hscale hm hw hgap)
     (energy (packetSum (fun _ => (1:ℂ)) gs).1) tendsto_const_nhds
 
 /-- Canonical zero quadratic of the triadic packet is nonnegative. -/
 theorem triadic_packet_zero_quadratic_nonnegative
-    {n : ℕ} (hn : n ≤ 41017) (gs : Fin (n+1) → WeilCompactSmoothGV1)
+    {n : ℕ} (gs : Fin (n+1) → WeilCompactSmoothGV1)
     (center : Fin (n+1) → ℝ) (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
     (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
     (hm : ∀ i, WeilMomentConditionsV1 (gs i))
@@ -137,7 +137,7 @@ theorem triadic_packet_zero_quadratic_nonnegative
       WeilZeroIndexSummandV1
         (WeilAutocorrelationV1 (packetSum (fun _ => (1:ℂ)) gs)) rho).re :=
   packet_zero_quadratic_nonnegative _
-    (triadic_packet_schur_family hn gs center r hr hrFine hscale hm hw hgap)
+    (triadic_packet_schur_family gs center r hr hrFine hscale hm hw hgap)
 
 end AEGIS.RHAbjadTriadicCofinalJoinV1
 

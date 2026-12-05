@@ -17,20 +17,23 @@
   Result: `lean RC=0` for 183/183; `leanchecker RC=0` for `RHAbjadSignedSchurAssemblyV1` and
   `RHAbjadIndependentTriadicV1` (`logs/replay-183.log`). All six axiom reports: `[propext, Classical.choice, Quot.sound]`.
 
-## What is proved (`independent_triadic_q16_coercive`, unconditional)
+## What is proved (unconditional)
 
-For `n ≤ 41017` and atoms `gs : Fin (n+1) → WeilCompactSmoothGV1` with moment conditions,
+`independent_triadic_coercive` (any `n`): for atoms `gs : Fin (n+1) → WeilCompactSmoothGV1` with moment conditions,
 `HalfWidthAt (gs i) r (center i)`, `0 < r ≤ 1/256`, `2r ≤ 1/(2·3^(4n))`, and centres
 `center j − center i = 4·dist(i,j)·log 3`:
 
-    Re B(Σ gs, Σ gs) ≤ −(641/32768) · Σ energy(gs i)
+    Re B(Σ gs, Σ gs) ≤ −(5671/3200 − 2·16413/65536) · Σ energy(gs i)      (≈ −1.271 · Σ energy)
 
-The 5671/3200 diagonal is discharged internally (`fine_diagonal_5671_over_3200_v3`). Row cost:
-`16413 + n` far Q16 units per row, fits the ceiling `57430` exactly for `n + 1 ≤ 41018` atoms.
+Real row sum `Σ_j pairCost(dist i j) ≤ 16413/65536` for every `n`. The 5671/3200 diagonal is discharged
+internally (`fine_diagonal_5671_over_3200_v3`). `independent_triadic_q16_coercive` is the Q16.16 instance:
+ceiling rounding adds one unit per pair (`16413 + n` units), so only that instance needs `n ≤ 41017`
+(bound `−(641/32768)·Σ energy`). **Correction to the first version of this README:** 41018 atoms is a cap of
+the Q16 instance only, not of the result.
 
 ## Join (`RHAbjadTriadicCofinalJoinV1.lean.src`, written in this replay)
 
-SHA-256 `eb98619e546e61a2d38feed7d329658d0fa30f21609e61cdfe280552b6848822`. Compiled against the 183 fresh oleans:
+SHA-256 `9a9e11534f7a5f05f5621b32c38a89ebc13be0aa1377bf4bdc210da2a4d4af75`. Compiled against the 183 fresh oleans:
 `lean --trust=0 -DwarningAsError=true` rc=0, `leanchecker` rc=0 (`logs/join-*.log`).
 
     triadic_packet_sign                        : 0 ≤ −Re B(g, g)
@@ -38,7 +41,7 @@ SHA-256 `eb98619e546e61a2d38feed7d329658d0fa30f21609e61cdfe280552b6848822`. Comp
     triadic_packet_cofinal_certificate         : cofinal lower certificate (cofinal_certificate_of_packet_schur)
     triadic_packet_zero_quadratic_nonnegative  : 0 ≤ Re Σ_ρ (canonical zero quadratic of g)
 
-with `g = packetSum (fun _ => 1) gs` (moments of `g` from `nine_moment_packetSum`).
+for any `n`, built on `independent_triadic_coercive`, with `g = packetSum (fun _ => 1) gs` (moments of `g` from `nine_moment_packetSum`).
 All four: `[propext, Classical.choice, Quot.sound]`.
 
 ## Scope
@@ -46,6 +49,7 @@ All four: `[propext, Classical.choice, Quot.sound]`.
 - This is the Weil sign for the triadic class only. `PacketSchurFamily g` for a single `g` is equivalent
   to the sign of that `g` (`packet_schur_of_zero_nonnegative`), so the join adds no strength beyond the sign.
 - RH needs the sign for every moment-zero compact smooth `g`. Arbitrary `g` is not a sum of
-  exponentially narrow atoms on consecutive `4·log 3` lattice points, and `n + 1 ≤ 41018` is a hard cap.
+  exponentially narrow atoms (`2r ≤ 1/(2·3^(4n))`) on consecutive `4·log 3` lattice points; the atom count
+  is not the obstruction, the class shape is.
   No producer of `UniversalActualResonanceRowCertificate` / `EveryPacketCofinalLowerCertificate` exists here.
 - `CentreIntervals` (13/8 window) is unaffected and open.
