@@ -1,0 +1,49 @@
+import RHAbjadMod101V1
+import AEGISOverlay.RHScaleRowCompositionV1
+
+open Finset
+open scoped BigOperators
+set_option autoImplicit false
+noncomputable section
+namespace AEGIS.RHAbjadMod101SchurV1
+
+open AEGIS.WeilMixedAlgebraV2 AEGIS.WeilDisjointEnergyV2 AEGIS.RHGramExpansionV13
+open AEGIS.RHScaleRowCompositionV1 AEGIS.RHAbjadMod101V1
+
+/-- The signed consumer requires only the node 6 phase, encoded as -1 modulo 101.
+The pairwise sign, and both exact ledgers, remain genuine input obligations. -/
+theorem actual_weil_weighted_q16_of_abjad_minus_rows
+    {n : ℕ} (gs : Fin (n + 1) → WeilCompactSmoothGV1)
+    (block : Fin (n + 1) → ℕ)
+    (cost : Fin (n + 1) → Fin (n + 1) → ℕ)
+    (weight : Fin (n + 1) → ℕ)
+    (nearUnits farUnits : ℕ)
+    (hw : ∀ i, 0 < weight i)
+    (hdiag : ∀ i, (5671 / 3200 : ℝ) * energy (gs i).1 ≤
+      -(B (gs i) (gs i)).re)
+    (hphase : ∀ i j, i ≠ j →
+      0 ≤ WeilTwoPointValueV1
+        (((cost i j : ℝ) * (weight j : ℝ) /
+          ((weight i : ℝ) * 65536)) * energy (gs i).1 +
+         ((cost j i : ℝ) * (weight i : ℝ) /
+          ((weight j : ℝ) * 65536)) * energy (gs j).1)
+        (B (gs i) (gs j)) (AbjadPhaseV1 6))
+    (hnear : ∀ i : Fin (n + 1),
+      (∑ j ∈ (Finset.univ : Finset (Fin (n + 1))).erase i,
+        if block i = block j then cost i j * weight j else 0) ≤
+          nearUnits * weight i)
+    (hfar : ∀ i : Fin (n + 1),
+      (∑ j ∈ (Finset.univ : Finset (Fin (n + 1))).erase i,
+        if block i ≠ block j then cost i j * weight j else 0) ≤
+          farUnits * weight i)
+    (hbudget : nearUnits + farUnits ≤ 57430) :
+    (B (packetSum (fun _ => (1 : ℂ)) gs)
+       (packetSum (fun _ => (1 : ℂ)) gs)).re ≤
+      -(641 / 32768 : ℝ) * (∑ i, energy (gs i).1) := by
+  apply actual_weighted_q16_coercive_of_two_scale_rows
+    gs block cost weight nearUnits farUnits hw hdiag
+    (fun i j hij => (negative_one_phase_iff _ _).mp (hphase i j hij))
+    hnear hfar hbudget
+
+end AEGIS.RHAbjadMod101SchurV1
+#print axioms AEGIS.RHAbjadMod101SchurV1.actual_weil_weighted_q16_of_abjad_minus_rows
