@@ -1,6 +1,6 @@
 # Route gap checks (v1) — both remaining goals reduce to the Weil sign
 
-Status: three small Lean modules, compiled locally with
+Status: four small Lean modules, compiled locally with
 `lean --trust=0 -DwarningAsError=true` and checked with `leanchecker <Module>`
 (both rc=0; leanchecker prints nothing on success). `#print axioms` reports only
 `propext`, `Classical.choice`, `Quot.sound` (see `logs/`).
@@ -67,6 +67,21 @@ endpoint diagonal reserves, `F` = far Archimedean sum.
 The near term consumes twice the diagonal reserve, so after substitution `R`
 enters with a plus sign; the only positive capacity left is `Rend + PE/200`.
 
+## RHCanonicalPrimePayV1.lean (the route condition is a pure prime bound)
+
+Bounds the two positive capacities left by `RHCanonicalNearPriceV1`:
+
+- `energy_add_le`: `energy(u+v) ≤ 2·energy u + 2·energy v`.
+- `near_pair_energy_le`: `PE ≤ 4E` (path degree ≤ 2).
+- `endpoint_reserve_le`: `Rend ≤ R` when there are at least two macros
+  (`1 ≤ n/64`), since every macro reserve is ≥ 0.
+- `route_condition_forces_prime_bound`: with at least two macros, the route
+  condition forces `P ≤ −(1193/350)·E ≈ −3.41·E`.
+
+So the Archimedean side gives no help: the signed prime term alone must pay
+about 3.41 times the macro energy. The one-macro case (`Rend = 2R`) is not
+covered.
+
 ## Reproduce
 
 ```bash
@@ -78,6 +93,8 @@ lean --trust=0 -DwarningAsError=true RHCanonicalRouteGapV1.lean -o RHCanonicalRo
 leanchecker RHCanonicalRouteGapV1
 lean --trust=0 -DwarningAsError=true RHCanonicalNearPriceV1.lean -o RHCanonicalNearPriceV1.olean
 leanchecker RHCanonicalNearPriceV1
+lean --trust=0 -DwarningAsError=true RHCanonicalPrimePayV1.lean -o RHCanonicalPrimePayV1.olean
+leanchecker RHCanonicalPrimePayV1
 ```
 
 Toolchain: Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`.
