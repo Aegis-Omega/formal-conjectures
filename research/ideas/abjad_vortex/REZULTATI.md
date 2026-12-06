@@ -91,3 +91,21 @@ Pitanje: za koji modul M je „q je kub mod p” funkcija para (p mod M, a_p mod
 | 8 | ≈ 0.062 | nijedan ispitani M ≤ 1296 |
 
 - **Ocjena:** D36 sama (M = 36) čita točno 2-, 3- i 6-torziju. Za 4-torziju treba 8, a ne 4, u 2-adskom dijelu. Za punu 36-torziju treba 8·81. Sve je klasična CM teorija; novo je da je karta izvedena iz Abjad/D36 ideje i spojena s krivuljom iz snowflake ideje.
+
+## 9. Uvjetni teorem: vortex greška ⇒ nema nula (2026-12-06, LEAN)
+
+Neka je ψ(n; a) = Σ_{k ≤ n, k ≡ a (9)} Λ(k) za vortex klasu a ∈ (ℤ/9)ˣ = {1, 2, 4, 8, 7, 5}.
+
+**Teorem (`VortexIdeas.vortex_GRH`).** Neka je 0 ≤ θ. Pretpostavimo da je ψ(n; a) − n/6 = O(n^θ) za svih šest vortex klasa. Tada nijedna od pet neglavnih Dirichletovih L-funkcija mod 9 nema nulu s Re s > θ. Za θ = 1/2 + ε to je GRH za tih pet karaktera.
+
+Teorem je izgrađen u tri sloja:
+- `VortexGRHCoreV1.zero_free_of_mul_eq_neg_deriv` (clean-rh): ako je L·F = −L′ na povezanom otvorenom skupu, a F je analitička, L nema nula. Dokaz ide preko reda nule (analyticOrderAt).
+- `VortexGRHV1.zero_free_of_partial_sums` (clean-rh, generički u f): parcijalne sume O(n^θ) daju F(s) = s·∫ S(t) t^{−s−1} dt. Ta funkcija je analitička za Re s > θ i jednaka je LSeries f za Re s > 1. Ako je LSeries f = −G′/G, tada G nema nula za Re s > θ.
+- `VortexGRHDirichletV1` (izvan clean-rh jer imenuje Λ): `dirichlet_zero_free` primjenjuje generički teorem na χ·Λ i Mathlibov L(χ). `char_sum_eq` je ortogonalnost: Σ χ(k)Λ(k) = Σ_a χ(a)(ψ(n; a) − n/6). Odatle slijedi `vortex_GRH`.
+
+Provjera: `lean --trust=0` i `leanchecker` (exit 0). Aksiomi su samo [propext, Classical.choice, Quot.sound].
+
+**Što ovo nije.**
+- Nije dokaz RH ni GRH. Hipoteza (kvadratno-korijenska vortex greška) je ekvivalentna GRH mod 9; smjer „GRH ⇒ ograda” je klasičan i ovdje nije formaliziran.
+- Glavni karakter, tj. ζ s polom u 1, nije pokriven.
+- Smjer „ograda ⇒ nema nula” je klasičan (Landau). Ovdje je novo samo to što je izrečen u vortex klasama i strojno provjeren.
