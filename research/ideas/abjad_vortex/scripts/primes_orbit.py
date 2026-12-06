@@ -1,4 +1,4 @@
-import numpy as np, math, sys
+import numpy as np, math
 N = 10**8
 s = np.ones(N+1, dtype=bool); s[:2] = False
 for i in range(2, int(N**0.5)+1):

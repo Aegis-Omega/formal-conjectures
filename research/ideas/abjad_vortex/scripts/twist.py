@@ -1,6 +1,5 @@
-import math, cmath
 from collections import defaultdict, Counter
-exec(open('hecke.py').read().split('# 1)')[0])
+with open("hecke.py") as fh: exec(fh.read().split("# 1)")[0])
 pos9 = {1:0,2:1,4:2,8:3,7:4,5:5}
 def k_of(p, D, pi):
     a = ap(p, D); us = [k for k,u in enumerate(units) if abs(2*(u*pi).real - a) < 1e-6]

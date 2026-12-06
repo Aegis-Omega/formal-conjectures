@@ -1,7 +1,7 @@
 # Zeros of Lambda(s) for L(E (x) chi, s), E: y^2=x^3+1, chi cubic mod 9 (k=2); N=324, eps=e^{-2 pi i/9} (from feq.py).
 # Lambda(s) = sum a_n x_n^{-s} G(s,x_n) + eps sum conj(a_n) x_n^{-(2-s)} G(2-s,x_n),  x_n = 2 pi n / sqrt N.
 # Control (no Euler product, same FE type): D(s) = Lambda(s) + eps*Lambda_dual(s);  D(2-s)=D(s), eps^{-1/2} D real on Re s=1.
-import mpmath as mp, sys, pickle
+import mpmath as mp, pickle
 from multiprocessing import Pool
 from coeffs_mp import coeffs_mp
 mp.mp.dps = 40
@@ -35,7 +35,7 @@ if __name__ == "__main__":
         line = P.map(both, pts_line, chunksize=8)
         rv = P.map(both, rect, chunksize=8)
     out = {"ts": ts, "line": line, "rect": rect, "rv": rv}
-    pickle.dump(out, open("zeros_k2_mp.pkl", "wb"))
+    with open("zeros_k2_mp.pkl", "wb") as fh: pickle.dump(out, fh)
     for j, name in ((0, "L(E x chi)"), (1, "control D")):
         Z = [rot*v[j] for v in line]
         imr = max(abs(z.imag)/(abs(z.real)+mp.mpf(10)**-60) for z in Z if abs(z.real) > 0)

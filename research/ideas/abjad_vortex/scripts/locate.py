@@ -15,7 +15,6 @@ for s1,s2 in ((0.52,1.6),(-0.6,0.48)):
     for t1 in range(1,100,5):
         m=cnt(s1,s2,t1,t1+5)
         if m:
-            z=mp.findroot(f, mp.mpc((s1+s2)/2 if s1>0 else 0.2, t1+2.5)) if False else None
             # refine: grid search for min |f| then Newton
             best=min(((abs(f(mp.mpc(x/100,t1+y/20))),x,y) for x in range(int(s1*100),int(s2*100)+1,4) for y in range(0,101,2)))
             z=mp.findroot(f, mp.mpc(best[1]/100, t1+best[2]/20))

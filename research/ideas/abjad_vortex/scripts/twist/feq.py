@@ -1,4 +1,4 @@
-import mpmath as mp, sys
+import mpmath as mp
 from coeffs import coeffs
 mp.mp.dps = 30
 def ratio(a, N, y):

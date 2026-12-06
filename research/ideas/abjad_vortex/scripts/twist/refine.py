@@ -1,5 +1,5 @@
 # Refine zeros of Z(t)=Re(eps^{-1/2} Lambda(1+it)) near t and -t: does L(E x chi) share zeros with L(E x chibar)?
-import mpmath as mp, sys
+import mpmath as mp
 from multiprocessing import Pool
 import zeros as Z
 mp.mp.dps = 40

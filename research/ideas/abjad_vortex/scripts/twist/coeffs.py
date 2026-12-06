@@ -10,7 +10,7 @@ def chi(k, n):
     return cmath.exp(2j*math.pi*DLOG[n % 9]*k/6)
 def coeffs(k, nmax, a3=0j):
     a = [0j]*(nmax+1); a[1] = 1+0j
-    sieve = list(range(nmax+1)); primes = [p for p in range(2, nmax+1) if all(p % q for q in range(2, int(p**.5)+1))]
+    primes = [p for p in range(2, nmax+1) if all(p % q for q in range(2, int(p**.5)+1))]
     pp = {}
     for p in primes:
         if p == 2: seq = [1, 0]                              # additive at 2
