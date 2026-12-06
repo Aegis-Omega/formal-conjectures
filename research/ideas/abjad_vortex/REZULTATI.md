@@ -109,3 +109,27 @@ Provjera: `lean --trust=0` i `leanchecker` (exit 0). Aksiomi su samo [propext, C
 - Nije dokaz RH ni GRH. Hipoteza (kvadratno-korijenska vortex greška) je ekvivalentna GRH mod 9; smjer „GRH ⇒ ograda” je klasičan i ovdje nije formaliziran.
 - Glavni karakter, tj. ζ s polom u 1, nije pokriven.
 - Smjer „ograda ⇒ nema nula” je klasičan (Landau). Ovdje je novo samo to što je izrečen u vortex klasama i strojno provjeren.
+
+## 10. Rodinov dijagram je grupa karaktera mod 9, a utrka prostih ga čita (2026-12-06, NUMERIKA)
+
+(ℤ/9)ˣ = ⟨2⟩ je ciklička grupa reda 6, a vortex ciklus 1→2→4→8→7→5 su potencije broja 2. Iz toga slijede dvije činjenice:
+- Rodinova dva trokuta {1,4,7} i {2,5,8} su točno kvadrati i nekvadrati mod 9. To je kvadratni karakter, tj. ostatak mod 3.
+- Rodinovi zrcalni parovi (a, 9−a), tj. {1,8}, {2,7}, {4,5}, su klase kubova {1,8}. To je kubni karakter χ₃ (χ₃(2) = ω).
+
+**Utrka trokuta** (log-gustoća x u kojima {2,5,8} vodi): 0.928 do 10⁸, 0.937 do 10⁹. Ovo je klasična Čebiševljeva pristranost mod 3 (granica ≈ 0.999), samo izrečena u vortex jeziku.
+
+**Utrka zrcalnih parova** upravljana je isključivo nulama jedne funkcije, L(s, χ₃ mod 9). Najniže nule su na t = −3.444, 5.320, −7.532, 7.835, …
+- Model iz 66 nula (|t| < 60) prati normirane razlike E_k(x) = (log x/√x)(π(x; par k) − π/3) točku po točku, s korelacijom 0.93–0.96 za x ≥ 10⁵.
+- Ostaje sustavni pomak, jer {1,8} zaostaje u prosjeku. Uzrok je vortex činjenica **p³ ≡ ±1 (mod 9) za svaki prosti p ≠ 3**: svi kubovi prostih padaju na os {1,8}. Zato π(x; {1,8}) gubi (1/3)·π(x^{1/3}) u odnosu na Π. U normiranim jedinicama to je pomak ≈ −(2/3)x^{−1/6}.
+- Kad se taj član doda modelu, srednji pomak za x ≥ 10⁷ je −0.046 prema −0.055 u podacima (bez njega −0.011). Slaganje vođe raste s 0.82 na 0.84.
+
+Udio log-mjere u kojoj {1,8} vodi raste: 0.118 (do 10⁸), 0.134 (10⁹), 0.150 (10¹⁰). Trokut {2,5,8} vodi 0.928 → 0.937 → 0.943.
+
+**Zaključak.** Os {1,8} je usporena na svim dostupnim x. Pomak opada kao x^{−1/6}, pa je pod GRH+LI utrka asimptotski poštena (svaki par 1/3). Rubinstein–Sarnak vide samo članove reda √x, a ovaj je član reda x^{1/3}. Na dostupnim x on je usporediv sa šumom od nula. Ništa od ovoga nije novo kao teorija, ali je to provjerljiva veza tvoje 1–8 osi s nulama jedne L-funkcije.
+
+Skripte: `scripts/race/{race.py, zeros_chi3.py, predict.py, pointwise.py, prime_powers.py}`.
+
+## 11. Codex korak 2: neovisna provjera (2026-12-06)
+
+- Sekstični twistovi y² = x³ + D: tvrdnja „4p − a_p² ≡ 0 (mod 9) ⟺ 4D je kub mod p” vrijedi u svim slučajevima. Claude je provjerio brute-force brojanjem točaka 16 vrijednosti D i rascijepljene p < 1500 (p ∤ 6D): 1838 slučajeva, 0 nepodudaranja.
+- DH kontrola Λ + εΛ_dual: 4 nule izvan pravca na |t| ≈ 137.465, simetrične oko ½ (0.369 + 0.631 = 1), kako funkcionalna jednadžba zahtijeva. Pravi twist ima 484/484 nule na pravcu. Bez Eulerovog produkta funkcionalna jednadžba ne drži nule na pravcu.
