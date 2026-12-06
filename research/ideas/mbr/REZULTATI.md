@@ -129,3 +129,44 @@ Provjera: `lean --trust=0` i `leanchecker` (exit 0) za sva tri modula. `#print a
     Σ_{n<N}(Σ_{d≤R} μ(d) log d · r_d(n))² ≤ log²R·(N·R(1+log R)² + 29R³(1+log 2R)²), za sve N, R.
 - Posljedica za R = X^{2/3}, N ≍ X: E_small ≪ X² log⁴X **bezuslovno i formalno, bez velikog sita**. Ovo uklanja zavisnost iz §2 za mali sektor.
 - Granica: ovo je ortogonalnost (ograda vrijedi za sve |a_d| ≤ A, pa ne koristi aritmetiku μ). Ne govori ništa o d > X^{2/3}. RH nije dokazana.
+
+## 8. Vaughan u srednjem sektoru d ∈ (X^{2/3}, X^{0.9}] (skripte u `scripts/vaughan/`, NUMERIKA + PAPIR)
+Vaughanov identitet za μ s F = μ·1_{≤U}:
+- μ = 2F − F*F*1 + (1 − F*1)*(μ − F). Identitet je egzaktan.
+- Za d > U ostaju dva dijela: Type I(d) = −(F*F*1)(d) i Type II(d) = ((1 − F*1)*(μ − F))(d).
+
+### 8.1 Energija sektora (`v1.log`, X = 2^12…2^22, U = X^{1/3}, oštri rez)
+- E_μ/X² ≈ 12–24, bez vidljivog rasta. Type I ≈ 5–10, Type II ≈ 18–31, slučajni znakovi ≈ 8–22.
+- Pojedinačno je svaki dio ≍ X². To je tačno prag RH: E_total ≪ X^{2+ε} ⟺ RH.
+
+### 8.2 Gramov glavni član ne vrijedi za d > √X (`v2.log`)
+- Glavni član X·Σ a_d a_e·gcd²/(de)·[v₂(d) = v₂(e)] promašuje Type I za faktor 2–4, i to sve više kako X raste.
+- Razlog: lcm(d,e) ≫ X, pa prozor [X, 2X) ne vidi punu periodu. Ortogonalnost iz §1–§7 ovdje nije pravi alat.
+
+### 8.3 Eksplicitna formula za Type I (dokaz na papiru, provjereno u `v3.log`)
+Uz m_U := Σ_{a≤U} μ(a)/a i Ψ_I(n) := ∫_lo^hi log s · (−1)^{⌊n/s⌋} ds vrijedi:
+
+  Type I_U(n) = −m_U² · Ψ_I(n) + O(U² · (X/lo + log X) · log X).
+
+Skica dokaza:
+1. Type I(n) = −Σ_{m≤U²} (F*F)(m) · Σ_l log(ml) · (−1)^{⌊⌊n/m⌋/l⌋}.
+2. Unutrašnju sumu podijeliti na blokove k = ⌊y/l⌋. Ima ih ≤ X/lo + 2, a Euler–Maclaurin daje grešku ≤ 2 log X po bloku.
+3. Zamjena ⌊n/m⌋ → n/m mijenja integral za O(log² X).
+4. Supstitucija s = ml daje (1/m)·Ψ_I(n). Zbroj po m daje Σ_m (F*F)(m)/m = m_U² egzaktno, jer je supp(F*F) ⊂ [1, U²]. Pritom je Σ|F*F| ≤ U².
+
+Numerika (X = 2^14…2^20, U = 4…32): ostatak ≈ 1.3·U·X/lo, dakle bolje od dokazive ograde U²·X/lo. Za U = 4 je Type I ≈ −m_U²·Ψ s ostatkom od 5 %.
+Posljedica: aritmetički sadržaj Type I dijela je **jedan broj m_U** pomnožen eksplicitnim jezgrom. Ψ_I je rubni član oštrog reza na hi, veličine ≈ hi²/X.
+
+### 8.4 Glatka težina ubija rubni član, pa je Type I zanemariv (`v4.log`)
+- Uz C^∞ težinu w(d) na log-skali s rampama na oba kraja: max_n |Type I_w(n)| ≤ 2.7·U·X/lo za sve testirane X i U.
+- E(Type I_w)/X² pada: za U = 4 je 0.21 → 0.19 → 0.10 → 0.09, za U = 16 je 3.0 → 1.6 → 0.75 → 0.35 (X = 2^14 → 2^20). To odgovara U²·X^{−1/3}.
+- Na papiru: uz Booleovu (alternirajuću) Euler–Maclaurinovu sumaciju i kompaktni nosač težine w, rubni članovi nestaju i Ψ_w ≪_J hi·(X/hi)^{−J}.
+  Zajedno s §8.3, za U ≤ X^{1/12} slijedi **E(Type I_w) ≪ U⁴·X^{5/3}·log⁴X = o(X²)**, bezuslovno.
+- Iskreno: ovo ne koristi aritmetiku μ. Dovoljna je struktura F*F*1 (duga glatka varijabla l) i |m_U| ≤ 1. To je klasična mudrost „Type I je lagan“, potvrđena u MBR okviru.
+
+### 8.5 Zaključak i sljedeći korak
+- Glatko otežan srednji sektor: E_μ,w = E(Type II_w) + O(X^{2−δ}). Unakrsni član se ograniči Cauchy–Schwarzom.
+  Sav eventualni RH-sadržaj srednjeg sektora je u **bilinearnoj formi** Σ_{m,l>U} α_m β_l w(ml) log(ml) r_l(⌊n/m⌋), gdje su α = 1 − F*1 i β = μ na (U, ∞).
+- Sljedeće: Type II preko r_l(y) = 2ψ(y/l) − 4ψ(y/2l) (egzaktno), Fourierovog razvoja ψ i bilinearnog velikog sita.
+  Realno očekivanje: ušteda ≫ X² dolazi samo uz aritmetiku β = μ, pa je za X^{2+ε} potrebna informacija o nulama. Cilj je izmjeriti gdje tačno metoda staje.
+- Status: §8.3 i §8.4 su papir + numerika, NISU u Leanu. RH nije dokazana.
