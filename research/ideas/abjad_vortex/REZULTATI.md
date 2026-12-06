@@ -129,6 +129,15 @@ Udio log-mjere u kojoj {1,8} vodi raste: 0.118 (do 10⁸), 0.134 (10⁹), 0.150 
 
 Skripte: `scripts/race/{race.py, zeros_chi3.py, predict.py, pointwise.py, prime_powers.py}`.
 
+**Lean (`VortexRodinV1.lean`).** Provjereno s `lean --trust=0` i leanchecker, samo standardni aksiomi:
+- `vortex_cycle` i `vortex_eq_units`: vortex brojevi su točno jedinice mod 9, a ciklus su potencije broja 2.
+- `triads_are_squares`: kvadrati vortex brojeva su točno {1,4,7}.
+- `mirror_iff_sq`: a² = b² ⟺ b = ±a. **Zrcalni parovi su vlakna kvadriranja.**
+- `triad_iff_cube`: a³ = b³ ⟺ a ≡ b (mod 3). **Trokuti su vlakna kubiranja.**
+- `cubes_on_axis` i `prime_cube_on_axis`: za svaki prosti p ≠ 3 vrijedi p³ ≡ 1 ili 8 (mod 9). To je izvor zaostajanja osi {1,8}.
+
+Dualnost: kvadriranje sažima zrcalni par u točku, a kubiranje sažima trokut u točku. (ℤ/9)ˣ ≅ C₂ × C₃, i Rodinova slika crta obje projekcije odjednom.
+
 ## 11. Codex korak 2: neovisna provjera (2026-12-06)
 
 - Sekstični twistovi y² = x³ + D: tvrdnja „4p − a_p² ≡ 0 (mod 9) ⟺ 4D je kub mod p” vrijedi u svim slučajevima. Claude je provjerio brute-force brojanjem točaka 16 vrijednosti D i rascijepljene p < 1500 (p ∤ 6D): 1838 slučajeva, 0 nepodudaranja.
