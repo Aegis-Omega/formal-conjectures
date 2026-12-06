@@ -344,3 +344,34 @@ Vrijednosti su rms po ljuskama podijeljen sa slučajnom veličinom √(Σ a_d²)
 - nema "besplatne" uštede iz kvadratnih valova, Vaughana ni pravougaonika.
 
 Smislen nastavak su samo koeficijenti a_d koji **nisu** μ·log (Báez-Duarte/Nyman–Beurling aproksimanti s mollifierom). Kod njih ova identifikacija ne važi, a energija nije a priori ψ. **RH nije dokazana.**
+
+### 8.14 Primitivne frekvencije i rezidualni cilj G_X (vanjski paket, nezavisno provjeren; `primitive/`)
+**Izvor:** paket `MBR-primitive-spectral` koji je dostavio operater (radni naziv drugog agenta). Ja sam ga provjerio, vidi `primitive/REPLAY.md`.
+
+**LEAN (5 lema, replay je tačan do bajta):**
+- `freq_separation`: razlika |a/2q − b/2r| ≥ 1/(2qr).
+- `dyadic_freq_separation`: u dijadskom pojasu razmak je ≥ 1/(8Q²).
+- `dyadic_g_bounds`: granice za g iz D < qg ≤ 2D.
+- `dyadic_reciprocal_mass`: Σ 1/g ≤ 1.
+- `dyadic_group_bound`: |B_q| ≤ A.
+
+**PAPIR (pročitao sam i provjerio korak po korak):**
+- *Grupisanje.* r_d ima Fourierove koeficijente 2/(πih) za neparno h. Uz g = gcd(h, d), h = ga, d = gq je ova podjela jedinstvena, pa koeficijent primitivne frekvencije a/(2q) iznosi (2/(πi))·B_q/a, gdje je B_q = Σ_{g neparan, D<gq≤2D} w_{gq}/g.
+- *Dva bezuslovna sektora.* Montgomery–Vaughanov veliki sito sa razmakom 1/(8Q²) pokriva:
+  - male nazivnike q ≤ X^{2/3};
+  - velike brojnike |a| > Q³/X².
+  
+  Zajedno daju O(A²X²log²X) po dijadskom intervalu. Aritmetika tu ne igra ulogu.
+- *Prijenos (Plancherel).* ∫_X^{2X}|T_res|² ≤ (π/2δ)²·G_X uz δ = 1/(4X). Provjerio sam faktor sin(πδt)/(πt) ≥ 2δ/π na [X, 2X]. Numerički drži (vidi REPLAY).
+
+**Preostali cilj:** G_X ≪_ε X^ε. To je **dovoljan** uslov, ali nije dokazano da je i potreban.
+- Za w = μ·log·bump i a = 1, G_X je srednji kvadrat kratkih težinskih zbirova μ dužine ≈ D²/X na visini D.
+- To je *agregatna* kvadratna ocjena (Selbergov tip), dakle slabija od tačkastog poništavanja na svakom intervalu.
+- Ocjena srednjeg kvadrata na nivou kvadratnog korijena za kratke intervale je, po mom znanju, bezuslovno poznata samo s o(1) ili log-uštedom. To navodim iz literature i ovdje nisam provjeravao.
+
+**Prihvaćene ispravke ranijih sekcija:**
+1. §8.9: "RH daje kvadratni korijen za μ na intervalu" vrijedi samo u srednjem kvadratu, ne za svaki kratki interval. Heuristika ljuski nije dokazana ekvivalencija, a dekorelacija ljuski nije dokazana. Oznaka HEURISTIKA ostaje.
+2. §8.12: za pomaknute intervale vrijedi |⌊(b+L)/m⌋ − ⌊b/m⌋ − L/m| = |{b/m} − {(b+L)/m}| < 1. Konstanta zato ostaje U², a ne 2U².
+3. Preklapanje §8.12 (d ≥ X^{1/2+ε}U²) sa malim sektorom (X^{2/3}) traži U² ≤ X^{1/6−ε}. Iznad U vrijedi II' = μ − I', u skladu s §8.13(3).
+
+**RH nije dokazana.** Spektralna redukcija i transfer na globalni MBR detektor nisu u Leanu.
