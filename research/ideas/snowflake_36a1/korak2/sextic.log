@@ -1,0 +1,45 @@
+PARI checked split primes per curve: {2: 332194, 3: 332194, 4: 332194, 9: 332194, -1: 332194, -3: 332194, 6: 332194, 12: 332194, 18: 332194, 36: 332194}
+PARI checked inert primes per curve: 332383
+Distinct decoding states; one trace residue each: 162
+Disagreements with untwisted gap criterion (gap=0 iff 2 is cubic): {2: 221607, 3: 147598, 4: 0, 9: 147717, -1: 0, -3: 147598, 6: 147740, 12: 147717, 18: 147740, 36: 147598}
+First disagreements (p, trace, gap mod 9, 2 is cubic): {2: (7, -1, 0, 0), 9: (7, -1, 0, 0), 12: (7, 1, 0, 0), 3: (13, 5, 0, 0), -3: (13, 5, 0, 0), 36: (13, 5, 0, 0), 6: (31, -11, 3, 1), 18: (31, -7, 3, 1)}
+D=2
+  p mod 9=1: a_p mod 9 in [2, 7]; a_p mod 18 in [2, 7, 11, 16]
+  p mod 9=4: a_p mod 9 in [4, 5]; a_p mod 18 in [4, 5, 13, 14]
+  p mod 9=7: a_p mod 9 in [1, 8]; a_p mod 18 in [1, 8, 10, 17]
+D=3
+  p mod 9=1: a_p mod 9 in [1, 2, 7, 8]; a_p mod 18 in [1, 2, 7, 8, 10, 11, 16, 17]
+  p mod 9=4: a_p mod 9 in [2, 4, 5, 7]; a_p mod 18 in [2, 4, 5, 7, 11, 13, 14, 16]
+  p mod 9=7: a_p mod 9 in [1, 4, 5, 8]; a_p mod 18 in [1, 4, 5, 8, 10, 13, 14, 17]
+D=4
+  p mod 9=1: a_p mod 9 in [2, 8]; a_p mod 18 in [2, 17]
+  p mod 9=4: a_p mod 9 in [2, 5]; a_p mod 18 in [11, 14]
+  p mod 9=7: a_p mod 9 in [5, 8]; a_p mod 18 in [5, 8]
+D=9
+  p mod 9=1: a_p mod 9 in [2, 8]; a_p mod 18 in [2, 8, 11, 17]
+  p mod 9=4: a_p mod 9 in [2, 5]; a_p mod 18 in [2, 5, 11, 14]
+  p mod 9=7: a_p mod 9 in [5, 8]; a_p mod 18 in [5, 8, 14, 17]
+D=-1
+  p mod 9=1: a_p mod 9 in [1, 2, 7, 8]; a_p mod 18 in [2, 8, 10, 16]
+  p mod 9=4: a_p mod 9 in [2, 4, 5, 7]; a_p mod 18 in [2, 4, 14, 16]
+  p mod 9=7: a_p mod 9 in [1, 4, 5, 8]; a_p mod 18 in [4, 8, 10, 14]
+D=-3
+  p mod 9=1: a_p mod 9 in [2, 8]; a_p mod 18 in [2, 8, 11, 17]
+  p mod 9=4: a_p mod 9 in [2, 5]; a_p mod 18 in [2, 5, 11, 14]
+  p mod 9=7: a_p mod 9 in [5, 8]; a_p mod 18 in [5, 8, 14, 17]
+D=6
+  p mod 9=1: a_p mod 9 in [1, 2, 7, 8]; a_p mod 18 in [1, 2, 7, 8, 10, 11, 16, 17]
+  p mod 9=4: a_p mod 9 in [2, 4, 5, 7]; a_p mod 18 in [2, 4, 5, 7, 11, 13, 14, 16]
+  p mod 9=7: a_p mod 9 in [1, 4, 5, 8]; a_p mod 18 in [1, 4, 5, 8, 10, 13, 14, 17]
+D=12
+  p mod 9=1: a_p mod 9 in [1, 2, 7, 8]; a_p mod 18 in [1, 2, 7, 8, 10, 11, 16, 17]
+  p mod 9=4: a_p mod 9 in [2, 4, 5, 7]; a_p mod 18 in [2, 4, 5, 7, 11, 13, 14, 16]
+  p mod 9=7: a_p mod 9 in [1, 4, 5, 8]; a_p mod 18 in [1, 4, 5, 8, 10, 13, 14, 17]
+D=18
+  p mod 9=1: a_p mod 9 in [1, 2, 7, 8]; a_p mod 18 in [1, 2, 7, 8, 10, 11, 16, 17]
+  p mod 9=4: a_p mod 9 in [2, 4, 5, 7]; a_p mod 18 in [2, 4, 5, 7, 11, 13, 14, 16]
+  p mod 9=7: a_p mod 9 in [1, 4, 5, 8]; a_p mod 18 in [1, 4, 5, 8, 10, 13, 14, 17]
+D=36
+  p mod 9=1: a_p mod 9 in [2, 8]; a_p mod 18 in [2, 8, 11, 17]
+  p mod 9=4: a_p mod 9 in [2, 5]; a_p mod 18 in [2, 5, 11, 14]
+  p mod 9=7: a_p mod 9 in [5, 8]; a_p mod 18 in [5, 8, 14, 17]

@@ -1,0 +1,103 @@
++ lean --version
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+rc=0 elapsed_seconds=0
+44b2ca0df86a8a90ce0eedd0cc04b790476a63e4e005fde45cadbedb0ca47a5e  HasseSnowflakeCurve.lean
+35e53c730eeaa000b0cdb2619776faccdec24dde24c90eac1a30ed43854b8a75  SexticCheck1.lean
+a682c2aaa41f6298af37a338da6e0dc44e06ba3edd02ad0a7264425fdad78cc7  SexticCheck2.lean
+02a21530997b824b1987fc9fbe511cbf983a5db67e98f54f74df9c7789cda8e4  SexticCheck3.lean
+4c46b63a7cac953adf3dad194811710da90915c0aa9db35995c88350fe0050f5  SexticCheck4.lean
+2f921c24cc752f5879b3a7e4559ef43b77103ef80a6b40a94cc68ff97451bc75  SexticCheck5.lean
+1a3cacef0d4a56f3aa7c865ecb386d0c24279abeba6950039da1f212d168c3e4  SexticTraceTableV1.lean
+69175f8f3da6ee469d1acef31d572e1a7f7149a917e4d3026cecaf28d0f79b89  SexticTraceV1.lean
++ lean --trust=0 -j 1 -DwarningAsError=true -o HasseSnowflakeCurve.olean HasseSnowflakeCurve.lean
+'hasse_snowflake' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.card_sub_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.sum_eq_zero_of_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.card_cube_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.sum_eq_jacobi_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.jacobi_inv_eq_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.jacobi_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.sq_le_of_eq_add_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0 elapsed_seconds=8
++ leanchecker HasseSnowflakeCurve
+rc=0 elapsed_seconds=6
++ lean --trust=0 -j 1 -DwarningAsError=true -o SexticTraceV1.olean SexticTraceV1.lean
+'Snowflake36a1.boundedPow_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.sexticTrace_eq_euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.sexticTraceEuler_eq_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.trace_residue_determined' depends on axioms: [propext]
+'Snowflake36a1.all_twists_of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0 elapsed_seconds=6
++ leanchecker SexticTraceV1
+rc=0 elapsed_seconds=5
++ lean --trust=0 -j 1 -DwarningAsError=true -o SexticCheck1.olean SexticCheck1.lean
+'Snowflake36a1.law_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_97' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_151' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_199' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_271' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_331' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_379' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_439' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0 elapsed_seconds=43
++ leanchecker SexticCheck1
+rc=0 elapsed_seconds=24
++ lean --trust=0 -j 1 -DwarningAsError=true -o SexticCheck2.olean SexticCheck2.lean
+'Snowflake36a1.law_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_61' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_103' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_157' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_211' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_277' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_337' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_397' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_457' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0 elapsed_seconds=47
++ leanchecker SexticCheck2
+rc=0 elapsed_seconds=23
++ lean --trust=0 -j 1 -DwarningAsError=true -o SexticCheck3.olean SexticCheck3.lean
+'Snowflake36a1.law_19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_67' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_109' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_163' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_223' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_283' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_349' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_409' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_463' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0 elapsed_seconds=49
++ leanchecker SexticCheck3
+rc=0 elapsed_seconds=26
++ lean --trust=0 -j 1 -DwarningAsError=true -o SexticCheck4.olean SexticCheck4.lean
+'Snowflake36a1.law_31' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_73' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_127' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_181' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_229' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_307' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_367' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_421' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_487' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0 elapsed_seconds=53
++ leanchecker SexticCheck4
+rc=0 elapsed_seconds=26
++ lean --trust=0 -j 1 -DwarningAsError=true -o SexticCheck5.olean SexticCheck5.lean
+'Snowflake36a1.law_37' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_79' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_139' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_193' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_241' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_313' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_373' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_433' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.law_499' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0 elapsed_seconds=51
++ leanchecker SexticCheck5
+rc=0 elapsed_seconds=26
++ lean --trust=0 -j 1 -DwarningAsError=true -o SexticTraceTableV1.olean SexticTraceTableV1.lean
+'Snowflake36a1.sexticTrace_law_lt_500' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0 elapsed_seconds=38
++ leanchecker SexticTraceTableV1
+rc=0 elapsed_seconds=20
+./replay-sextic.sh: line 27: hecker: command not found

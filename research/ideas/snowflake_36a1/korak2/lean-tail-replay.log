@@ -1,0 +1,13 @@
+1a3cacef0d4a56f3aa7c865ecb386d0c24279abeba6950039da1f212d168c3e4  SexticTraceTableV1.lean
+96f411bca6915e8115d5a44391cf128cbb86c74c6c6e6961eb6e7f2f9a6e2f89  SexticCharacterBitsV1.lean
++ lean --trust=0 -j 1 -DwarningAsError=true -o SexticTraceTableV1.olean SexticTraceTableV1.lean
+'Snowflake36a1.sexticTrace_law_lt_500' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean rc=0
++ leanchecker SexticTraceTableV1
+leanchecker rc=0
++ lean --trust=0 -j 1 -DwarningAsError=true -o SexticCharacterBitsV1.olean SexticCharacterBitsV1.lean
+'Snowflake36a1.sexticTrace_mod_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.sexticTrace_mod_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean rc=0
++ leanchecker SexticCharacterBitsV1
+leanchecker rc=0
