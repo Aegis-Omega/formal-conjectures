@@ -231,3 +231,24 @@ Numerika za stvarne Type II koeficijente (U = 16, X = 2^18…2^22, 2000 tačaka 
 - Za κ ≥ 1/3 radi i trivijalno θ = 1. To ponovo daje prag X^{2/3} malog sektora, nezavisno od Leana.
 - Za 0 < κ < 1/3 treba potencijska ušteda za μ na kratkim intervalima. Bezuslovno je poznato samo o(1) ili log-ušteda (Huxley, Motohashi–Ramachandra za dužine ≥ x^{7/12+ε}; Matomäki–Radziwiłł za skoro sve intervale). Ovo navodim iz literature i ovdje nisam ponovo provjeravao.
 - **Zaključak:** bezuslovna bilinearna nejednakost za srednji sektor na nivou X^{2+ε} je ekvivalentna potencijskoj uštedi za μ na kratkim intervalima. Za κ → 0 to je snaga RH, a za κ ∈ (0, 1/3) snaga trake bez nula, čija širina zavisi od κ. Metoda staje tačno tu. RH nije dokazana.
+
+### 8.10 Anomalija na κ = 0.05 je glavni član, ne μ (`v9.log`)
+**Egzaktno:** α*β = (δ₁ − F*1)*(μ − F) = μ − 2F + F*F*1, jer je 1*μ = δ₁. Identitet je provjeren numerički (`assert`).
+- F*F*1 ima srednju gustoću m_U² (m_U = Σ_{a≤U} μ(a)/a = +0.0607 za U = 16).
+- Zato je s_k = m_U²·Σ_shell log d + (μ-dio) + ((F*F*1 − m_U²)-dio).
+
+Vrijednosti su rms po ljuskama podijeljen sa slučajnom veličinom √(Σ a_d²):
+
+| X | κ | ukupno | glavni član m_U² log | μ·log | F*F*1 − m_U² |
+|---|---|---|---|---|---|
+| 2^18 | 0.05 | 1.56 | 1.48 | 0.31 | 0.008 |
+| 2^20 | 0.05 | 1.69 | 1.70 | 0.22 | 0.005 |
+| 2^22 | 0.05 | 3.38 | 3.40 | 0.22 | 0.003 |
+| 2^22 | 0.10 | 1.95 | 1.86 | 0.51 | 0.006 |
+| 2^22 | 0.20 | 0.90 | 0.39 | 0.79 | 0.027 |
+
+- Višak iznad slučajne veličine dolazi **u potpunosti** od glatkog glavnog člana m_U²·log d. To je deterministički niz, a ne aritmetički znak.
+- Ostatak (F*F*1 − m_U²) je zanemariv.
+- Sam μ je na svim skalama **ispod** slučajne veličine (0.22–0.79). Nigdje ne pokazuje koherenciju.
+- **Posljedica (NUMERIKA + egzaktni identitet):** Type II = glatki dio m_U²·log + μ·log + ostatak. Glatki dio pripada istoj klasi kao Type I iz §8.3, gdje glatke težine ubijaju rubni član. Pravi aritmetički sadržaj je samo μ·log, a on se u ljuskama ponaša kao kvadratni korijen.
+- **Otvoreno:** treba dokazati da se energija glatkog dijela m_U²·Σ_d log d·w(d) r_d(n) za d do X kontroliše bez gubitka. §8.3 to pokriva samo do U. Glavni problem i dalje ostaje kratki zbir μ iz §8.9. RH nije dokazana.
