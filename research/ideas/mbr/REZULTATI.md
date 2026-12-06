@@ -170,3 +170,22 @@ Posljedica: aritmetički sadržaj Type I dijela je **jedan broj m_U** pomnožen 
 - Sljedeće: Type II preko r_l(y) = 2ψ(y/l) − 4ψ(y/2l) (egzaktno), Fourierovog razvoja ψ i bilinearnog velikog sita.
   Realno očekivanje: ušteda ≫ X² dolazi samo uz aritmetiku β = μ, pa je za X^{2+ε} potrebna informacija o nulama. Cilj je izmjeriti gdje tačno metoda staje.
 - Status: §8.3 i §8.4 su papir + numerika, NISU u Leanu. RH nije dokazana.
+
+### 8.6 Type II: da li je aritmetika μ bitna? (`v5.log`, `v6.log`, U = 16, glatka težina)
+Type II_w = ((δ − F*1) * (μ − F)) · log · w. Kontrola zamjenjuje β = μ na (U, ∞) slučajnim znakovima na istom nosaču (5 seedova):
+
+| X | β = μ | slučajni β: prosjek [min, max] |
+|---|---|---|
+| 2^14 | 21.1 | 10.1 [6.6, 15.1] |
+| 2^16 | 12.8 | 13.1 [9.4, 17.6] |
+| 2^18 | 14.4 | 19.3 [14.9, 24.6] |
+| 2^20 | 10.0 | 19.5 [13.7, 25.0] |
+| 2^22 | 15.7 | 25.1 [16.4, 32.9] |
+
+(sve vrijednosti su E/X²)
+
+- S μ nema trenda. Sa slučajnim β prosjek raste ×2.5 na rasponu X ×256. Rast je umjeren (log² ili mala potencija), pa ovo još **nije** dokaz potencijskog rasta.
+- Ako se rast potvrdi na većim X, slijedi opstrukcija: nijedna bilinearna nejednakost koja koristi samo ograničenost koeficijenata ne može dati X^{2+ε}. Bezuslovna bilinearna ograda bi tada morala koristiti aritmetiku β = μ i strukturu α, a to vodi natrag na informaciju o nulama.
+- **Ispravka:** |α| ≤ 1 općenito NE vrijedi za α = δ₁ − F*1. Primjer: U = 5 daje α(30) = −(μ(1) + μ(2) + μ(3) + μ(5)) = 2. Tačno je |α(m)| ≤ τ(m).
+- Seedovi su samo uzorak. Egzaktno očekivanje E_β[E] = tr(G) je u §8.7. Logaritamski rast sam po sebi ne pobija granicu X^{2+ε}.
+- Status: NUMERIKA, preliminarno. Za odluku treba X ≥ 2^26 ili egzaktno očekivanje E[slučajni β] na papiru.
