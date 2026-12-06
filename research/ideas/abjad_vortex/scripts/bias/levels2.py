@@ -1,5 +1,5 @@
 # For q >= 5: is "q cube mod p" a function of (a mod M, b mod M) (i.e. of the Hecke generator a + b sqrt-3)?
-exec(open('levels.py').read().split('def determined')[0])
+with open('levels.py') as fh: exec(fh.read().split('def determined')[0])
 from collections import defaultdict
 def det_ab(q, M):
     seen = defaultdict(set)

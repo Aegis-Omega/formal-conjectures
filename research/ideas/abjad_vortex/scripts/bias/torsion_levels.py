@@ -1,5 +1,5 @@
 # Which vortex level M makes "E(F_p) has full m-torsion" a function of (p mod M, a_p mod M)?
-exec(open('levels.py').read().split('def determined')[0])
+with open('levels.py') as fh: exec(fh.read().split('def determined')[0])
 from collections import defaultdict
 full = lambda a, b, m: (2*b) % m == 0 and (a + b - 1) % m == 0
 Ms = (9, 12, 18, 24, 36, 48, 72, 81, 108, 144, 216, 324, 648, 1296)
