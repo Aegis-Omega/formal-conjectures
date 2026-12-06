@@ -28,3 +28,18 @@ NUMERIKA = Python/mpmath, nije certificirana intervalima.
 - Struktura mod 9 ulazi u snowflake obitelj samo kroz Z[ω] (kubni ostatak od 3 = funkcija π mod 9), ne kroz racionalni ciklus.
 - Zajednički objekt obje ideje: L(E ⊗ χ_vortex, s) = L(s, ψ·(χ∘N)). Njegova GRH je opet RH-tip tvrdnja; ništa ovdje ne dokazuje RH.
 - Hipoteza „vodič 36 = D36” zasad je samo podudaranje prostih 2 i 3; vodič dolazi od χ₂ (mod 2) i normalizacije kod 3, ne od ciklusa x ↦ 2x mod 36.
+
+## 5. L(E⊗χ) mod 9, E: y² = x³ + 1 (2026-12-06, NUMERIKA, mpmath 40 znamenaka, nije certificirano)
+Skripte: `scripts/twist/`. a_p iz brojanja točaka; a_2 = a_3 = 0.
+- **Funkcionalna jednadžba** (θ-test F(1/y) = ε y² H(y), y ∈ {1.07, 1.2, 1.35}; odstupanje ≤ 1e-16):
+  - k = 0 (sama E): N = 36, ε = +1.
+  - k = 3 (kvadratni χ₋₃): N = 36, ε = +1. Koeficijenti su identični onima od E (CM po Q(√−3)).
+  - k = 2, 5: N = 324 = 4·3⁴, ε = e^{−2πi/9}.
+  - k = 1, 4: N = 324 = 4·3⁴, ε = e^{+2πi/9}.
+  - Zbog CM-a, šest karaktera mod 9 daje samo E i jedan konjugirani par novih L-funkcija.
+- **Nule za |t| < 30, k = 2:**
+  - Princip argumenta na pravokutniku [−2, 4] × [−30, 30] daje 66 nula; promjena predznaka Z(t) na Re s = 1 također daje 66. Sve su na pravcu.
+- **Kontrola** D = Λ + εΛ_dual (ista funkcionalna jednadžba, bez Eulerovog produkta): 66/66, također sve na pravcu.
+  - **Test u ovom prozoru NE razlikuje** pravu L-funkciju od kontrole. Kod stupnja 1 i vodiča 9 nule kontrole izvan pravca pojavile su se tek kod t ≈ 77.
+- **Zajedničke nule L(E⊗χ) i L(E⊗χ̄)?** Nema ih. Profinjeni parovi koji su na mreži od 0.05 izgledali isto razlikuju se za 0.004 do 0.65.
+- Prvi pokušaj s float koeficijentima dao je lažnih „8 nula izvan pravca”. Uzrok je kraćenje od oko 10²⁰ u zbroju Γ(s, x) članova, pa je preciznost koeficijenata nužna.

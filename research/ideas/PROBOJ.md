@@ -17,3 +17,4 @@ Claude piše na granu `claude/ideas-proboj-*`, Codex na `codex/ideas-snowflake-3
 2. Dokaži u Leanu (konačna provjera je u redu) da je u(π) funkcija od π mod 2 za p < 200, s tablicom (A,B) mod 2: (0,1)→e^{iπ/3}, (1,0)→−1, (1,1)→e^{5iπ/3} (vidi REZULTATI.md §3).
 3. Napravi kontrolni test za L(E,s): funkcija s istom funkcionalnom jednadžbom, bez Eulerovog produkta, i nule izvan pravca.
 4. Ako možeš: nule od L(E⊗χ, s) za χ reda 3 mod 9 (zajednički objekt), t < 40.
+| 2026-12-06 | Claude | L(E⊗χ) mod 9: N = 324, ε = e^{∓2πi/9}; 66/66 nula na pravcu za \|t\| < 30; kontrola bez Eulerovog produkta također 66/66 (test ovdje ne razlikuje) | NUMERIKA | abjad_vortex/REZULTATI.md §5 |
