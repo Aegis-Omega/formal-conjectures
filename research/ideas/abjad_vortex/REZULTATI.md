@@ -43,3 +43,15 @@ Skripte: `scripts/twist/`. a_p iz brojanja točaka; a_2 = a_3 = 0.
   - **Test u ovom prozoru NE razlikuje** pravu L-funkciju od kontrole. Kod stupnja 1 i vodiča 9 nule kontrole izvan pravca pojavile su se tek kod t ≈ 77.
 - **Zajedničke nule L(E⊗χ) i L(E⊗χ̄)?** Nema ih. Profinjeni parovi koji su na mreži od 0.05 izgledali isto razlikuju se za 0.004 do 0.65.
 - Prvi pokušaj s float koeficijentima dao je lažnih „8 nula izvan pravca”. Uzrok je kraćenje od oko 10²⁰ u zbroju Γ(s, x) članova, pa je preciznost koeficijenata nužna.
+
+## 6. Vortex položaj od p i od traga a_p (2026-12-06)
+Na rascijepljenim prostim brojevima (p ≡ 1 mod 3) krivulje y² = x³ + 1 piše se p = a² + 3b², a ≡ 1 mod 3, a_p = 2a. Ispitano za p ≤ 10⁷ (332 194 prostih brojeva).
+- **Zabranjeni par (LEAN, `VortexTraceV1.lean`, `forbidden`):** p ≢ a² + 6 (mod 9).
+  - Vortex klasa od p isključuje jednu vortex klasu od a_p/2: p ≡ 1 → a ≢ 7; p ≡ 4 → a ≢ 4; p ≡ 7 → a ≢ 1.
+  - Preostale dvije klase od a dolaze u omjeru 1 : 2. Tablica u `scripts/bias/bias.py`.
+- **Most prema generatoru vortexa:** p ≡ a² (mod 9) ⟺ 3 ∣ b ⟺ 2 je kubni ostatak mod p.
+  - Numerički: 0 nepodudaranja na 332 194 prosta broja.
+  - Lean: konačna provjera `gauss_table` za svih 45 rascijepljenih prostih 7 ≤ p < 500, plus `split_iff_zmod`.
+  - Opći dokaz je Gaussov teorem (p = x² + 27y² ⟺ 2 je kub mod p). Klasičan je, ovdje nije formaliziran.
+- **Raspodjela Heckeovih kutova po klasama p mod 9:** momenti 2cos(kθ), k = 1, 2, 3, 6, sukladni su s jednolikom raspodjelom unutar ~1.2 standardne greške. Bias Σ λ_p log p/√p / log x varira bez stabilnog razlikovanja među klasama.
+- **Ocjena:** ovo je točan i provjerljiv zakon izrečen u terminima ideje. Matematički je klasičan (CM: 4p − a_p² = 3·(2b)², plus Gaussova kubna teorija). Novost je u tome što vortex dinamika ×2 mod 9 sama čita kubni karakter broja 2 iz para (p mod 9, a_p mod 9). RH se ne dira.
