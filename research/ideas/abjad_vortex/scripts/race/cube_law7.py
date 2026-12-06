@@ -27,7 +27,8 @@ tot = C[:, 1:].sum(1)
 lx = np.log(x); nrm = lx / np.sqrt(x)
 E = nrm[:, None] * (6 * C - tot[:, None])
 # zeros model
-Z = json.load(open("zeros_mod7.json"))
+with open("zeros_mod7.json") as fh:
+    Z = json.load(fh)
 M = np.zeros_like(E)
 for k, g in Z.items():
     k = int(k); g = np.array(g)

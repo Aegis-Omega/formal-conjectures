@@ -17,8 +17,10 @@ for k in range(1, 6):
                 try:
                     z = mp.findroot(L, 0.5 + 1j * sgn * (t - 0.04))
                     if abs(z.real - 0.5) < 1e-8 and all(abs(complex(z).imag - y) > 1e-6 for y in zs): zs.append(complex(z).imag)
-                except Exception: pass
+                except Exception:  # findroot did not converge from this start: skip the candidate
+                    continue
             p2, p1 = p1, v; t += 0.04
     out[k] = sorted(zs)
     print(k, len(zs), "lowest", min(zs, key=abs), flush=True)
-json.dump(out, open("zeros_mod7.json", "w"))
+with open("zeros_mod7.json", "w") as fh:
+    json.dump(out, fh)
