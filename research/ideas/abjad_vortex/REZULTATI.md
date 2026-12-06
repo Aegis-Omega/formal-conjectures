@@ -55,3 +55,16 @@ Na rascijepljenim prostim brojevima (p ≡ 1 mod 3) krivulje y² = x³ + 1 piše
   - Opći dokaz je Gaussov teorem (p = x² + 27y² ⟺ 2 je kub mod p). Klasičan je, ovdje nije formaliziran.
 - **Raspodjela Heckeovih kutova po klasama p mod 9:** momenti 2cos(kθ), k = 1, 2, 3, 6, sukladni su s jednolikom raspodjelom unutar ~1.2 standardne greške. Bias Σ λ_p log p/√p / log x varira bez stabilnog razlikovanja među klasama.
 - **Ocjena:** ovo je točan i provjerljiv zakon izrečen u terminima ideje. Matematički je klasičan (CM: 4p − a_p² = 3·(2b)², plus Gaussova kubna teorija). Novost je u tome što vortex dinamika ×2 mod 9 sama čita kubni karakter broja 2 iz para (p mod 9, a_p mod 9). RH se ne dira.
+
+## 7. Vortex čita kubne karaktere svojih vlastitih prostih brojeva 2 i 3 (2026-12-06)
+Pitanje: za koji modul M je „q je kub mod p” funkcija para (p mod M, a_p mod M)? Ispitano na 108 338 rascijepljenih prostih p ≤ 3·10⁶ (`scripts/bias/levels.py`, `levels2.py`).
+
+| q | iz (p, a_p) mod M | iz Heckeovog generatora (a, b) mod M | pravilo (p = a² + 3b², a ≡ 1 mod 3) |
+|---|---|---|---|
+| 2 | da, M = 9 | M = 3 | 3 ∣ b |
+| 3 | da, M = 81 = 3⁴ | M = 9 | 9 ∣ b·(a² − b²) |
+| 5, 7, 11, 13 | ne, ni za jedan ispitani M (do 27q, 9q², 36q) | M = 3q | kubni zakon reciprociteta |
+
+- **Lean (`VortexTraceV2.lean`):** konačna provjera pravila za 2 i 3 na svih 45 rascijepljenih prostih 7 ≤ p < 500. Prošlo je `lean --trust=0` i leanchecker; jedini aksiom je `propext`.
+- **Objašnjenje (klasično, kubni reciprocitet):** kubni karakter od q ovisi o π = a + b√−3 modulo 3q, s predznakom od b vezanim zajedno modulo 3 i modulo q. Par (p, a_p) daje samo b², a time posebno predznak mod 3 i posebno mod q. Za q = 2 i q = 3 nema drugog faktora, pa vezani predznak ne treba. Za q ≥ 5 se gubi.
+- **U terminima ideje:** vortex pogled (p mod 3^k, a_p mod 3^k) vidi kubnu prirodu točno svojih prostih brojeva: generatora 2 (razina 3²) i trijadskog 3 (razina 3⁴). Za sve ostale proste brojeve je slijep. Matematika je klasična. Novo je samo da je ova karta izvedena i provjerena iz ideje.
