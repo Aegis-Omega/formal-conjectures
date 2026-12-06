@@ -375,3 +375,26 @@ Smislen nastavak su samo koeficijenti a_d koji **nisu** μ·log (Báez-Duarte/Ny
 3. Preklapanje §8.12 (d ≥ X^{1/2+ε}U²) sa malim sektorom (X^{2/3}) traži U² ≤ X^{1/6−ε}. Iznad U vrijedi II' = μ − I', u skladu s §8.13(3).
 
 **RH nije dokazana.** Spektralna redukcija i transfer na globalni MBR detektor nisu u Leanu.
+
+### 8.15 Rast rezidualnog cilja G_X (`primitive/gx_growth.py`, NUMERIKA)
+Koeficijenti su w = μ·log·bump, a kontrola su Rademacherovi znakovi na istom squarefree nosaču. Faktor 2/(πi) je izostavljen, isto kao u `verify_spectral.py`. Računa se sweep po krajevima prozora u O(M log M).
+
+| X | D | M (frekvencije) | G_X (μ) | G_X (slučajni) |
+|---|---|---|---|---|
+| 2^12 | X^{0.75} | 2 222 | 0.278 | 0.270 |
+| 2^14 | X^{0.75} | 15 196 | 0.484 | 0.583 |
+| 2^16 | X^{0.75} | 66 522 | 0.357 | 1.131 |
+| 2^18 | X^{0.75} | 245 844 | 0.569 | 0.357 |
+| 2^20 | X^{0.75} | 845 324 | 0.463 | 0.232 |
+| 2^22 | X^{0.75} | 2 773 832 | 0.370 | 0.410 |
+| 2^12 | X^{0.9} | 414 640 | 2.62 | 1.35 |
+| 2^14 | X^{0.9} | 5 513 376 | 3.87 | 3.25 |
+| 2^16 | X^{0.9} | 37 858 582 | 2.84 | 1.48 |
+
+- G_X za μ ne raste od 2^12 do 2^22 i ostaje ograničen, konzistentno s G_X ≪ X^ε.
+- Slučajni znakovi daju istu veličinu. Cilj G_X ≪ X^ε je dakle tipa "μ se ponaša kao slučajni znakovi u srednjem kvadratu": to je generičko poništavanje kvadratnog korijena, bez dodatne aritmetičke strukture koju bi trebalo iskoristiti.
+- Ograničenja:
+  - za D = X^{0.9} postoje samo tri skale (memorija);
+  - ovo je numerika do 2^22 i ne isključuje sporiji rast (npr. log);
+  - ni na koji način ne dokazuje G_X ≪ X^ε.
+- **RH nije dokazana.**
