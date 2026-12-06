@@ -68,3 +68,26 @@ Pitanje: za koji modul M je „q je kub mod p” funkcija para (p mod M, a_p mod
 - **Lean (`VortexTraceV2.lean`):** konačna provjera pravila za 2 i 3 na svih 45 rascijepljenih prostih 7 ≤ p < 500. Prošlo je `lean --trust=0` i leanchecker; jedini aksiom je `propext`.
 - **Objašnjenje (klasično, kubni reciprocitet):** kubni karakter od q ovisi o π = a + b√−3 modulo 3q, s predznakom od b vezanim zajedno modulo 3 i modulo q. Par (p, a_p) daje samo b², a time posebno predznak mod 3 i posebno mod q. Za q = 2 i q = 3 nema drugog faktora, pa vezani predznak ne treba. Za q ≥ 5 se gubi.
 - **U terminima ideje:** vortex pogled (p mod 3^k, a_p mod 3^k) vidi kubnu prirodu točno svojih prostih brojeva: generatora 2 (razina 3²) i trijadskog 3 (razina 3⁴). Za sve ostale proste brojeve je slijep. Matematika je klasična. Novo je samo da je ova karta izvedena i provjerena iz ideje.
+
+## 8. D36 i torzija: vortex zakon je 3-torzija snowflake krivulje (2026-12-06)
+- **Lean (`VortexTorsionV1.lean`, `lean --trust=0` + leanchecker, standardni aksiomi):**
+  - `tripling_x`: za točku na y² = x³ + 1 (polje, 2 ≠ 0, 3 ≠ 0, y ≠ 0) vrijedi 3P = O ⟺ x·(x³ + 4) = 0.
+  - `cube_neg_four_iff`: −4 je kub ⟺ 2 je kub.
+- **Spoj dviju ideja:** E(F_p) ima punu 3-torziju ⟺ 2 je kub mod p ⟺ p ≡ (a_p/2)² (mod 9).
+  - Vortex zakon (Abjad) je 3-torzija snowflake krivulje.
+  - Opći korak „2 je kub ⟺ 3∣b” je Gaussov teorem; u Leanu je samo konačna provjera za p < 500.
+- **Kriterij torzije (CM):** E(F_p)[m] ≅ (Z/m)² ⟺ Frobenius α = (a+b) + 2bω ≡ 1 (mod m) ⟺ m ∣ 2b i m ∣ a+b−1.
+  - Provjereno grubom silom (zbrajanje točaka) za m ∈ {2, 3, 4, 6, 9, 12, 18, 36} i svih 177 rascijepljenih p < 2500: 0 nepodudaranja.
+- **Koja razina M čita punu m-torziju iz para (p mod M, a_p mod M):**
+
+| m | udio prostih s punom m-torzijom | najmanji ispitani M |
+|---|---|---|
+| 2 | 1 | 9 |
+| 3, 6 | 1/3 | 9 |
+| 4 | ≈ 1/4 | 24 |
+| 12 | ≈ 0.083 | 72 |
+| 9, 18 | ≈ 0.037 | 81 |
+| 36 | ≈ 0.009 | 648 = 8·81 |
+| 8 | ≈ 0.062 | nijedan ispitani M ≤ 1296 |
+
+- **Ocjena:** D36 sama (M = 36) čita točno 2-, 3- i 6-torziju. Za 4-torziju treba 8, a ne 4, u 2-adskom dijelu. Za punu 36-torziju treba 8·81. Sve je klasična CM teorija; novo je da je karta izvedena iz Abjad/D36 ideje i spojena s krivuljom iz snowflake ideje.
