@@ -1,0 +1,69 @@
++ lean --version
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+rc=0
+44b2ca0df86a8a90ce0eedd0cc04b790476a63e4e005fde45cadbedb0ca47a5e  HasseSnowflakeCurve.lean
+00dcce61be6eec53b325d59ff98082b564ddfc2203c62528d485b78bb8f3dfa0  SnowflakeTrace.lean
+74a2615e08dcb31f27768afb185a35729318631e6cbb540e6faeca4926ca3cf9  SnowflakeTraceTable.lean
++ lean --trust=0 -j 1 -DwarningAsError=true -o HasseSnowflakeCurve.olean HasseSnowflakeCurve.lean
+'hasse_snowflake' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.card_sub_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.sum_eq_zero_of_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.card_cube_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.sum_eq_jacobi_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.jacobi_inv_eq_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.jacobi_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HasseSnowflake.sq_le_of_eq_add_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0
++ leanchecker HasseSnowflakeCurve
+rc=0
++ lean --trust=0 -j 1 -DwarningAsError=true -o SnowflakeTrace.olean SnowflakeTrace.lean
+'Snowflake36a1.affineTrace_eq_zero_of_inert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_eq_neg_jacobi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineCount_mod_three_of_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_vortex_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_eq_euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0
++ leanchecker SnowflakeTrace
+rc=0
++ lean --trust=0 -j 1 -DwarningAsError=true -o SnowflakeTraceTable.olean SnowflakeTraceTable.lean
+'Snowflake36a1.affineTrace_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_29' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_31' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_37' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_41' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_47' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_53' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_59' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_61' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_67' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_71' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_73' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_79' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_83' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_89' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_97' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_103' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_109' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_127' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_139' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_151' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_157' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_163' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_181' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_193' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.affineTrace_199' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.trace_table_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.split_norm_trace_lt_200' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Snowflake36a1.same_mod36_different_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0
++ leanchecker SnowflakeTraceTable
+rc=0

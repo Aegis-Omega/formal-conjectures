@@ -1,0 +1,115 @@
+{
+  "table": "ec_curvedata",
+  "timestamp": "2026-12-06T12:50:39.609953",
+  "data": [
+    {
+      "id": 72,
+      "Ciso": "36a",
+      "Clabel": "36a1",
+      "Cnumber": 1,
+      "absD": 432,
+      "ainvs": [
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "analytic_rank": 0,
+      "bad_primes": [
+        2,
+        3
+      ],
+      "class_deg": 6,
+      "class_size": 4,
+      "cm": -3,
+      "conductor": 36,
+      "degree": 1,
+      "elladic_images": [
+        "16.192.9.83",
+        "27.648.18.1"
+      ],
+      "faltings_height": {
+        "__RealLiteral__": 0,
+        "data": "-0.81541529607436205566864717947",
+        "prec": 97
+      },
+      "faltings_index": 0,
+      "faltings_ratio": 1,
+      "intrinsic_torsion": 1,
+      "iso_nlabel": 0,
+      "isogeny_degrees": [
+        1,
+        2,
+        3,
+        6
+      ],
+      "jinv": [
+        0,
+        1
+      ],
+      "lmfdb_iso": "36.a",
+      "lmfdb_label": "36.a4",
+      "lmfdb_number": 4,
+      "manin_constant": 1,
+      "min_quad_twist_ainvs": [
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "min_quad_twist_disc": 1,
+      "modell_images": [
+        "2B",
+        "3B.1.1"
+      ],
+      "nonmax_primes": [
+        2,
+        3
+      ],
+      "nonmax_rad": 6,
+      "num_bad_primes": 2,
+      "num_int_pts": 5,
+      "optimality": 1,
+      "potential_good_reduction": true,
+      "rank": 0,
+      "regulator": 1,
+      "semistable": false,
+      "serre_invariants": [
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          3,
+          6,
+          4
+        ]
+      ],
+      "sha": 1,
+      "sha_primes": [],
+      "signD": -1,
+      "stable_faltings_height": {
+        "__RealLiteral__": 0,
+        "data": "-1.3211174284280379149898691959",
+        "prec": 97
+      },
+      "szpiro_ratio": 3.7737056144690833,
+      "torsion": 6,
+      "torsion_primes": [
+        2,
+        3
+      ],
+      "torsion_structure": [
+        6
+      ]
+    }
+  ],
+  "start": 0,
+  "offset": 1,
+  "query": "/api/ec_curvedata/?lmfdb_label=36.a4&_format=json&_offset=0",
+  "next": "/api/ec_curvedata/?lmfdb_label=36.a4&_format=json&_offset=1",
+  "rec_id": "lmfdb_label"
+}
