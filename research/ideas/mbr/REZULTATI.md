@@ -252,3 +252,29 @@ Vrijednosti su rms po ljuskama podijeljen sa slučajnom veličinom √(Σ a_d²)
 - Sam μ je na svim skalama **ispod** slučajne veličine (0.22–0.79). Nigdje ne pokazuje koherenciju.
 - **Posljedica (NUMERIKA + egzaktni identitet):** Type II = glatki dio m_U²·log + μ·log + ostatak. Glatki dio pripada istoj klasi kao Type I iz §8.3, gdje glatke težine ubijaju rubni član. Pravi aritmetički sadržaj je samo μ·log, a on se u ljuskama ponaša kao kvadratni korijen.
 - **Otvoreno:** treba dokazati da se energija glatkog dijela m_U²·Σ_d log d·w(d) r_d(n) za d do X kontroliše bez gubitka. §8.3 to pokriva samo do U. Glavni problem i dalje ostaje kratki zbir μ iz §8.9. RH nije dokazana.
+
+### 8.11 Glatki dio: Type I i Type II ga nose sa suprotnim znakom (`v10.log`)
+**Egzaktno:** Type I = −F*F*1 i Type II = μ − 2F + F*F*1, pa je Type I + Type II = μ − 2F.
+- Glatka sredina m_U² od F*F*1 ulazi u Type I s −1, a u Type II s +1.
+- Pomak S = m_U² je zato samo prerasporedba unutar Vaughanove podjele.
+- Energije E/X² s težinom log·bump na sektoru (lo, hi]:
+
+| X | sektor | I | II | S | II − S | I + S | I + II |
+|---|---|---|---|---|---|---|---|
+| 2^16 | srednji (X^{2/3}, X^{0.9}] | 1.64 | 12.76 | 0.002 | 12.73 | 1.64 | 11.58 |
+| 2^20 | srednji | 0.35 | 10.04 | 0.001 | 10.05 | 0.35 | 9.65 |
+| 2^14 | gornji (X^{0.9}, 2X] | 4.01 | 30.6 | 3.71 | 32.4 | 0.315 | 32.2 |
+| 2^16 | gornji | 19.0 | 31.3 | 18.9 | 30.2 | 0.109 | 30.1 |
+| 2^18 | gornji | 90.9 | 104.0 | 90.8 | 32.6 | 0.038 | 32.6 |
+
+- **Srednji sektor:** glatki dio je zanemariv (S ≈ 0.001·X²). Glatka težina ga ubija, kao u §8.3.
+- **Gornji sektor:** S, a s njim i Type I i Type II **odvojeno**, raste ×4.8 po faktoru 4 u X, dakle potencijski iznad X² (otprilike X³ log).
+  - Odvojene ocjene za Type I i Type II tu zato **ne mogu** dati X^{2+ε}. To je artefakt same podjele, a ne aritmetike.
+- **Recentriranje:**
+  - I' = I + S = −(F*F*1 − m_U²) ima energiju koja **opada** (0.32 → 0.11 → 0.04).
+  - II' = II − S je stabilan, ≈ I + II ≈ 32·X².
+  - Ispravna podjela je dakle I', koji je čisto glatki ili periodični dio, plus II', koji je čista aritmetika μ.
+- **Egzaktna struktura I' (dokazivo, kandidat za LEAN):** F*F*1(d) = Σ_{a,b≤U, ab|d} μ(a)μ(b) je **periodičan** s periodom P = lcm{ab : a, b ≤ U}, sa sredinom tačno Σ μ(a)μ(b)/(ab) = m_U².
+  - I' je dakle periodični niz sredine nula, pomnožen glatkom težinom.
+  - Njegova MBR energija se može egzaktno razviti po rezidualima mod P, bez ikakvog znanja o μ izvan [1, U].
+- **Otvoreno:** dokaz da je E(I') = o(X²), odnosno ograničenje za periodične koeficijente sredine nula. Aritmetička prepreka ostaje samo II' (kratki zbirovi μ, §8.9). RH nije dokazana.
