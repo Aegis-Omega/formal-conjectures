@@ -278,3 +278,25 @@ Vrijednosti su rms po ljuskama podijeljen sa slučajnom veličinom √(Σ a_d²)
   - I' je dakle periodični niz sredine nula, pomnožen glatkom težinom.
   - Njegova MBR energija se može egzaktno razviti po rezidualima mod P, bez ikakvog znanja o μ izvan [1, U].
 - **Otvoreno:** dokaz da je E(I') = o(X²), odnosno ograničenje za periodične koeficijente sredine nula. Aritmetička prepreka ostaje samo II' (kratki zbirovi μ, §8.9). RH nije dokazana.
+
+### 8.12 Recentrirani Type I dio I' je o(X²) za d ≥ X^{1/2+ε}U² (`MbrPeriodic.lean` LEAN + papir, `v11.log`)
+**(1) LEAN: `multiples_sum_dev` i `ff1_partial_dev`.**
+- Za konačnu kombinaciju indikatora višekratnika Σ_i c_i [m_i ∣ d] parcijalne sume na (0, N] odstupaju od N·Σ c_i/m_i najviše za Σ|c_i|.
+- Instanca za F*F*1: |Σ_{d≤N} F*F*1(d) − N·m_U²| ≤ U².
+- Provjera: `lean --trust=0` i `leanchecker` završavaju s exit 0. Aksiomi su samo [propext, Classical.choice, Quot.sound]. Nema `sorry`.
+
+**(2) PAPIR: korak koji još nije u Leanu.**
+- Uzmimo identitet ljuski (§8.9) i Abelovu sumaciju na svakoj ljusci, s težinom g = log·w.
+- Na svakoj ljusci vrijedi |Σ q(d)g(d)| ≤ U²·(sup g + Var_ljuska g).
+- Broj ljuski koje sijeku (lo, hi] je ≤ n/lo + 2.
+- Odatle |T_{I'}(n)| ≤ U²((2X/lo + 2)·sup g + Var g), pa je **E(I') ≪ U⁴ X³ log²X / lo²**.
+- To je o(X²) čim je lo ≥ X^{1/2+ε}·U².
+- Za srednji sektor (lo = X^{2/3}) to daje U⁴X^{5/3}log²X, u skladu sa §8.3. Gornji sektor je pokriven u potpunosti.
+
+**(3) NUMERIKA (`v11.log`).**
+- max|Q| je 8.5–12.1, što je ≤ Q_U = 121 ≤ U² = 256.
+- Stvarna E(I') je za faktor 10⁻⁵ ispod ocjene, a ocjena/X² opada (gornji sektor 7844 → 2970 → 1103).
+
+**Status:** glatki ili periodični dio Vaughanove podjele je zatvoren za d ≥ X^{1/2+ε}U², uz Lean za ključnu lemu i papir za Abelov korak. Ispod √X radi mali sektor (§7), a on je formalizovan do X^{2/3}. Kao aritmetička prepreka ostaje samo II' = μ·log, odnosno kratki zbirovi μ (§8.9). **RH nije dokazana.**
+
+**Sljedeće:** formalizovati Abelov korak, tj. ocjenu po ljusci, u Leanu.
