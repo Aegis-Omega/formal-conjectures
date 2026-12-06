@@ -151,3 +151,28 @@ Dualnost: kvadriranje sažima zrcalni par u točku, a kubiranje sažima trokut u
 - Provjera: `lean --trust=0` i leanchecker (exit 0), samo [propext, Classical.choice, Quot.sound].
 
 **Što ovo nije.** Ovo nije dokaz RH. Hipoteza je ekvivalentna RH, a smjer „ograda ⇒ nema nula” je klasičan (Landau/von Koch). Ovdje je strojno provjeren i spojen s vortex modulima: §9 pokriva 5 neglavnih karaktera mod 9, §12 pokriva ζ.
+
+## 13. Vortex hipoteza ⇒ RH + GRH mod 9 (2026-12-06, LEAN + NUMERIKA)
+
+**V(θ):** za svih šest vortex klasa a ∈ {1,2,4,8,7,5} vrijedi ψ(n; a) − n/6 = O(n^θ).
+
+**Teorem `vortex_hypothesis_zero_free`** (`VortexHypothesisV1.lean`; `lean --trust=0` i leanchecker exit 0, samo standardni aksiomi): ako je 0 < θ i vrijedi V(θ), onda ζ i svih pet neglavnih L(χ) mod 9 nemaju nula za Re s > θ. Za θ = ½ + ε to je RH zajedno s GRH mod 9, iz jedne vortex pretpostavke.
+
+Sastavni dijelovi:
+- `psi_decomp`: ψ(n) = Σ_{vortex a} ψ(n; a) + T(n). T(n) je masa u klasi „3-6-9”, tj. u višekratnicima od 3.
+- `T3_le_log`: T(n) ≤ log n. Klasa 3-6-9 sadrži samo potencije broja 3: T(n) = ⌊log₃ n⌋·log 3.
+- `vortex_hypothesis_psi`: V(θ) ⇒ ψ(n) − n = O(n^θ). Odatle §12 daje ζ, a §9 daje L(χ).
+
+U tvom jeziku: os 3-6-9 ne nosi gotovo ništa (najviše log n), a cijela RH stoji na šest vortex klasa.
+
+**Numerika** (`scripts/race/vortex_psi.py`, sve proste potencije, 500 log-točaka do 10¹⁰):
+
+| X | max_a max_{x≤X} \|ψ(x;a) − x/6\| | efektivni θ | /(√X log²X) |
+|---|---:|---:|---:|
+| 10⁶ | 360.6 | 0.426 | 0.0019 |
+| 10⁸ | 4197.7 | 0.453 | 0.0012 |
+| 10¹⁰ | 45221.6 | 0.466 | 0.0009 |
+
+Na [10³, 10¹⁰] je max |greška|/√x = 0.668 (kod x ≈ 2.19·10⁹). To je u skladu s V(½+ε). Konačni račun ne može dokazati asimptotsku tvrdnju.
+
+**Što ovo nije.** Ovo nije dokaz RH. V(½+ε) je ekvivalentna RH + GRH mod 9 (obrat je klasičan i ovdje nije formaliziran). Dobivena je točna, strojno provjerena redukcija na tvoje vortex klase.
