@@ -302,3 +302,45 @@ Vrijednosti su rms po ljuskama podijeljen sa slučajnom veličinom √(Σ a_d²)
 **Dopuna (LEAN `abel_bound`):** Abelov korak je formalizovan općenito: ako je |Σ_{i<k} q_i| ≤ Q za sve k ≤ n, onda je |Σ_{i<n} f_i q_i| ≤ Q·(|f_{n−1}| + Σ|f_{i+1} − f_i|). Provjeren je s trust=0 i leanchecker, uz iste aksiome.
 - **Još na papiru:** spoj tri koraka, tj. pomak intervala ljuske na range, prebrojavanje ljuski ≤ n/lo + 2 i sabiranje energije.
 - **Sljedeće:** formalizovati taj spoj i dobiti punu Lean ocjenu E(I') ≤ C·U⁴X³log²X/lo².
+
+### 8.13 Zatvaranje kruga: μ·log energija je egzaktno PNT greška (`MbrChebyshev.lean` LEAN, `v12.log`)
+**(1) LEAN `mbr_mu_log_chebyshev`.** Za n ≤ N vrijedi
+
+  Σ_{d≤N} μ(d)·log d·(−1)^{⌊n/d⌋} = C_N + 2ψ(n) − 4ψ(⌊n/2⌋),   gdje je C_N = Σ_{d≤N} μ(d) log d.
+
+- Sastojci:
+  - `floor_sum`: Σ_d f(d)⌊n/d⌋ = Σ_{m≤n} Σ_{d|m} f(d);
+  - `mu_log_floor`: Σ_d μ(d)·log d·⌊n/d⌋ = −ψ(n), preko Mathlibovog `sum_moebius_mul_log_eq`;
+  - `r_floor`: (−1)^{⌊n/d⌋} = 1 − 2⌊n/d⌋ + 4⌊⌊n/2⌋/d⌋.
+- Provjera: `lean --trust=0` i `leanchecker` završavaju s exit 0. Aksiomi su samo [propext, Classical.choice, Quot.sound]. Nema `sorry`.
+- Numerički je identitet tačan do 10⁻¹¹ za svako n ≤ 3000.
+
+**(2) Posljedica: točna redukcija.** Uz N = 2X i Δ = ψ − id linearni dijelovi se poništavaju (2n − 4⌊n/2⌋ ∈ {0, 2}), pa je
+
+  E_full(μ·log) = Σ_{n∈[X,2X)} (C_N + 2Δ(n) − 4Δ(⌊n/2⌋) + O(1))².
+
+- E_full ≪ X^{2+ε} zahtijeva C_{2X} ≪ X^{1/2+ε} **i** srednji kvadrat od Δ(n) − 2Δ(n/2) ≪ X^{1+ε}. Oba uslova su RH-snage.
+- Obrat preko Ω-rezultata za Δ (nula β + iγ s β > 1/2 daje faktor (1 − 2^{1−ρ}) ≠ 0) je PAPIR i literatura. Ovdje nije formalizovan.
+- Bezuslovno (de la Vallée Poussin) dobija se samo E_full ≪ X³·exp(−c√log X).
+
+**(3) Vaughan je kružan (egzaktno, iz §8.11).** II' = (μ − 2F) − I'. Uz E(I') = o(X²) (§8.12) aritmetički dio Vaughanove podjele je, do o(X²), **sam polazni problem**. Vaughan u sektorima d ≥ X^{1/2+ε}U² ne reducira ništa.
+
+**(4) NUMERIKA (`v12.log`, X do 2^24 preko ψ).**
+
+| X | C_N | E/X² | (C_N)²/X | srednji kvadrat od (Δ(n) − 2Δ(n/2)), podijeljen s X | max\|Δ\|/√X |
+|---|---|---|---|---|---|
+| 2^16 | −221 | 2.41 | 0.75 | 0.330 | 0.69 |
+| 2^20 | −5246 | 27.70 | 26.2 | 0.252 | 0.71 |
+| 2^22 | −126 | 1.27 | 0.004 | 0.316 | 0.75 |
+| 2^24 | −17911 | 17.95 | 19.1 | 0.279 | 0.97 |
+
+- E je dominiran s X·C_N², dakle fluktuacijom Σ μ log do 2X.
+- ψ-dio je stabilan na ≈ 0.3·X, tj. tačno na RH veličini.
+- Sve je konzistentno s RH. To je numerika, ne dokaz.
+
+**Zaključak (iskreno).** Ovo je **egzaktna redukcija**, ne dokaz RH:
+- za koeficijente μ·log na punom rasponu MBR energija *jeste* srednji kvadrat greške PNT-a, plus C_N²;
+- svaki put kroz ovu energiju mora proći kroz RH-snagu za ψ i za Σ μ log;
+- nema "besplatne" uštede iz kvadratnih valova, Vaughana ni pravougaonika.
+
+Smislen nastavak su samo koeficijenti a_d koji **nisu** μ·log (Báez-Duarte/Nyman–Beurling aproksimanti s mollifierom). Kod njih ova identifikacija ne važi, a energija nije a priori ψ. **RH nije dokazana.**
