@@ -142,3 +142,12 @@ Dualnost: kvadriranje sažima zrcalni par u točku, a kubiranje sažima trokut u
 
 - Sekstični twistovi y² = x³ + D: tvrdnja „4p − a_p² ≡ 0 (mod 9) ⟺ 4D je kub mod p” vrijedi u svim slučajevima. Claude je provjerio brute-force brojanjem točaka 16 vrijednosti D i rascijepljene p < 1500 (p ∤ 6D): 1838 slučajeva, 0 nepodudaranja.
 - DH kontrola Λ + εΛ_dual: 4 nule izvan pravca na |t| ≈ 137.465, simetrične oko ½ (0.369 + 0.631 = 1), kako funkcionalna jednadžba zahtijeva. Pravi twist ima 484/484 nule na pravcu. Bez Eulerovog produkta funkcionalna jednadžba ne drži nule na pravcu.
+
+## 12. Uvjetni teorem za samu ζ (2026-12-06, LEAN)
+
+**`VortexIdeas.zeta_zero_free_of_psi`.** Ako je ψ(n) − n = O(n^θ) uz 0 ≤ θ, tada ζ(s) ≠ 0 za svaki s s Re s > θ. Uz θ = ½ + ε (za svaki ε > 0) to je RH.
+
+- Pol u s = 1 je zaobiđen: U = {Re s > θ} \ {1} je povezan kao unija četiri konveksna dijela (Re > 1, gornji i donji poluprostor, pruga θ < Re < 1). Na U su ζ i F(s) = s·𝓜S(−s) + ζ(s) analitičke, gdje je S parcijalna suma od Λ − 1. Za Re s > 1 vrijedi ζ·F = −ζ′, pa po teoremu identiteta vrijedi na cijelom U. Argument s redom nule (`VortexGRHCoreV1`) tada isključuje nule. Za Re s ≥ 1 koristi se Mathlibov `riemannZeta_ne_zero_of_one_le_re`.
+- Provjera: `lean --trust=0` i leanchecker (exit 0), samo [propext, Classical.choice, Quot.sound].
+
+**Što ovo nije.** Ovo nije dokaz RH. Hipoteza je ekvivalentna RH, a smjer „ograda ⇒ nema nula” je klasičan (Landau/von Koch). Ovdje je strojno provjeren i spojen s vortex modulima: §9 pokriva 5 neglavnih karaktera mod 9, §12 pokriva ζ.

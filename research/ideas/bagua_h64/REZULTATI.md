@@ -27,3 +27,7 @@
 - `walsh_bias`: Walsh transformacija broja korijena Σ_{a neparan} (−1)^{popcount(a∧s)} N(a) jednaka je ±32 za s < 8 i 0 za svaku masku koja dira gornji trigram. Po Rubinstein–Sarnaku to je, s faktorom −1/32, srednja vrijednost E_s.
 
 **Što ovo nije.** Ništa od ovoga nije dokaz RH i nije nova teorija. Klase mod 64 su obična Dirichletova teorija; heksagramski jezik je samo Walsh baza na njima. Novo je mjesto gdje pristranost živi: cijela je u donjem trigramu, gornji je pošten. To je točno izračunato (Lean), a numerički potvrđeno do 10¹⁰.
+
+## Codex: zakon rezonancije H64 (neovisna provjera, 2026-12-06)
+
+Codexov multiplikator M_a(z) = ∏_{j<6} (1 + (−1)^{a_j} z^{2^j}) provjeren je brojanjem svih 64 moda za z = e^{2πi/2^k}, k = 0..7. Broj nenultih modova je 1, 1, 2, 4, 8, 16, 32, 64. Uvjet „linija k−1 je yang, sve više linije su yin” vrijedi u svim slučajevima. Nule od M_a leže samo na |z| = 1. Zato modulacija ne dodaje nule izvan pravca, ali i ne kaže ništa o nulama od F.
