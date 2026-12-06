@@ -71,7 +71,7 @@ formula tog okvira (Vasyunin). Da RH-sadržaj leži u velikim d je poznati fenom
 MBR zato **nije nezavisan novi pravac**; to je diskretni Nyman–Beurling s Möbiusovim koeficijentima μ(d) log d.
 Identitet za ψ preko Σ μ(d) log d ⌊x/d⌋ je klasičan.
 
-### 7.2 Novo (na papiru + numerika, NIJE u Leanu): mali sektor do R = X^{2/3} bez velikog sita
+### 7.2 Novo: mali sektor do R = X^{2/3} bez velikog sita (verzija s log² je sada u Leanu, vidi §7.5)
 Za d < e neka je dev(d,e) = sup_M |Σ_{n<M} r_d r_e − M·m(d,e)|.
 - Najgori pojedinačni slučaj je dev ≈ d²/4 (susjedni e = d+1, „udari“ bliskih frekvencija). Zato elementarni prozor iz §1 staje kod N^{1/2}.
 - Ali zbroj se ponaša kao **Σ_{d<e≤R} dev(d,e) ≈ 0.090·R³ ln R**, stabilno za R = 10…160 (`pairsum.log`).
@@ -82,7 +82,7 @@ Za d < e neka je dev(d,e) = sup_M |Σ_{n<M} r_d r_e − M·m(d,e)|.
   4. Zbrajanje po e daje Σ_{e≤R} dev(d,e) ≪ d·R·log R·loglog R, pa Σ_{d,e} ≪ R³ log R loglog R.
 - Posljedica: Σ_{n<N}(Σ_{d≤R} a_d r_d(n))² ≤ A²(N·R(1+log R)² + C·R³ log R loglog R) za sve N, R,
   pa je **E_small ≪ X² log³X loglog X za R = X^{2/3}** bez velikog sita (bolji log od papirnog log⁴).
-- Status: koraci 1–2 su elementarni i formalizabilni; korak 3 traži konačnu Fourierovu analizu na ZMod u Leanu (sljedeći posao).
+- Status: koraci 1–3 su formalizirani (§7.5), s nešto slabijim logaritmom: Σ_{e≤R} dev ≪ d·R·log²R umjesto d·R·log R·loglog R.
   Ovo je, kao i §3, fenomen ortogonalnosti; ne nosi informaciju o nulama.
 - Granica R³ ≍ X² je prirodna: broj frekvencija × razmak; iznad X^{2/3} nijedna metoda drugog momenta ovog tipa ne pomaže.
 
@@ -107,8 +107,25 @@ E_large/X² ≈ 1.7–2.2 za X = 2^12…2^16. Po d-rasponima:
 - Ispravka greške u vlastitoj analizi: W(y) **nema** glavnog člana −y, jer je Σ μ(d) log d·d^{−s} = −(1/ζ)′(s) analitička u s = 1. Pa je W(y) = o(y).
 
 ### 7.4 Zaključak
-- Dokazivo/dokazano: mali sektor bezuslovno do X^{2/3} (Lean do N^{1/2}; papir + numerika do X^{2/3} bez velikog sita).
+- Dokazano: mali sektor je bezuslovan do X^{2/3}. Lean daje X² log⁴X bez velikog sita (§7.5). Bolji log³·loglog je za sada samo na papiru, uz numeriku.
 - Lokalizacija: bezuslovno je ∫|H|² ≪ X^{2+ε} ⟺ E_large ≪ X^{2+ε}. Cijeli RH-sadržaj je u d > X^{2/3}, a unutar toga već u dugim sumama W na visini ≍ X.
 - Za taj dio MBR mehanizam (binarna oscilacija) **strukturno nema oscilacije koju bi iskoristio**. Potrebna je nova informacija o nulama.
   Ovo je ograničenje **ove metode**, ne dokaz nemogućnosti aritmetičkog pristupa.
 - RH nije dokazana.
+
+### 7.5 Lean: korak 3 formaliziran (`MbrStep3Sig.lean`, `MbrFourier.lean`, `MbrStep3.lean`)
+Provjera: `lean --trust=0` i `leanchecker` (exit 0) za sva tri modula. `#print axioms` daje samo [propext, Classical.choice, Quot.sound]. Nema `sorry`, novih aksioma ni Weilove forme.
+- `MbrStep3Sig`: trokutasti val σ_d (0 ≤ σ ≤ d, σ(x+d) = d − σ(x)) i blok-dekompozicija.
+  `S_approx`: |S_de(Te+ρ) + 2Σ_{t<T} h(t(d+e))| ≤ 3d, gdje je h = σ − d/2.
+- `MbrFourier`: konačna Fourierova analiza na ℤ/P s ω = exp(2πi/P). Sadrži:
+  - inverziju i tetivnu ogradu ‖ω^k − 1‖ ≥ 4·min(k, P−k)/P;
+  - ogradu koeficijenta ‖ĥ_j‖ ≤ 1/‖ω^j − 1‖ za funkcije s korakom ≤ 1;
+  - zbroj po korijenima Σ_y F(ω_Q^y) ≤ Q(1 + log Q) i prijenos na bilo koji primitivni korijen;
+  - periodički prozor.
+- `MbrStep3`: tri glavna rezultata.
+  - `pair_bound_fourier`: |S_de(M) − M·S_de(L)/L| ≤ 11d + 6·B_d(d+e) za L = 2·lcm(d,e) i sve M.
+  - `total_err_le`: Σ_{d,e≤R}(11d + 6B) ≤ 29R³(1 + log 2R)².
+  - `energy_fourier` i `small_sector_fourier`:
+    Σ_{n<N}(Σ_{d≤R} μ(d) log d · r_d(n))² ≤ log²R·(N·R(1+log R)² + 29R³(1+log 2R)²), za sve N, R.
+- Posljedica za R = X^{2/3}, N ≍ X: E_small ≪ X² log⁴X **bezuslovno i formalno, bez velikog sita**. Ovo uklanja zavisnost iz §2 za mali sektor.
+- Granica: ovo je ortogonalnost (ograda vrijedi za sve |a_d| ≤ A, pa ne koristi aritmetiku μ). Ne govori ništa o d > X^{2/3}. RH nije dokazana.
