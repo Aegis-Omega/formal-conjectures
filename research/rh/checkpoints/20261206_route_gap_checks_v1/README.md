@@ -1,6 +1,6 @@
 # Route gap checks (v1) — both remaining goals reduce to the Weil sign
 
-Status: six small Lean modules, compiled locally with
+Status: seven small Lean modules, compiled locally with
 `lean --trust=0 -DwarningAsError=true` and checked with `leanchecker <Module>`
 (both rc=0; leanchecker prints nothing on success). `#print axioms` reports only
 `propext`, `Classical.choice`, `Quot.sound` (see `logs/`).
@@ -109,6 +109,45 @@ The route replaces `F` by `(24/7)E` and `PR` by `PE/200`. With
 So, like the fine route, the canonical route is the Weil sign with a margin,
 never weaker than it.
 
+## RHCanonicalSmallWindowV1.lean (the canonical route fails on small windows)
+
+Main theorem `canonical_route_fails_small_window`: for `1/8 ≤ L`,
+`2L < log 3` and `g ≠ 0`, the canonical route condition
+`P + (24/7)E + R ≤ Rend + PE/200` is false.
+
+- `prime_sum_eq`: for `2L < log 3` only `m = 2` survives, so
+  `P = log 2 · Re (F 2 + F (1/2) / 2)` with `F` the autocorrelation of `g`.
+- `autocorr_norm_le`: `‖F x‖ ≤ (1/x + 1)/2 · energy g` (pointwise AM–GM and
+  `∫ |g(xy)|² dy = x⁻¹ ∫ |g|²`), hence `P ≥ −(3/2) log 2 · energy g`.
+- `energy_le_two_macroEnergy`: every point lies in at most two macro supports,
+  so `energy g ≤ 2E`.
+- `two_macros`: `L ≥ 1/8` forces at least 65 fine atoms, so `1 ≤ n/64`.
+- With `RHCanonicalPrimePayV1` (`P ≤ −(1193/350)E`) and `3 log 2 < 1193/350`,
+  `E ≤ 0`, so `g = 0`.
+
+This refutes only the canonical route on these windows, not the Weil sign.
+
+### Relation to the Arb windows (conventions differ)
+
+Here `L` is the **half-width**: the log support is `[−L, L]`, length `2L`.
+In the Arb receipts of `research/rh/aegis_source_0c1477f/research/feshbach_arb_v2/`
+(`L1.2 … L1.8`), `L` is the **length**: the L = 1.8 receipt claims
+`Q(G) ≥ 4e-17 ‖G‖²` for moment-zero `G` in `L²[0, 1.8]`.
+
+- The refuted range, half-width `1/8 ≤ L < (log 3)/2 ≈ 0.549`, is length
+  `0.25 … 1.099`, inside the Arb range (length ≤ 1.8, half-width ≤ 0.9).
+- On these windows the Weil sign comes from the Krein/Feshbach route instead.
+  Per `research/rh/krein_ring_v1/README.md` (not re-checked here), the kernel
+  runs cover L = 4/5 and L = 21/20; the rest up to length 1.8 is Arb only.
+- The Arb receipts are `INTERVAL_CERTIFIED_NOT_LEAN`. They list as not machine
+  checked: the CvS matrix being the restricted Weil form, the hat Krein
+  pairing, and the Feshbach inequality with the order-8 tail bound. Their Lean
+  port is item 7 of `krein_ring_v1/README.md` and is still open.
+- So the canonical route could only matter above length 1.8 (half-width
+  > 0.9). The numerical P/E scan (half-width up to 3.5, not committed) gets
+  near the required −3.41 only around half-width 3; that scan checks only the
+  necessary condition on `P` and did not converge.
+
 ## Reproduce
 
 ```bash
@@ -126,6 +165,8 @@ lean --trust=0 -DwarningAsError=true RHCanonicalOneMacroV1.lean -o RHCanonicalOn
 leanchecker RHCanonicalOneMacroV1
 lean --trust=0 -DwarningAsError=true RHCanonicalRouteLossV1.lean -o RHCanonicalRouteLossV1.olean
 leanchecker RHCanonicalRouteLossV1
+lean --trust=0 -DwarningAsError=true RHCanonicalSmallWindowV1.lean -o RHCanonicalSmallWindowV1.olean
+leanchecker RHCanonicalSmallWindowV1
 ```
 
 Toolchain: Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`.
