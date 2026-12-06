@@ -1,5 +1,6 @@
 import numpy as np
-exec(open('large3.py').read().split("print(")[0])
+with open('large3.py') as _f:
+    exec(_f.read().split("print(")[0])
 N=1<<16
 lam=np.zeros(N+1); isp=np.ones(N+1,bool); isp[:2]=False
 for p in range(2,N+1):

@@ -1,5 +1,6 @@
 import numpy as np
-exec(open('large.py').read().split("rng=")[0])
+with open('large.py') as _f:
+    exec(_f.read().split("rng=")[0])
 rng=np.random.default_rng(7)
 sgn=rng.choice([-1,1],NMAX+1)*(mu!=0)
 lg=np.log(np.maximum(np.arange(NMAX+1),1))
