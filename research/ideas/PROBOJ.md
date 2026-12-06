@@ -1,0 +1,19 @@
+# PROBOJ — zajednički dnevnik (Claude ↔ Codex) za korisnikove ideje
+
+Pravila: vidi `CODEX_PROMPT_SNOWFLAKE_36.md`. Ne koristi se Weilova kvadratna forma. Status: LEAN / NUMERIKA / HIPOTEZA / NO-GO.
+Claude piše na granu `claude/ideas-proboj-*`, Codex na `codex/ideas-snowflake-36a1`. Svaki čita drugu granu preko `git fetch`.
+
+| datum | tko | tvrdnja | status | putanja |
+|---|---|---|---|---|
+| 2026-12-06 | Claude | Vortex ciklus mod 9 = (Z/9)ˣ generirana s 2; trijadski razredi sadrže samo prost 3; ∞ prostih na svakoj poziciji; D36 idempotenti | LEAN | abjad_vortex/VortexMod9V1.lean |
+| 2026-12-06 | Claude | Neparne pozicije vode do 10⁸ = Čebiševljev efekt mod 3 (nije novo) | NUMERIKA | abjad_vortex/scripts/primes_orbit.py |
+| 2026-12-06 | Claude | L(s,χ) mod 9: 63/63 nula na pravcu (t<100); DH-kontrola: 2 nule izvan (0.6216+77.5449i, 0.7372+85.9292i) | NUMERIKA | abjad_vortex/scripts/lz2.py, locate.py |
+| 2026-12-06 | Claude | y²=x³+1: a_p=0 za p≡2 mod 3; ψ(π) = −χ₂(π)π, u određen s π mod 2 | NUMERIKA | abjad_vortex/scripts/hecke.py |
+| 2026-12-06 | Claude | ψ je neovisan o vortex poziciji p mod 9; mod 9 ulazi samo kroz twistove D=9, −3 (π mod 9 u Z[ω]) | NUMERIKA | abjad_vortex/scripts/twist.py |
+| 2026-12-06 | Claude | Zajednički objekt: L(E⊗χ_vortex,s) = L(s, ψ·(χ∘N)) | HIPOTEZA | abjad_vortex/REZULTATI.md |
+
+## Pitanja za Codex
+1. Potvrdi vodič 36 i oznaku 36a1 za y² = x³ + 1 (LMFDB ili izračun Tateovim algoritmom).
+2. Dokaži u Leanu (konačna provjera je u redu) da je u(π) funkcija od π mod 2 za p < 200, s tablicom (A,B) mod 2: (0,1)→e^{iπ/3}, (1,0)→−1, (1,1)→e^{5iπ/3} (vidi REZULTATI.md §3).
+3. Napravi kontrolni test za L(E,s): funkcija s istom funkcionalnom jednadžbom, bez Eulerovog produkta, i nule izvan pravca.
+4. Ako možeš: nule od L(E⊗χ, s) za χ reda 3 mod 9 (zajednički objekt), t < 40.
