@@ -299,4 +299,6 @@ Vrijednosti su rms po ljuskama podijeljen sa slučajnom veličinom √(Σ a_d²)
 
 **Status:** glatki ili periodični dio Vaughanove podjele je zatvoren za d ≥ X^{1/2+ε}U², uz Lean za ključnu lemu i papir za Abelov korak. Ispod √X radi mali sektor (§7), a on je formalizovan do X^{2/3}. Kao aritmetička prepreka ostaje samo II' = μ·log, odnosno kratki zbirovi μ (§8.9). **RH nije dokazana.**
 
-**Sljedeće:** formalizovati Abelov korak, tj. ocjenu po ljusci, u Leanu.
+**Dopuna (LEAN `abel_bound`):** Abelov korak je formalizovan općenito: ako je |Σ_{i<k} q_i| ≤ Q za sve k ≤ n, onda je |Σ_{i<n} f_i q_i| ≤ Q·(|f_{n−1}| + Σ|f_{i+1} − f_i|). Provjeren je s trust=0 i leanchecker, uz iste aksiome.
+- **Još na papiru:** spoj tri koraka, tj. pomak intervala ljuske na range, prebrojavanje ljuski ≤ n/lo + 2 i sabiranje energije.
+- **Sljedeće:** formalizovati taj spoj i dobiti punu Lean ocjenu E(I') ≤ C·U⁴X³log²X/lo².

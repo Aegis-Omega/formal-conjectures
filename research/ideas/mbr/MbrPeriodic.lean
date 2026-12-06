@@ -80,4 +80,31 @@ theorem ff1_partial_dev (U N : ℕ) :
 
 #print axioms ff1_partial_dev
 
+/-- Abel step: if all partial sums of `q` up to `n` are bounded by `Q`, then
+`|Σ_{i<n} f i · q i| ≤ Q · (|f (n-1)| + Σ_{i<n-1} |f (i+1) − f i|)`
+(sup plus total variation of the weight). -/
+theorem abel_bound (f q : ℕ → ℝ) (n : ℕ) (Q : ℝ)
+    (hQ : ∀ k ≤ n, |∑ i ∈ range k, q i| ≤ Q) :
+    |∑ i ∈ range n, f i * q i| ≤
+      Q * (|f (n - 1)| + ∑ i ∈ range (n - 1), |f (i + 1) - f i|) := by
+  have h := Finset.sum_range_by_parts f q n
+  simp only [smul_eq_mul] at h
+  rw [h]
+  have hQ0 : 0 ≤ Q := (abs_nonneg _).trans (hQ 0 (Nat.zero_le _))
+  calc |f (n - 1) * ∑ i ∈ range n, q i -
+          ∑ i ∈ range (n - 1), (f (i + 1) - f i) * ∑ j ∈ range (i + 1), q j|
+      ≤ |f (n - 1) * ∑ i ∈ range n, q i| +
+          |∑ i ∈ range (n - 1), (f (i + 1) - f i) * ∑ j ∈ range (i + 1), q j| := abs_sub _ _
+    _ ≤ |f (n - 1)| * Q + ∑ i ∈ range (n - 1), |f (i + 1) - f i| * Q := by
+      gcongr
+      · rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hQ n le_rfl) (abs_nonneg _)
+      · refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi => ?_)
+        rw [abs_mul]
+        refine mul_le_mul_of_nonneg_left (hQ (i + 1) ?_) (abs_nonneg _)
+        have := Finset.mem_range.1 hi; omega
+    _ = Q * (|f (n - 1)| + ∑ i ∈ range (n - 1), |f (i + 1) - f i|) := by
+      rw [← Finset.sum_mul]; ring
+
+#print axioms abel_bound
+
 end VortexIdeas.MbrPeriodic
