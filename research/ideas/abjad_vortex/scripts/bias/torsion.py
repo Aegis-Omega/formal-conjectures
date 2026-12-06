@@ -1,6 +1,5 @@
 # D36 side: m-torsion of E(F_p), E: y^2 = x^3 + 1, split p = a^2 + 3b^2 (a = 1 mod 3, a_p = 2a).
 # CM prediction: E(F_p)[m] = (Z/m)^2  <=>  Frobenius alpha = (a+b) + 2b*omega = 1 mod m  <=>  m | 2b and m | a+b-1.
-import math
 def isp(n): return n > 1 and all(n % q for q in range(2, int(n**.5)+1))
 def add(P, Q, p):
     if P is None: return Q
