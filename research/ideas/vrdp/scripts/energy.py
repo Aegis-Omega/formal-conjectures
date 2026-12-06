@@ -1,7 +1,7 @@
 # VRDP energy: independent recomputation.
 # b(n) = Lambda(n) - 2*[2|n]*Lambda(n/2);  D_j(t) = sum_{n<=2t, n = a_{j+1} mod 9} b(n)
 # E(X) = int_X^{2X} sum_j D_j(t)^2 dt  (exact: step function, jumps at t = n/2)
-import numpy as np, sys
+import numpy as np
 N = 1 << 22
 lam = np.zeros(N + 1)
 sieve = np.ones(N + 1, bool); sieve[:2] = False
