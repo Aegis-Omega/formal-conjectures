@@ -189,3 +189,45 @@ Type II_w = ((δ − F*1) * (μ − F)) · log · w. Kontrola zamjenjuje β = μ
 - **Ispravka:** |α| ≤ 1 općenito NE vrijedi za α = δ₁ − F*1. Primjer: U = 5 daje α(30) = −(μ(1) + μ(2) + μ(3) + μ(5)) = 2. Tačno je |α(m)| ≤ τ(m).
 - Seedovi su samo uzorak. Egzaktno očekivanje E_β[E] = tr(G) je u §8.7. Logaritamski rast sam po sebi ne pobija granicu X^{2+ε}.
 - Status: NUMERIKA, preliminarno. Za odluku treba X ≥ 2^26 ili egzaktno očekivanje E[slučajni β] na papiru.
+
+### 8.7 Egzaktno slučajno očekivanje (`v7.log`)
+Uz Rademacherove znakove β_l = ε_l|μ(l)| na l > U vrijedi egzaktno E_ε[E(T)] = tr(G) = Σ_l Σ_n A_l(n)², gdje je A_l(n) = Σ_m α_m c(ml) r_{ml}(n).
+
+- tr(G)/X² = 10.09, 14.34, 18.10, 20.84 za X = 2^14, 2^16, 2^18, 2^20.
+- To se slaže s prosjecima 5 seedova iz §8.6.
+- Rast usporava (×1.42, ×1.26, ×1.15 po faktoru 4 u X), pa je logaritamskog tipa.
+- **Zaključak:** ni slučajni znakovi ne daju potencijski rast iznad X². Preliminarna opstrukcija iz §8.6 se **povlači**: razlika između μ i slučajnih znakova je na log-skali i ne pobija granicu X^{2+ε}.
+
+### 8.8 Deterministička opstrukcija za proizvoljne ograničene koeficijente (`MbrObstruction.lean`, LEAN)
+Prijedlog konstrukcije došao je od ChatGPT-a; formalizacija je ovdje, u cjelobrojnom obliku.
+- **`quot_const`:** iz m, l ∈ [A, A+K], n ∈ [B, B+H), k(A+K)² ≤ B i B+H ≤ (k+1)A² slijedi ⌊n/(ml)⌋ = k.
+- **`coherent_energy`:** pod istim uslovima vrijedi Σ_{n∈[B,B+H)} (Σ_{m,l} c(ml) r_{ml}(n))² = H·(Σ_{m,l} c(ml))² za svaku težinu c. To je jednakost: na tom prozoru nema nikakvog poništavanja.
+- **`obstruction`:** familija A = 8(k+1)t, K = t, B = k(A+K)², H = t²(48k² + 111k + 64).
+  - Prozor je egzaktan: B + H = 64(k+1)³t².
+  - Uz c ≥ c₀ ≥ 0 energija je ≥ H·(t+1)⁴·c₀².
+  - Uz t ≍ N^{5/16}, k ≍ N^{1/8} i c = log·w dobija se energija ≫ N^{17/8}·log²N, gdje je N visina prozora.
+- Provjera: `lean --trust=0` i `leanchecker` exit 0. Aksiomi su samo [propext, Classical.choice, Quot.sound]. Nema `sorry`.
+- **Doseg:** ovo pobija univerzalnu ogradu X^{2+ε} za **proizvoljne ograničene** α, β (ovdje α = β = 1 na intervalu). Za stvarne α = δ₁ − F*1 i β = μ ne govori ništa.
+
+### 8.9 Zašto μ razbija koherentne pravougaonike: identitet ljuski (`v8.log`)
+**Egzaktno:** T(n) = Σ_d a_d r_d(n) = Σ_k (−1)^k s_k(n), gdje je s_k(n) = Σ_{n/(k+1) < d ≤ n/k} a_d.
+- Pravougaonik iz §8.8 je podskup **jedne** hiperbolične ljuske ml ∈ (n/(k+1), n/k].
+- Na ljusci T ne vidi pojedine (m, l), nego samo zbir koeficijenata konvolucije a_d = (α*β)(d)·c(d) na kratkom intervalu dužine n/k² na visini n/k.
+- Za proizvoljne ograničene α, β taj zbir može biti maksimalan, tj. svi članovi istog znaka. Za β = μ on je zbir (μ − Type I)·c na kratkom intervalu. Koherentnost se tako razbija tačno onoliko koliko μ poništava na kratkim intervalima, a to je posljedica multiplikativnosti μ.
+
+Numerika za stvarne Type II koeficijente (U = 16, X = 2^18…2^22, 2000 tačaka n, ljuske k ≍ X^κ):
+
+| κ | ljuska (d ≍ X^{1−κ}) | θ = rms\|s_k\| / Σ_shell\|a_d\| | rms\|s_k\| / slučajna veličina | heuristički potreban θ ≤ X^{−(1−3κ)/2} |
+|---|---|---|---|---|
+| 0.05 | gornji sektor | 0.006 | 1.6 → 3.4 (raste) | 0.005 → 0.0015, **ne zadovoljava** |
+| 0.10–0.30 | srednji sektor | 0.006–0.10 | 0.67–1.15 | 0.005–0.54, zadovoljava s faktorom 2–9 |
+
+- U srednjem sektoru su zbirovi μ po ljuskama na nivou **slučajnog kvadratnog korijena**. To je ponašanje kakvo predviđa RH.
+- U gornjem sektoru (d ≍ X) zbirovi su iznad slučajne veličine. Uzrok je glatki Type I/Mertensov dio (m_U²·dužina). To se poklapa s §7.3.
+
+**Heuristički zahtjev (PAPIR).** Pretpostavka je da su znakovi kroz k nekorelirani, pa je |T| ≈ √K·ℓ·θ.
+- Ljuske k ≍ X^κ daju energiju ≈ X^{3−3κ}·θ². Uslov ≤ X^{2+ε} traži θ ≤ X^{−(1−3κ)/2}.
+- To je **tačno** veličina kvadratnog korijena koju RH daje za μ na intervalu dužine X^{1−2κ} na visini X^{1−κ}.
+- Za κ ≥ 1/3 radi i trivijalno θ = 1. To ponovo daje prag X^{2/3} malog sektora, nezavisno od Leana.
+- Za 0 < κ < 1/3 treba potencijska ušteda za μ na kratkim intervalima. Bezuslovno je poznato samo o(1) ili log-ušteda (Huxley, Motohashi–Ramachandra za dužine ≥ x^{7/12+ε}; Matomäki–Radziwiłł za skoro sve intervale). Ovo navodim iz literature i ovdje nisam ponovo provjeravao.
+- **Zaključak:** bezuslovna bilinearna nejednakost za srednji sektor na nivou X^{2+ε} je ekvivalentna potencijskoj uštedi za μ na kratkim intervalima. Za κ → 0 to je snaga RH, a za κ ∈ (0, 1/3) snaga trake bez nula, čija širina zavisi od κ. Metoda staje tačno tu. RH nije dokazana.
