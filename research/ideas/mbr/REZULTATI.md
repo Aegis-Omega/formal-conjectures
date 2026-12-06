@@ -57,7 +57,58 @@ Ona je pošten, bezuslovan rezultat, ali ne nosi informaciju o nulama ζ.
 - H na [X,2X), R = X^{2/3}, X = 2^10…2^17: E_H/X² ∈ [1.02, 1.65]; E_small/X² → 0.31; E_large/X² → 1.62;
   trivijalna ograda X R² ln²R / X² raste 212 → 3134. Veliki sektor nosi većinu energije.
 
-## 6. Iskreni sažetak
+## 6. Iskreni sažetak (stanje prije §7)
 
 Novo i dokazano: opći zakon binarne rezonance i bezuslovna formalna ograda malog sektora s uštedom potencije za R ≤ N^{1/2}.
 Nije dokazano: išta o nulama ζ. Veliki sektor je jedino mjesto gdje bi RH-informacija mogla ući, i on je otvoren.
+
+## 7. Nastavak: veliki sektor (skripte u `scripts/large/`)
+
+### 7.1 Prethodna literatura (obavezno navesti)
+Identitet ⌊x/d⌋ mod 2 = 2{x/(2d)} − {x/d} (provjeren na 10⁵ slučajnih x, d) pokazuje da su r_d diskretna verzija
+**Nyman–Beurling / Báez-Duarte** baze razlomljenih dijelova {x/d}. Zakon rezonance je diskretni analogon Gramovih
+formula tog okvira (Vasyunin). Da RH-sadržaj leži u velikim d je poznati fenomen tog kriterija.
+MBR zato **nije nezavisan novi pravac**; to je diskretni Nyman–Beurling s Möbiusovim koeficijentima μ(d) log d.
+Identitet za ψ preko Σ μ(d) log d ⌊x/d⌋ je klasičan.
+
+### 7.2 Novo (na papiru + numerika, NIJE u Leanu): mali sektor do R = X^{2/3} bez velikog sita
+Za d < e neka je dev(d,e) = sup_M |Σ_{n<M} r_d r_e − M·m(d,e)|.
+- Najgori pojedinačni slučaj je dev ≈ d²/4 (susjedni e = d+1, „udari“ bliskih frekvencija). Zato elementarni prozor iz §1 staje kod N^{1/2}.
+- Ali zbroj se ponaša kao **Σ_{d<e≤R} dev(d,e) ≈ 0.090·R³ ln R**, stabilno za R = 10…160 (`pairsum.log`).
+- Skica dokaza:
+  1. sumacija po dijelovima po blokovima duljine e: S_de(M) = −2Σ_{t<M/e}(−1)^t σ_d(te) + O(d), gdje je σ_d trokutasti val.
+  2. σ(x+d) = d − σ(x) uklanja (−1)^t, pa se dobije Σ_t σ_d(t(d+e) mod 2d).
+  3. Fourierovi koeficijenti trokutastog vala su ≪ d/j², a geometrijske sume ≤ 1/(2‖θ‖).
+  4. Zbrajanje po e daje Σ_{e≤R} dev(d,e) ≪ d·R·log R·loglog R, pa Σ_{d,e} ≪ R³ log R loglog R.
+- Posljedica: Σ_{n<N}(Σ_{d≤R} a_d r_d(n))² ≤ A²(N·R(1+log R)² + C·R³ log R loglog R) za sve N, R,
+  pa je **E_small ≪ X² log³X loglog X za R = X^{2/3}** bez velikog sita (bolji log od papirnog log⁴).
+- Status: koraci 1–2 su elementarni i formalizabilni; korak 3 traži konačnu Fourierovu analizu na ZMod u Leanu (sljedeći posao).
+  Ovo je, kao i §3, fenomen ortogonalnosti; ne nosi informaciju o nulama.
+- Granica R³ ≍ X² je prirodna: broj frekvencija × razmak; iznad X^{2/3} nijedna metoda drugog momenta ovog tipa ne pomaže.
+
+### 7.3 Struktura velikog sektora (numerika, `large3.log`, verificirano: max|H − Σ dijelova| = 5·10⁻¹¹)
+E_large/X² ≈ 1.7–2.2 za X = 2^12…2^16. Po d-rasponima:
+
+| X | (R, X^0.8] | (X^0.8, X/2] | (X/2, 4X) | Σ energija dijelova / E | slučajni znakovi: E/X² |
+|---|---|---|---|---|---|
+| 2^12 | 2.08 | 6.50 | 13.65 | 11.2 | 157 |
+| 2^14 | 1.82 | 13.54 | 24.66 | 18.7 | 48 |
+| 2^16 | 1.67 | 18.18 | 27.19 | 28.2 | 147 |
+
+- S μ se dijelovi **jako poništavaju** (zbroj energija dijelova je 11–28× ukupna). Sa slučajnim znakovima su nekorelirani (omjer ≈ 1), a ukupno je ≈ X² log²X.
+  To je stvarna aritmetika μ, i ona djeluje **između** d-raspona, ne unutar njih.
+- Svaki dio zasebno ima energiju ≍ X²: rezanje velikog sektora na rasponima ne gubi potenciju, ali ni ne pomaže.
+- **Ključni strukturni razlog zašto MBR ovdje ne daje ništa:** za d > X^{1−ε} je ⌊n/d⌋ < X^ε na [X, 2X), pa r_d ima O(X^ε) promjena znaka.
+  Oscilacija koja je pokretala mali sektor nestaje. Gornji dio (d > X/2) je fiksna kombinacija dugih suma W(y) = Σ_{d≤y} μ(d) log d
+  na visinama ≍ X: −W(2n) + 2W(n) − W(n/2) (+ članovi s ⌊·⌋ ≤ 7). Njegov Dirichletov red je −(1/ζ)′(s)·(2^{s/2} − 2^{−s/2})², bez nula faktora u otvorenoj traci.
+  Ograda njegove srednje kvadratne vrijednosti s uštedom potencije je po Plancherelu ista snaga kao pruga bez nula.
+- Kvocijentno grupiranje (q = ⌊x/d⌋) nije pouzdano po komponentama: rubni članovi W(R) ulaze u pojedine q i poništavaju se tek u zbroju, pa „dijagonala“ izgleda 30–95× veća od ukupnog.
+  Prosječna korelacija susjednih neparnih kvocijenata je ≈ 0 (od −0.17 do +0.15). Poništavanje nije lokalno među susjednim kvocijentima.
+- Ispravka greške u vlastitoj analizi: W(y) **nema** glavnog člana −y, jer je Σ μ(d) log d·d^{−s} = −(1/ζ)′(s) analitička u s = 1. Pa je W(y) = o(y).
+
+### 7.4 Zaključak
+- Dokazivo/dokazano: mali sektor bezuslovno do X^{2/3} (Lean do N^{1/2}; papir + numerika do X^{2/3} bez velikog sita).
+- Lokalizacija: bezuslovno je ∫|H|² ≪ X^{2+ε} ⟺ E_large ≪ X^{2+ε}. Cijeli RH-sadržaj je u d > X^{2/3}, a unutar toga već u dugim sumama W na visini ≍ X.
+- Za taj dio MBR mehanizam (binarna oscilacija) **strukturno nema oscilacije koju bi iskoristio**. Potrebna je nova informacija o nulama.
+  Ovo je ograničenje **ove metode**, ne dokaz nemogućnosti aritmetičkog pristupa.
+- RH nije dokazana.
