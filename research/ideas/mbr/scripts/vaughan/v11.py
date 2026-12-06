@@ -5,7 +5,6 @@
     #shells meeting (lo, hi] <= n/lo + 2, so |T(n)| <= Q_U (n/lo + 2)(sup g) + Q_U Var g,
     E(I') <= X * [Q_U ((2X/lo + 2) G + V)]^2  with G = sup|log w|, V = total variation.
 Check: max_x |Q(x)| vs Q_U, and E(I') vs the bound."""
-import math
 import numpy as np
 from v1 import mobius
 from v3 import series
