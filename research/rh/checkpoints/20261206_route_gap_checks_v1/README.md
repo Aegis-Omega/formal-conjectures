@@ -1,6 +1,6 @@
 # Route gap checks (v1) — both remaining goals reduce to the Weil sign
 
-Status: four small Lean modules, compiled locally with
+Status: five small Lean modules, compiled locally with
 `lean --trust=0 -DwarningAsError=true` and checked with `leanchecker <Module>`
 (both rc=0; leanchecker prints nothing on success). `#print axioms` reports only
 `propext`, `Classical.choice`, `Quot.sound` (see `logs/`).
@@ -79,8 +79,21 @@ Bounds the two positive capacities left by `RHCanonicalNearPriceV1`:
   condition forces `P ≤ −(1193/350)·E ≈ −3.41·E`.
 
 So the Archimedean side gives no help: the signed prime term alone must pay
-about 3.41 times the macro energy. The one-macro case (`Rend = 2R`) is not
-covered.
+about 3.41 times the macro energy. The one-macro case (`Rend = 2R`) is
+treated separately in `RHCanonicalOneMacroV1`.
+
+## RHCanonicalOneMacroV1.lean (the one-macro case, `d.n / 64 = 0`)
+
+Covers the case left out of `RHCanonicalPrimePayV1` (fewer than 64 fine
+atoms). There are no near or far pairs, so:
+
+- `one_macro_weil_eq` (exact): `Re W = P − R`.
+- `one_macro_weil_sign_iff`: `Re W ≤ 0 ↔ P ≤ R`.
+- `one_macro_sign_of_prime`: with `R ≥ E/10`, `P ≤ E/10` suffices.
+
+With one macro the condition is still exactly the Weil sign, but the prime
+term may be positive up to `E/10`; with two or more macros the route needs
+`P ≤ −(1193/350)E`. The extra cost comes from the macro–macro interactions.
 
 ## Reproduce
 
@@ -95,6 +108,8 @@ lean --trust=0 -DwarningAsError=true RHCanonicalNearPriceV1.lean -o RHCanonicalN
 leanchecker RHCanonicalNearPriceV1
 lean --trust=0 -DwarningAsError=true RHCanonicalPrimePayV1.lean -o RHCanonicalPrimePayV1.olean
 leanchecker RHCanonicalPrimePayV1
+lean --trust=0 -DwarningAsError=true RHCanonicalOneMacroV1.lean -o RHCanonicalOneMacroV1.olean
+leanchecker RHCanonicalOneMacroV1
 ```
 
 Toolchain: Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`.
