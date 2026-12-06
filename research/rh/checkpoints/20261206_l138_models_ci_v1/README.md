@@ -34,6 +34,7 @@ per-module timeout, which the ModelCheck modules exceed; `ci_build.py` uses
 ## Trust boundary
 
 Shard and final jobs import oleans produced by earlier jobs of the same
-workflow run (artifacts). The claim is therefore "replayed on GitHub-hosted
+workflow run (per-job prerelease assets). The claim is therefore "replayed on GitHub-hosted
 runners from pinned sources", not a local replay. Olean hashes are recorded in
-the `l138-models-final` artifact (`OLEANS.sha256`).
+`final.tar.gz` (`OLEANS.sha256`) of the prerelease
+`l138-models-run-<run_id>-final`.
