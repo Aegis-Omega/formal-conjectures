@@ -1,0 +1,194 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+import Mathlib.Tactic.Ring
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Ring.Action.Basic
+
+/-! The signed packed dot-product proof from CvSPackedGramV1. -/
+
+open Finset
+
+namespace AEGIS.CvSL138PackSoundV1
+
+/-- Little-endian base-`b` packing `Σ l_i b^i`. -/
+def pack (b : ℕ) : List ℕ → ℕ
+  | [] => 0
+  | a :: l => a + b * pack b l
+
+theorem pack_eq (b : ℕ) : ∀ l : List ℕ, pack b l = ∑ i ∈ range l.length, l.getD i 0 * b ^ i
+  | [] => by simp [pack]
+  | a :: l => by
+    rw [pack, pack_eq b l, List.length_cons, sum_range_succ', mul_sum]
+    simp only [List.getD_cons_succ, List.getD_cons_zero, pow_zero, mul_one, pow_succ]
+    rw [add_comm]
+    exact congrArg (· + a) (sum_congr rfl fun i _ => by ring)
+
+/-- **Kronecker extraction.** If every product `x_i y_j` is at most `Q` and `n² Q < b`, the digit
+of `(Σ x_i b^i)(Σ y_j b^{n-1-j})` at position `n - 1` is the dot product `Σ x_i y_i`. -/
+theorem packDot_core {b n Q : ℕ} (x y : ℕ → ℕ) (hn : 0 < n)
+    (hQ : ∀ i < n, ∀ j < n, x i * y j ≤ Q) (hb : n * n * Q < b) :
+    (∑ i ∈ range n, x i * b ^ i) * (∑ j ∈ range n, y j * b ^ (n - 1 - j)) / b ^ (n - 1) % b =
+      ∑ i ∈ range n, x i * y i := by
+  have hb0 : 0 < b := lt_of_le_of_lt (Nat.zero_le _) hb
+  set lo := ∑ i ∈ range n, ∑ j ∈ range n,
+    if i < j then x i * y j * b ^ (i + (n - 1 - j)) else 0 with hlo_def
+  set hi := ∑ i ∈ range n, ∑ j ∈ range n,
+    if j < i then x i * y j * b ^ (i - 1 - j) else 0 with hhi_def
+  set d := ∑ i ∈ range n, x i * y i with hd_def
+  have hsplit : (∑ i ∈ range n, x i * b ^ i) * (∑ j ∈ range n, y j * b ^ (n - 1 - j)) =
+      lo + b ^ (n - 1) * (d + b * hi) := by
+    rw [sum_mul_sum, mul_add, mul_sum, mul_sum, mul_sum, hlo_def, ← sum_add_distrib,
+      ← sum_add_distrib]
+    refine sum_congr rfl fun i hi => ?_
+    rw [mem_range] at hi
+    have e : b ^ (n - 1) * (x i * y i) =
+        ∑ j ∈ range n, if i = j then b ^ (n - 1) * (x i * y j) else 0 := by
+      rw [sum_ite_eq, if_pos (mem_range.mpr hi)]
+    rw [e, mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
+    refine sum_congr rfl fun j hj => ?_
+    rw [mem_range] at hj
+    rcases lt_trichotomy i j with h | rfl | h
+    · simp only [h, if_true, h.ne, if_false, not_lt.mpr h.le, mul_zero, add_zero]
+      rw [pow_add]; ring
+    · simp only [lt_irrefl, if_false, if_true, mul_zero, zero_add, add_zero]
+      rw [show b ^ (n - 1) = b ^ i * b ^ (n - 1 - i) by rw [← pow_add]; congr 1; omega]; ring
+    · simp only [not_lt.mpr h.le, if_false, h.ne', h, if_true, zero_add]
+      rw [show b ^ (n - 1) * (b * (x i * y j * b ^ (i - 1 - j))) =
+        x i * y j * b ^ (n - 1 + 1 + (i - 1 - j)) by rw [pow_add, pow_succ]; ring]
+      rw [show n - 1 + 1 + (i - 1 - j) = i + (n - 1 - j) by omega, pow_add]; ring
+  have hlo : lo < b ^ (n - 1) := by
+    have h1 : lo * b ≤ n * n * Q * b ^ (n - 1) := by
+      calc lo * b = ∑ i ∈ range n, ∑ j ∈ range n,
+            (if i < j then x i * y j * b ^ (i + (n - 1 - j) + 1) else 0) := by
+            rw [hlo_def, sum_mul]
+            refine sum_congr rfl fun i _ => ?_
+            rw [sum_mul]
+            refine sum_congr rfl fun j _ => ?_
+            split_ifs <;> simp [pow_succ, mul_assoc]
+        _ ≤ ∑ i ∈ range n, ∑ j ∈ range n, Q * b ^ (n - 1) := by
+            refine sum_le_sum fun i hi => sum_le_sum fun j hj => ?_
+            rw [mem_range] at hi hj
+            split_ifs with h
+            · exact Nat.mul_le_mul (hQ i hi j hj) (Nat.pow_le_pow_right hb0 (by omega))
+            · exact Nat.zero_le _
+        _ = n * n * Q * b ^ (n - 1) := by simp only [sum_const, card_range]; ring
+    have h2 : n * n * Q * b ^ (n - 1) < b * b ^ (n - 1) :=
+      Nat.mul_lt_mul_of_pos_right hb (pow_pos hb0 _)
+    by_contra hc
+    have := Nat.mul_le_mul_right b (not_lt.mp hc)
+    linarith [mul_comm (b ^ (n - 1)) b]
+  have hd : d < b := by
+    have : d ≤ n * Q := by
+      calc d ≤ ∑ i ∈ range n, Q := sum_le_sum fun i hi => hQ i (mem_range.mp hi) i (mem_range.mp hi)
+        _ = n * Q := by simp
+    have h3 : n * Q ≤ n * n * Q := by
+      rw [mul_assoc]; exact Nat.le_mul_of_pos_left _ hn
+    omega
+  rw [hsplit, Nat.add_mul_div_left _ _ (pow_pos hb0 _), Nat.div_eq_of_lt hlo, zero_add,
+    Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hd]
+
+
+theorem getD_le {l : List ℕ} {M : ℕ} (h : ∀ a ∈ l, a ≤ M) (k : ℕ) : l.getD k 0 ≤ M := by
+  rw [List.getD_eq_getElem?_getD]
+  cases hk : l[k]? with
+  | none => simp
+  | some a =>
+    obtain ⟨hk', rfl⟩ := List.getElem?_eq_some_iff.mp hk
+    exact h _ (List.getElem_mem hk')
+
+theorem getD_mem {α : Type*} {l : List α} {d : α} {i : ℕ} (h : i < l.length) : l.getD i d ∈ l := by
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
+  exact List.getElem_mem h
+
+theorem pack_reverse (b : ℕ) (l : List ℕ) :
+    pack b l.reverse = ∑ j ∈ range l.length, l.getD j 0 * b ^ (l.length - 1 - j) := by
+  rw [pack_eq, List.length_reverse, ← sum_range_reflect]
+  refine sum_congr rfl fun j hj => ?_
+  rw [mem_range] at hj
+  rw [List.getD_eq_getElem?_getD, List.getElem?_reverse (by omega),
+    show l.length - 1 - (l.length - 1 - j) = j by omega, ← List.getD_eq_getElem?_getD]
+
+/-- **Packed dot product.** One big multiplication, one division and one remainder compute
+`Σ u_k v_k` when the entries are at most `M` and `n² M² < b`. -/
+theorem packDot_eq {b M : ℕ} (u v : List ℕ) (hn : 0 < u.length) (hlen : v.length = u.length)
+    (hu : ∀ a ∈ u, a ≤ M) (hv : ∀ a ∈ v, a ≤ M) (hb : u.length * u.length * (M * M) < b) :
+    pack b u * pack b v.reverse / b ^ (u.length - 1) % b =
+      ∑ k ∈ range u.length, u.getD k 0 * v.getD k 0 := by
+  rw [pack_eq, pack_reverse, hlen]
+  exact packDot_core _ _ hn (fun i _ j _ => Nat.mul_le_mul (getD_le hu i) (getD_le hv j)) hb
+
+/-! ## Signed rows -/
+
+/-- Shift a row of integers in `[-B, B]` to naturals. -/
+def offRow (B : ℕ) (r : List ℤ) : List ℕ := r.map fun x : ℤ => (x + (B : ℤ)).toNat
+
+theorem offRow_le {B : ℕ} {r : List ℤ} (hr : ∀ x ∈ r, -(B : ℤ) ≤ x ∧ x ≤ B) :
+    ∀ a ∈ offRow B r, a ≤ 2 * B := by
+  intro a ha
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.mp ha
+  have := hr x hx
+  omega
+
+theorem offRow_getD {B : ℕ} {r : List ℤ} (hr : ∀ x ∈ r, -(B : ℤ) ≤ x ∧ x ≤ B) {k : ℕ}
+    (hk : k < r.length) : (((offRow B r).getD k 0 : ℕ) : ℤ) = r.getD k 0 + B := by
+  have hk' : k < (offRow B r).length := by simpa [offRow] using hk
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk', Option.getD_some,
+    List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
+  simp only [offRow, List.getElem_map]
+  have := hr _ (List.getElem_mem hk)
+  omega
+
+theorem sum_eq_range (r : List ℤ) : r.sum = ∑ k ∈ range r.length, r.getD k 0 := by
+  induction r with
+  | nil => simp
+  | cons a l ih =>
+    rw [List.sum_cons, ih, List.length_cons, sum_range_succ']
+    simp only [List.getD_cons_succ, List.getD_cons_zero]
+    ring
+
+/-- A Gram entry from the packed shifted rows: `Σ (x_k + B)(y_k + B) - B(Σx + Σy) - nB²`. -/
+def gramEntry (b B n : ℕ) (P : ℕ) (s : ℤ) (R : ℕ) (t : ℤ) : ℤ :=
+  ((P * R / b ^ (n - 1) % b : ℕ) : ℤ) - B * (s + t) - n * B ^ 2
+
+theorem gramEntry_eq {b B : ℕ} {r r' : List ℤ} (hn : 0 < r.length) (hlen : r'.length = r.length)
+    (hr : ∀ x ∈ r, -(B : ℤ) ≤ x ∧ x ≤ B) (hr' : ∀ x ∈ r', -(B : ℤ) ≤ x ∧ x ≤ B)
+    (hb : r.length * r.length * (2 * B * (2 * B)) < b) :
+    gramEntry b B r.length (pack b (offRow B r)) r.sum (pack b (offRow B r').reverse) r'.sum =
+      ∑ k ∈ range r.length, r.getD k 0 * r'.getD k 0 := by
+  have hlu : (offRow B r).length = r.length := List.length_map _
+  have hlv : (offRow B r').length = r.length := (List.length_map _).trans hlen
+  have key := packDot_eq (offRow B r) (offRow B r') (by omega) (by omega) (offRow_le hr)
+    (offRow_le hr') (by rwa [hlu])
+  rw [hlu] at key
+  unfold gramEntry
+  rw [key, sum_eq_range r, sum_eq_range r', hlen]
+  push_cast
+  have e : ∀ k ∈ range r.length,
+      (((offRow B r).getD k 0 : ℕ) : ℤ) * (((offRow B r').getD k 0 : ℕ) : ℤ) =
+        r.getD k 0 * r'.getD k 0 + B * r.getD k 0 + B * r'.getD k 0 + B ^ 2 := by
+    intro k hk
+    rw [mem_range] at hk
+    rw [offRow_getD hr hk, offRow_getD hr' (by omega)]
+    ring
+  rw [sum_congr rfl e]
+  simp only [sum_add_distrib, ← mul_sum, sum_const, card_range, nsmul_eq_mul]
+  ring
+
+end AEGIS.CvSL138PackSoundV1

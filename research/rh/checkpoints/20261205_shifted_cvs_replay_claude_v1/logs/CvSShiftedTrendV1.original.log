@@ -1,0 +1,66 @@
+/tmp/claude-0/-home-user/5add41bc-219b-5e43-8af9-fa8032db80c5/scratchpad/up1203/patched/CvSShiftedTrendV1.lean:82:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  y / 2
+in the target expression
+  (cexp (↑y / 2) + cexp (-(↑y / 2))) / 2 * autocorr G y =
+    1 / 2 * (cexp (1 / 2 * ↑y) * autocorr G y + cexp (-1 / 2 * ↑y) * autocorr G y)
+
+G : ℝ → ℂ
+hp : Integrable (expWeight (1 / 2) G) volume
+hn : Integrable (expWeight (-1 / 2) G) volume
+y : ℝ
+⊢ (cexp (↑y / 2) + cexp (-(↑y / 2))) / 2 * autocorr G y =
+    1 / 2 * (cexp (1 / 2 * ↑y) * autocorr G y + cexp (-1 / 2 * ↑y) * autocorr G y)
+/tmp/claude-0/-home-user/5add41bc-219b-5e43-8af9-fa8032db80c5/scratchpad/up1203/patched/CvSShiftedTrendV1.lean:86:61: error: Type mismatch: After simplification, term
+  hp
+ has type
+  Integrable (expWeight 2⁻¹ G) volume
+but is expected to have type
+  Integrable (expWeight (-(-1 / 2)) G) volume
+/tmp/claude-0/-home-user/5add41bc-219b-5e43-8af9-fa8032db80c5/scratchpad/up1203/patched/CvSShiftedTrendV1.lean:89:49: error: Type mismatch: After simplification, term
+  hp
+ has type
+  Integrable (expWeight 2⁻¹ G) volume
+but is expected to have type
+  Integrable (expWeight (-(-1 / 2)) G) volume
+/tmp/claude-0/-home-user/5add41bc-219b-5e43-8af9-fa8032db80c5/scratchpad/up1203/patched/CvSShiftedTrendV1.lean:90:2: error: failed to synthesize
+  HasDistribNeg ℝ
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/tmp/claude-0/-home-user/5add41bc-219b-5e43-8af9-fa8032db80c5/scratchpad/up1203/patched/CvSShiftedTrendV1.lean:98:4: error: Type mismatch: After simplification, term
+  hm.right
+ has type
+  ∫ (u : ℝ), cexp (↑u / 2) * G u = 0
+but is expected to have type
+  ∫ (x : ℝ), cexp (2⁻¹ * ↑x) * G x = 0
+/tmp/claude-0/-home-user/5add41bc-219b-5e43-8af9-fa8032db80c5/scratchpad/up1203/patched/CvSShiftedTrendV1.lean:138:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  y / 2
+in the target expression
+  1 / 2 * (cexp (1 / 2 * ↑y) * autocorr G y + cexp (-1 / 2 * ↑y) * autocorr G y) =
+    (cexp (↑y / 2) + cexp (-(↑y / 2))) / 2 * autocorr G y
+
+L : ℝ
+F : Finset ℤ
+v : ℤ → ℂ
+G : ℝ → ℂ := trigPoly L F v
+hp : Integrable (fun y => ↑(Real.exp (1 / 2 * y)) * autocorr G y) volume
+hn : Integrable (fun y => ↑(Real.exp (-1 / 2 * y)) * autocorr G y) volume
+y : ℝ
+⊢ 1 / 2 * (cexp (1 / 2 * ↑y) * autocorr G y + cexp (-1 / 2 * ↑y) * autocorr G y) =
+    (cexp (↑y / 2) + cexp (-(↑y / 2))) / 2 * autocorr G y
+/tmp/claude-0/-home-user/5add41bc-219b-5e43-8af9-fa8032db80c5/scratchpad/up1203/patched/CvSShiftedTrendV1.lean:202:81: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/tmp/claude-0/-home-user/5add41bc-219b-5e43-8af9-fa8032db80c5/scratchpad/up1203/patched/CvSShiftedTrendV1.lean:259:36: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'AEGIS.CvSShiftedTrendV1.exp_weight_autocorr_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTrendV1.cosh_autocorr_rank_two' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTrendV1.actual_Gm_cosh_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTrendV1.trigPoly_cosh_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTrendV1.trend_quad_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTrendV1.trend_quad_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTrendV1.renormalized_quad_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTrendV1.renormalizedEntry_off' depends on axioms: [propext, Classical.choice, Quot.sound]

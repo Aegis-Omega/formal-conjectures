@@ -1,0 +1,72 @@
+--- a/src/research/rh/feshbach_lean_v1/CvSShiftedTauV1.lean	2026-12-03 00:38:48.000000000 +0000
++++ patched/CvSShiftedTauV1.lean	2026-12-05 16:55:55.063170572 +0000
+@@ -32,7 +32,7 @@
+ 
+ namespace AEGIS.CvSShiftedTauV1
+ 
+-open AEGIS.CvSArchSourceV1 AEGIS.CvSDigammaSeriesV1
++open AEGIS.CvSArchSourceV1 AEGIS.CvSArchLorentzV1 AEGIS.CvSDigammaSeriesV1
+ open AEGIS.CvSPrimeBlockV1 AEGIS.CvSMassV1 AEGIS.CvSQuadV1
+ open AEGIS.CvSLowBlockMatrixV1 AEGIS.CvSRowTailV1 AEGIS.CvSRingBridgeV1
+ open AEGIS.RHKreinZetaBridgeV1 AEGIS.RHKreinZetaBridgeV3
+--- a/src/research/rh/feshbach_lean_v1/CvSShiftedTrendV1.lean	2026-12-03 00:45:26.000000000 +0000
++++ patched/CvSShiftedTrendV1.lean	2026-12-05 16:56:39.868178182 +0000
+@@ -77,17 +77,20 @@
+       (1/2 : ℂ) * ((Real.exp ((1/2)*y) : ℂ) * autocorr G y +
+         (Real.exp ((-1/2)*y) : ℂ) * autocorr G y) := by
+     funext y
+-    rw [Real.cosh_eq]
++    rw [Real.cosh_eq, show y/2=(1/2)*y by ring, show -((1/2)*y)=(-1/2)*y by ring]
+     push_cast
+-    rw [show y/2=(1/2)*y by ring, show -(1/2*y)=(-1/2)*y by ring]
+     ring
+   have hm : -(1/2 : ℝ) = -1/2 := by ring
+-  have hp' := exp_weight_autocorr_integrable G (1/2) hp (by simpa only [hm] using hn)
+-  have hn' := exp_weight_autocorr_integrable G (-1/2) hn (by simpa using hp)
++  have hm2 : -(-1/2 : ℝ) = 1/2 := by norm_num
++  have hn1 : Integrable (expWeight (-(1/2)) G) := by rw [hm]; exact hn
++  have hp1 : Integrable (expWeight (-(-1/2)) G) := by rw [hm2]; exact hp
++  have hp' := exp_weight_autocorr_integrable G (1/2) hp hn1
++  have hn' := exp_weight_autocorr_integrable G (-1/2) hn hp1
+   rw [hfun, integral_const_mul, integral_add hp' hn',
+-    exp_weight_autocorr_integral G (1/2) hp (by simpa only [hm] using hn),
+-    exp_weight_autocorr_integral G (-1/2) hn (by simpa using hp)]
+-  simp only [plusMoment, minusMoment, hm, neg_div, neg_neg] <;> ring
++    exp_weight_autocorr_integral G (1/2) hp hn1,
++    exp_weight_autocorr_integral G (-1/2) hn hp1, hm, hm2]
++  unfold plusMoment minusMoment
++  ring
+ 
+ /-- On the original moment-zero profile, including the fixed detector, the
+ main term cancels before any estimate on the discrete arithmetic residual. -/
+@@ -95,9 +98,17 @@
+     (hp : Integrable (expWeight (1/2) G)) (hn : Integrable (expWeight (-1/2) G)) :
+     (∫ y, (Real.cosh (y/2) : ℂ) * autocorr G y) = 0 := by
+   have hplus : plusMoment G = 0 := by
+-    simpa [plusMoment, expWeight, show ∀ x : ℝ, (1/2)*x=x/2 by intro x; ring] using hm.2
++    unfold plusMoment expWeight
++    rw [← hm.2]
++    congr 1
++    funext x
++    rw [show (1/2 : ℝ)*x = x/2 by ring]
+   have hminus : minusMoment G = 0 := by
+-    simpa [minusMoment, expWeight, show ∀ x : ℝ, (-1/2)*x= -x/2 by intro x; ring] using hm.1
++    unfold minusMoment expWeight
++    rw [← hm.1]
++    congr 1
++    funext x
++    rw [show (-1/2 : ℝ)*x = -x/2 by ring]
+   rw [cosh_autocorr_rank_two G hp hn, hplus, hminus]
+   simp
+ 
+@@ -133,9 +144,8 @@
+   refine ((hp.add hn).const_mul (1/2 : ℂ)).congr (Eventually.of_forall fun y => ?_)
+   change (1/2 : ℂ) * ((Real.exp ((1/2)*y) : ℂ)*autocorr G y +
+     (Real.exp ((-1/2)*y) : ℂ)*autocorr G y) = (Real.cosh (y/2) : ℂ)*autocorr G y
+-  rw [Real.cosh_eq]
++  rw [Real.cosh_eq, show y/2=(1/2)*y by ring, show -((1/2)*y)=(-1/2)*y by ring]
+   push_cast
+-  rw [show y/2=(1/2)*y by ring, show -(1/2*y)=(-1/2)*y by ring]
+   ring
+ 
+ /-- The existing compact-support fold, now with the even hyperbolic weight. -/
