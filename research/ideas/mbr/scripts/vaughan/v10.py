@@ -3,7 +3,6 @@ Exactly: TypeI = -F*F*1, TypeII = (delta-F*1)*(mu-F) = mu - 2F + F*F*1, so TypeI
 and the smooth mean m_U^2 of F*F*1 enters TypeI with -1 and TypeII with +1.
 Energies E/X^2 (weight log*bump on sector (lo, hi]) of:
   I, II, S = m_U^2 log (smooth), II - S, I + S, I + II (= mu log on d > U)."""
-import math
 import numpy as np
 from v1 import mobius
 from v3 import series
