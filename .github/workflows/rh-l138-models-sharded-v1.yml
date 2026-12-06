@@ -5,7 +5,9 @@ name: RH L138 allowance models sharded kernel replay
 # base   : regenerate the candidate sources from the pinned #101 checkpoint and
 #          compile the 271-module dependency closure from source.
 # shard  : compile the ModelCheck modules, split over a matrix.
-# final  : compile the sums and CvSL138AllowanceModelsClosedV1, check axioms.
+# final  : compile the sums and the hand-written CvSL138AllowanceModelsClosedV2
+#          (fix/; replaces the generated V1, whose `simpa` steps hit the stack /
+#          recursion limit in run 1), check axioms.
 # CentreIntervals (13/8 window) stays OPEN regardless of the outcome.
 #
 # The repository only allows actions owned by Aegis-Omega, so this workflow
@@ -201,7 +203,10 @@ jobs:
             test -f "shards/olean/$m.olean" || { echo "missing $m"; exit 1; }
             tail -n 1 "shards/logs/$m.leanchecker.log" | grep -qx 'leanchecker exit=0'
           done
-          grep -v ModelCheck gen/replay-order.txt | grep -vx -e CvSL138ModelCacheV1 -e CvSL138ModelCacheDataV1 > final-modules.txt
+          grep -v ModelCheck gen/replay-order.txt | grep -vx -e CvSL138ModelCacheV1 -e CvSL138ModelCacheDataV1 \
+            -e CvSL138AllowanceModelsClosedV1 > final-modules.txt
+          cp "$CK/fix/CvSL138AllowanceModelsClosedV2.lean" gen/
+          echo CvSL138AllowanceModelsClosedV2 >> final-modules.txt
           export LEAN_PATH="$GITHUB_WORKSPACE/shards/olean:$GITHUB_WORKSPACE/base/olean:$(lake env printenv LEAN_PATH)"
           python3 -I "$CK/ci_build.py" gen final 3 final-modules.txt
 
@@ -212,11 +217,11 @@ jobs:
           python3 -I - <<'PY'
           import json, re
           from pathlib import Path
-          log = Path('final/logs/CvSL138AllowanceModelsClosedV1.lean.log').read_text()
+          log = Path('final/logs/CvSL138AllowanceModelsClosedV2.lean.log').read_text()
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
           res = {}
           for t in ('nearModelSum_eq', 'farModelSum_eq', 'allowance_ok'):
-              m = re.search(r"'AEGIS\.CvSL138ModelSumsV1\." + t + r"' depends on axioms: \[([^\]]*)\]", log)
+              m = re.search(r"'AEGIS\.CvSL138ModelSumsV2\." + t + r"' depends on axioms: \[([^\]]*)\]", log)
               if not m:
                   raise SystemExit('BLOCKED: no axiom report for ' + t)
               ax = {x.strip() for x in m.group(1).split(',') if x.strip()}

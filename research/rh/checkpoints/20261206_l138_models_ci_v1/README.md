@@ -38,3 +38,14 @@ workflow run (per-job prerelease assets). The claim is therefore "replayed on Gi
 runners from pinned sources", not a local replay. Olean hashes are recorded in
 `final.tar.gz` (`OLEANS.sha256`) of the prerelease
 `l138-models-run-<run_id>-final`.
+
+## Run 2 fix: `fix/CvSL138AllowanceModelsClosedV2.lean`
+Run 1 `final` aborted (`Stack overflow detected`); a local big-stack run showed the
+generated `nearModelSum_eq` / `farModelSum_eq` (`simpa only [...]`) hitting
+`maximum recursion depth`. V2 is hand-written, same imports and the same
+`decide +kernel` block sums, with the two closing steps done by
+`funext` + `unfold` + `rw` + `rfl`. It replaces the generated V1 (last in
+replay order, imported by nothing) in the `final` job. Local check with the CI
+flags (`lean --threads=1 --tstack=65536 --trust=0`, then `leanchecker`) against
+run 1's base and shard oleans: rc=0, axioms [propext, Classical.choice, Quot.sound]
+for `nearModelSum_eq`, `farModelSum_eq`, `allowance_ok`. CentreIntervals stays OPEN.
