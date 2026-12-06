@@ -4,7 +4,7 @@ I = (X^alpha, X^beta]. Vaughan with F = mu*1_{<=U}:
   mu = 2F - F*F*1 + (1 - F*1)*(mu - F)   (exact identity)
 For d > U: mu(d) = TypeI(d) + TypeII(d), TypeI = -(F*F*1), TypeII = ((1-F*1)*(mu-F)).
 Computed with difference arrays: O(sum_d X/d) per coefficient vector."""
-import numpy as np, sys, math
+import numpy as np, sys
 
 def mobius(N):
     mu = np.ones(N+1, dtype=np.int64); mu[0]=0

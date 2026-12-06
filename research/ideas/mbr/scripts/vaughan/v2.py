@@ -22,7 +22,6 @@ def main_term(X, a, lo, hi, J):
     for j in range(0, int(np.log2(hi))+1):
         wj = np.where(v2 == j, w, 0.0)
         if not wj.any(): continue
-        odd = t  # odd part
         # sum over odd k of J2(k) * (sum_{v2(d)=j, k | odd(d)} w_d)^2 ; k | odd(d) <=> k | d for k odd
         s = 0.0
         for k in range(1, hi+1, 2):

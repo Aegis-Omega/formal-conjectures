@@ -1,6 +1,6 @@
 """Test: TypeI(n) = -m_U^2 * Psi(n) + O(U^2 (X/lo) log^2 X)
    m_U = sum_{a<=U} mu(a)/a,  Psi(n) = int_lo^hi log s * (-1)^floor(n/s) ds."""
-import numpy as np, sys, math
+import numpy as np, math
 from v1 import mobius
 
 def series(X, coef, lo, hi):
