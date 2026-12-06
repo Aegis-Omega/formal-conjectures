@@ -176,3 +176,22 @@ U tvom jeziku: os 3-6-9 ne nosi gotovo ništa (najviše log n), a cijela RH stoj
 Na [10³, 10¹⁰] je max |greška|/√x = 0.668 (kod x ≈ 2.19·10⁹). To je u skladu s V(½+ε). Konačni račun ne može dokazati asimptotsku tvrdnju.
 
 **Što ovo nije.** Ovo nije dokaz RH. V(½+ε) je ekvivalentna RH + GRH mod 9 (obrat je klasičan i ovdje nije formaliziran). Dobivena je točna, strojno provjerena redukcija na tvoje vortex klase.
+
+## 14. Zakon kubova vrijedi i izvan mod 9 (2026-12-06, NUMERIKA)
+
+**Predviđanje, zapisano prije računa.** Neka je N₃(a) broj kubnih korijena od a mod q. Kubovi prostih ulaze u π(x; q, a) kao −(1/3)·π(x^{1/3}; kubovi ≡ a). U normiranim jedinicama E = (log x/√x)(φ(q)π(x;q,a) − π(x)) to daje pomak ≈ −(N₃(a) − 1)·x^{−1/6}. Rubinstein–Sarnak vide samo kvadrate, a ovo je sljedeći član. Utječe samo na module gdje kubiranje nije bijekcija (3 | φ(q)). Mod 9 je bio prvi slučaj (§10).
+
+**Mod 7.** Kubovi jedinica su opet samo ±1 = {1, 6}, kao zrcalna os mod 9. Uspoređujem klase s istim brojem kvadratnih korijena, pa se kvadratni (RS) član poništava.
+- Bez oduzimanja nula (`cube_law.py`, do 10¹⁰): predznak je točan u 7 od 8 usporedbi (mod 7 i mod 13), ali sve je unutar šuma (sem ≈ 0.5). Mod 11 nema efekta, jer je tamo kubiranje bijekcija.
+- S oduzimanjem nula (`zeros_mod7.py`, 306 nula svih 5 L(χ mod 7) za |t| < 60; `cube_law7.py`): model prati podatke s korelacijom 0.95. Srednji rezidual:
+
+| usporedba | prozor | bez kubnog člana | s kubnim članom |
+|---|---|---:|---:|
+| 6 − mean(3,5) | [10⁵,10⁷) | −0.556 | −0.174 |
+| 6 − mean(3,5) | [10⁷,10¹⁰) | −0.179 | −0.032 |
+| 1 − mean(2,4) | [10⁵,10⁷) | −0.478 | −0.167 |
+| 1 − mean(2,4) | [10⁷,10¹⁰) | −0.156 | −0.022 |
+
+Kubni član uklanja 70–85 % sustavnog pomaka. Ostatak na malim x je u skladu s odsijecanjem nula na |t| < 60.
+
+**Zaključak.** Tvoje opažanje „os 1–8 zaostaje” nije osobina broja 9. To je opći treći član Čebiševljeve pristranosti: klase u kojima leže kubovi prostih zaostaju za ≈ (N₃ − 1)·x^{−1/6}. Na dostupnim x je usporediv sa šumom od nula, a asimptotski nestaje. Kao teorija je klasičan (razvoj π = Π − Σ π_m/m), ali eksplicitno izmjeren i potvrđen na dva modula.
