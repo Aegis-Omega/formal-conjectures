@@ -1,6 +1,6 @@
 # Route gap checks (v1) — both remaining goals reduce to the Weil sign
 
-Status: five small Lean modules, compiled locally with
+Status: six small Lean modules, compiled locally with
 `lean --trust=0 -DwarningAsError=true` and checked with `leanchecker <Module>`
 (both rc=0; leanchecker prints nothing on success). `#print axioms` reports only
 `propext`, `Classical.choice`, `Quot.sound` (see `logs/`).
@@ -95,6 +95,20 @@ With one macro the condition is still exactly the Weil sign, but the prime
 term may be positive up to `E/10`; with two or more macros the route needs
 `P ≤ −(1193/350)E`. The extra cost comes from the macro–macro interactions.
 
+## RHCanonicalRouteLossV1.lean (route condition = Weil sign + loss)
+
+The route replaces `F` by `(24/7)E` and `PR` by `PE/200`. With
+`loss = ((24/7)E − F) + (PR − PE/200)`:
+
+- `routeLoss_nonneg`: `loss ≥ 0`.
+- `route_condition_iff`: the route condition holds exactly when
+  `Re W + loss ≤ 0`.
+- `route_condition_needs_margin`: the route condition implies
+  `Re W ≤ −loss`.
+
+So, like the fine route, the canonical route is the Weil sign with a margin,
+never weaker than it.
+
 ## Reproduce
 
 ```bash
@@ -110,6 +124,8 @@ lean --trust=0 -DwarningAsError=true RHCanonicalPrimePayV1.lean -o RHCanonicalPr
 leanchecker RHCanonicalPrimePayV1
 lean --trust=0 -DwarningAsError=true RHCanonicalOneMacroV1.lean -o RHCanonicalOneMacroV1.olean
 leanchecker RHCanonicalOneMacroV1
+lean --trust=0 -DwarningAsError=true RHCanonicalRouteLossV1.lean -o RHCanonicalRouteLossV1.olean
+leanchecker RHCanonicalRouteLossV1
 ```
 
 Toolchain: Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`.
