@@ -1,6 +1,6 @@
 # Route gap checks (v1) — both remaining goals reduce to the Weil sign
 
-Status: two small Lean modules, compiled locally with
+Status: three small Lean modules, compiled locally with
 `lean --trust=0 -DwarningAsError=true` and checked with `leanchecker <Module>`
 (both rc=0; leanchecker prints nothing on success). `#print axioms` reports only
 `propext`, `Classical.choice`, `Quot.sound` (see `logs/`).
@@ -45,10 +45,27 @@ branch. They come from the recovered bundle
 
 - `RHCanonicalFarSignedBoundV1.lean` `59a3b9335d25df3546add56601da519b36b830a73e10d3b450a3933a097ea264`
 - `RHCanonicalBlockBudgetV1.lean` `89a5ab022ce4fc598c2a1cf771e89997ff99aa06b31a9486a836f5c1bf88d085`
+- `RHCanonicalNearArchBudgetV1.lean` `0756c9772a5fb1b97ac562d594ce1736c122fb2b55ec5e5124c393b12595da20`
 
 This module was compiled against that bundle's `replay/oleans` (prepended to
 the pin `LEAN_PATH`), not against oleans rebuilt here from source. Its result
 is therefore only as strong as that bundle's replay.
+
+## RHCanonicalNearPriceV1.lean (canonical route after the near bound)
+
+Uses the exact path identity `N + PR + Rend = 2R` from
+`RHCanonicalNearArchBudgetV1` (same recovered bundle; compiled against its
+`replay/oleans`). `PR`/`PE` = near pair reserve/energy, `Rend` = the two
+endpoint diagonal reserves, `F` = far Archimedean sum.
+
+- `weil_eq_pair_form` (exact): `Re W = P + F + R − Rend − PR`.
+- `weil_upper_after_near`: `Re W ≤ P + (24/7)E + R − Rend − PE/200`.
+- `route_closes_if`: `P + (24/7)E + R ≤ Rend + PE/200 → Re W ≤ 0`.
+- `route_condition_prime_price`: with `R ≥ E/10`, that condition forces
+  `P ≤ Rend + PE/200 − (247/70)E`.
+
+The near term consumes twice the diagonal reserve, so after substitution `R`
+enters with a plus sign; the only positive capacity left is `Rend + PE/200`.
 
 ## Reproduce
 
@@ -59,6 +76,8 @@ leanchecker RHFineGoalIsWeilSignV1   # with the .olean's dir on LEAN_PATH
 # canonical route: LEAN_PATH = <bundle>/replay/oleans : pin build : Mathlib
 lean --trust=0 -DwarningAsError=true RHCanonicalRouteGapV1.lean -o RHCanonicalRouteGapV1.olean
 leanchecker RHCanonicalRouteGapV1
+lean --trust=0 -DwarningAsError=true RHCanonicalNearPriceV1.lean -o RHCanonicalNearPriceV1.olean
+leanchecker RHCanonicalNearPriceV1
 ```
 
 Toolchain: Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`.
