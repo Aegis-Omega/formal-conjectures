@@ -303,6 +303,9 @@ Vrijednosti su rms po ljuskama podijeljen sa slučajnom veličinom √(Σ a_d²)
 - **Još na papiru:** spoj tri koraka, tj. pomak intervala ljuske na range, prebrojavanje ljuski ≤ n/lo + 2 i sabiranje energije.
 - **Sljedeće:** formalizovati taj spoj i dobiti punu Lean ocjenu E(I') ≤ C·U⁴X³log²X/lo².
 
+
+**Dopuna 2026-12-07 (LEAN, nezavisni replay):** `MbrPeriodicShells.lean` formalizuje dosad papirni spoj iz §8.12: `ff1_shifted_partial_dev` (2U²), `ff1_shell_abel`, `centeredWave_shell_identity`, `shell_variations_le`, `shellCount_window_le` i `recentredTypeI_energy_bound`. Za X≥2, 0<lo≤2X, hi≤2X, sup|w|≤1 i diskretnu TV(w)≤2, `recentredTypeI_energy_bump` daje eksplicitno E(I') ≤ 2304 U⁴X³log²X/lo². `lean --trust=0` i `leanchecker` završili exit 0; svih 15 ispisanih teorema ima samo propext, Classical.choice, Quot.sound. Vidi `MBR812_REPLAY.md`. Ovo formalizuje konačnu ogradu, ne još asimptotski limit ni uslove konkretne bump implementacije. Jača U² ograda iz §8.14 ostaje zaseban sljedeći korak. Type II, G_X i RH ostaju otvoreni.
+
 ### 8.13 Zatvaranje kruga: μ·log energija je egzaktno PNT greška (`MbrChebyshev.lean` LEAN, `v12.log`)
 **(1) LEAN `mbr_mu_log_chebyshev`.** Za n ≤ N vrijedi
 
