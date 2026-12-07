@@ -11,7 +11,7 @@ liniju od oktobra i nisu više uputa za rad. Važeće su ova tabela i redovi isp
 | linija | zatvoreno (LEAN) | otvoreno | gdje |
 |---|---|---|---|
 | MBR | identiteti, mali sektor, recentrirani Type I: konačno 576 i o(X²) za unimodalne težine i za konkretnu težinu iz v4.py | spoj Type I + Type II s punim detektorom; G_X (aritmetika μ, RH-snaga) | `mbr/`, `mbr/MBR812_REPLAY.md` |
-| ERH / S₃ (`ℚ(ζ₃,∛2)`) | Brauerova relacija; `ζ_K ζ² = ζ L(χ₋₃) ζ_{ℚ(∛2)}²` za s ≠ 1; `ζ_K = ζ_F L(ψ) L(ψ²)` za Re s > 1 nad apstraktnim konduktorom; `ψ`, `ψ²` primitivni | kritična prava za `L_F(ψ)` (P3); vezivanje ψ ↔ η(6z)η(18z) (FE za η(6z)η(18z) je LEAN: `erh_s3/EtaFricke108.lean`) | `tarikskalic33/Aegis-Omega-aegis-research-lanes`, `erh-cyclotomic/EVOLUCIJA.md` §6–9 |
+| ERH / S₃ (`ℚ(ζ₃,∛2)`) | Brauerova relacija; `ζ_K ζ² = ζ L(χ₋₃) ζ_{ℚ(∛2)}²` za s ≠ 1; `ζ_K = ζ_F L(ψ) L(ψ²)` za Re s > 1 nad apstraktnim konduktorom; `ψ`, `ψ²` primitivni | kritična prava za `L_F(ψ)` (P3); vezivanje ψ ↔ η(6z)η(18z): ostaje formula c_n iz pentagonalnog teorema i predznak po α mod 2 (LEAN već: FE `erh_s3/EtaFricke108.lean`; Dirichletov red `EtaDirichlet108.lean`; Gaussov kriterij `(2/π)₃ = 1 ↔ π ≡ 1 mod 2` u `AegisERH/GaussCubicTwo.lean` iz TauCeti kubnog reciprociteta) | `tarikskalic33/Aegis-Omega-aegis-research-lanes`, `erh-cyclotomic/EVOLUCIJA.md` §6–9 |
 | Weil / L138 | redukcije u `AEGISOverlay/`; `hBridge` u eventualnom obliku (V7 + V8, CI run 44432784878, axiom audit OK): `hPrime → RH` bez drugih pretpostavki | samo `hPrime` = rast `primeOnlyOrbit` (RH-snaga) | `AEGISOverlay/RHSignedPrimeIntervalExtensionV8.lean`, `research/rh/MISSING_INTERFACE_PRIME_ONLY_20261207.md` |
 
 Pravila rada: dokaz u Leanu, `#print axioms` samo standardni, `leanchecker` izlaz 0; numerika i papir
