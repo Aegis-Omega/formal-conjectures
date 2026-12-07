@@ -163,3 +163,31 @@ leanchecker MbrPeriodicUnimodalLimit
 ```
 
 **Sljedeći otvoreni checkpoint:** (1) egzaktna definicija konkretne glatke težine iz vaughan/v4.py i dokaz unimodalnosti/0≤w≤1 za nju (ne tvrditi da je Python floating-point implementacija verificirana); (2) formalni spoj recentriranog Type I i Type II ostatka s punim MBR detektorom uz egzaktno ograničenje preklapanja; (3) spektralni G_X ostaje aritmetički otvoren, bez pretpostavke o potrebnosti dovoljnog uslova. Ne ponavljati zatvoreni §8.12 replay osim pri promjeni pina. RH OPEN.
+
+## Checkpoint (1) zatvoren: konkretna težina iz v4.py (2026-12-07)
+
+`MbrBumpWeight.lean` definiše težinu iz `scripts/vaughan/v4.py` egzaktno:
+`w(d) = ρ(5t(d))·ρ(5(1−t(d)))`, `t(d) = (log d − log lo)/(log hi − log lo)`, `ρ = Real.smoothTransition`
+(to je `ramp` iz v4.py; `0.2` je `1/5`). Van `0 < t < 1` jedan faktor je 0, kao eksplicitna nula u v4.py.
+Dokazano: `0 ≤ w ≤ 1`; za `4·lo ≤ hi` vrh `⌈lo^{4/5}hi^{1/5}⌉ ∈ (lo, hi]`, rast do vrha, pad od vrha.
+Ovo je tvrdnja o realnoj formuli, ne o floating-point izvršavanju skripte.
+
+`MbrBumpLimit.lean`: `recentredTypeI_energy_bumpWeight` (konačna ograda 576 za ovu težinu) i
+`recentredTypeI_energy_isLittleO_bumpWeight` (E(I') = o(X²) uz eventualno `0 < lo`, `4·lo ≤ hi ≤ 2X`,
+`lo ≥ X^{1/2+ε}U²`). Ranije teoreme nisu mijenjane.
+
+| Stavka | MbrBumpWeight | MbrBumpLimit |
+|---|---|---|
+| Roditeljski HEAD | 14420ebdfdc177119d4a6abecf830c2704f496e1 | isti |
+| Git blob | 5baa2a11518abd585835e6ae14b1f8491849172d | e51efc1e286b004cbfef9df74d8aa3034b9f8faa |
+| Izvor SHA256 | 9178ac68e186b1b5e7e74ca1d806448294e40a22f81b56255d3132ff60eb27af | 7923588a7d59a5e42a1dc2a0cdd5f7a2d4eccda52c9521fa58420121927dd2f3 |
+
+Provjera (Claude, lokalno): `lean --trust=0` izlaz 0 za oba modula, `leanchecker MbrBumpLimit` izlaz 0,
+`#print axioms`: samo `propext`, `Classical.choice`, `Quot.sound`.
+
+**Okruženje nije pin iz gornjih tabela:** Lean 4.37.0-rc1, Mathlib `31ce06e`. Preuzimanje pinovanog
+keša (4.33.1, `0df444a`) nije bilo dozvoljeno u ovoj sesiji. Za ovu Mathlib verziju u lokalnoj kopiji
+`VortexMobiusResonanceV1.lean` zamijenjeno je `padicValNat 2` → `multiplicity 2` (Mathlib je
+preimenovao API); fajl u repou nije mijenjan. Replay na pinu je otvoren.
+
+**Sljedeći checkpoint:** (2) spoj Type I i Type II s punim MBR detektorom; (3) G_X otvoren. RH OPEN.

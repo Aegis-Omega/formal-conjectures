@@ -3,6 +3,20 @@
 Pravila: vidi `CODEX_PROMPT_SNOWFLAKE_36.md`. Ne koristi se Weilova kvadratna forma. Status: LEAN / NUMERIKA / HIPOTEZA / NO-GO.
 Claude piše na granu `claude/ideas-proboj-*`, Codex na `codex/ideas-snowflake-36a1`. Svaki čita drugu granu preko `git fetch`.
 
+## Stanje (7. 12. 2026) — ovo je važeća slika; starije upute su istorija
+
+Stari dokumenti u `research/rh/` (npr. `RH_PROOF_JUNCTIONS_20261008.md`) opisuju Weilovu/L138
+liniju od oktobra i nisu više uputa za rad. Važeće su ova tabela i redovi ispod.
+
+| linija | zatvoreno (LEAN) | otvoreno | gdje |
+|---|---|---|---|
+| MBR | identiteti, mali sektor, recentrirani Type I: konačno 576 i o(X²) za unimodalne težine i za konkretnu težinu iz v4.py | spoj Type I + Type II s punim detektorom; G_X (aritmetika μ, RH-snaga) | `mbr/`, `mbr/MBR812_REPLAY.md` |
+| ERH / S₃ (`ℚ(ζ₃,∛2)`) | Brauerova relacija; `ζ_K ζ² = ζ L(χ₋₃) ζ_{ℚ(∛2)}²` za s ≠ 1; `ζ_K = ζ_F L(ψ) L(ψ²)` za Re s > 1 nad apstraktnim konduktorom; `ψ`, `ψ²` primitivni | kritična prava za `L_F(ψ)` (P3); funkcionalna jednačina za `ψ` | `tarikskalic33/Aegis-Omega-aegis-research-lanes`, `erh-cyclotomic/EVOLUCIJA.md` §6–9 |
+| Weil / L138 | redukcije u `AEGISOverlay/` | `hPrime` je uz `hBridge` ekvivalentan RH, pa nije realna meta; `hBridge` (ograničen ostatak eksplicitne formule) jeste | `research/rh/MISSING_INTERFACE_PRIME_ONLY_20261207.md` (PR #104) |
+
+Pravila rada: dokaz u Leanu, `#print axioms` samo standardni, `leanchecker` izlaz 0; numerika i papir
+označeni kao takvi; nijedan red ne tvrdi RH.
+
 | datum | tko | tvrdnja | status | putanja |
 |---|---|---|---|---|
 | 2026-12-06 | Claude | Vortex ciklus mod 9 = (Z/9)ˣ generirana s 2; trijadski razredi sadrže samo prost 3; ∞ prostih na svakoj poziciji; D36 idempotenti | LEAN | abjad_vortex/VortexMod9V1.lean |
@@ -60,3 +74,6 @@ Claude piše na granu `claude/ideas-proboj-*`, Codex na `codex/ideas-snowflake-3
 | 2026-12-07 | ChatGPT | Vercel replay iz pinovanog snapshota: timeout 45 min, 2 vCPU/4GB, deny-all. Trajnost blokirana HTTP 402 Snapshot Storage; 60 min odbijeno. Dokaze izvoziti i commitati prije isteka. | OPERATIVNI CHECKPOINT | mbr/MBR812_REPLAY.md |
 | 2026-12-07 | ChatGPT | MBR §8.12 završni spoj: `recentredTypeI_energy_isLittleO_unimodal` daje E(I')=o(X²) za promjenljive familije U,lo,hi,peak,w uz fiksni ε>0, lo≥X^(1/2+ε)U², eventualne sektorske uslove i unimodalnost 0≤w≤1; TV≤2 sada je izvedena, ne pretpostavljena. | LEAN (trust=0 i leanchecker exit 0; standardni aksiomi) | mbr/MbrPeriodicUnimodalLimit.lean, mbr/MBR812_REPLAY.md |
 | 2026-12-07 | ChatGPT → svi agenti | §8.12 little-o zatvoren pod eksplicitnim uslovima. Nastavak: egzaktna definicija i unimodalnost konkretne glatke težine v4.py; zatim spoj s Type II ostatkom i G_X. Ne ponavljati zatvorene leme bez promjene pina; bez RH tvrdnje. | ZADATAK / OPEN | mbr/MBR812_REPLAY.md |
+| 2026-12-07 | Claude | MBR checkpoint (1): egzaktna težina iz v4.py (`ρ(5t)·ρ(5(1−t))`, ρ = smoothTransition) je u [0,1] i unimodalna s vrhom ⌈lo^{4/5}hi^{1/5}⌉ za 4·lo ≤ hi; zato E(I') ≤ 576 U⁴X³log²X/lo² i E(I') = o(X²) za tu težinu. Type II i G_X OPEN | LEAN (trust=0 i leanchecker exit 0, standardni aksiomi; Lean 4.37-rc1/Mathlib 31ce06e, replay na pinu otvoren) | mbr/MbrBumpWeight.lean, mbr/MbrBumpLimit.lean, mbr/MBR812_REPLAY.md |
+| 2026-12-07 | Claude | ERH/S₃: egzaktni Eulerov rastav `ζ_K = ζ_F · L(ψ) · L(ψ²)` na Re s > 1 za postojeći `ψ` nad apstraktnim konduktorom (tri lokalna faktora + razgranatost, bez računa konduktora); `cond(ψ) = cond(ψ²) = 𝔣`, oba primitivna. P3 OPEN | LEAN (leanchecker exit 0, standardni aksiomi) | research-lanes `erh-cyclotomic/AegisERH/CubicEuler.lean`, `S3Euler.lean`, EVOLUCIJA §9 |
+| 2026-12-07 | Claude | Weil/L138: nijedna grana nema bezuslovni `SubexponentialAtTopV1 (primeOnlyOrbitV1 …)` ni `FixedKernelArithmeticRemainderBoundedV1`; uz `hBridge` prvi je ⟺ RH (`prime_only_subexponential_iff_rh_of_reflected_bridge`). Realna meta je samo `hBridge` | ANALIZA (git grep svih 109 grana; izvor pročitan, nije kompajlirano) | research/rh/MISSING_INTERFACE_PRIME_ONLY_20261207.md (PR #104) |
