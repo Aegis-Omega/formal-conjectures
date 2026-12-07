@@ -191,3 +191,13 @@ keša (4.33.1, `0df444a`) nije bilo dozvoljeno u ovoj sesiji. Za ovu Mathlib ver
 preimenovao API); fajl u repou nije mijenjan. Replay na pinu je otvoren.
 
 **Sljedeći checkpoint:** (2) spoj Type I i Type II s punim MBR detektorom; (3) G_X otvoren. RH OPEN.
+
+## Replay na pinu forka (7. 12. 2026)
+
+Lean 4.33.1, Mathlib 0df444a (`lake exe cache get` u worktree-u forka). Svih 15 modula u `mbr/`
+(VortexMobiusResonanceV1, MbrFourier, MbrStep3Sig, MbrStep3, MbrChebyshev, MbrObstruction,
+MbrPeriodic, MbrPeriodicShells, MbrPeriodicSharp, MbrPeriodicAsymptotic, MbrPeriodicWeight,
+MbrPeriodicUnimodalLimit, MbrBumpWeight, MbrBumpLimit, MbrTypeSplit) kompajlira se bez izmjena,
+bez `sorry`; svih 65 `#print axioms` linija = `[propext, Classical.choice, Quot.sound]`;
+`leanchecker` izlaz 0 za MbrBumpLimit, MbrTypeSplit, MbrStep3, MbrObstruction, MbrChebyshev.
+Zakrpa `padicValNat → multiplicity` treba samo za noviji Mathlib, ne za pin.
