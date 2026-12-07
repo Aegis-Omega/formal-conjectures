@@ -310,6 +310,8 @@ Vrijednosti su rms po ljuskama podijeljen sa slučajnom veličinom √(Σ a_d²)
 
 **Dopuna — formalni little-o i unimodalne težine (LEAN, 2026-12-07):** `MbrPeriodicAsymptotic.lean` prenosi oštru ogradu 576 na normalizovanu energiju i dokazuje E(I') = o(X²) uz fiksni ε>0, lo(X)≥X^(1/2+ε)U(X)² i eventualne ranije uslove, za promjenljive U,lo,hi,w. `MbrPeriodicWeight.lean` dokazuje TV(w)=2w(m)−w(lo+1)−w(hi) za unimodalnu težinu s vrhom m∈(lo,hi], pa iz 0≤w≤1 slijedi TV≤2 i ista konačna ograda bez zasebne TV hipoteze. Oba modula: trust=0 i leanchecker exit 0, ukupno 10 ispisa standardnih aksioma. Konkretna Python bump težina još nije formalno provjerena. Type II, G_X i RH ostaju otvoreni. Vidi `MBR812_REPLAY.md`.
 
+**Završni spoj (LEAN, 2026-12-07):** `MbrPeriodicUnimodalLimit.lean`, `recentredTypeI_energy_isLittleO_unimodal`, izvodi E(I')=o(X²) direktno iz eventualnih sektorskih uslova, fiksnog ε>0, praga lo≥X^(1/2+ε)U² i unimodalnosti 0≤w≤1 za promjenljive familije; TV≤2 nije dodatna pretpostavka. Lean trust=0 i leanchecker exit 0, samo standardni aksiomi. Ovo ne verificira konkretnu floating-point bump implementaciju niti zatvara Type II, G_X ili RH.
+
 ### 8.13 Zatvaranje kruga: μ·log energija je egzaktno PNT greška (`MbrChebyshev.lean` LEAN, `v12.log`)
 **(1) LEAN `mbr_mu_log_chebyshev`.** Za n ≤ N vrijedi
 

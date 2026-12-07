@@ -131,3 +131,35 @@ done
 ```
 
 Sljedeći spoj: little-o direktno za unimodalne familije bez eksplicitne TV hipoteze. Konkretna Python bump implementacija nije formalno verificirana; Type II, G_X i RH ostaju OPEN.
+
+## Završni spoj §8.12: unimodalni little-o (2026-12-07)
+
+`MbrPeriodicUnimodalLimit.lean`, `recentredTypeI_energy_isLittleO_unimodal`: za familije U,lo,hi,peak,w koje eventualno zadovoljavaju 2≤X, 0<lo≤2X, hi≤2X, peak∈(lo,hi], 0≤w≤1, susjednu monotonost do/od vrha, i lo≥X^(1/2+ε)U² za fiksni ε>0, vrijedi E(I')=o(X²). TV≤2 se izvodi, nije dodatna hipoteza. Nema izmjena ranijih teorema.
+
+| Stavka | Identitet |
+|---|---|
+| Roditeljski HEAD | 65a09a40747c4cb9810ab412b00f3fdbd4fcae7c |
+| Izvor Git blob | b0f3ad0a7540b75463187a3ffcf265c801ca0166 |
+| Izvor SHA256 | 9946ee69ef3e5072eaaf220c75a98c9c86eb20f3266e37fb2dd388ca76c31c72 |
+| .olean SHA256 | ae8bd41ef8ba1188427ae9f069b9dfa2754a9e60f7f928d00895023a12292122 |
+| Lean log SHA256 | fc09b9fb6f9f3717d775b153f63295858dbdf77bc27b34d0059698353b4716bb |
+| leanchecker log SHA256 | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+
+Ista Vercel sesija, komanda `cmd_b101be03d7d84d65af65feb8e545`. Izlaz:
+
+```
+LEAN_EXIT=0
+'VortexIdeas.MbrPeriodic.recentredTypeI_energy_isLittleO_unimodal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CHECKER_EXIT=0
+```
+
+Izvor izvezen u dva bloka od 1200 i 272 bajta, Git blob na GitHubu identičan udaljenom pinu. Replay nakon Asymptotic i Weight modula:
+
+```sh
+lean --trust=0 -o MbrPeriodicUnimodalLimit.olean MbrPeriodicUnimodalLimit.lean
+leanchecker MbrPeriodicUnimodalLimit
+```
+
+**Sljedeći otvoreni checkpoint:** (1) egzaktna definicija konkretne glatke težine iz vaughan/v4.py i dokaz unimodalnosti/0≤w≤1 za nju (ne tvrditi da je Python floating-point implementacija verificirana); (2) formalni spoj recentriranog Type I i Type II ostatka s punim MBR detektorom uz egzaktno ograničenje preklapanja; (3) spektralni G_X ostaje aritmetički otvoren, bez pretpostavke o potrebnosti dovoljnog uslova. Ne ponavljati zatvoreni §8.12 replay osim pri promjeni pina. RH OPEN.
