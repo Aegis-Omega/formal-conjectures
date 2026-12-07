@@ -92,3 +92,42 @@ leanchecker MbrPeriodicSharp
 ```
 
 Sljedeći checkpoint: formalizovati little-o kao limit normalizovane energije za familije U(X), lo(X), hi(X), w_X uz fiksni ε>0 i lo(X)≥X^(1/2+ε)U(X)^2, koristeći postojeći konačni teorem. Provjeriti konkretne pretpostavke o težini. Zasebno istraživati rezidual G_X i ne pretpostavljati potrebnost njegovog dovoljnog uslova. Type II i RH ostaju OPEN.
+
+## Nastavak: asimptotski limit i unimodalne težine (2026-12-07)
+
+Polazni HEAD `784a561b77d5fd831636a86b8aa149e8598b9ac4`. Novi moduli ne mijenjaju ranije dokaze niti uvode pretpostavku o poništavanju Möbiusove funkcije.
+
+- `MbrPeriodicAsymptotic.lean`: `recentredTypeI_normalized_sharp` daje
+  E(I')/X² ≤ 576(log X / X^ε)² iz lo ≥ X^(1/2+ε) U², bez dijeljenja s U. `recentredTypeI_energy_ratio_tendsto_zero` i `recentredTypeI_energy_isLittleO` formalizuju stvarni limit i Mathlib little-o za familije U,lo,hi,w koje zadovoljavaju ranije eksplicitne uslove eventualno, uz fiksni ε>0.
+- `MbrPeriodicWeight.lean`: `sectorVariation_unimodal_eq` daje tačno TV(w)=2w(m)-w(lo+1)-w(hi) za vrh m∈(lo,hi] i susjednu monotonost na oba dijela. `sectorVariation_unimodal_le_two` izvodi TV≤2 iz 0≤w≤1. `recentredTypeI_energy_unimodal_sharp` prenosi konačnu ogradu 576 bez posebnog TV uslova.
+
+| Modul | Git blob | SHA256 .lean | SHA256 .olean | SHA256 Lean log |
+|---|---|---|---|---|
+| MbrPeriodicAsymptotic | e01ebe89c841bcf7399e8ed3e429ca200cf29c9b | c0781d2690cafffaddaf3168b85b1fe877c3f5a8ea2f3be80eac4a4c223b3ce3 | f300d6ce5487cf12a40326751a39b54956e30212f6bf1a574244c4ad8f5ef2ee | 25a3bdfa2bd6a1581e31d9d7a25820bd10131d63b9af218aeb6bac496fe63508 |
+| MbrPeriodicWeight | 808ece3b7743d33e057ab7a3da742d4a771233f4 | 8da87230ab83331ba347e260167b483fac8aeae79f92195e01db1773303c3540 | 34c475eb9303f9c67a8ffb31e9e1e32f0240bdf0a4b691bab36e20470fdf88d4 | 13b9c49e86df0d540590248f276cdd06b52f55434a9f06226a8545a5f956f850 |
+
+Oba checker loga su prazna (SHA256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855). Direktan izlaz komande `cmd_e1628e00de5a4cfdb6d667fa160f`, sesija `sbx_YazqNRYomblMN3oT8v3lPpUkoya6`:
+
+```
+MbrPeriodicAsymptotic LEAN_EXIT=0
+MbrPeriodicAsymptotic CHECKER_EXIT=0
+MbrPeriodicWeight LEAN_EXIT=0
+MbrPeriodicWeight CHECKER_EXIT=0
+```
+
+Audit: 4 + 6 ispisanih teorema, svi isključivo [propext, Classical.choice, Quot.sound]. Prvi asimptotski replay otkrio je pogrešan namespace za Mathlib `isLittleO_log_rpow_atTop`; uklonjen je prefiks `Real.`, bez promjene iskaza. Linter savjeti nisu kernel greške. Ponovljeni .olean hashovi prethodnih modula MbrPeriodicShells i MbrPeriodicSharp identični su ranijim zapisima. Izvoz novih izvora preko blokova od 1200 bajtova i GitHub create_blob dao je identične pune Git blobove.
+
+### Okruženje i nastavak bez gubitka rada
+
+Vercel projekt `aegis-evidence-decision-desk`, snapshot `snap_J6g1hHmIj2jH5A20HQjxEg4sE1Kt`, sandbox `mbr-asymptotic-45m-20261207`: 2 vCPU, 4096 MB, timeout 2700000 ms (45 min), deny-all. Trajni sandbox s novim snapshotom odbijen je HTTP 402 (Hobby Snapshots Storage kvota); privremeni timeout 60 min odbijen HTTP 400. Nisu brisani postojeći snapshotovi niti mijenjan plan. Ne računati na beskonačnu sesiju: čuvati provjerene izvore i izlazne kodove na GitHubu, izvoziti prije isteka.
+
+Nakon prethodno dokumentovanog replaya:
+
+```sh
+for m in MbrPeriodicAsymptotic MbrPeriodicWeight; do
+  lean --trust=0 -o "$m.olean" "$m.lean"
+  leanchecker "$m"
+done
+```
+
+Sljedeći spoj: little-o direktno za unimodalne familije bez eksplicitne TV hipoteze. Konkretna Python bump implementacija nije formalno verificirana; Type II, G_X i RH ostaju OPEN.

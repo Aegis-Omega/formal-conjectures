@@ -308,6 +308,8 @@ Vrijednosti su rms po ljuskama podijeljen sa slučajnom veličinom √(Σ a_d²)
 
 **Dopuna — oštrija ograda (LEAN, 2026-12-07):** `MbrPeriodicSharp.lean` dokazuje `shifted_div_floor_gap`, `multiples_shifted_sum_dev`, `ff1_shifted_partial_dev_sharp` i `recentredTypeI_energy_bump_sharp`. Time je papirna ispravka iz §8.14 formalizovana: pomjerena ograda je U², a energetska konstanta 576 umjesto 2304, pod istim eksplicitnim uslovima. Oba replaya izlaz 0; 10 ispisa standardnih aksioma. Izvorni modul i njegove granice nisu izmijenjeni. Asimptotski limit i konkretna bump težina još zahtijevaju formalizaciju. Vidi `MBR812_REPLAY.md`.
 
+**Dopuna — formalni little-o i unimodalne težine (LEAN, 2026-12-07):** `MbrPeriodicAsymptotic.lean` prenosi oštru ogradu 576 na normalizovanu energiju i dokazuje E(I') = o(X²) uz fiksni ε>0, lo(X)≥X^(1/2+ε)U(X)² i eventualne ranije uslove, za promjenljive U,lo,hi,w. `MbrPeriodicWeight.lean` dokazuje TV(w)=2w(m)−w(lo+1)−w(hi) za unimodalnu težinu s vrhom m∈(lo,hi], pa iz 0≤w≤1 slijedi TV≤2 i ista konačna ograda bez zasebne TV hipoteze. Oba modula: trust=0 i leanchecker exit 0, ukupno 10 ispisa standardnih aksioma. Konkretna Python bump težina još nije formalno provjerena. Type II, G_X i RH ostaju otvoreni. Vidi `MBR812_REPLAY.md`.
+
 ### 8.13 Zatvaranje kruga: μ·log energija je egzaktno PNT greška (`MbrChebyshev.lean` LEAN, `v12.log`)
 **(1) LEAN `mbr_mu_log_chebyshev`.** Za n ≤ N vrijedi
 
