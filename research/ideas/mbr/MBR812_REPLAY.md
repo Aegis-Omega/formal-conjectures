@@ -60,3 +60,35 @@ leanchecker MbrPeriodicShells
 - Dokazati jaču pomjerenu ogradu U² umjesto 2U² koristeći razliku jednostranih floor grešaka; §8.14 već navodi papirnu ispravku. Zatim prenijeti istu Abelovu i energetsku strukturu bez mijenjanja postojećih iskaza (očekivana konstanta 576).
 - Odvojeno formalizovati asimptotski limit i provjeriti uslove konkretne težine. U ovom modulu konačna energetska nejednakost je LEAN, a little-o posljedica je papir.
 - Type II i spektralni rezidual G_X ostaju otvoreni; nema zaključka o RH.
+
+## Nastavak: oštrija konstanta (2026-12-07)
+
+Novi modul `MbrPeriodicSharp.lean` ne mijenja ni jednu ranije dokazanu tvrdnju.
+Iz jednostrane greške floor (u [-1,0]) izvodi uniformni pomjereni l1 bound; instanca za Möbiusovu dvostruku sumu daje U². Ista Abelova struktura zatim daje 576 umjesto 2304. Ovo formalizuje papirnu ispravku iz §8.14, ne uvodi novu pretpostavku o μ.
+
+| Stavka | Identitet |
+|---|---|
+| Roditeljski commit na PR #102 | 0ae65a772e762978d7d399ef210f653db5ff8dcb |
+| Git blob izvornog modula | 1c6f04b1714278536847000255fd10264c9b1c89 |
+| Izvor SHA256 | 9b697a0fd33c14ca1f35e4949a314b9a02c80967e84cc34516b3266aa62687ca |
+| .olean SHA256 | 830f497532334b8f43f69eb0208b7290585277b46410d314e44c72661a00a731 |
+| Lean log SHA256 | f592919c18d8473bc3ca475187f0f15eab034dcdc7341d9d90c3ed40e4890ace |
+| leanchecker log SHA256 | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+
+Isto okruženje (Lean 4.33.1, Mathlib pin iz gornje tabele), sesija `sbx_AFkI3LsjMetrYjAY1YwfM9VajC9r`, komanda `cmd_beb8642c40d241c0967110611913`. Direktno očitan izlaz:
+
+```
+SHARP_LEAN_EXIT=0
+SHARP_CHECKER_EXIT=0
+```
+
+Direktno očitan audit: 10 ispisa `[propext, Classical.choice, Quot.sound]`, bez grešaka ili sorryAx u logu. Udaljeni Git blob hash je zabilježen prije gašenja sesije. Izvoz izvora je prekinut gašenjem Vercel sesije (HTTP 410), pa je modul deterministički rekonstruisan iz pinovanog izvora i prethodno provjerenog modula. GitHub create_blob vratio je IDENTIČAN puni Git blob hash; time je potvrđen identitet prenesenih bajtova. Nije korištena neprovjerena varijanta izvora.
+
+Replay nakon gornjih komandi:
+
+```sh
+lean --trust=0 -o MbrPeriodicSharp.olean MbrPeriodicSharp.lean
+leanchecker MbrPeriodicSharp
+```
+
+Sljedeći checkpoint: formalizovati little-o kao limit normalizovane energije za familije U(X), lo(X), hi(X), w_X uz fiksni ε>0 i lo(X)≥X^(1/2+ε)U(X)^2, koristeći postojeći konačni teorem. Provjeriti konkretne pretpostavke o težini. Zasebno istraživati rezidual G_X i ne pretpostavljati potrebnost njegovog dovoljnog uslova. Type II i RH ostaju OPEN.
