@@ -19,11 +19,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
+      # The organization allows only its own actions, so check out with git directly.
       - name: Checkout exact candidate head
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
+        shell: bash
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          git init "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$HEAD_SHA"
+          git -C "$GITHUB_WORKSPACE" checkout --detach FETCH_HEAD
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$HEAD_SHA"
 
       - name: Install pinned Lean and Mathlib cache
         shell: bash
@@ -94,11 +101,8 @@ jobs:
           print(f"{len(lines)} theorems, all within {sorted(allowed)}")
           PY
 
-      - name: Upload log
+      # No upload-artifact under the org-only actions policy: print the log instead.
+      - name: Print log
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: rh-critical-line-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_id }}
-          path: |
-            critical-line.log
-            logs/
+        shell: bash
+        run: cat critical-line.log 2>/dev/null || cat logs/*.log 2>/dev/null || true
