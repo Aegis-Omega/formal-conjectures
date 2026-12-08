@@ -37,3 +37,16 @@ jobs:
           test "$(grep -c '^import RHKreinCellBatch[0-9]\{4\}$' research/rh/krein_reflective_v1/RHKreinAllCellsV1.lean)" = 219
           python3 research/rh/krein_reflective_v1/tools/genassembly.py .gen/RHKreinAllCellsV1.lean
           cmp .gen/RHKreinAllCellsV1.lean research/rh/krein_reflective_v1/RHKreinAllCellsV1.lean
+          for f in .gen/RHKreinCellBatch[0-9]*.lean; do
+            cmp "$f" "research/rh/krein_reflective_v1/$(basename "$f")"
+          done
+          ! grep -lE 'sorry|^axiom ' .gen/RHKreinCellBatch[0-9]*.lean
+          python3 -m py_compile research/rh/krein_L105_v1/tools/*.py research/rh/krein_reflective_v1/tools/*.py
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, 'research/rh/krein_L105_v1/tools')
+          import m105
+          assert len(m105.CQ) == 399 and len(m105.DQ) == 5
+          assert (m105.CQ[0].numerator, m105.CQ[0].denominator) == (-4804200472052481, 2**24)
+          print('m105 coefficients: 399 + 5, CQ[0] exact')
+          PY
