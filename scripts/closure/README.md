@@ -10,6 +10,7 @@ python3 scripts/closure/resolve_closure.py closure ROOT --out DIR [--generated-d
 lake env python3 scripts/closure/build_closure.py build DIR -j 3 [--select RE] [--shard I/N]
 lake env python3 scripts/closure/build_closure.py audit DIR
 lake env python3 scripts/closure/build_closure.py check DIR MODULE   # leanchecker --fresh
+lake env python3 scripts/closure/build_closure.py check DIR --select RE --shard I/N -j J   # leanchecker per module, no --fresh
 bash scripts/closure/krein_replay.sh prepare CLONE OUT                # Krein 2199-cell sources
 ```
 

@@ -7,6 +7,7 @@ oleans are on LEAN_PATH. Extra olean roots (e.g. the Li provider build) go in --
   build   SRC [--olean DIR] [-j N] [--select REGEX] [--shard I/N] [--lean-path P ...]
   audit   SRC [--olean DIR]          every `#print axioms` in the logs is standard
   check   SRC MODULE [--olean DIR]   leanchecker --fresh on MODULE
+  check   SRC [--select RE] [--shard I/N] [-j J]   leanchecker (no --fresh) on each selected module
 
 A module counts as built only if lean exits 0, its log has no `error:` and no
 "declaration uses 'sorry'", and its source has no `sorry`/`admit`/`native_decide`/`axiom`.
@@ -130,9 +131,29 @@ def audit(a) -> int:
 
 def check(a) -> int:
     env = env_with([a.olean] + a.lean_path)
-    p = subprocess.run(['leanchecker', '--fresh', a.module], env=env)
-    print(f'LEANCHECKER {a.module} rc={p.returncode}')
-    return p.returncode
+    if a.module:
+        p = subprocess.run(['leanchecker', '--fresh', a.module], env=env)
+        print(f'LEANCHECKER {a.module} rc={p.returncode}')
+        return p.returncode
+    # Without --fresh: replay only each selected module's own declarations; its imports
+    # are loaded from their .olean files. Every closure module checked in some job
+    # covers the closure; Lean core, Mathlib and the Li provider are not replayed.
+    c = Closure(Path(a.src), Path(a.olean))
+    want = [m for m in c.order if re.search(a.select, m)] if a.select else list(c.order)
+    if a.shard:
+        i, n = map(int, a.shard.split('/'))
+        want = want[i::n]
+    def one(m):
+        return m, subprocess.run(['leanchecker', m], env=env, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True)
+    failed = []
+    with ThreadPoolExecutor(a.j) as ex:
+        for m, p in ex.map(one, want):
+            print(f'LEANCHECKER {m} rc={p.returncode}', flush=True)
+            if p.returncode != 0:
+                failed.append(m); print(p.stdout[-2000:])
+    print(f'LEANCHECK selected={len(want)} failed={len(failed)}')
+    return 1 if failed or not want else 0
 
 
 def main() -> int:
@@ -141,10 +162,10 @@ def main() -> int:
     for name in ('build', 'audit', 'check'):
         s = sub.add_parser(name); s.add_argument('src'); s.add_argument('--olean')
         s.add_argument('--lean-path', action='append', default=[])
-        if name == 'build':
+        if name in ('build', 'check'):
             s.add_argument('-j', type=int, default=1); s.add_argument('--select'); s.add_argument('--shard')
         if name == 'check':
-            s.add_argument('module')
+            s.add_argument('module', nargs='?')
     a = ap.parse_args()
     a.olean = a.olean or a.src
     return {'build': build, 'audit': audit, 'check': check}[a.cmd](a)

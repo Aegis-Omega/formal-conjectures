@@ -2,6 +2,12 @@ name: RH Krein full kernel replay (2199 cells)
 # Rebuilds RHKreinAllCellsV1 from sources: resolved closure, 219 regenerated batches, cell 15,
 # then leanchecker and an axiom audit. Not RH. AUTHORITY_EFFECT = NONE.
 #
+# leanchecker is split: one --fresh replay of the whole environment does not fit a 300-minute
+# job. Each batch job replays the declarations of its 1/8 of the batches and of the core
+# modules (leanchecker without --fresh: imports come from their .olean files); the final
+# job replays the final assembly. Together every closure module is replayed exactly once.
+# Lean core, Mathlib and the Li provider are not replayed.
+#
 # The organization allows only its own actions, so no step calls an external action.
 # Every job checks out with git and rebuilds the core itself. Only the batch
 # .olean/.ilean/.stamp/.log files pass between jobs, as one commit per shard on a
@@ -79,6 +85,12 @@ jobs:
       - name: Build batch shard ${{ matrix.shard }}/${{ env.SHARDS }}
         shell: bash
         run: lake env python3 scripts/closure/build_closure.py build .closure/src -j 3 --select '^RHKreinCellBatch[0-9]{4}$' --shard ${{ matrix.shard }}/${{ env.SHARDS }}
+      - name: leanchecker on core shard ${{ matrix.shard }}/${{ env.SHARDS }}
+        shell: bash
+        run: lake env python3 scripts/closure/build_closure.py check .closure/src -j 2 --select '^(?!RHKreinCellBatch[0-9]{4}$)(?!.*RHKreinAllCellsV1$)' --shard ${{ matrix.shard }}/${{ env.SHARDS }}
+      - name: leanchecker on batch shard ${{ matrix.shard }}/${{ env.SHARDS }}
+        shell: bash
+        run: lake env python3 scripts/closure/build_closure.py check .closure/src -j 2 --select '^RHKreinCellBatch[0-9]{4}$' --shard ${{ matrix.shard }}/${{ env.SHARDS }}
       - name: Hand the shard to the final job on a temporary ref
         shell: bash
         env:
@@ -131,9 +143,9 @@ jobs:
       - name: Axiom audit (propext, Classical.choice, Quot.sound only)
         shell: bash
         run: lake env python3 scripts/closure/build_closure.py audit .closure/src
-      - name: leanchecker (fresh kernel replay of the whole environment)
+      - name: leanchecker on the final assembly (the batch jobs replayed every other module)
         shell: bash
-        run: lake env python3 scripts/closure/build_closure.py check .closure/src research.rh.krein_reflective_v1.RHKreinAllCellsV1
+        run: lake env python3 scripts/closure/build_closure.py check .closure/src --select 'RHKreinAllCellsV1$'
       - name: Print evidence
         if: always()
         shell: bash
