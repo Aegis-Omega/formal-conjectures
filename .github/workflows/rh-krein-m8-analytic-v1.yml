@@ -4,6 +4,7 @@ on:
     paths:
       - 'research/rh/m8_kernel_v1/**'
       - 'research/rh/finite_m8_v1/**'
+      - 'research/rh/krein_reflective_v1/**'
       - '.github/workflows/rh-krein-m8-analytic-v1.yml'
   workflow_dispatch:
 permissions:
@@ -97,6 +98,43 @@ jobs:
             | tee evidence-m8-kernel/finite-window/axiom-audit.log
           test -s .lake/build/lib/lean/RHKreinM8FiniteWindowV1.olean
           test "$(grep -c '^#print axioms ' "$src")" -eq 8
+      - name: Compile exact reflective cell primitives and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT=research/rh/krein_reflective_v1
+          mkdir -p evidence-m8-kernel/reflective
+          for entry in \
+            RHKreinTaylorModelV1:25596a69b7241f9a7a898f991927484e78f999ae \
+            RHKreinTrigTMV1:28320d2f759fa38ae832eaa6f59233301eaa2e75 \
+            RHKreinRotTMV1:c539324a89ebe42378bbc7839c46052cb9d4c418 \
+            RHKreinHatFastV1:b352f7873be6233cbfe8fef3da5981937c460070; do
+            m="${entry%%:*}"
+            blob="${entry#*:}"
+            src="$ROOT/$m.lean"
+            test "$(git hash-object "$src")" = "$blob"
+            cp "$src" "$m.lean"
+            lake env lean -o ".lake/build/lib/lean/$m.olean" "$m.lean" \
+              2>&1 | tee "evidence-m8-kernel/reflective/$m.log"
+            test -s ".lake/build/lib/lean/$m.olean"
+            if grep -Eq '(^|:[0-9]+:[0-9]+: )warning:' "evidence-m8-kernel/reflective/$m.log"; then
+              echo "Unexpected Lean warning in $m" >&2
+              exit 1
+            fi
+          done
+          cat > evidence-m8-kernel/reflective/axiom-probes.lean <<'LEAN'
+          import RHKreinHatFastV1
+          #print axioms AEGIS.RHKreinTaylorModelV1.Encl.trim
+          #print axioms AEGIS.RHKreinTrigTMV1.encl_sincAff
+          #print axioms AEGIS.RHKreinRotTMV1.phaseZ_encl
+          #print axioms AEGIS.RHKreinHatFastV1.col_encl
+          LEAN
+          lake env lean evidence-m8-kernel/reflective/axiom-probes.lean \
+            2>&1 | tee evidence-m8-kernel/reflective/axiom-probes.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            evidence-m8-kernel/reflective/axiom-probes.lean \
+            evidence-m8-kernel/reflective/axiom-probes.log
+          git rev-parse HEAD > evidence-m8-kernel/reflective/head.txt
       - name: Upload complete source and proof evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
