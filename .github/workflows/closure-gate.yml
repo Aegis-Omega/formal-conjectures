@@ -14,16 +14,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
+      - name: Checkout exact workflow commit without external actions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git -C "$GITHUB_WORKSPACE" checkout --detach FETCH_HEAD
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Checkout AEGIS bases (pinned commits are verified by hash)
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: Aegis-Omega/AEGIS-OMEGA
-          path: .aegis
-          fetch-depth: 0
-          persist-credentials: false
+        shell: bash
+        run: git clone "$GITHUB_SERVER_URL/Aegis-Omega/AEGIS-OMEGA.git" .aegis
       - name: Resolve every import
         run: python3 scripts/closure/resolve_closure.py gate
       - name: Verify pinned base manifests
