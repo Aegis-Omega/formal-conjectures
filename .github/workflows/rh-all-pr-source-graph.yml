@@ -93,6 +93,9 @@ jobs:
             --stage-dir rh_reuse_stage \
             --output rh_source_reuse_plan.json
       - name: Build source-based RH repository census from the entire exact checkout
+        env:
+          PR_HEAD_EXACT: ${{ github.event.pull_request.head.sha || github.sha }}
+          TARGET_PR: ${{ github.event.pull_request.number || inputs.target_pr }}
         run: |
           set -euo pipefail
           python3 research/rh/assembly/repository_census.py --self-test
@@ -103,9 +106,8 @@ jobs:
           import json, os, subprocess
           r=json.load(open("repository_census.json", encoding="utf-8"))
           head=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
-          assert r["repository"]["exact_head"]==head==os.environ["GITHUB_SHA"] or (
-            r["repository"]["exact_head"]==head==
-            os.environ.get("PR_HEAD_EXACT",head))
+          assert r["repository"]["exact_head"]==head==os.environ["PR_HEAD_EXACT"], "CENSUS_EXACT_HEAD_MISMATCH"
+          assert json.load(open("pr_branch_coherence.json", encoding="utf-8"))["target_pr"]==int(os.environ["TARGET_PR"]), "CENSUS_TARGET_PR_MISMATCH"
           assert r["branch_inventory_summary"]["state"]=="VERIFIED_SOURCE_GRAPH_ONLY"
           assert r["total_declarations"] is None and r["total_axioms"] is None
           assert r["current_rh_status"]=="NOT_ASSESSED_ON_THIS_CENSUS"
