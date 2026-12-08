@@ -345,8 +345,8 @@ def build(root,graph_path=None,proof_path=None,passport_path=None,environment_pa
                 'rh_divergent_source_paths':sum(len(v)>1 for v in variants.values()),
                 'claim_limit':'PR and live branch heads, RH subtree only, not every historical commit'}
         rows=[n for n in graph.get('github_pr_base_graph',{}).get('nodes',[])
-              if n.get('number')==92 and n.get('head_sha')==head]
-        if len(rows)!=1:raise RuntimeError('PR92_HEAD_NOT_IN_BRANCH_GRAPH')
+              if n.get('number')==graph.get('target_pr',92) and n.get('head_sha')==head]
+        if len(rows)!=1:raise RuntimeError('TARGET_PR_HEAD_NOT_IN_BRANCH_GRAPH')
     kernel={'status':'UNKNOWN','reason':'source-only census; no exact-head Lean evidence bundle'}
     verified_decls=[];rh_candidates=[]
     if any(x is not None for x in (proof_path,passport_path,environment_path,terms_path)):
