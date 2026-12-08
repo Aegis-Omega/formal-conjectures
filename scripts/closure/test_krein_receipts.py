@@ -50,6 +50,7 @@ class ReceiptTests(unittest.TestCase):
         for m in cls.core + cls.batches:
             write(cls.built / kr.path_for(m, '.olean'), 'object:'+m)
             write(cls.built / kr.path_for(m, '.olean.private'), 'private:'+m)
+            write(cls.built / kr.path_for(m, '.olean.build.json'), 'synthetic build receipt:'+m)
             write(cls.built / kr.path_for(m, '.stamp'), cls.graph['sources'][m]+'\n')
             write(cls.built / kr.path_for(m, '.log'), f"'{m}.thm' depends on axioms: [propext]\n")
         for i in range(8):
@@ -88,6 +89,7 @@ class ReceiptTests(unittest.TestCase):
         self.install()
         self.assertEqual(len(list(self.root.rglob('*.olean'))), 352)
         self.assertEqual(len(list(self.root.rglob('*.olean.private'))), 352)
+        self.assertEqual(len(list(self.root.rglob('*.olean.build.json'))), 352)
         self.assertFalse((self.root / kr.path_for(self.final, '.olean')).exists())
         for m in self.core + self.batches:
             self.assertEqual(kr.digest(self.root / kr.path_for(m, '.olean')), kr.digest(self.built / kr.path_for(m, '.olean')))
@@ -204,6 +206,12 @@ class ReceiptTests(unittest.TestCase):
         with patch.dict(kr.os.environ,{'LEAN_PATH':str(ext)}),patch.object(kr.subprocess,'check_output',side_effect=command):
             before=kr.external_context(self.root);write(ext/'Lib/A.olean.private','part');after=kr.external_context(self.root)
         self.assertNotEqual(before,after)
+
+
+    def test_28_build_receipt_transport_tamper(self):
+        m = self.graph['core'][0]
+        write(self.incoming / 'shard-0' / kr.path_for(m, '.olean.build.json'), 'tampered')
+        self.rejected('TRANSFER_HASH_MISMATCH')
 
 
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -44,6 +44,27 @@ No protected-main merge, production change, credential access, or new spending
 without explicit authorization. Never stop at a status report when an
 authorized, executable source composition remains available.
 
+### Execution and evidence discipline
+
+Before modifying a branch, refresh its actual HEAD and inspect the matching
+workflow runs, recent changes and reusable receipts. Prefer an existing
+verified producer over a new implementation. Combine related fixes into one
+tested commit; do not trigger a second run of the same inputs to get a new
+status report. Preserve active expensive checks and their evidence.
+
+For closure tooling changes, run
+`python3 -m unittest discover -s scripts/closure -p 'test_*.py' -v`
+before requesting a Lean build. Reuse local objects only when their source,
+dependency bytes, object parts and log receipt agree; also verify the external
+build context before cross-environment reuse. Never interpret a source stamp
+or a synthetic test as kernel proof.
+
+For each delivered change record the exact commit, changed files, reused
+evidence, actual test command and exit status, and any blocked proof step.
+Check the remote HEAD again after an authorized push. A queued, cancelled,
+skipped or timed-out run is not a PASS. Do not promote a narrower certificate
+to the status of a stronger theorem.
+
 ## Start with existing code
 
 Follow the style of an existing file. Start by copying one from the same directory.

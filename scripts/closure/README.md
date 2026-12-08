@@ -37,3 +37,29 @@ Errors: `UNRESOLVED`, `AMBIGUOUS` (same stem, different content, no context to d
 `ADAPTER_MISSING`, `GENERATOR_MISSING`, and any alias spelling not listed in `allowed_aliases`.
 Allowed aliases (the same `AEGISOverlay/X.lean` imported both as `X` and as `AEGISOverlay.X`) are
 listed in `allowed_aliases`; `closure` rewrites both spellings to the dotted name, so one olean is built.
+
+
+## Reuse and preflight
+
+Run the offline regression suite before allocating any Lean runner:
+
+```sh
+python3 -m unittest discover -s scripts/closure -p 'test_*.py' -v
+```
+
+The build scheduler now seals a `.olean.build.json` receipt after each successful
+`lean --trust=0` invocation. The record binds source bytes, direct local import
+objects, output parts and the log. A topological freshness pass invalidates
+dependents of any stale module. Legacy source-only stamps do not authorize
+reuse. Failed builds remove old success evidence. Both audit and checker
+reject stale targets before accepting their output.
+
+These receipts cover the local closure, not the external toolchain. Keep the
+pinned environment unchanged for local reuse; use the external-root fingerprints
+and cross-shard receipts in the Krein workflow for transfer between environments.
+The offline tests simulate the compiler; they do not establish Lean validity.
+The full fresh kernel replay remains mandatory.
+
+The Krein workflow runs the regression suite before the eight build shards.
+Its PR-scoped concurrency group keeps an active run and allows GitHub to replace
+an older pending run with the latest one, without cancelling active work.

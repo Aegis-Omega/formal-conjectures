@@ -11,23 +11,22 @@ oleans are on LEAN_PATH. Extra olean roots (e.g. the Li provider build) go in --
 
 A module counts as built only if lean exits 0, its log has no `error:` and no
 "declaration uses 'sorry'", and its source has no `sorry`/`admit`/`native_decide`/`axiom`.
-A stamp records the source sha256 so a rebuilt olean is never stale.
+A build receipt binds source, local import objects, output parts and log.
+A source stamp alone is never sufficient for reuse. External roots are
+verified separately by krein_receipts.py.
 """
 from __future__ import annotations
 
-import argparse, hashlib, os, re, subprocess, sys
+import argparse, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor, FIRST_COMPLETED, wait
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from resolve_closure import header_imports  # noqa: E402
+import closure_integrity as integrity  # noqa: E402
 
 STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 FORBIDDEN = re.compile(r'(?<![\w.])(sorry|admit|native_decide)(?![\w.])|^\s*axiom\s', re.M)
-
-
-def sha(b: bytes) -> str:
-    return hashlib.sha256(b).hexdigest()
 
 
 def strip_comments(t: str) -> str:
@@ -40,7 +39,16 @@ class Closure:
         self.src, self.olean = src, olean
         self.order = (src / 'order.txt').read_text().split()
         mods = set(self.order)
+        if not self.order or len(mods) != len(self.order):
+            raise ValueError('DUPLICATE_OR_EMPTY_ORDER')
+        if any('/' in m or '\\' in m or not all(m.split('.')) for m in self.order):
+            raise ValueError('INVALID_MODULE_PATH')
         self.deps = {m: [d for d in header_imports(self.path(m).read_text()) if d in mods] for m in self.order}
+        seen = set()
+        for m in self.order:
+            if not set(self.deps[m]) <= seen:
+                raise ValueError(f'NON_TOPOLOGICAL_ORDER {m}')
+            seen.add(m)
 
     def path(self, m: str) -> Path:
         return self.src / (m.replace('.', '/') + '.lean')
@@ -48,10 +56,20 @@ class Closure:
     def out(self, m: str, ext: str) -> Path:
         return self.olean / (m.replace('.', '/') + ext)
 
-    def fresh(self, m: str) -> bool:
-        st = self.out(m, '.stamp')
-        return self.out(m, '.olean').is_file() and st.is_file() and \
-            st.read_text().strip() == sha(self.path(m).read_bytes())
+    def fresh_set(self) -> set[str]:
+        return integrity.fresh_set(self)
+
+
+def selection(c, a):
+    want = [m for m in c.order if re.search(a.select, m)] if a.select else list(c.order)
+    if a.shard:
+        i, n = map(int, a.shard.split('/'))
+        if not 0 <= i < n:
+            raise ValueError('INVALID_SHARD')
+        want = want[i::n]
+    if not want or a.j <= 0:
+        raise ValueError('EMPTY_SELECTION_OR_INVALID_JOBS')
+    return want
 
 
 def env_with(paths: list[str]) -> dict:
@@ -61,35 +79,39 @@ def env_with(paths: list[str]) -> dict:
 
 
 def compile_one(c: Closure, m: str, env: dict) -> tuple[str, bool, str]:
-    data = c.path(m).read_bytes()
-    bad = FORBIDDEN.search(strip_comments(data.decode()))
-    if bad: return m, False, f'forbidden token {bad.group(0).strip()!r}'
-    o, log = c.out(m, '.olean'), c.out(m, '.log')
-    o.parent.mkdir(parents=True, exist_ok=True)
-    p = subprocess.run(['lean', f'--root={c.src}', '-o', str(o), str(c.path(m))],
-                       env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    log.write_text(p.stdout)
-    if p.returncode != 0 or re.search(r'(^|\s)error:', p.stdout) or "declaration uses 'sorry'" in p.stdout:
-        o.unlink(missing_ok=True)
-        return m, False, p.stdout[-2000:]
-    c.out(m, '.stamp').write_text(sha(data) + '\n')
-    return m, True, ''
+    try:
+        before = integrity.inputs(c, m)
+        integrity.invalidate(c, m)
+        data = c.path(m).read_bytes()
+        bad = FORBIDDEN.search(strip_comments(data.decode()))
+        if bad: return m, False, f'forbidden token {bad.group(0).strip()!r}'
+        o, log = c.out(m, '.olean'), c.out(m, '.log')
+        o.parent.mkdir(parents=True, exist_ok=True)
+        p = subprocess.run(['lean', '--trust=0', f'--root={c.src}', '-o', str(o), str(c.path(m))],
+                           env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        log.write_text(p.stdout)
+        if p.returncode != 0 or re.search(r'(^|\s)error:', p.stdout) or "declaration uses 'sorry'" in p.stdout:
+            integrity.invalidate(c, m)
+            return m, False, p.stdout[-2000:]
+        integrity.seal(c, m, before)
+        return m, True, ''
+    except (OSError, ValueError) as error:
+        integrity.invalidate(c, m)
+        return m, False, str(error)
 
 
 def build(a) -> int:
     c = Closure(Path(a.src), Path(a.olean))
     env = env_with([str(c.olean)] + a.lean_path)
-    want = [m for m in c.order if re.search(a.select, m)] if a.select else list(c.order)
-    if a.shard:
-        i, n = map(int, a.shard.split('/'))
-        want = want[i::n]
+    want = selection(c, a)
+    fresh = c.fresh_set()
     want_set = set(want)
     # every dependency outside the selection must already be built
     for m in want:
         for d in c.deps[m]:
-            if d not in want_set and not c.fresh(d):
+            if d not in want_set and d not in fresh:
                 print(f'MISSING_DEPENDENCY {d} (needed by {m})'); return 1
-    todo = [m for m in want if not c.fresh(m)]
+    todo = [m for m in want if m not in fresh]
     print(f'BUILD selected={len(want)} todo={len(todo)} skip_fresh={len(want) - len(todo)}', flush=True)
     done, failed, running = set(m for m in want if m not in todo), [], {}
     pending = list(todo)
@@ -115,7 +137,9 @@ def build(a) -> int:
 def audit(a) -> int:
     c = Closure(Path(a.src), Path(a.olean))
     seen, bad = 0, []
+    fresh = c.fresh_set()
     for m in c.order:
+        if m not in fresh: bad.append(f'{m}: stale or unsealed build'); continue
         log = c.out(m, '.log')
         if not log.is_file(): bad.append(f'{m}: no log (not built)'); continue
         text = log.read_text()
@@ -131,18 +155,20 @@ def audit(a) -> int:
 
 def check(a) -> int:
     env = env_with([a.olean] + a.lean_path)
+    c = Closure(Path(a.src), Path(a.olean))
+    fresh = c.fresh_set()
     if a.module:
+        if a.module not in fresh:
+            print(f'STALE_CHECK_TARGET {a.module}'); return 1
         p = subprocess.run(['leanchecker', '--fresh', a.module], env=env)
         print(f'LEANCHECKER {a.module} rc={p.returncode}')
         return p.returncode
     # Without --fresh: replay only each selected module's own declarations; its imports
     # are loaded from their .olean files. Every closure module checked in some job
     # covers the closure; Lean core, Mathlib and the Li provider are not replayed.
-    c = Closure(Path(a.src), Path(a.olean))
-    want = [m for m in c.order if re.search(a.select, m)] if a.select else list(c.order)
-    if a.shard:
-        i, n = map(int, a.shard.split('/'))
-        want = want[i::n]
+    want = selection(c, a)
+    if not set(want) <= fresh:
+        print('STALE_CHECK_TARGETS', sorted(set(want) - fresh)); return 1
     def one(m):
         return m, subprocess.run(['leanchecker', m], env=env, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True)
@@ -168,7 +194,11 @@ def main() -> int:
             s.add_argument('module', nargs='?')
     a = ap.parse_args()
     a.olean = a.olean or a.src
-    return {'build': build, 'audit': audit, 'check': check}[a.cmd](a)
+    try:
+        return {'build': build, 'audit': audit, 'check': check}[a.cmd](a)
+    except (ValueError, OSError) as error:
+        print(f'CLOSURE_FAIL {error}', file=sys.stderr)
+        return 1
 
 
 if __name__ == '__main__':

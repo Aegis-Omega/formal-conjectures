@@ -23,6 +23,8 @@ jobs:
           git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
           git -C "$GITHUB_WORKSPACE" checkout --detach FETCH_HEAD
           test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Run offline closure and receipt regressions
+        run: python3 -m unittest discover -s scripts/closure -p 'test_*.py' -v
       - name: Checkout AEGIS bases (pinned commits are verified by hash)
         shell: bash
         run: git clone "$GITHUB_SERVER_URL/Aegis-Omega/AEGIS-OMEGA.git" .aegis

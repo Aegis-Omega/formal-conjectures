@@ -20,6 +20,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# Preserve active evidence; GitHub keeps only the latest pending run per PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: false
 env:
   MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
   LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
@@ -29,7 +33,25 @@ env:
   HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   SHARDS: 8
 jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact head for offline regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git -C "$GITHUB_WORKSPACE" fetch -q --no-tags --depth=1 origin "$HEAD_SHA"
+          git -C "$GITHUB_WORKSPACE" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$HEAD_SHA"
+      - name: Run closure and receipt regressions before any Lean build
+        run: python3 -m unittest discover -s scripts/closure -p 'test_*.py' -v
   batches:
+    needs: preflight
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
