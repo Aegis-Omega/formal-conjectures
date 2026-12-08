@@ -170,3 +170,7 @@ leanchecker RHCanonicalSmallWindowV1
 ```
 
 Toolchain: Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`.
+
+Note (2026-12-08): the Apache copyright header (16 lines) was prepended to each `.lean` file
+for the repository copyright check. Nothing else changed. Line numbers in `logs/` refer to the
+sources without the header.
