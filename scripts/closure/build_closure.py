@@ -11,9 +11,9 @@ oleans are on LEAN_PATH. Extra olean roots (e.g. the Li provider build) go in --
 
 A module counts as built only if lean exits 0, its log has no `error:` and no
 "declaration uses 'sorry'", and its source has no `sorry`/`admit`/`native_decide`/`axiom`.
-A build receipt binds source, local import objects, output parts and log.
-A source stamp alone is never sufficient for reuse. External roots are
-verified separately by krein_receipts.py.
+A build receipt binds source, local import objects, output parts, log, and
+the ordered external Lean environment. A source stamp alone is never
+sufficient for reuse.
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def strip_comments(t: str) -> str:
 
 
 class Closure:
-    def __init__(self, src: Path, olean: Path):
+    def __init__(self, src: Path, olean: Path, env=None):
         self.src, self.olean = src, olean
         self.order = (src / 'order.txt').read_text().split()
         mods = set(self.order)
@@ -49,6 +49,17 @@ class Closure:
             if not set(self.deps[m]) <= seen:
                 raise ValueError(f'NON_TOPOLOGICAL_ORDER {m}')
             seen.add(m)
+        self.env = env if env is not None else env_with([str(olean)])
+        self.context = self.context_now()
+
+    def context_now(self):
+        roots = integrity.search_roots(self.env)
+        if not roots or Path(roots[0]).resolve() != self.olean.resolve():
+            raise ValueError('CLOSURE_ROOT_NOT_FIRST')
+        return integrity.canonical_hash(integrity.external_context(self.olean, self.env, roots[1:]))
+
+    def stable(self):
+        return self.context == self.context_now()
 
     def path(self, m: str) -> Path:
         return self.src / (m.replace('.', '/') + '.lean')
@@ -74,7 +85,7 @@ def selection(c, a):
 
 def env_with(paths: list[str]) -> dict:
     env = dict(os.environ)
-    env['LEAN_PATH'] = os.pathsep.join(paths + [env.get('LEAN_PATH', '')])
+    env['LEAN_PATH'] = os.pathsep.join(paths + integrity.search_roots(env))
     return env
 
 
@@ -101,8 +112,8 @@ def compile_one(c: Closure, m: str, env: dict) -> tuple[str, bool, str]:
 
 
 def build(a) -> int:
-    c = Closure(Path(a.src), Path(a.olean))
-    env = env_with([str(c.olean)] + a.lean_path)
+    env = env_with([a.olean] + a.lean_path)
+    c = Closure(Path(a.src), Path(a.olean), env)
     want = selection(c, a)
     fresh = c.fresh_set()
     want_set = set(want)
@@ -130,12 +141,21 @@ def build(a) -> int:
                 if ok: done.add(m)
                 else: failed.append(m); print(msg)
             if failed: pending.clear()
+    if not c.stable():
+        for m in todo:
+            integrity.invalidate(c, m)
+        print('BUILD_EXTERNAL_CONTEXT_CHANGED')
+        return 1
+    if not set(want) <= c.fresh_set():
+        print('BUILD_STALE_OUTPUT')
+        return 1
     print(f'BUILD built={len(done)} failed={len(failed)}')
     return 1 if failed else 0
 
 
 def audit(a) -> int:
-    c = Closure(Path(a.src), Path(a.olean))
+    env = env_with([a.olean] + a.lean_path)
+    c = Closure(Path(a.src), Path(a.olean), env)
     seen, bad = 0, []
     fresh = c.fresh_set()
     for m in c.order:
@@ -148,6 +168,8 @@ def audit(a) -> int:
             extra = {x.strip() for x in axs.split(',') if x.strip()} - STANDARD
             if extra: bad.append(f'{m}: {name} uses {sorted(extra)}')
         seen += len(re.findall(r"does not depend on any axioms", text))
+    if not c.stable() or not set(c.order) <= c.fresh_set():
+        bad.append('audit inputs changed')
     for b in bad: print('AXIOM_AUDIT_FAIL', b)
     print(f'AXIOM_AUDIT modules={len(c.order)} probes={seen} failures={len(bad)}')
     return 1 if bad or not seen else 0
@@ -155,14 +177,18 @@ def audit(a) -> int:
 
 def check(a) -> int:
     env = env_with([a.olean] + a.lean_path)
-    c = Closure(Path(a.src), Path(a.olean))
+    c = Closure(Path(a.src), Path(a.olean), env)
     fresh = c.fresh_set()
     if a.module:
         if a.module not in fresh:
             print(f'STALE_CHECK_TARGET {a.module}'); return 1
         p = subprocess.run(['leanchecker', '--fresh', a.module], env=env)
-        print(f'LEANCHECKER {a.module} rc={p.returncode}')
-        return p.returncode
+        rc = p.returncode
+        if not c.stable() or a.module not in c.fresh_set():
+            print('CHECK_INPUT_CHANGED')
+            rc = rc or 1
+        print(f'LEANCHECKER {a.module} rc={rc}')
+        return rc
     # Without --fresh: replay only each selected module's own declarations; its imports
     # are loaded from their .olean files. Every closure module checked in some job
     # covers the closure; Lean core, Mathlib and the Li provider are not replayed.
@@ -178,6 +204,9 @@ def check(a) -> int:
             print(f'LEANCHECKER {m} rc={p.returncode}', flush=True)
             if p.returncode != 0:
                 failed.append(m); print(p.stdout[-2000:])
+    if not c.stable() or not set(want) <= c.fresh_set():
+        print('CHECK_INPUT_CHANGED')
+        return 1
     print(f'LEANCHECK selected={len(want)} failed={len(failed)}')
     return 1 if failed or not want else 0
 
@@ -196,7 +225,7 @@ def main() -> int:
     a.olean = a.olean or a.src
     try:
         return {'build': build, 'audit': audit, 'check': check}[a.cmd](a)
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
         print(f'CLOSURE_FAIL {error}', file=sys.stderr)
         return 1
 

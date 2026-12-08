@@ -54,9 +54,14 @@ dependents of any stale module. Legacy source-only stamps do not authorize
 reuse. Failed builds remove old success evidence. Both audit and checker
 reject stale targets before accepting their output.
 
-These receipts cover the local closure, not the external toolchain. Keep the
-pinned environment unchanged for local reuse; use the external-root fingerprints
-and cross-shard receipts in the Krein workflow for transfer between environments.
+The v3 build receipts also bind the ordered external import roots, compiler and
+checker executable bytes, and Lean sysroot objects. The same fingerprint is
+used by the shard receipts. A change invalidates old build receipts; v2 receipts
+must be rebuilt. Unknown local import objects are rejected rather than allowed
+to shadow external imports. Build and checker verify the context again before
+reporting success. This is a content consistency check, not a sandbox for an
+untrusted compiler. External fingerprinting overhead on the full Mathlib
+closure has not yet been measured.
 The offline tests simulate the compiler; they do not establish Lean validity.
 The full fresh kernel replay remains mandatory.
 

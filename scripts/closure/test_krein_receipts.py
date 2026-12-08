@@ -201,9 +201,10 @@ class ReceiptTests(unittest.TestCase):
     def test_27_external_import_fingerprint(self):
         ext=Path(self.temp.name)/'external';sysroot=Path(self.temp.name)/'sysroot'
         write(ext/'Lib/A.olean','a');write(sysroot/'lib/lean/Init.olean','init')
+        write(sysroot/'bin/lean','lean');write(sysroot/'bin/leanchecker','checker')
         def command(args,**kwargs):
             return str(sysroot)+'\n' if args[-1]=='--print-prefix' else 'Lean fake\n'
-        with patch.dict(kr.os.environ,{'LEAN_PATH':str(ext)}),patch.object(kr.subprocess,'check_output',side_effect=command):
+        with patch.dict(kr.os.environ,{'LEAN_PATH':str(ext)}),patch.object(kr.subprocess,'check_output',side_effect=command),patch.object(kr.integrity.shutil,'which',side_effect=lambda name, **kw: str(sysroot/'bin'/name)):
             before=kr.external_context(self.root);write(ext/'Lib/A.olean.private','part');after=kr.external_context(self.root)
         self.assertNotEqual(before,after)
 

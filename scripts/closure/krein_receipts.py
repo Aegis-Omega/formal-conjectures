@@ -17,6 +17,8 @@ import shutil
 import subprocess
 import sys
 
+import closure_integrity as integrity
+
 SCHEMA = 'aegis.krein.checked-shard.v1'
 BATCH = r'^RHKreinCellBatch[0-9]{4}$'
 FINAL = r'(^|\.)RHKreinAllCellsV1$'
@@ -82,28 +84,8 @@ def run_context():
 
 
 def external_context(root):
-    """Fingerprint import roots in their effective search order, including sysroot.
-
-    Lake env supplies the package roots; build_closure prepends the project
-    closure. Hash .olean and companion parts, not absolute machine paths.
-    """
-    search = os.environ.get('LEAN_PATH', '').split(os.pathsep)
-    require(all(search), 'MISSING_OR_EMPTY_LEAN_PATH')
-    sysroot = Path(subprocess.check_output(['lean', '--print-prefix'], text=True).strip()) / 'lib' / 'lean'
-    require(sysroot.is_dir(), 'MISSING_LEAN_SYSROOT')
-    search.append(str(sysroot))
-    result = []
-    for entry in search:
-        directory = Path(entry).resolve()
-        require(not (directory == root.resolve() or directory in root.resolve().parents),
-                f'IMPORT_ROOT_OVERLAPS_CLOSURE {directory}')
-        rows = []
-        for p in sorted(directory.rglob('*.olean*')):
-            if p.is_file() and p.name.endswith(IMPORT_SUFFIXES):
-                rows.append((p.relative_to(directory).as_posix(), digest(p)))
-        result.append(dict(count=len(rows), sha256=canonical_hash(rows)))
-    require(result[-1]['count'] > 0, 'EMPTY_SYSROOT_OBJECT_SET')
-    return dict(lean=subprocess.check_output(['lean', '--version'], text=True).strip(), roots=result)
+    """Use the same external fingerprint as every local build receipt."""
+    return integrity.external_context(root, dict(os.environ))
 
 
 def object_record(root, module, source_hash):

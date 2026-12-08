@@ -8,7 +8,8 @@ import closure_integrity as ci
 
 class Closure:
     def __init__(self, root):
-        self.root = root
+        self.root = self.olean = root
+        self.context = 'context-a'
         self.order = ['A', 'B', 'C', 'D']
         self.deps = {'A': [], 'B': ['A'], 'C': ['B'], 'D': []}
         for m in self.order:
@@ -42,6 +43,10 @@ class IntegrityTests(unittest.TestCase):
 
     def test_clean(self):
         self.assertFresh('A', 'B', 'C', 'D')
+
+    def test_context_change_invalidates_all(self):
+        self.c.context = 'context-b'
+        self.assertFresh()
 
     def test_source_change_propagates(self):
         self.c.path('A').write_text('new source')

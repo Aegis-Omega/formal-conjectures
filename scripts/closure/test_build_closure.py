@@ -23,6 +23,10 @@ class SchedulerTests(unittest.TestCase):
         self.compiled = []
         self.checked = []
         self.bad = None
+        self.context = {'fingerprint': 'environment-a'}
+        self.context_patch = patch.object(ci, 'external_context', side_effect=lambda *a: self.context)
+        self.context_patch.start()
+        self.addCleanup(self.context_patch.stop)
         self.missing = None
         self.proc = patch.object(bc.subprocess, 'run', side_effect=self.process)
         self.proc.start()
@@ -52,6 +56,44 @@ class SchedulerTests(unittest.TestCase):
         self.assertEqual(bc.build(self.args), 0)
         self.assertCountEqual(self.compiled, ['A', 'B', 'C'])
         self.assertEqual(bc.audit(self.args), 0)
+
+    def test_external_context_change_rebuilds_all(self):
+        self.assertEqual(bc.build(self.args), 0)
+        self.compiled.clear()
+        self.context = {'fingerprint': 'environment-b'}
+        self.assertEqual(bc.audit(self.args), 1)
+        self.args.module = 'C'
+        self.assertEqual(bc.check(self.args), 1)
+        self.assertEqual(self.checked, [])
+        self.assertEqual(bc.build(self.args), 0)
+        self.assertCountEqual(self.compiled, ['A', 'B', 'C', 'D'])
+
+    def test_external_context_change_during_build(self):
+        initial = self.process
+        def changed(cmd, **kwargs):
+            result = initial(cmd, **kwargs)
+            self.context = {'fingerprint': 'changed-during-build'}
+            return result
+        self.proc.stop()
+        self.proc = patch.object(bc.subprocess, 'run', side_effect=changed)
+        self.proc.start()
+        self.addCleanup(self.proc.stop)
+        self.assertEqual(bc.build(self.args), 1)
+        self.assertFalse(list(self.root.glob('*.stamp')))
+
+    def test_external_context_change_during_check(self):
+        self.assertEqual(bc.build(self.args), 0)
+        initial = self.process
+        def changed(cmd, **kwargs):
+            result = initial(cmd, **kwargs)
+            self.context = {'fingerprint': 'changed-during-check'}
+            return result
+        self.proc.stop()
+        self.proc = patch.object(bc.subprocess, 'run', side_effect=changed)
+        self.proc.start()
+        self.addCleanup(self.proc.stop)
+        self.args.module = 'C'
+        self.assertEqual(bc.check(self.args), 1)
 
     def test_stale_import_blocks_partial_build(self):
         self.assertEqual(bc.build(self.args), 0)
