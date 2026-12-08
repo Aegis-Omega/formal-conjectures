@@ -439,3 +439,7 @@ Prijedlog je operaterov, a nezavisna provjera moja.
 - Cilj "za svako k naći konačne koeficijente s certificiranim rezultatom < 2⁻ᵏ" je diskretni Nyman–Beurling/Báez-Duarte kriterij. Prema literaturi je ekvivalentan RH; ovdje to nisam ponovo provjeravao.
 - Taj korak se zato ne može dobiti tablicom ni optimizacijom za mala k. Za opće k potreban je konstruktivni argument koji je sam po sebi RH-snage.
 - Leme još nisu u Leanu. **RH nije dokazana.**
+
+### 8.17 Centrirani detektor i povratni dyadički transfer (LEAN, 2026-12-08)
+
+Za W_X=[X,2X), V_X(f)=Σ(f−mean)^2, Rf(n)=f(n)−2f(⌊n/2⌋), dokazano je V_X(full_N)=4V_X(Rψ) kad N≥2X; cutoff konstanta C_N nestaje egzaktno. Povratna kontrakcija √V_X(f)≤(√V_{2X}(f)+√V_{2X}(Rf))/√8 i njen geometrijski transfer uz eksplicitni terminal A_j→0 su u Leanu. Preklapajući prozor W_{3Y} kontroliše razliku sredina W_{2Y},W_{4Y} preko njihovih varijanci. Paritetni ostatak Rψ−R(ψ−id) je egzaktan. Oba modula prolaze trust=0 i leanchecker exit 0; 15 ispisa standardnih aksioma. Vidi MBR817_REPLAY.md. Aritmetička ograda centriranog reziduala, terminal iz PNT i transfer sredina još otvoreni; nije dokazana RH niti tvrdimo novu bezuslovnu nultu prugu.
