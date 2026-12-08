@@ -72,6 +72,218 @@
   "AEGISOverlay.RHKreinExplicitCorrectionV1": [
    "AEGISOverlay.RHKreinExplicitCorrectionV1",
    "RHKreinExplicitCorrectionV1"
+  ],
+  "AEGISOverlay.RHCofinalSchurAdapterV1": [
+   "AEGISOverlay.RHCofinalSchurAdapterV1",
+   "RHCofinalSchurAdapterV1"
+  ],
+  "AEGISOverlay.RHFiniteActualGramJoinV1": [
+   "AEGISOverlay.RHFiniteActualGramJoinV1",
+   "RHFiniteActualGramJoinV1"
+  ],
+  "AEGISOverlay.RHGlobalPrimeArchFrontierV1": [
+   "AEGISOverlay.RHGlobalPrimeArchFrontierV1",
+   "RHGlobalPrimeArchFrontierV1"
+  ],
+  "AEGISOverlay.RHSignedPrimeIntervalExtensionV8": [
+   "AEGISOverlay.RHSignedPrimeIntervalExtensionV8",
+   "RHSignedPrimeIntervalExtensionV8"
+  ],
+  "AEGISOverlay.RHTranslateSpectralObstructionV1": [
+   "AEGISOverlay.RHTranslateSpectralObstructionV1",
+   "RHTranslateSpectralObstructionV1"
+  ],
+  "AEGISOverlay.WeilPrimeReindexV1": [
+   "AEGISOverlay.WeilPrimeReindexV1",
+   "WeilPrimeReindexV1"
   ]
+ },
+ "scoped": [
+  {
+   "why": "row-budget CI drivers ship generated sources as zips",
+   "prefix": "research/rh/checkpoints/20261020_row_budget_bridge/",
+   "archives": [
+    "research/rh/checkpoints/20261020_row_budget_bridge/actual_input_execution/ACTUAL_INPUT_SOURCES.zip",
+    "research/rh/checkpoints/20261020_row_budget_bridge/full_table_execution/FULL_TABLE_SOURCES.zip"
+   ]
+  },
+  {
+   "why": "rh-l138-models-sharded-v1.yml regenerates these (sha256-checked)",
+   "prefix": "research/rh/checkpoints/20261206_l138_models_ci_v1/",
+   "manifest": "research/rh/checkpoints/20261206_l138_models_ci_v1/generated.sha256",
+   "generator": "research/rh/checkpoints/20261206_l138_models_ci_v1/candidate/generate_models.py"
+  },
+  {
+   "why": "row-budget copy of RHFixIntervalV1",
+   "prefix": "research/rh/checkpoints/20261020_row_budget_bridge/",
+   "search": [
+    "research/rh/checkpoints/20261020_row_budget_bridge"
+   ]
+  },
+  {
+   "why": "rh-feshbach-schur-v1.yml pins critical_line_v1/RHFixIntervalV1.lean (blob 0ee94b9b)",
+   "prefix": "research/rh/feshbach_lean_v1/",
+   "search": [
+    "research/rh/critical_line_v1"
+   ]
+  },
+  {
+   "why": "preserved basis-recovery sources",
+   "prefix": "research/rh/checkpoints/20261020_basis_recovery/",
+   "archives": [
+    "research/rh/checkpoints/20261020_basis_recovery/PRESERVED_WORK.zip"
+   ]
+  },
+  {
+   "why": "obstruction-transport genesis sources",
+   "prefix": "research/rh/checkpoints/20261101_actual_oscillatory_obstruction/",
+   "archives": [
+    "research/rh/checkpoints/20261101_obstruction_transport_genesis/AEGIS_OBSTRUCTION_TRANSPORT_GENESIS_20261101.zip"
+   ]
+  },
+  {
+   "why": "PR92 independent-eleven kernel sources",
+   "prefix": "AEGISOverlay/RHActualLocalGramCoercivityV1.lean",
+   "archives": [
+    "research/rh/checkpoints/20261110_independent_eleven_analytic_closure_v1/AEGIS_PR92_Independent_Eleven_Kernel_20261110.zip"
+   ]
+  },
+  {
+   "why": "PR92 independent-eleven kernel sources",
+   "prefix": "AEGISOverlay/RHLogThreeSignedPrimeProducerV1.lean",
+   "archives": [
+    "research/rh/checkpoints/20261110_independent_eleven_analytic_closure_v1/AEGIS_PR92_Independent_Eleven_Kernel_20261110.zip"
+   ]
+  },
+  {
+   "why": "PR92 independent-eleven kernel sources",
+   "prefix": "AEGISOverlay/RHUniformBudgetObstructionV1.lean",
+   "archives": [
+    "research/rh/checkpoints/20261110_independent_eleven_analytic_closure_v1/AEGIS_PR92_Independent_Eleven_Kernel_20261110.zip"
+   ]
+  },
+  {
+   "why": "PR92 independent-eleven kernel sources",
+   "prefix": "AEGISOverlay/RHActualElevenLatticeV1.lean",
+   "archives": [
+    "research/rh/checkpoints/20261110_independent_eleven_analytic_closure_v1/AEGIS_PR92_Independent_Eleven_Kernel_20261110.zip"
+   ]
+  },
+  {
+   "why": "PR92 independent-eleven kernel sources",
+   "prefix": "AEGISOverlay/RHActualMixedDefectV1.lean",
+   "archives": [
+    "research/rh/checkpoints/20261110_independent_eleven_analytic_closure_v1/AEGIS_PR92_Independent_Eleven_Kernel_20261110.zip"
+   ]
+  },
+  {
+   "why": "PR92 independent-eleven kernel sources",
+   "prefix": "research/rh/checkpoints/20261110_independent_eleven_analytic_closure_v1/",
+   "archives": [
+    "research/rh/checkpoints/20261110_independent_eleven_analytic_closure_v1/AEGIS_PR92_Independent_Eleven_Kernel_20261110.zip"
+   ]
+  },
+  {
+   "why": "PR92 independent-eleven kernel sources",
+   "prefix": "research/rh/checkpoints/20261113_four_log_three_obstruction_v1/",
+   "archives": [
+    "research/rh/checkpoints/20261110_independent_eleven_analytic_closure_v1/AEGIS_PR92_Independent_Eleven_Kernel_20261110.zip"
+   ]
+  }
+ ],
+ "known_unresolved": {
+  "Main": {
+   "importers": [
+    "research/rh/aegis_rh_weil/alpoge_bridge/AegisAlpogeBridgeV1.lean"
+   ],
+   "note": "Alpöge's external project root; not vendored (MBR stays independent of it)"
+  },
+  "CvSL138HBV1": {
+   "importers": [
+    "research/rh/checkpoints/20261202_window_l138_claude_v1/hb_replay/CvSWindowL138OfChecksV1.lean"
+   ],
+   "note": "absent from every tracked source; produced by a checkpoint generator (unverified candidate: codex_l138/replay-hb.sh)"
+  },
+  "CvSRelRowCertL118V1": {
+   "importers": [
+    "research/rh/feshbach_lean_v1/CvSRelRowCheckL118V1.lean"
+   ],
+   "note": "absent from every tracked source; produced by a checkpoint generator (unverified candidate: feshbach_lean_v1/tools/emit_rr118.py)"
+  },
+  "CvSRelRowDataL118V1": {
+   "importers": [
+    "research/rh/feshbach_lean_v1/CvSRelRowCheckL118V1.lean"
+   ],
+   "note": "absent from every tracked source; produced by a checkpoint generator (unverified candidate: feshbach_lean_v1/tools/emit_rr118.py)"
+  },
+  "CvSRelRowCertL43V1": {
+   "importers": [
+    "research/rh/feshbach_lean_v1/CvSRelRowCheckL43V1.lean"
+   ],
+   "note": "absent from every tracked source; produced by a checkpoint generator (unverified candidate: rh-cvs-window-l65-source.yml)"
+  },
+  "CvSRelRowDataL43V1": {
+   "importers": [
+    "research/rh/feshbach_lean_v1/CvSRelRowCheckL43V1.lean"
+   ],
+   "note": "absent from every tracked source; produced by a checkpoint generator (unverified candidate: rh-cvs-window-l65-source.yml)"
+  },
+  "CvSRelRowHBL32V1": {
+   "importers": [
+    "research/rh/checkpoints/20261112_window_l32_v1/CvSWindowL32V1.lean"
+   ],
+   "note": "absent from every tracked source; produced by a checkpoint generator (unverified candidate: window_l65_source/audit.py family)"
+  },
+  "CvSTraceCertL32V1": {
+   "importers": [
+    "research/rh/checkpoints/20261112_window_l32_v1/CvSWindowL32V1.lean"
+   ],
+   "note": "absent from every tracked source; produced by a checkpoint generator (unverified candidate: 20261110_window_l32_trace_port_v1/make_gen_cert32.py)"
+  },
+  "CvSTauL32V1": {
+   "importers": [
+    "research/rh/checkpoints/20261111_window_l32_tau_v1/CvSTauFastL32V1.lean"
+   ],
+   "note": "absent from every tracked source; produced by a checkpoint generator (unverified candidate: rh-cvs-actual-row-replay.yml)"
+  },
+  "CvSTauFastL85V1": {
+   "importers": [
+    "research/rh/checkpoints/20261114_tau_second_order_tail_v1/CvSTauFast2L85V1.lean"
+   ],
+   "note": "absent from every tracked source; produced by a checkpoint generator (unverified candidate: window_l32_tau_v1/gen_tau32f.py family)"
+  },
+  "CvSTauFast2L138V1": {
+   "importers": [
+    "research/rh/checkpoints/20261123_window_l138_v1/src/CvSTauFarL138V1.lean"
+   ],
+   "note": "absent from every tracked source; produced by a checkpoint generator (unverified candidate: 20261114_tau_second_order_tail_v1/gen_tau2_85.py family)"
+  },
+  "RHCanonicalBlockBudgetV1": {
+   "importers": [
+    "research/rh/checkpoints/20261206_route_gap_checks_v1/RHCanonicalNearPriceV1.lean",
+    "research/rh/checkpoints/20261206_route_gap_checks_v1/RHCanonicalOneMacroV1.lean",
+    "research/rh/checkpoints/20261206_route_gap_checks_v1/RHCanonicalRouteGapV1.lean"
+   ],
+   "note": "OPEN: no source or generator anywhere in fc, AEGIS-OMEGA or archives"
+  },
+  "RHCanonicalFarSignedBoundV1": {
+   "importers": [
+    "research/rh/checkpoints/20261206_route_gap_checks_v1/RHCanonicalOneMacroV1.lean",
+    "research/rh/checkpoints/20261206_route_gap_checks_v1/RHCanonicalRouteGapV1.lean"
+   ],
+   "note": "OPEN: no source or generator anywhere"
+  },
+  "RHCanonicalNearArchBudgetV1": {
+   "importers": [
+    "research/rh/checkpoints/20261206_route_gap_checks_v1/RHCanonicalNearPriceV1.lean"
+   ],
+   "note": "OPEN: no source or generator anywhere"
+  },
+  "RHCanonicalSeparatedArchV1": {
+   "importers": [
+    "research/rh/checkpoints/20261206_route_gap_checks_v1/RHCanonicalSmallWindowV1.lean"
+   ],
+   "note": "OPEN: no source or generator anywhere"
+  }
  }
 }

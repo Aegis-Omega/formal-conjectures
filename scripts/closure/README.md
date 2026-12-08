@@ -24,7 +24,15 @@ Resolution of an import `X` from file `F` (configured in `sources.json`):
 5. otherwise the stem must be unique in the tree and the `.lean.src`/`.lean.txt`/archive carriers,
    compared modulo the Apache licence header.
 
+Checkpoint directories can be given their own scope (`scoped` in `sources.json`): extra search
+directories, zip archives of their generated sources, or a `generated.sha256` manifest naming the
+modules a declared generator re-creates.
+
+`known_unresolved` lists the imports that are still open, each with its exact importers and the
+reason. The gate does not fail on them but prints the count. It fails on a new one, and on an entry
+that no longer applies (`STALE_KNOWN`).
+
 Errors: `UNRESOLVED`, `AMBIGUOUS` (same stem, different content, no context to decide),
 `ADAPTER_MISSING`, `GENERATOR_MISSING`, and any alias spelling not listed in `allowed_aliases`.
-The only allowed alias today is `AEGISOverlay.RHKreinExplicitCorrectionV1` also imported as
-`RHKreinExplicitCorrectionV1`; `closure` rewrites both to the dotted name, so one olean is built.
+Allowed aliases (the same `AEGISOverlay/X.lean` imported both as `X` and as `AEGISOverlay.X`) are
+listed in `allowed_aliases`; `closure` rewrites both spellings to the dotted name, so one olean is built.

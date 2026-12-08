@@ -17,7 +17,7 @@ rewrites imports to it, so no module is compiled twice.
   closure ROOT... --out DIR    materialize the closure of ROOT in build order
 """
 from __future__ import annotations
-import argparse, hashlib, io, json, re, subprocess, sys, tarfile
+import argparse, hashlib, io, json, re, subprocess, sys, tarfile, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -77,6 +77,7 @@ class Index:
         files = tracked()
         self.files = set(files)
         self._bases: dict[str, dict] = {}
+        self._zips: dict[str, dict] = {}
         self.dotted: dict[str, Entry] = {}
         self.flat: dict[str, list[Entry]] = {}
         self._cache: dict[str, bytes] = {}
@@ -107,6 +108,22 @@ class Index:
         if sha not in self._bases:
             self._bases[sha] = json.loads((HERE / 'bases' / f'{sha}.json').read_text())['modules']
         return self._bases[sha]
+
+    def zip_member(self, archive: str, stem: str):
+        if archive not in self._zips:
+            idx: dict[str, list[Entry]] = {}
+            with zipfile.ZipFile(ROOT / archive) as z:
+                for n in z.namelist():
+                    if n.endswith('.lean'):
+                        idx.setdefault(n.rsplit('/', 1)[-1][:-5], []).append(Entry('archive', f'{archive}!{n}', z.read(n)))
+            self._zips[archive] = idx
+        es = self._zips[archive].get(stem, [])
+        if len({body_sha(e.data) for e in es}) > 1:
+            raise LookupError(f'AMBIGUOUS {stem} ' + ' '.join(e.path for e in es))
+        return es[0] if es else None
+
+    def manifest_names(self, manifest: str) -> set[str]:
+        return {l.split()[-1][:-5] for l in (ROOT / manifest).read_text().splitlines() if l.strip().endswith('.lean')}
 
     def base_path(self, sha: str) -> str:
         return json.loads((HERE / 'bases' / f'{sha}.json').read_text())['path']
@@ -147,6 +164,17 @@ class Index:
                 if hit: return hit[0].path[:-5].replace('/', '.'), hit[0]
             if ctx and stem in self.base(ctx['base']):
                 return 'base', (ctx['base'], stem)
+            for sc in CONFIG['scoped']:
+                if not importer.startswith(sc['prefix']): continue
+                for sd in sc.get('search', []):
+                    hit = [e for e in cands if e.carrier == 'tree' and e.path == f'{sd}/{stem}.lean']
+                    if hit: return hit[0].path[:-5].replace('/', '.'), hit[0]
+                for a in sc.get('archives', []):
+                    e = self.zip_member(a, stem)
+                    if e: return stem, e
+                if 'manifest' in sc and stem in self.manifest_names(sc['manifest']):
+                    if sc['generator'] not in self.files: raise LookupError(f'GENERATOR_MISSING {name} {sc["generator"]}')
+                    return 'generated', sc['generator']
         if not cands: raise LookupError(f'UNRESOLVED {name}')
         by_sha: dict[str, list[Entry]] = {}
         for e in cands:
@@ -162,7 +190,7 @@ class Index:
 
 
 def gate(ix: Index) -> int:
-    errors, spellings = [], {}
+    errors, spellings, known = [], {}, set()
     lean = sorted(f for f in ix.files if f.endswith('.lean'))
     skip = tuple(CONFIG['gate_skip'])
     for f in lean:
@@ -171,6 +199,9 @@ def gate(ix: Index) -> int:
             try:
                 canon, e = ix.resolve(name, f)
             except LookupError as err:
+                k = CONFIG['known_unresolved'].get(name)
+                if k and f in k['importers']:
+                    known.add(name); continue
                 errors.append(f'{f}: {err}'); continue
             if isinstance(e, Entry):
                 spellings.setdefault(canon, set()).add(name)
@@ -182,7 +213,10 @@ def gate(ix: Index) -> int:
         uniq.setdefault(key, (err, []))[1].append(f)
     for key, (err, fs) in sorted(uniq.items()):
         print(f'{err}  <- {fs[0]}' + (f' (+{len(fs)-1})' if len(fs) > 1 else ''))
-    print(f'GATE distinct_errors={len(uniq)}')
+    print(f'GATE distinct_errors={len(uniq)} known_unresolved={len(known)} (listed in sources.json)')
+    stale = sorted(set(CONFIG['known_unresolved']) - known)
+    for s in stale: print(f'STALE_KNOWN {s} (now resolves or no longer imported: remove it from sources.json)')
+    errors += [f'sources.json: STALE_KNOWN {s}' for s in stale]
     print(f'GATE files={len(lean)} errors={len(errors)} multi_spelling_modules={len(aliases)}')
     allowed = CONFIG['allowed_aliases']
     new_alias = False
