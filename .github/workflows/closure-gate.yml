@@ -35,3 +35,5 @@ jobs:
           (cd research/rh/krein_reflective_v1/tools && python3 genbatch2.py val2A.json val2B.json 15 2199 10 "$GITHUB_WORKSPACE/.gen")
           test "$(ls .gen/RHKreinCellBatch*.lean | wc -l)" = 219
           test "$(grep -c '^import RHKreinCellBatch[0-9]\{4\}$' research/rh/krein_reflective_v1/RHKreinAllCellsV1.lean)" = 219
+          python3 research/rh/krein_reflective_v1/tools/genassembly.py .gen/RHKreinAllCellsV1.lean
+          cmp .gen/RHKreinAllCellsV1.lean research/rh/krein_reflective_v1/RHKreinAllCellsV1.lean

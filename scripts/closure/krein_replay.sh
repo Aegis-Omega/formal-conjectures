@@ -26,6 +26,8 @@ final = (root / 'research/rh/krein_reflective_v1/RHKreinAllCellsV1.lean').read_t
 assert re.findall(r'^import (RHKreinCellBatch\d{4})$', final, re.M) == expected, 'AllCells imports != generated batches'
 print('GENERATED batches=219 (match RHKreinAllCellsV1 imports)')
 PY
+  python3 "$root/research/rh/krein_reflective_v1/tools/genassembly.py" "$out/allcells.lean"
+  cmp "$out/allcells.lean" "$root/research/rh/krein_reflective_v1/RHKreinAllCellsV1.lean"
   (cd "$root/research/rh/m8_kernel_v1/cell15_direct" &&
      EXPLICIT_CORRECTION="$root/AEGISOverlay/RHKreinExplicitCorrectionV1.lean" \
        python3 gen.py "$out/gen/RHKreinFifteenthCellDirectCorrectionV1.lean")
