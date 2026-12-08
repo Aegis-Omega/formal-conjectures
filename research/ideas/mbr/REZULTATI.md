@@ -407,3 +407,35 @@ Koeficijenti su w = μ·log·bump, a kontrola su Rademacherovi znakovi na istom 
   - ovo je numerika do 2^22 i ne isključuje sporiji rast (npr. log);
   - ni na koji način ne dokazuje G_X ≪ X^ε.
 - **RH nije dokazana.**
+
+### 8.16 Granica za neizračunati rep: U/(T+1) + J/((T+1)(T+2)) (`scripts/tail/check_tail.py`, egzaktno; PAPIR)
+Prijedlog je operaterov, a nezavisna provjera moja.
+
+**Postavka.** Neka je r(n) = 1 + Σ_d a_d·u_d(n), gdje je u_d(n) = (n mod d)/d i Σ a_d/d = −1. Neka je U = mean_period(r²), a J = ½Σ|a_d|·d + ¼Σ_{d,e}|a_d a_e|·lcm(d,e), gdje se u J zbraja po uređenim parovima, uključujući d = e.
+
+**Tvrdnja.** |Σ_{n>T} r(n)²/(n(n+1)) − U/(T+1)| ≤ J/((T+1)(T+2)).
+
+**Dokaz (PAPIR).**
+1. Za periodičan niz f s vrijednostima u [0, 1], srednjom vrijednošću m i periodom P, zbir od f − m preko bilo kojeg prozora je ≤ min(k(1−m), (P−k)m) ≤ P/4, gdje je k ostatak dužine prozora mod P.
+2. Članovi 2a_d·u_d i a_d a_e·u_d u_e zato daju ½|a_d|d i ¼|a_d a_e|·lcm(d,e) po uređenom paru. Odatle je |Σ_{T<m≤n}(r² − U)| ≤ J.
+3. Abelova sumacija s w(n) = 1/(n(n+1)) daje w(n) − w(n+1) = 2/(n(n+1)(n+2)), a Σ_{n>T} 2/(n(n+1)(n+2)) = 1/((T+1)(T+2)).
+
+**Egzaktna provjera.** Primjer: a₂…a₆ = (−1, −1, 0, −1, 1/5), T = 1000, period 60.
+- Σ a_d/d = −1 i U = 31/150, egzaktno.
+- Isti U daje i formula Cov(u_d, u_e) = (gcd(d,e)² − 1)/(12de). Sama formula je potvrđena za sve d, e ≤ 30, bez izuzetka.
+- J = 1393/50 = 27.86. Egzaktni supremum zbira po prozorima je J* = max S − min S = 92/75.
+- Granice:
+
+| veličina | vrijednost |
+|---|---|
+| stara granica (1 + Σ\|a\|)²/(T+1) | 0.0176224 |
+| U/(T+1) + J/((T+1)(T+2)) | 0.00023424 |
+| U/(T+1) + J*/((T+1)(T+2)) | 0.000207683 (≈ 84.9× niže od stare) |
+| stvarni rep (digamma, 40 cifara) | 0.000206464462271 |
+| \|rep − U/(T+1)\| | 4.26·10⁻⁹ ≤ J*/den = 1.22·10⁻⁶ |
+
+**Doseg.**
+- Ovo je certifikat za **jedan** konačni kandidat. Ne dokazuje konvergenciju.
+- Cilj "za svako k naći konačne koeficijente s certificiranim rezultatom < 2⁻ᵏ" je diskretni Nyman–Beurling/Báez-Duarte kriterij. Prema literaturi je ekvivalentan RH; ovdje to nisam ponovo provjeravao.
+- Taj korak se zato ne može dobiti tablicom ni optimizacijom za mala k. Za opće k potreban je konstruktivni argument koji je sam po sebi RH-snage.
+- Leme još nisu u Leanu. **RH nije dokazana.**
