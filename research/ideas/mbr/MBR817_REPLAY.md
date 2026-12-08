@@ -33,3 +33,16 @@ leanchecker MbrCenteredTransfer
 
 ## Next real mathematical target
 The constant-free residual is a distinct candidate for a sufficient condition, not an unconditional improvement of the arithmetic bound. For f=ψ−id, PNT f(n)=o(n) should supply terminal A_j→0 (paper inference; not yet formalized here). A bound V_X(Rψ)≪X^(2+ε), via the parity perturbation and reverse transfer, would bound V_X(f) at the corresponding scale. Overlapping means then allow chaining; the unknown global mean mode must be controlled separately (do not infer pointwise error from variance). Formalize the terminal and overlapping mean transfer and test the arithmetic variance bound itself, not the already circular Vaughan decomposition. Type II, G_X, Báez-Duarte convergence and independent AEGIS RH remain OPEN.
+
+## 2026-12-08: terminal from sublinear growth (LEAN)
+
+`MbrCenteredTerminal.lean` adds four audited theorems: `rootVar_uniform`, `sqrt_height_scale`, `reverseScale_tendsto_zero_of_sublinear`, `dyadic_variance_inverse_of_sublinear`. For every positive integer X and any real sequence f with ∀η>0, ∃N, ∀n≥N, |f(n)|≤η n, the terminal A_j=√V_{2^j X}(f)/(√8)^j tends to zero. Hence the geometric inverse estimate no longer needs a separately assumed terminal limit. The residual bound B_{j+1}≤C r^j is still explicit. Specialization of sublinearity to ψ−id via a formal PNT import is not yet done.
+
+Replay in same 45-minute Vercel session, command cmd_1f6251ccb7b545f78f0170e22e7b: LEAN_EXIT=0, CHECKER_EXIT=0. All four printed theorems use only [propext, Classical.choice, Quot.sound]. Git blob 43f4dbea258cef1ee84767b4a79d98064993ad26, verified identical to exported source. Source SHA256 d95cc38ffc14feb1b0485bd39efa96ffb36c0e93c072dd7c1e8a8fff46b7fbf0; .olean SHA256 9d4e56971adbfa10b5c2feadd3c44a60c81e1325ab2db3c2e3b561cdc0ceb50f; Lean log SHA256 86bb6bb9e5074f3aef7bf2fa126d721ac2d57dec08f5fa372e9ce032c351ff49; empty checker log SHA256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.
+
+```sh
+lean --threads=1 --trust=0 -o MbrCenteredTerminal.olean MbrCenteredTerminal.lean
+leanchecker MbrCenteredTerminal
+```
+
+Remaining: bind sublinearity to ψ−id, quantitative residual-to-variance and overlap-to-global-mean transfer, and actual arithmetic residual estimate. No RH claim.
