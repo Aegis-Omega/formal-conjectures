@@ -80,17 +80,23 @@ def external_context(local_root, env, roots=None):
     if not sysroot.is_dir():
         raise ValueError('MISSING_LEAN_SYSROOT')
     records = []
+    # Memoize only within this scan. Keep every ordered search slot, including
+    # duplicates; subsequent context checks always reread all distinct roots.
+    scanned = {}
     for entry in [*roots, str(sysroot)]:
         directory = Path(entry).resolve()
         if directory == local or directory in local.parents or local in directory.parents:
             raise ValueError(f'IMPORT_ROOT_OVERLAPS_CLOSURE {directory}')
-        rows = []
-        if directory.exists():
-            if not directory.is_dir():
-                raise ValueError(f'IMPORT_ROOT_NOT_DIRECTORY {directory}')
-            for path in walk_objects(directory):
-                rows.append((path.relative_to(directory).as_posix(), digest(path.resolve(strict=True))))
-        records.append({'present': directory.is_dir(), 'count': len(rows), 'sha256': canonical_hash(sorted(rows))})
+        if directory not in scanned:
+            rows = []
+            if directory.exists():
+                if not directory.is_dir():
+                    raise ValueError(f'IMPORT_ROOT_NOT_DIRECTORY {directory}')
+                for path in walk_objects(directory):
+                    rows.append((path.relative_to(directory).as_posix(), digest(path.resolve(strict=True))))
+            scanned[directory] = {'present': directory.is_dir(), 'count': len(rows),
+                                  'sha256': canonical_hash(sorted(rows))}
+        records.append(dict(scanned[directory]))
     if not records[-1]['count']:
         raise ValueError('EMPTY_SYSROOT_OBJECT_SET')
     launchers = {}

@@ -166,6 +166,29 @@ class ContextCLI(unittest.TestCase):
         self.assertIn('todo=0', self.cli('build', '--olean', str(output)))
         self.assertTrue((output / 'B.olean').is_file())
 
+    def test_repeated_resolved_root_scanned_once_but_slots_preserved(self):
+        sysroot = self.prefix / 'lib/lean'
+        alias = self.root / 'sysroot-alias'
+        alias.symlink_to(sysroot, target_is_directory=True)
+        roots = [str(self.ext), str(sysroot), str(self.li), str(alias)]
+        with patch.object(ci, 'walk_objects', wraps=ci.walk_objects) as walk:
+            before = ci.external_context(self.src, self.env, roots)
+            self.assertEqual(walk.call_count, 3)
+        slots = before['roots']
+        self.assertEqual(len(slots), 5)
+        self.assertEqual(slots[1], slots[3])
+        self.assertEqual(slots[1], slots[4])
+        self.assertEqual(slots[1]['count'], 1)
+        self.assertEqual(slots[1]['sha256'],
+                         ci.canonical_hash([('Init.olean', ci.digest(sysroot / 'Init.olean'))]))
+        self.assertNotEqual(slots[0], slots[2])
+        reordered = ci.external_context(self.src, self.env, [roots[2], *roots[:2], roots[3]])
+        self.assertNotEqual(ci.canonical_hash(before), ci.canonical_hash(reordered))
+        (sysroot / 'Init.olean').write_bytes(b'changed core')
+        after = ci.external_context(self.src, self.env, roots)
+        self.assertNotEqual(before, after)
+        self.assertEqual(after['roots'][1], after['roots'][4])
+
     def test_empty_search_entry_rejected(self):
         self.env['LEAN_PATH'] += os.pathsep
         self.assertIn('EMPTY_IMPORT_ROOT', self.cli('build', rc=1))
