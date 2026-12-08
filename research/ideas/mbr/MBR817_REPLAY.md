@@ -46,3 +46,28 @@ leanchecker MbrCenteredTerminal
 ```
 
 Remaining: bind sublinearity to ψ−id, quantitative residual-to-variance and overlap-to-global-mean transfer, and actual arithmetic residual estimate. No RH claim.
+
+## Quantitative inverse and mean recovery (2026-12-08)
+
+Replay parent `acf1e99f0d0a02f7547f26c0462bf3f048f5ddfa`. Earlier centered modules unchanged (Git blob IDs e456d9816ab07b4502fc608c5dda781a64933b69, 273105b0205a699924b3c001018b6099da102537, 43f4dbea258cef1ee84767b4a79d98064993ad26).
+
+For a<3/2 define q=2^a/√8<1. `rootVar_of_residual_power` proves √V_X(f)≤[Cq/(1−q)]X^a from f=o(n) and √V_Y(Rf)≤CY^a for Y≥X. For f=ψ−id the parity correction has energy ≤Y, so a≥1/2 gives D=(C+1)q/(1−q) under the explicit bound √V_Y(Rψ)≤CY^a.
+
+For a>1/2 and all Y>0, √V_Y(f)≤DY^a implies the adjacent dyadic mean gap is ≤K Y^(a−1/2) between W_{2Y} and W_{4Y}, with K=4D·4^a. Define L=|mean_{W_2}f|+K/(2^(a−1/2)−1). `dyadic_mean_power` yields |mean_{W_X} f|≤L X^(a−1/2) for X=2^(j+1); `dyadic_energy_power` yields E_X(f)≤(D²+L²)X^(2a). `chebError_dyadic_energy_of_centered_residual` composes these for ψ−id. No unknown global mean hypothesis remains. All estimates are conditional on the stated residual bound; sublinearity remains explicit until a PNT instance is bound.
+
+| Module | Git blob | SHA256 .lean | SHA256 .olean | SHA256 Lean log |
+|---|---|---|---|---|
+| MbrCenteredPower | 73b84fb2acc0bd649a2c93aaf558349f4e5663eb | ba16deb339400bf3bfaa4787cc4576a58e293b3af82d0faf389f8fd0c542229f | 2a29a851ae4a23e64b600dbb1abf505ff4cf5b90765bfee1deef491e04f6ddfa | 7bc2140788f0f149ccee89436194d3b09635d5001ab2d519c76fc4e44a695e2b |
+| MbrCenteredMean | 1ad45a82a94213d5c5ef1fe850a4bcf8fcf7829e | 97d3b6ed59d12dae609ddf90c1cff19f6c5a3f028ab28106af8a7e4e2befc7fc | 671e507c6c510348fd6a0e5c743a28e094c61056ebeb9dabaef62259af586c37 | e487f75723289b1b02f98ab8c73303dd90ba0bac21586f50ccacb7a625ee15cc |
+
+Vercel session sbx_r0Kq1JoVgkaf3z4HfgL6AYsrAFfQ, commands cmd_dde30b1fe64b4052ae5b18cd67fd and cmd_c7f6d6b1100e4999b47af104386f. Both LEAN_EXIT=0 and CHECKER_EXIT=0; both checker logs empty, SHA256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855. 7 + 5 axiom reports, each exactly [propext, Classical.choice, Quot.sound]; no sorryAx. First Mean replay corrected an ordered-power lemma and a rewrite of a product of squared terms; statements unchanged. Verified Git blob equality after chunked export. Linter warnings only.
+
+```sh
+# after the previous modules, in the same pinned lake env
+for m in MbrCenteredPower MbrCenteredMean; do
+  lean --threads=1 --trust=0 -o "$m.olean" "$m.lean"
+  leanchecker "$m"
+done
+```
+
+Next: bind PNT to sublinearity if a proved compatible source is available; formalize passage from dyadic L² energy to summability of |ψ(n)−n| n^(−σ−1) for σ>a−1/2, then analytic continuation / zero-free consequence only with a verified analytic bridge. The actual centered arithmetic estimate √V_X(Rψ)≪_ε X^(1+ε) is OPEN. These results do not establish it and do not prove RH.
