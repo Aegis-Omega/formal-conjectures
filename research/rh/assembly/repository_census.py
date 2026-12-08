@@ -331,6 +331,8 @@ def build(root,graph_path=None,proof_path=None,passport_path=None,environment_pa
                             'discharge_receipt':None})
     branch={'state':'UNKNOWN','reason':'all-PR graph not supplied'}
     graph=None
+    target_pr=None
+    pr92_head=None
     if graph_path is not None:
         graph=json.loads(graph_path.read_text())
         if graph.get('target_exact_sha')!=head:raise RuntimeError('EXACT_HEAD_PR_GRAPH_MISMATCH')
@@ -344,9 +346,19 @@ def build(root,graph_path=None,proof_path=None,passport_path=None,environment_pa
                 'rh_unique_path_blob_variants_in_graph':sum(map(len,variants.values())),
                 'rh_divergent_source_paths':sum(len(v)>1 for v in variants.values()),
                 'claim_limit':'PR and live branch heads, RH subtree only, not every historical commit'}
-        rows=[n for n in graph.get('github_pr_base_graph',{}).get('nodes',[])
-              if n.get('number')==graph.get('target_pr',92) and n.get('head_sha')==head]
-        if len(rows)!=1:raise RuntimeError('TARGET_PR_HEAD_NOT_IN_BRANCH_GRAPH')
+        target_pr=graph.get('target_pr')
+        if type(target_pr) is not int or target_pr<1:
+            raise RuntimeError('INVALID_TARGET_PR')
+        nodes=graph.get('github_pr_base_graph',{}).get('nodes',[])
+        rows=[n for n in nodes if n.get('number')==target_pr]
+        if len(rows)!=1 or rows[0].get('head_sha')!=head:
+            raise RuntimeError('TARGET_PR_HEAD_NOT_IN_BRANCH_GRAPH')
+        historical=[n for n in nodes if n.get('number')==92]
+        if len(historical)!=1:
+            raise RuntimeError('PR92_IDENTITY_NOT_IN_BRANCH_GRAPH')
+        pr92_head=historical[0].get('head_sha')
+        if not isinstance(pr92_head,str) or not re.fullmatch(r'[0-9a-f]{40}',pr92_head):
+            raise RuntimeError('INVALID_PR92_HEAD')
     kernel={'status':'UNKNOWN','reason':'source-only census; no exact-head Lean evidence bundle'}
     verified_decls=[];rh_candidates=[]
     if any(x is not None for x in (proof_path,passport_path,environment_path,terms_path)):
@@ -354,10 +366,10 @@ def build(root,graph_path=None,proof_path=None,passport_path=None,environment_pa
             head,proof_path,passport_path,environment_path,terms_path,by_path)
     counts=Counter(x['kind'] for x in decls)
     rhpaths={m['path'] for m in modules if m['rh_related_source']}
-    authority=[{'artifact':'PR #92','current_authority':bool(graph),
+    authority=[{'artifact':'PR #92','current_authority':target_pr==92,
         'scope':'integration/review only, never automatic RH theorem admission',
-        'exact_head':head,'supersedes':['PR #93 duplicate K3 source-graft (documented in PR discussion)']
-        if graph else []},
+        'exact_head':pr92_head,'supersedes':['PR #93 duplicate K3 source-graft (documented in PR discussion)']
+        if target_pr==92 else []},
         {'artifact':'repository_census.json','current_authority':False,
          'scope':'exact Git source inventory only; full Lean declaration authority OPEN',
          'exact_head':head,'supersedes':[]}]
@@ -458,14 +470,42 @@ def self_test():
         r=build(root)
         assert r['source_counts']['source_declaration_occurrences']==2
         assert r['total_declarations'] is None
-        graph={'target_exact_sha':r['repository']['exact_head'],'inventory_complete':True,
-               'github_pr_base_graph':{'nodes':[{'number':92,'head_sha':r['repository']['exact_head']}]},'tree_by_sha':{}}
+        exact=r['repository']['exact_head']
+        graph={'target_pr':92,'target_exact_sha':exact,'inventory_complete':True,
+               'github_pr_base_graph':{'nodes':[{'number':92,'head_sha':exact}]},'tree_by_sha':{}}
         g=root/'graph.json';g.write_text(json.dumps(graph))
-        assert build(root,g)['branch_inventory_summary']['state']=='VERIFIED_SOURCE_GRAPH_ONLY'
-        graph['target_exact_sha']='wrong';g.write_text(json.dumps(graph))
-        try:build(root,g)
-        except RuntimeError as e:assert str(e)=='EXACT_HEAD_PR_GRAPH_MISMATCH'
-        else:raise AssertionError('stale graph was admitted')
+        candidate=build(root,g)
+        assert candidate['branch_inventory_summary']['state']=='VERIFIED_SOURCE_GRAPH_ONLY'
+        assert candidate['authority_inventory'][0]['current_authority'] is True
+        historic='a'*40
+        graph['target_pr']=104
+        graph['github_pr_base_graph']['nodes']=[{'number':92,'head_sha':historic},
+                                                {'number':104,'head_sha':exact}]
+        g.write_text(json.dumps(graph))
+        candidate=build(root,g)
+        assert candidate['branch_inventory_summary']['state']=='VERIFIED_SOURCE_GRAPH_ONLY'
+        authority=candidate['authority_inventory'][0]
+        assert authority['exact_head']==historic and authority['current_authority'] is False
+        assert authority['supersedes']==[]
+        assert candidate['current_rh_status']=='NOT_ASSESSED_ON_THIS_CENSUS'
+        def rejected(value,error):
+            g.write_text(json.dumps(value))
+            try:build(root,g)
+            except RuntimeError as e:assert str(e)==error
+            else:raise AssertionError('invalid graph was admitted: '+error)
+        for changes,error in [({'target_pr':None},'INVALID_TARGET_PR'),
+                              ({'target_pr':True},'INVALID_TARGET_PR'),
+                              ({'target_pr':105},'TARGET_PR_HEAD_NOT_IN_BRANCH_GRAPH'),
+                              ({'target_exact_sha':'wrong'},'EXACT_HEAD_PR_GRAPH_MISMATCH'),
+                              ({'inventory_complete':False},'INCOMPLETE_PR_BRANCH_GRAPH')]:
+            rejected(dict(graph,**changes),error)
+        for nodes,error in [([{'number':104,'head_sha':exact}],'PR92_IDENTITY_NOT_IN_BRANCH_GRAPH'),
+                            ([{'number':92,'head_sha':'wrong'},{'number':104,'head_sha':exact}],'INVALID_PR92_HEAD'),
+                            (graph['github_pr_base_graph']['nodes']+[{'number':104,'head_sha':historic}],
+                             'TARGET_PR_HEAD_NOT_IN_BRANCH_GRAPH'),
+                            (graph['github_pr_base_graph']['nodes']+[{'number':92,'head_sha':historic}],
+                             'PR92_IDENTITY_NOT_IN_BRANCH_GRAPH')]:
+            rejected(dict(graph,github_pr_base_graph={'nodes':nodes}),error)
     # A fabricated bundle tests structural consistency; no assertion of real proof.
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)

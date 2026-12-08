@@ -29,6 +29,12 @@ env:
   MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
   LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
   LI_PROVIDER_SHA: 35df682f3b709ffe5fbcfdd452dfa964bd622b87
+  SOURCE_HEAD: a12cef4e09cdeabae89946c1d4fc7f8a970cc6a2
+  SOURCE_RUN: '48012968762'
+  SOURCE_MANIFEST_BLOB: 13e600543b21cf95e4999babe5ed97e3462a31a2
+  SOURCE_MANIFEST_SHA256: f38b5cab7e51f56eb9b02860588d25bffe9230be3e9e10c76bba40073859681c
+  SOURCE_CONTEXT_SHA256: a1cdb92617daa2697b755c9b6fa16d5dccd9fbd9caf94fe91ed26ba74592db85
+  SOURCE_BASE_SET_SHA256: 49a3ff66cfcdb85b127051d455e2de8a4c17a654edbf8eddf488d4b8d4f06862
 
 jobs:
   source-bound-final-replay:
@@ -69,11 +75,17 @@ jobs:
 
       - name: Verify source and apply pinned provider patch
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           test "$(git -C .li rev-parse HEAD)" = "$LI_PROVIDER_SHA"
-          test "$(git hash-object research/rh/consolidated_v1/manifest.json)" = "214ecf7be2f62829a42a3991e2ccfddee5a6d7e5"
+          test "$(git hash-object research/rh/consolidated_v1/manifest.json)" = "$SOURCE_MANIFEST_BLOB"
+          printf '%s  %s\n' "$SOURCE_MANIFEST_SHA256" research/rh/consolidated_v1/manifest.json | sha256sum --check
+          test "$(gh api "repos/${{ github.repository }}/actions/runs/$SOURCE_RUN" --jq .head_sha)" = "$SOURCE_HEAD"
+          test "$(gh api "repos/${{ github.repository }}/actions/runs/$SOURCE_RUN" --jq .conclusion)" = success
+          test "$(gh api "repos/${{ github.repository }}/actions/runs/$SOURCE_RUN" --jq .path)" = .github/workflows/rh-consolidated-v1.yml
           test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
           grep -Fq "$MATHLIB_SHA" lake-manifest.json
           (cd .li && patch -p0 < ../research/rh/consolidated_v1/li-provider.patch)
@@ -101,7 +113,7 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           repository: Aegis-Omega/formal-conjectures
-          run-id: 42292998025
+          run-id: ${{ env.SOURCE_RUN }}
           github-token: ${{ github.token }}
           name: rhc-base
           path: ${{ runner.temp }}/rhc
@@ -110,7 +122,7 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           repository: Aegis-Omega/formal-conjectures
-          run-id: 42292998025
+          run-id: ${{ env.SOURCE_RUN }}
           github-token: ${{ github.token }}
           pattern: rhc-shard-*
           merge-multiple: true
@@ -142,6 +154,12 @@ jobs:
                   sys.exit("UNEXPECTED_OR_DUPLICATE_OLEAN:"+module)
               with f.open("rb") as stream:
                   current[module]=hashlib.file_digest(stream,"sha256").hexdigest()
+              if pathlib.Path(str(f)+".sha256").read_text().strip()!=current[module]:
+                  sys.exit("HISTORICAL_BINARY_STAMP_DRIFT:"+module)
+              if pathlib.Path(str(f)+".source.sha256").read_text().strip()!=mods[module]["sha256"]:
+                  sys.exit("HISTORICAL_SOURCE_STAMP_DRIFT:"+module)
+              if pathlib.Path(str(f)+".context.sha256").read_text().strip()!=os.environ["SOURCE_CONTEXT_SHA256"]:
+                  sys.exit("HISTORICAL_CONTEXT_STAMP_DRIFT:"+module)
           if set(current)!=set(mods)-targets:
               sys.exit("HISTORICAL_IMPORT_SET_NOT_314")
           strings=[
@@ -151,7 +169,7 @@ jobs:
           digest=hashlib.sha256("".join(
               f"{h}  {path}\n" for path,h in sorted(strings)
           ).encode()).hexdigest()
-          if digest!="ffc4dc21ede33078fa863c373ddbe627d0ab95afec907dec642a03a013fad38d":
+          if digest!=os.environ["SOURCE_BASE_SET_SHA256"]:
               sys.exit("HISTORICAL_314_OLEAN_SHA_MISMATCH:"+digest)
           print("HISTORICAL_NATIVE_314_OLEANS_SOURCE_BOUND",digest,flush=True)
           dep={}
@@ -222,8 +240,9 @@ jobs:
               shutil.copyfile(source,dest)
           receipt={"schema":"aegis.rh.final_native_replay.v1",
               "exact_head":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
-              "source_manifest_blob":"214ecf7be2f62829a42a3991e2ccfddee5a6d7e5",
-              "historical_run_id":42292998025,
+              "source_manifest_blob":os.environ["SOURCE_MANIFEST_BLOB"],
+              "historical_source_head":os.environ["SOURCE_HEAD"],
+              "historical_run_id":int(os.environ["SOURCE_RUN"]),
               "historical_314_binary_set_sha256":digest,
               "binary_count":len(current),"final_generated":{m:current[m] for m in sorted(targets)},
               "axiom_audit":"STANDARD_AXIOMS_ONLY",

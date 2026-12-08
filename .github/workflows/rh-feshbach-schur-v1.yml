@@ -28,9 +28,12 @@ env:
   LI_CRITERION_SHA: 35df682f3b709ffe5fbcfdd452dfa964bd622b87
   LI_CRITERION_ORIGINAL_MATHLIB_SHA: de5ce8a9a66a4aa68a9bdbb35b63a06d34d9ca11
   FACTORIZATION_SOURCE_BLOB: 10d38a54580ff72d698a30be64fe1c3c44f862a2
-  # Kernel-checked trigram closure (145 modules) from PR #89 run 39025722874, stage 7.
-  CHECKPOINT_RUN_ID: '39025722874'
-  CHECKPOINT_HEAD: 731727bcf8095e87c0efb6824e9bdf5b8d39ac6e
+  # Exact successful historical Trigram replay; not a proof of unconditional RH.
+  CHECKPOINT_RUN_ID: '48012968848'
+  CHECKPOINT_HEAD: a12cef4e09cdeabae89946c1d4fc7f8a970cc6a2
+  CHECKPOINT_MANIFEST_SHA256: 78cced2219ff5122ef42d8f66d9c230978f922d390d05a2b60170c4069fbebd9
+  CHECKPOINT_PLAN_SHA256: 16f4c87f147d2bebc6437e231ff2549020a9f2c1c276af964115a7de081bef32
+  CHECKPOINT_ORDER_SHA256: b910849a516b409e31794b54ec87bef163cf6173cd680041ca98f14873a08c72
 
 jobs:
   compile:
@@ -177,6 +180,41 @@ jobs:
           test "$(git hash-object research/rh/krein_L105_v1/RHKreinHatAtV1.lean)" = 06c59b97987c5b9745e3989181808e87f704ede4
           if grep -n -E '\bsorry\b|\badmit\b|^axiom ' research/rh/feshbach_lean_v1/KreinSlackV1.lean; then exit 1; fi
 
+      - name: Verify exact Trigram producer and available final artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          endpoint="repos/${{ github.repository }}/actions/runs/$CHECKPOINT_RUN_ID"
+          test "$(gh api "$endpoint" --jq .head_sha)" = "$CHECKPOINT_HEAD"
+          test "$(gh api "$endpoint" --jq .conclusion)" = success
+          test "$(gh api "$endpoint" --jq .path)" = .github/workflows/rh-trigram-exact-head-v1.yml
+          gh api "$endpoint/artifacts?per_page=100" > trigram-artifacts.json
+          python3 - <<'PY'
+          import json, os
+          data=json.load(open('trigram-artifacts.json'))
+          head=os.environ['CHECKPOINT_HEAD']
+          run=os.environ['CHECKPOINT_RUN_ID']
+          for kind in ('stage','evidence'):
+              name=f'rh-trigram-{kind}-7-{head}-{run}'
+              matches=[a for a in data['artifacts'] if a['name']==name and a['expired'] is False]
+              if len(matches)!=1:
+                  raise SystemExit('MISSING_OR_AMBIGUOUS_TRIGRAM_ARTIFACT:'+name)
+          PY
+      - name: Reproduce exact generated fifteenth-cell source
+        shell: bash
+        run: |
+          set -euo pipefail
+          gen=research/rh/m8_kernel_v1/cell15_direct/gen.py
+          model=research/rh/m8_kernel_v1/cell15_direct/model.py
+          out=research/rh/m8_kernel_v1/RHKreinFifteenthCellDirectCorrectionV1.lean
+          test "$(git hash-object "$gen")" = 8fc5e3898b30a5047398663334baf083794e673d
+          test "$(git hash-object "$model")" = 834ba9df2213e01c9ec8668038aa7752552c8de2
+          python3 "$gen" "$out"
+          printf '%s  %s\n' 0d3845e40e1079b395cec3b172d33f5ca1b966315513c1ebcb19262fc09cf82f "$out" | sha256sum --check
+
       - name: Install pinned Lean and Mathlib cache
         shell: bash
         run: |
@@ -220,31 +258,66 @@ jobs:
           repository: ${{ github.repository }}
           github-token: ${{ github.token }}
 
+      - name: Download exact Trigram stage-7 source and axiom evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rh-trigram-evidence-7-${{ env.CHECKPOINT_HEAD }}-${{ env.CHECKPOINT_RUN_ID }}
+          path: trigram-evidence
+          run-id: ${{ env.CHECKPOINT_RUN_ID }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+
       - name: Validate checkpoint and install its oleans
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import hashlib, json, os, pathlib, shutil
-          root = pathlib.Path('trigram-checkpoint')
-          m = json.loads((root / 'manifest.json').read_text())
-          assert m['schema'] == 'aegis.rh.trigram.checkpoint.v1', m['schema']
-          assert m['head'] == os.environ['CHECKPOINT_HEAD'], m['head']
-          assert m['stage'] == 7 and m['end'] == 145 and len(m['modules']) == 145
-          oleans = root / 'oleans'
-          expected = set()
-          for rec in m['modules']:
-              rel = pathlib.Path(*rec['name'].split('.')).with_suffix('.olean')
-              f = oleans / rel
+          import hashlib, json, os, pathlib, re, shutil, subprocess
+          root=pathlib.Path('trigram-checkpoint')
+          evidence=pathlib.Path('trigram-evidence')
+          def digest(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          manifest=root/'manifest.json'
+          ordered=evidence/'ordered-modules.tsv'
+          assert digest(manifest)==os.environ['CHECKPOINT_MANIFEST_SHA256'], 'MANIFEST_DRIFT'
+          assert digest(ordered)==os.environ['CHECKPOINT_ORDER_SHA256'], 'ORDER_DRIFT'
+          m=json.loads(manifest.read_text())
+          assert m['schema']=='aegis.rh.trigram.checkpoint.v1'
+          assert m['head']==os.environ['CHECKPOINT_HEAD']
+          assert m['plan_sha256']==os.environ['CHECKPOINT_PLAN_SHA256']
+          assert m['stage']==7 and m['end']==145 and len(m['modules'])==145
+          assert m['unconditional_rh_proven'] is None
+          assert (evidence/'head.txt').read_text().strip()==m['head']
+          order=[line.split('\t') for line in ordered.read_text().splitlines()]
+          assert len(order)==145 and len({n for n,p in order})==145
+          oleans=root/'oleans'
+          expected=set()
+          for (name,source),rec in zip(order,m['modules']):
+              assert name==rec['name'], 'ORDER_MODULE_DRIFT'
+              assert re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]*', name), 'INVALID_MODULE'
+              src=pathlib.Path(source)
+              assert not src.is_absolute() and '..' not in src.parts and src.is_file()
+              blob=subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
+              if blob!=rec['source_blob']:
+                  raise SystemExit('CHECKPOINT_SOURCE_DRIFT:'+name)
+              rel=pathlib.Path(*name.split('.')).with_suffix('.olean')
+              f=oleans/rel
               expected.add(rel.as_posix())
-              if hashlib.sha256(f.read_bytes()).hexdigest() != rec['olean_sha256'] or f.stat().st_size != rec['bytes']:
-                  raise SystemExit(f'CHECKPOINT_OLEAN_MISMATCH {rec["name"]}')
-              dest = pathlib.Path('.lake/build/lib/lean') / rel
-              dest.parent.mkdir(parents=True, exist_ok=True)
-              shutil.copyfile(f, dest)
-          actual = {p.relative_to(oleans).as_posix() for p in oleans.rglob('*.olean')}
-          if actual != expected:
-              raise SystemExit('CHECKPOINT_FILE_SET_MISMATCH')
+              if digest(f)!=rec['olean_sha256'] or f.stat().st_size!=rec['bytes']:
+                  raise SystemExit('CHECKPOINT_OLEAN_MISMATCH:'+name)
+          actual={p.relative_to(oleans).as_posix() for p in oleans.rglob('*.olean')}
+          assert actual==expected and len(expected)==145, 'CHECKPOINT_FILE_SET_MISMATCH'
+          log=(evidence/'module-144.log').read_text()
+          for theorem in ('finiteIntervalCertificate_trigram_v1','pointwiseCertificate_trigram_v1',
+                          'zero_quadratic_margin_trigram_v1','arithmetic_sign_window_two_fifths_trigram_v1',
+                          'window_two_fifths_trigram_v1','window_le_two_fifths_trigram_v1'):
+              match=re.search(r"'AEGIS\.RHKreinTrigramAdaptiveV1\."+theorem+r"'\s+depends on axioms:\s*\[([^\]]*)\]",log)
+              assert match and {x.strip() for x in match.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'}, 'AXIOM_AUDIT_FAILED:'+theorem
+          # Install only after every source, object and theorem audit has passed.
+          for rel in sorted(expected):
+              dest=pathlib.Path('.lake/build/lib/lean')/rel
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(oleans/rel,dest)
           print('CHECKPOINT_VALIDATED', len(expected))
           PY
 

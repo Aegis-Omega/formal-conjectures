@@ -20,8 +20,12 @@ env:
   LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
   MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
   LI_PROVIDER_SHA: 35df682f3b709ffe5fbcfdd452dfa964bd622b87
-  SOURCE_HEAD: 273619f69d28ac4d83c7bcb5e81094db684dce32
-  SOURCE_RUN: '44286595120'
+  SOURCE_HEAD: a12cef4e09cdeabae89946c1d4fc7f8a970cc6a2
+  SOURCE_RUN: '48012968762'
+  SOURCE_MANIFEST_BLOB: 13e600543b21cf95e4999babe5ed97e3462a31a2
+  SOURCE_MANIFEST_SHA256: f38b5cab7e51f56eb9b02860588d25bffe9230be3e9e10c76bba40073859681c
+  SOURCE_CONTEXT_SHA256: a1cdb92617daa2697b755c9b6fa16d5dccd9fbd9caf94fe91ed26ba74592db85
+  SOURCE_OBJECT_SET_SHA256: 70a0ab0705e3e9d42fe9dc0edb0df8ad6e2c3a128b3908727c7ef9971e2d983a
 
 jobs:
   exact-source-kernel-join:
@@ -31,6 +35,7 @@ jobs:
       - name: Checkout exact PR snapshot
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - name: Verify original 317-module source run provenance
@@ -39,12 +44,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git hash-object research/rh/consolidated_v1/manifest.json)" = "$SOURCE_MANIFEST_BLOB"
+          printf '%s  %s\n' "$SOURCE_MANIFEST_SHA256" research/rh/consolidated_v1/manifest.json | sha256sum --check
           test "$(git hash-object AEGISOverlay/RHGlobalPrimeArchFrontierV1.lean)" = fb9df99e309a18ac3cc565762808cf377ce5ee84
           test "$(git hash-object research/rh/consolidated_v1/src/RHConsolidatedV1.lean)" = 7fdaa9f5afe72cf8ba28516114fb774c71636038
           actual_sha="$(gh api "repos/${{ github.repository }}/actions/runs/$SOURCE_RUN" --jq .head_sha)"
           conclusion="$(gh api "repos/${{ github.repository }}/actions/runs/$SOURCE_RUN" --jq .conclusion)"
           test "$actual_sha" = "$SOURCE_HEAD"
           test "$conclusion" = success
+          test "$(gh api "repos/${{ github.repository }}/actions/runs/$SOURCE_RUN" --jq .path)" = .github/workflows/rh-consolidated-v1.yml
           echo "EXACT_SOURCE_RUN_REUSED=$SOURCE_RUN"
 
       - name: Checkout pinned Li criterion provider
@@ -86,7 +95,7 @@ jobs:
       - name: Recover compiled 317-module objects from exact successful run
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          run-id: 44286595120
+          run-id: ${{ env.SOURCE_RUN }}
           github-token: ${{ github.token }}
           pattern: rhc-*
           merge-multiple: true
@@ -105,17 +114,27 @@ jobs:
           actual=list(root.rglob('*.olean'))
           assert len(actual)==317, f'expected 317 olean objects, got {len(actual)}'
           contexts=set()
+          object_hashes={}
+          assert len({e['module'] for e in entries})==317, 'duplicate manifest modules'
           for e in entries:
               src=Path(e['path'])
               assert hashlib.sha256(src.read_bytes()).hexdigest()==e['sha256'], f'source mismatch {e["module"]}'
               mod=e['module'].replace('.', '/')+'.olean'
               obj=root/mod
               assert obj.is_file(), f'olean missing {mod}'
-              assert hashlib.sha256(obj.read_bytes()).hexdigest()==Path(str(obj)+'.sha256').read_text().strip(), f'binary hash {mod}'
+              h=hashlib.sha256(obj.read_bytes()).hexdigest()
+              assert h==Path(str(obj)+'.sha256').read_text().strip(), f'binary hash {mod}'
+              object_hashes[mod]=h
               assert Path(str(obj)+'.source.sha256').read_text().strip()==e['sha256'], f'source stamp {mod}'
               contexts.add(Path(str(obj)+'.context.sha256').read_text().strip())
-          assert len(contexts)==1, f'context drift {contexts}'
-          print('SOURCE_BOUND_317_OLEANS_VERIFIED')
+          assert contexts=={os.environ['SOURCE_CONTEXT_SHA256']}, f'context drift {contexts}'
+          digest=hashlib.sha256(''.join(f'{h}  oleans/{p}\n' for p,h in sorted(object_hashes.items())).encode()).hexdigest()
+          assert digest==os.environ['SOURCE_OBJECT_SET_SHA256'], f'object set drift {digest}'
+          checkpoint=json.loads((root/'rhc-checkpoint-final.json').read_text())
+          assert checkpoint['module_count']==317 and checkpoint['complete_source_closure'] is True
+          assert checkpoint['manifest_source_sha256']==os.environ['SOURCE_MANIFEST_SHA256']
+          assert checkpoint['build_context_sha256']==os.environ['SOURCE_CONTEXT_SHA256']
+          print('SOURCE_BOUND_317_OLEANS_VERIFIED', digest)
           PY
 
       - name: Compile actual global frontier and new consolidated join with Lean trust zero
