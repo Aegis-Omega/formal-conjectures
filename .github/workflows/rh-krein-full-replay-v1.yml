@@ -1,6 +1,11 @@
 name: RH Krein full kernel replay (2199 cells)
 # Rebuilds RHKreinAllCellsV1 from sources: resolved closure, 219 regenerated batches, cell 15,
 # then leanchecker and an axiom audit. Not RH. AUTHORITY_EFFECT = NONE.
+#
+# The organization allows only its own actions, so no step calls an external action.
+# Every job checks out with git and rebuilds the core itself. Only the batch
+# .olean/.ilean/.stamp/.log files pass between jobs, as one commit per shard on a
+# temporary ref refs/ci/krein-replay/<run id>/<shard>. The cleanup job deletes those refs.
 on:
   pull_request:
     paths:
@@ -11,36 +16,43 @@ on:
       - '.github/workflows/rh-krein-full-replay-v1.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 env:
   MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
   LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
   LI_CRITERION_SHA: 35df682f3b709ffe5fbcfdd452dfa964bd622b87
   LI_CRITERION_ORIGINAL_MATHLIB_SHA: de5ce8a9a66a4aa68a9bdbb35b63a06d34d9ca11
   FACTORIZATION_SOURCE_BLOB: 10d38a54580ff72d698a30be64fe1c3c44f862a2
+  HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   SHARDS: 8
 jobs:
-  core:
+  batches:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: Aegis-Omega/AEGIS-OMEGA
-          path: .aegis
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: nicholasbulka/li-criterion-rh-equivalence-lean
-          ref: ${{ env.LI_CRITERION_SHA }}
-          path: .li-provider
-          persist-credentials: false
+      - &checkout
+        name: Checkout exact head, AEGIS-OMEGA and the pinned Li provider
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git -C "$GITHUB_WORKSPACE" fetch -q --no-tags --depth=1 origin "$HEAD_SHA"
+          git -C "$GITHUB_WORKSPACE" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$HEAD_SHA"
+          git clone -q "$GITHUB_SERVER_URL/Aegis-Omega/AEGIS-OMEGA.git" .aegis
+          git init -q .li-provider
+          git -C .li-provider remote add origin "$GITHUB_SERVER_URL/nicholasbulka/li-criterion-rh-equivalence-lean.git"
+          git -C .li-provider fetch -q --no-tags --depth=1 origin "$LI_CRITERION_SHA"
+          git -C .li-provider checkout -q --detach FETCH_HEAD
+          test "$(git -C .li-provider rev-parse HEAD)" = "$LI_CRITERION_SHA"
       - &lean
         name: Install pinned Lean and Mathlib
+        shell: bash
         run: |
           set -euo pipefail
           test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
@@ -52,78 +64,96 @@ jobs:
           lake update
           lake exe cache get
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: .li-provider/.lake/build
-          key: rh-li-provider-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ env.LI_CRITERION_SHA }}-${{ env.MATHLIB_SHA }}-${{ env.FACTORIZATION_SOURCE_BLOB }}
-      - name: Build pinned, patched Li provider
+      - &provider
+        name: Build pinned, patched Li provider
+        shell: bash
         run: bash scripts/closure/krein_replay.sh provider
-      - name: Gate, regenerate sources, materialize closure
+      - &prepare
+        name: Gate, regenerate sources, materialize closure
+        shell: bash
         run: bash scripts/closure/krein_replay.sh prepare .aegis .closure
-      - name: Build core (everything except the 219 batches and the final assembly)
+      - &core
+        name: Build core (everything except the 219 batches and the final assembly)
+        shell: bash
         run: lake env python3 scripts/closure/build_closure.py build .closure/src -j 3 --select '^(?!RHKreinCellBatch[0-9]{4}$)(?!.*RHKreinAllCellsV1$)'
-      - name: Pack core
-        run: tar czf core.tgz .closure .lake/build/lib/lean/Lc .lake/build/lib/lean/Hadamard .lake/build/lib/lean/FunctionsOfOneComplexVariable
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: krein-core
-          path: core.tgz
-          retention-days: 3
-  batches:
-    needs: core
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - *lean
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: krein-core
-      - run: tar xzf core.tgz
       - name: Build batch shard ${{ matrix.shard }}/${{ env.SHARDS }}
+        shell: bash
         run: lake env python3 scripts/closure/build_closure.py build .closure/src -j 3 --select '^RHKreinCellBatch[0-9]{4}$' --shard ${{ matrix.shard }}/${{ env.SHARDS }}
-      - name: Pack shard
-        run: tar czf shard-${{ matrix.shard }}.tgz .closure/src/RHKreinCellBatch[0-9][0-9][0-9][0-9].*
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: krein-shard-${{ matrix.shard }}
-          path: shard-${{ matrix.shard }}.tgz
-          retention-days: 3
+      - name: Hand the shard to the final job on a temporary ref
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: refs/ci/krein-replay/${{ github.run_id }}/${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          t="$RUNNER_TEMP/shard"; mkdir -p "$t"
+          shopt -s nullglob
+          files=(.closure/src/RHKreinCellBatch[0-9][0-9][0-9][0-9].*)
+          test "${#files[@]}" -gt 0
+          cp "${files[@]}" "$t"/
+          git -C "$t" init -q
+          git -C "$t" add -A
+          git -C "$t" -c user.name=ci -c user.email=ci@invalid commit -qm "krein replay shard ${{ matrix.shard }}, run ${{ github.run_id }}"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -C "$t" -c http.extraheader="$auth" push -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "HEAD:$REF"
   final:
     needs: batches
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 300
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
+      - *checkout
       - *lean
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          pattern: krein-*
-          merge-multiple: true
-      - run: for f in core.tgz shard-*.tgz; do tar xzf "$f"; done
-      - name: Build final assembly
-        run: lake env python3 scripts/closure/build_closure.py build .closure/src
+      - *provider
+      - *prepare
+      - *core
+      - name: Fetch the batch shards
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          for i in $(seq 0 $((SHARDS - 1))); do
+            d="$RUNNER_TEMP/shard-$i"
+            git init -q "$d"
+            git -C "$d" -c http.extraheader="$auth" fetch -q --depth=1 \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/ci/krein-replay/$GITHUB_RUN_ID/$i"
+            git -C "$d" checkout -q --detach FETCH_HEAD
+            cp "$d"/RHKreinCellBatch* .closure/src/
+          done
+          test "$(ls .closure/src/RHKreinCellBatch[0-9][0-9][0-9][0-9].olean | wc -l)" -eq 219
+      - name: Build final assembly (every batch must already be fresh)
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env python3 scripts/closure/build_closure.py build .closure/src | tee final-build.log
+          grep -Eq '^BUILD selected=[0-9]+ todo=1 ' final-build.log
       - name: Axiom audit (propext, Classical.choice, Quot.sound only)
+        shell: bash
         run: lake env python3 scripts/closure/build_closure.py audit .closure/src
       - name: leanchecker (fresh kernel replay of the whole environment)
+        shell: bash
         run: lake env python3 scripts/closure/build_closure.py check .closure/src research.rh.krein_reflective_v1.RHKreinAllCellsV1
-      - name: Evidence
+      - name: Print evidence
         if: always()
+        shell: bash
         run: |
-          mkdir -p evidence
-          cp .closure/src/closure.json .closure/src/order.txt evidence/ 2>/dev/null || true
-          find .closure/src -name '*.log' -newer .closure/src/order.txt | tar czf evidence/logs.tgz -T - 2>/dev/null || true
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: rh-krein-full-replay-${{ github.run_id }}
-          path: evidence/
-          retention-days: 30
+          sha256sum .closure/src/closure.json .closure/src/order.txt || true
+          find .closure/src -name 'RHKreinAllCellsV1.log' -exec cat {} + || true
+  cleanup:
+    needs: [batches, final]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Delete the temporary shard refs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 0 $((SHARDS - 1))); do
+            if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/ci/krein-replay/$GITHUB_RUN_ID/$i" >/dev/null 2>&1; then
+              echo "deleted shard $i"
+            else
+              echo "no ref for shard $i"
+            fi
+          done
