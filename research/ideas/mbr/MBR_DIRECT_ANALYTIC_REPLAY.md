@@ -40,3 +40,23 @@ leanchecker MbrResidualAnalytic
 ```
 
 Next: finite Abel identity, dilated von Mangoldt L-series and zero-order argument in Lean; focus actual arithmetic work on centered Rψ rather than another PNT binding. RH OPEN.
+
+## Exact finite Abel identity and dilation (2026-12-08)
+
+`MbrResidualAbelIdentity.lean` establishes the finite arithmetic binding, including the terminal. For b(n)=Λ(n)−2·1_{2|n}Λ(n/2), its prefix through N is Rψ(N). In Lean:
+- `finite_abel_complex`: general finite Abel summation.
+- `finite_evenDilation`: exact even-index reindexing by n↦n/2, including zero.
+- `psi_prefixC`, `residualCoeff_prefix`: exact arithmetic prefix identities.
+- `residual_abel_finite`: Σ_{n≤N} abelTerm(Rψ,n,s)=Σ_{n≤N}b(n)n^(−s)−Rψ(N)(N+1)^(−s).
+- `finite_vm_dilation`, `residual_dirichlet_finite`: the latter sum equals Σ_{n≤N}Λ(n)n^(−s)−2^(1−s)Σ_{k≤⌊N/2⌋}Λ(k)k^(−s).
+
+All statements hold for arbitrary complex s and natural N (the n=0 coefficients vanish). This is the exact finite bridge; passing to infinity and the identity theorem still need verification.
+
+Git blob c87e32e1099f88a0c704d017b5cb2ea74a6fe916; .lean SHA256 d72f36ab6af1209f1dfde007030a147cfef63f43f635d95ce2d01d6e9cb53d75; .olean SHA256 63e35101b1438ff64bfb8bf5c85be237bed14952652427fd6a726a6c02235452; Lean log SHA256 93102e753f67ecfda8eaf654909498148be1a9ca4be1b3e6691384605b6a44f2; checker log SHA256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855. Session sbx_pGgOJw5S19iJ6Og5zKdtqFJrLxf4, command cmd_c76ce5909daa404aa3b86e6e88de. LEAN_EXIT=0 and CHECKER_EXIT=0; all seven axiom reports exactly [propext, Classical.choice, Quot.sound]. No sorryAx. Earlier attempts fixed explicit range-sum rewrites and cpow exponent normalization; final statements unchanged. Exported source Git blob verified identical.
+
+```sh
+lean --threads=1 --trust=0 -o MbrResidualAbelIdentity.olean MbrResidualAbelIdentity.lean
+leanchecker MbrResidualAbelIdentity
+```
+
+Next: prove vanishing terminal in Re(s)>1 using elementary Λ≤log, use Mathlib summable von Mangoldt LSeries, pass to limit and bind logarithmic derivative. Arithmetic variance bound remains OPEN.

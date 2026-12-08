@@ -453,3 +453,5 @@ Za W_X=[X,2X), V_X(f)=Σ(f−mean)^2, Rf(n)=f(n)−2f(⌊n/2⌋), dokazano je V_
 ### 8.18 Direktna Abelova transformacija reziduala (2026-12-08)
 
 `MbrResidualAnalytic.lean` dokazuje direktno: iz √V_X(Rψ)≤CX^a za sve X>0, a>1/2, slijedi apsolutna Mellin sumabilnost samog Rψ i holomorfnost F(s)=Σ_{n≥2}Rψ(n)(n^(−s)−(n+1)^(−s)) na Re s>σ>a−1/2. Nema PNT niti sublinearnosti u hipotezama. Lean trust=0 i leanchecker exit 0, šest standardnih ispisa aksioma. Papirni nastavak: F=(1−2^(1−s))(−ζ'/ζ) na Re s>1; nakon množenja sa ζ, analitički identitet i red nule daju uslovnu nenultost za σ<Re s<1. Taj most nije još u Leanu; stvarna aritmetička ograda nije dokazana. Vidi `MBR_DIRECT_ANALYTIC_REPLAY.md`. RH OPEN.
+
+**Konačni aritmetički most (LEAN):** `MbrResidualAbelIdentity.lean` dokazuje egzaktni Abelov identitet sa terminalom Rψ(N)(N+1)^(−s), parno reindeksiranje i konačnu razliku von Mangoldtovih Dirichletovih suma s faktorom 2^(1−s). Sedam ispisa standardnih aksioma, trust=0 i leanchecker exit 0. Prelaz na beskonačni red i dokaz nenultosti još otvoreni; stvarna rezidualna ograda OPEN.
