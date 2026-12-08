@@ -1,0 +1,37 @@
+name: Closure gate (import resolution, one home per module)
+# Every header import of every tracked .lean file must resolve to exactly one source in its
+# build context (overlay stack, own directory, pinned AEGIS base) or to a declared generator.
+# Cheap: no Lean. Fails on UNRESOLVED / AMBIGUOUS / missing generator / new alias spelling.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Checkout AEGIS bases (pinned commits are verified by hash)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Aegis-Omega/AEGIS-OMEGA
+          path: .aegis
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Resolve every import
+        run: python3 scripts/closure/resolve_closure.py gate
+      - name: Verify pinned base manifests
+        run: python3 scripts/closure/resolve_closure.py verify-bases --aegis .aegis
+      - name: Generated Krein batches match the final assembly
+        run: |
+          set -euo pipefail
+          mkdir -p .gen
+          (cd research/rh/krein_reflective_v1/tools && python3 genbatch2.py val2A.json val2B.json 15 2199 10 "$GITHUB_WORKSPACE/.gen")
+          test "$(ls .gen/RHKreinCellBatch*.lean | wc -l)" = 219
+          test "$(grep -c '^import RHKreinCellBatch[0-9]\{4\}$' research/rh/krein_reflective_v1/RHKreinAllCellsV1.lean)" = 219

@@ -1,0 +1,77 @@
+{
+ "external": [
+  "Mathlib",
+  "Init",
+  "Lean",
+  "Std",
+  "Batteries",
+  "Aesop",
+  "Qq",
+  "Plausible",
+  "ProofWidgets",
+  "LeanSearchClient",
+  "ImportGraph",
+  "Lc",
+  "Hadamard",
+  "FunctionsOfOneComplexVariable"
+ ],
+ "src_dirs": [
+  "research/rh/aegis_source_4d7578e/lean",
+  "research/rh/aegis_source_4f93fff/lean",
+  "research/rh/verified_archive_sources",
+  "research/rh/assembly/exact-source-inputs"
+ ],
+ "archives": [
+  "research/rh/integration/AEGIS_PR63_ARCHIVED_ABEL_SOURCES_V6.tar.gz"
+ ],
+ "adapters": {
+  "AEGISOverlay.RHKreinCorrectionSymbolV1": "research/rh/m8_kernel_v1/CorrectionSymbolAdapter.lean"
+ },
+ "generated": {
+  "RHKreinCellBatch[0-9]{4}": "research/rh/krein_reflective_v1/tools/genbatch2.py",
+  "RHKreinL105Batch[0-9]{3}": "research/rh/krein_L105_v1/tools/genall105.py",
+  "RHKreinFifteenthCellDirectCorrectionV1": "research/rh/m8_kernel_v1/cell15_direct/gen.py"
+ },
+ "flat_alias_prefixes": [
+  "AEGISOverlay."
+ ],
+ "gate_skip": [],
+ "contexts": [
+  {
+   "why": "aegis-pr606-fork-replay-v1.yml: Compat > Source > AEGIS_BASE_SHA",
+   "dirs": [
+    "AegisRH/PR606/Compat",
+    "AegisRH/PR606/Source"
+   ],
+   "base": "cfe368ce2ffa0d196a4319c02b956997edf9f3fa"
+  },
+  {
+   "why": "aegis-rh-fork-replay-v1.yml AEGIS_SHA",
+   "prefixes": [
+    "AegisRH/"
+   ],
+   "base": "589adf0480bd4d7c12c9828027ea6228398377f4",
+   "search": [
+    "@self"
+   ]
+  },
+  {
+   "why": "rh-krein-m8-analytic-v1.yml / m8_kernel_v1/replay.py: dotted path, then AEGISOverlay/<flat>, then AEGIS_SHA bridges/lean",
+   "prefixes": [
+    "AEGISOverlay/",
+    "research/rh/"
+   ],
+   "search": [
+    "@self",
+    "AEGISOverlay"
+   ],
+   "base": "2c3d041b633147ec97c7ef753aa9d157a47bb9f5"
+  }
+ ],
+ "allowed_aliases": {
+  "AEGISOverlay.RHKreinExplicitCorrectionV1": [
+   "AEGISOverlay.RHKreinExplicitCorrectionV1",
+   "RHKreinExplicitCorrectionV1"
+  ]
+ }
+}

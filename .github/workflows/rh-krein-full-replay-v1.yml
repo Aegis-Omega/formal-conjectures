@@ -1,0 +1,129 @@
+name: RH Krein full kernel replay (2199 cells)
+# Rebuilds RHKreinAllCellsV1 from sources: resolved closure, 219 regenerated batches, cell 15,
+# then leanchecker and an axiom audit. Not RH. AUTHORITY_EFFECT = NONE.
+on:
+  pull_request:
+    paths:
+      - 'research/rh/krein_reflective_v1/**'
+      - 'research/rh/m8_kernel_v1/**'
+      - 'AEGISOverlay/RHKrein*.lean'
+      - 'scripts/closure/**'
+      - '.github/workflows/rh-krein-full-replay-v1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
+  LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
+  LI_CRITERION_SHA: 35df682f3b709ffe5fbcfdd452dfa964bd622b87
+  LI_CRITERION_ORIGINAL_MATHLIB_SHA: de5ce8a9a66a4aa68a9bdbb35b63a06d34d9ca11
+  FACTORIZATION_SOURCE_BLOB: 10d38a54580ff72d698a30be64fe1c3c44f862a2
+  SHARDS: 8
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Aegis-Omega/AEGIS-OMEGA
+          path: .aegis
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: nicholasbulka/li-criterion-rh-equivalence-lean
+          ref: ${{ env.LI_CRITERION_SHA }}
+          path: .li-provider
+          persist-credentials: false
+      - &lean
+        name: Install pinned Lean and Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
+          grep -Fq "$MATHLIB_SHA" lake-manifest.json
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .li-provider/.lake/build
+          key: rh-li-provider-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ env.LI_CRITERION_SHA }}-${{ env.MATHLIB_SHA }}-${{ env.FACTORIZATION_SOURCE_BLOB }}
+      - name: Build pinned, patched Li provider
+        run: bash scripts/closure/krein_replay.sh provider
+      - name: Gate, regenerate sources, materialize closure
+        run: bash scripts/closure/krein_replay.sh prepare .aegis .closure
+      - name: Build core (everything except the 219 batches and the final assembly)
+        run: lake env python3 scripts/closure/build_closure.py build .closure/src -j 3 --select '^(?!RHKreinCellBatch[0-9]{4}$)(?!.*RHKreinAllCellsV1$)'
+      - name: Pack core
+        run: tar czf core.tgz .closure .lake/build/lib/lean/Lc .lake/build/lib/lean/Hadamard .lake/build/lib/lean/FunctionsOfOneComplexVariable
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: krein-core
+          path: core.tgz
+          retention-days: 3
+  batches:
+    needs: core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - *lean
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: krein-core
+      - run: tar xzf core.tgz
+      - name: Build batch shard ${{ matrix.shard }}/${{ env.SHARDS }}
+        run: lake env python3 scripts/closure/build_closure.py build .closure/src -j 3 --select '^RHKreinCellBatch[0-9]{4}$' --shard ${{ matrix.shard }}/${{ env.SHARDS }}
+      - name: Pack shard
+        run: tar czf shard-${{ matrix.shard }}.tgz .closure/src/RHKreinCellBatch[0-9][0-9][0-9][0-9].*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: krein-shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.tgz
+          retention-days: 3
+  final:
+    needs: batches
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - *lean
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: krein-*
+          merge-multiple: true
+      - run: for f in core.tgz shard-*.tgz; do tar xzf "$f"; done
+      - name: Build final assembly
+        run: lake env python3 scripts/closure/build_closure.py build .closure/src
+      - name: Axiom audit (propext, Classical.choice, Quot.sound only)
+        run: lake env python3 scripts/closure/build_closure.py audit .closure/src
+      - name: leanchecker (fresh kernel replay of the whole environment)
+        run: lake env python3 scripts/closure/build_closure.py check .closure/src research.rh.krein_reflective_v1.RHKreinAllCellsV1
+      - name: Evidence
+        if: always()
+        run: |
+          mkdir -p evidence
+          cp .closure/src/closure.json .closure/src/order.txt evidence/ 2>/dev/null || true
+          find .closure/src -name '*.log' -newer .closure/src/order.txt | tar czf evidence/logs.tgz -T - 2>/dev/null || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rh-krein-full-replay-${{ github.run_id }}
+          path: evidence/
+          retention-days: 30
