@@ -14,7 +14,7 @@ A stamp records the source sha256 so a rebuilt olean is never stale.
 """
 from __future__ import annotations
 
-import argparse, hashlib, json, os, re, subprocess, sys
+import argparse, hashlib, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor, FIRST_COMPLETED, wait
 from pathlib import Path
 
