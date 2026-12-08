@@ -1,0 +1,69 @@
+import CvSL138AllowanceBlocksV1
+
+/-! The seven independent interval aggregates used by the existing allowance check. -/
+
+namespace AEGIS.CvSL138AllowancePartsV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceEvalV1
+open AEGIS.CvSL138CentreEvalV1
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+open AEGIS.CvSL138CentredMatrixV1 (Far Band)
+
+noncomputable section
+
+local notation "P" => precision
+local infixl:65 " +ᵢ " => Iv.add
+local infixl:70 " *ᵢ " => Iv.mul P
+
+private instance : Nonempty Far :=
+  ⟨⟨1500, by norm_num [AEGIS.CvSL138FrequencyBasisV1.modes]⟩⟩
+
+structure Parts where
+  lowRows : Iv
+  nearModelSquares : Iv
+  nearErrorSquares : Iv
+  farModelSquares : Iv
+  farErrorRows : Iv
+  farErrorColumns : Iv
+  tailRows : Iv
+
+def combine (x : Parts) : Iv :=
+  Iv.exact P 63 *ᵢ x.lowRows +ᵢ
+    energyErrorIv (x.nearModelSquares.sqrt P) (x.nearErrorSquares.sqrt P) +ᵢ
+    energyErrorIv (x.farModelSquares.sqrt P) ((x.farErrorRows *ᵢ x.farErrorColumns).sqrt P) +ᵢ
+    x.tailRows
+
+def nearModelSum (numer : Bool → Fin 719 → Iv) (denom : Bool → Iv) : Iv :=
+  Iv.sum univ fun i => Iv.sum univ fun b => (numer b i *ᵢ numer b i).div P (denom b)
+
+def nearErrorSum : Iv :=
+  Iv.sum univ fun b => Iv.sum univ fun i => (nearErrorIv b i).square P
+
+def farModelSum (gram : Band → Band → Iv) : Iv :=
+  Iv.sum univ fun i => compressIv gram i i
+
+theorem checkAllowance_of_parts (x : Parts)
+    (hLow : maxRowIv lowErrorIv = x.lowRows)
+    (hNearModel : nearModelSum normNearIv nearDenomIv = x.nearModelSquares)
+    (hNearError : nearErrorSum = x.nearErrorSquares)
+    (hFarModel : farModelSum farBaseIv = x.farModelSquares)
+    (hFarRows : maxRowIv farErrorIv = x.farErrorRows)
+    (hFarCols : maxRowIv (Function.swap farErrorIv) = x.farErrorColumns)
+    (hTail : maxRowIv tailErrorIv = x.tailRows)
+    (h : decide ((combine x).hi ≤ allowanceIv.lo) = true) :
+    checkAllowance = true := by
+  unfold checkAllowance requiredAllowanceIv
+  change decide ((Iv.exact P 63 *ᵢ maxRowIv lowErrorIv +ᵢ
+    energyErrorIv ((nearModelSum normNearIv nearDenomIv).sqrt P) (nearErrorSum.sqrt P) +ᵢ
+    energyErrorIv ((farModelSum farBaseIv).sqrt P)
+      ((maxRowIv farErrorIv *ᵢ maxRowIv (Function.swap farErrorIv)).sqrt P) +ᵢ
+    maxRowIv tailErrorIv).hi ≤ allowanceIv.lo) = true
+  rw [hLow, hNearModel, hNearError, hFarModel, hFarRows, hFarCols, hTail]
+  exact h
+
+end
+
+end AEGIS.CvSL138AllowancePartsV1
+
+#print axioms AEGIS.CvSL138AllowancePartsV1.checkAllowance_of_parts

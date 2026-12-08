@@ -1,0 +1,202 @@
+import CvSShiftedTrendV1
+import Mathlib.Tactic
+
+/-! Central finite signed contraction of the actual shifted CvS matrix.
+This removes the pairwise off-diagonal sum, NOT the arithmetic error.
+No new row-tail estimate and no positivity assumption. -/
+
+open Complex MeasureTheory
+open scoped BigOperators ComplexConjugate
+set_option autoImplicit false
+noncomputable section
+namespace AEGIS.CvSCentralSignedContractionV1
+
+open AEGIS.CvSShiftedTauV1 AEGIS.CvSShiftedTrendV1
+open AEGIS.CvSMassV1 AEGIS.CvSQuadV1
+open AEGIS.RHKreinZetaBridgeV3
+
+/-- A finite antisymmetric coefficient array for the divided differences.
+    The diagonal is excluded; no absolute value is taken. -/
+def signedWeight (w : ℤ → ℤ → ℝ) (n m : ℤ) : ℝ :=
+  if n = m then 0 else w n m / ((n : ℝ) - m)
+
+theorem signedWeight_swap (w : ℤ → ℤ → ℝ)
+    (hs : ∀ n m, w m n = w n m) (n m : ℤ) :
+    signedWeight w m n = -signedWeight w n m := by
+  by_cases h : n = m
+  · subst m; simp [signedWeight]
+  · have hm : m ≠ n := Ne.symm h
+    simp only [signedWeight, if_neg h, if_neg hm, hs n m]
+    rw [show (m : ℝ) - n = -((n : ℝ) - m) by ring, div_neg]
+
+/-- These coefficients depend on the actual finite trial vector, not on d. -/
+def signedRowWeight (F : Finset ℤ) (w : ℤ → ℤ → ℝ) (n : ℤ) : ℝ :=
+  ∑ m ∈ F, signedWeight w n m
+
+/-- The signed off-diagonal contraction is one linear functional of tau. -/
+theorem signed_divdiff_contract (F : Finset ℤ) (w : ℤ → ℤ → ℝ)
+    (hs : ∀ n m, w m n = w n m) (t : ℤ → ℝ) :
+    (∑ n ∈ F, ∑ m ∈ F, signedWeight w n m * (t n - t m)) =
+      2 * ∑ n ∈ F, t n * signedRowWeight F w n := by
+  classical
+  have hswap : (∑ n ∈ F, ∑ m ∈ F, signedWeight w n m * t m) =
+      -(∑ n ∈ F, ∑ m ∈ F, signedWeight w n m * t n) := by
+    calc
+      _ = ∑ m ∈ F, ∑ n ∈ F, signedWeight w n m * t m := Finset.sum_comm
+      _ = ∑ m ∈ F, ∑ n ∈ F, -(signedWeight w m n * t m) := by
+        refine Finset.sum_congr rfl fun m _ => ?_
+        refine Finset.sum_congr rfl fun n _ => ?_
+        rw [signedWeight_swap w hs m n, neg_mul]
+      _ = _ := by simp only [Finset.sum_neg_distrib]
+  have hfirst : (∑ n ∈ F, ∑ m ∈ F, signedWeight w n m * t n) =
+      ∑ n ∈ F, t n * signedRowWeight F w n := by
+    refine Finset.sum_congr rfl fun n _ => ?_
+    rw [signedRowWeight, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun m _ => mul_comm _ _
+  simp_rw [mul_sub, Finset.sum_sub_distrib]
+  rw [hswap, hfirst]
+  ring
+
+/-- Common constant offsets in tau cancel exactly. -/
+theorem signedRowWeight_sum_zero (F : Finset ℤ) (w : ℤ → ℤ → ℝ)
+    (hs : ∀ n m, w m n = w n m) :
+    ∑ n ∈ F, signedRowWeight F w n = 0 := by
+  have h := signed_divdiff_contract F w hs (fun _ => (1 : ℝ))
+  simp only [sub_self, mul_zero, Finset.sum_const_zero, one_mul] at h
+  linarith
+
+def realPairWeight (v : ℤ → ℂ) (n m : ℤ) : ℝ := (v n * conj (v m)).re
+
+theorem realPairWeight_symm (v : ℤ → ℂ) (n m : ℤ) :
+    realPairWeight v m n = realPairWeight v n m := by
+  simp only [realPairWeight, Complex.mul_re, Complex.conj_re, Complex.conj_im]
+  ring
+
+def central (M : ℕ) (L d : ℝ) (F : Finset ℤ) (v : ℤ → ℂ) : ℝ :=
+  ∑ n ∈ F, ∑ m ∈ F, realPairWeight v n m * renormalizedEntry M L d n m
+
+/-- All diagonal entries retained; the signed off-diagonal term uses one
+linear functional of the actual renormalizedTau, with exact cancellation. -/
+theorem central_eq_signed_tau {L : ℝ} (hL : 0 < L) (M : ℕ) (d : ℝ)
+    (F : Finset ℤ) (v : ℤ → ℂ) :
+    central M L d F v =
+      (∑ n ∈ F, realPairWeight v n n * renormalizedEntry M L d n n) +
+      L / Real.pi ^ 2 * ∑ n ∈ F, renormalizedTau M L d n *
+        signedRowWeight F (realPairWeight v) n := by
+  classical
+  let t := renormalizedTau M L d
+  let w := realPairWeight v
+  let c : ℝ := L / (2 * Real.pi ^ 2)
+  have he (n m : ℤ) : w n m * renormalizedEntry M L d n m =
+      (if n = m then w n n * renormalizedEntry M L d n n else 0) +
+        c * (signedWeight w n m * (t n - t m)) := by
+    by_cases h : n = m
+    · subst m; simp [signedWeight]
+    · rw [renormalizedEntry_off hL M d h]
+      simp only [signedWeight, if_neg h, zero_add, c, t]
+      ring
+  have hdiag (n : ℤ) (hn : n ∈ F) :
+      (∑ m ∈ F, if n = m then w n n * renormalizedEntry M L d n n else 0) =
+        w n n * renormalizedEntry M L d n n := by
+    rw [Finset.sum_eq_single n]
+    · simp
+    · intro b _ hb
+      simp [Ne.symm hb]
+    · intro h; exact (h hn).elim
+  calc
+    central M L d F v = ∑ n ∈ F, ∑ m ∈ F,
+        ((if n = m then w n n * renormalizedEntry M L d n n else 0) +
+          c * (signedWeight w n m * (t n - t m))) := by
+      unfold central
+      exact Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun m _ => he n m
+    _ = (∑ n ∈ F, w n n * renormalizedEntry M L d n n) +
+        c * ∑ n ∈ F, ∑ m ∈ F, signedWeight w n m * (t n - t m) := by
+      simp_rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+      rw [Finset.sum_congr rfl hdiag]
+    _ = _ := by
+      rw [signed_divdiff_contract F w (realPairWeight_symm v) t]
+      dsimp [c, t, w]
+      ring
+
+/-- Nodes beyond the actual translated support are exactly inactive.
+    This concerns a FIXED d, not a change of the log displacement. -/
+theorem shifted_nodes_inactive {L d : ℝ} (hL : 0 < L) (j : ℕ)
+    (hj : L + |d| ≤ Real.log ((j+1 : ℕ) : ℝ)) (n m : ℤ) :
+    blockFn L n m (nodeMinus L d j) = 0 ∧
+      blockFn L n m (nodePlus L d j) = 0 := by
+  have hminus : L ≤ |Real.log ((j+1 : ℕ) : ℝ) - d| := by
+    exact (by linarith [le_abs_self d] : L ≤ Real.log ((j+1 : ℕ) : ℝ) - d).trans (le_abs_self _)
+  have hplus : L ≤ |Real.log ((j+1 : ℕ) : ℝ) + d| := by
+    exact (by linarith [neg_abs_le d] : L ≤ Real.log ((j+1 : ℕ) : ℝ) + d).trans (le_abs_self _)
+  simp only [nodeMinus, nodePlus, min_eq_right hminus, min_eq_right hplus, blockFn_at_L hL, and_self]
+
+/-- Increasing an already sufficient prime cutoff does not change ANY
+    shifted central entry. In particular it changes no earlier reserve. -/
+theorem shiftedEntry_cutoff_stable {L d : ℝ} (hL : 0 < L) {M N : ℕ}
+    (hMN : M ≤ N) (hM : L + |d| ≤ Real.log ((M+1 : ℕ) : ℝ))
+    (n m : ℤ) : shiftedEntry M L d n m = shiftedEntry N L d n m := by
+  classical
+  have hs : (∑ j ∈ Finset.range M, ppw j *
+      (blockFn L n m (nodeMinus L d j) + blockFn L n m (nodePlus L d j))) =
+      ∑ j ∈ Finset.range N, ppw j *
+      (blockFn L n m (nodeMinus L d j) + blockFn L n m (nodePlus L d j)) := by
+    apply Finset.sum_subset (Finset.range_mono hMN)
+    intro j _ hj
+    have hjM : M ≤ j := by simpa [Finset.mem_range, not_lt] using hj
+    have hle : ((M+1 : ℕ) : ℝ) ≤ ((j+1 : ℕ) : ℝ) := by exact_mod_cast (Nat.succ_le_succ hjM)
+    have hpos : (0 : ℝ) < ((M+1 : ℕ) : ℝ) := by positivity
+    obtain ⟨h₁,h₂⟩ := shifted_nodes_inactive hL j (hM.trans (Real.log_le_log hpos hle)) n m
+    rw [h₁,h₂,add_zero,mul_zero]
+  rw [shiftedEntry_explicit hL, shiftedEntry_explicit hL, hs]
+
+theorem renormalizedEntry_cutoff_stable {L d : ℝ} (hL : 0 < L) {M N : ℕ}
+    (hMN : M ≤ N) (hM : L + |d| ≤ Real.log ((M+1 : ℕ) : ℝ))
+    (n m : ℤ) : renormalizedEntry M L d n m = renormalizedEntry N L d n m := by
+  unfold renormalizedEntry
+  rw [shiftedEntry_cutoff_stable hL hMN hM]
+
+/-- A one-sided interval consumer: choose the endpoint by the sign of the
+    PRECOMPUTED signed coefficient, not the sign of tau. -/
+def signedUpper (w lo hi : ℝ) : ℝ := if 0 ≤ w then w*hi else w*lo
+
+theorem mul_le_signedUpper (w x lo hi : ℝ) (hl : lo ≤ x) (hu : x ≤ hi) :
+    w*x ≤ signedUpper w lo hi := by
+  unfold signedUpper
+  split_ifs with hw
+  · exact mul_le_mul_of_nonneg_left hu hw
+  · exact mul_le_mul_of_nonpos_left hl (le_of_lt (lt_of_not_ge hw))
+
+theorem realPairWeight_diag_nonneg (v : ℤ → ℂ) (n : ℤ) :
+    0 ≤ realPairWeight v n n := by
+  simp only [realPairWeight, Complex.mul_re, Complex.conj_re, Complex.conj_im]
+  nlinarith only [sq_nonneg (v n).re, sq_nonneg (v n).im]
+
+/-- Sign-preserving central enclosure using the genuine renormalized entries.
+    No absolute value is introduced on the off-diagonal quadratic form. -/
+theorem central_le_signedUpper {L : ℝ} (hL : 0 < L) (M : ℕ) (d : ℝ)
+    (F : Finset ℤ) (v : ℤ → ℂ) (lo hi diagHi : ℤ → ℝ)
+    (hl : ∀ n ∈ F, lo n ≤ renormalizedTau M L d n)
+    (hu : ∀ n ∈ F, renormalizedTau M L d n ≤ hi n)
+    (hd : ∀ n ∈ F, renormalizedEntry M L d n n ≤ diagHi n) :
+    central M L d F v ≤
+      (∑ n ∈ F, realPairWeight v n n * diagHi n) +
+      L / Real.pi ^ 2 * ∑ n ∈ F,
+        signedUpper (signedRowWeight F (realPairWeight v) n) (lo n) (hi n) := by
+  rw [central_eq_signed_tau hL]
+  apply add_le_add
+  · exact Finset.sum_le_sum fun n hn =>
+      mul_le_mul_of_nonneg_left (hd n hn) (realPairWeight_diag_nonneg v n)
+  · apply mul_le_mul_of_nonneg_left _ (by positivity)
+    exact Finset.sum_le_sum fun n hn => by
+      rw [mul_comm (renormalizedTau M L d n)]
+      exact mul_le_signedUpper _ _ _ _ (hl n hn) (hu n hn)
+
+end AEGIS.CvSCentralSignedContractionV1
+
+#print axioms AEGIS.CvSCentralSignedContractionV1.signed_divdiff_contract
+#print axioms AEGIS.CvSCentralSignedContractionV1.signedRowWeight_sum_zero
+#print axioms AEGIS.CvSCentralSignedContractionV1.central_eq_signed_tau
+#print axioms AEGIS.CvSCentralSignedContractionV1.shiftedEntry_cutoff_stable
+#print axioms AEGIS.CvSCentralSignedContractionV1.renormalizedEntry_cutoff_stable
+
+#print axioms AEGIS.CvSCentralSignedContractionV1.central_le_signedUpper

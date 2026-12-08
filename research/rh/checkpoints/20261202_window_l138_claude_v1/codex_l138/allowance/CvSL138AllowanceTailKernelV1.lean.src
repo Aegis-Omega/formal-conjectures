@@ -1,0 +1,190 @@
+import CvSL138AllowanceTailChecksV1
+import CvSL138AllowanceRadiusBoundV1
+
+/-! Every fixed-point absolute tail kernel entry is at most 0.00142. -/
+
+namespace AEGIS.CvSL138AllowanceTailKernelV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceTailDataV1
+open AEGIS.CvSL138AllowanceTailEvalV1 AEGIS.CvSL138AllowanceTailChecksV1
+open AEGIS.CvSL138AllowanceRangeV1 AEGIS.CvSL138AllowanceUpperV1
+open AEGIS.CvSL138AllowanceRadiusBoundV1
+open AEGIS.CvSL138AllowanceBlocksV1 (bandIndex)
+open AEGIS.CvSL138CentreEvalV1 (mem_harmonic mem_tailGram tailGramIv)
+open AEGIS.CvSL138CentreScalarsV1 (precision invInt)
+open AEGIS.CvSL138CentredMatrixV1 (Band)
+open AEGIS.CvSL138FrequencyBasisV1 (modes)
+
+set_option maxRecDepth 12000
+
+local notation "P" => precision
+local notation "U" => upper P
+
+private theorem band_bounds (n : Band) : -360 ≤ n.val ∧ n.val ≤ 360 := by
+  simpa only [modes, mem_Icc] using n.property
+
+private theorem curve_ordered (n : ℤ) (hl : -360 ≤ n) (hu : n ≤ 360) : (curve n).lo ≤ (curve n).hi := by
+  unfold curve
+  rw [fastH_eq _ (by omega) (by omega), fastH_eq _ (by omega) (by omega)]
+  exact ordered_of_mem P (Iv.mem_sub P (mem_harmonic _) (mem_harmonic _))
+
+private theorem curve_adjacent (n : ℤ) (hl : -360 ≤ n) (hu : n < 360) :
+    (curve n).hi ≤ (curve (n + 1)).lo ∧
+      (curve (n + 1)).hi - (curve n).lo ≤ slopeCap := by
+  let i := (n + 360).toNat
+  have hi : i < 720 := by dsimp [i]; omega
+  have he₀ : (i : ℤ) - 360 = n := by dsimp [i]; omega
+  have he₁ : (i : ℤ) - 359 = n + 1 := by dsimp [i]; omega
+  have h := of_decide_eq_true (range_sound slopeCheck_all (Nat.zero_le i) hi)
+  change (curve ((i : ℤ) - 360)).hi ≤ (curve ((i : ℤ) - 359)).lo ∧
+      (curve ((i : ℤ) - 359)).hi - (curve ((i : ℤ) - 360)).lo ≤ slopeCap at h
+  rw [he₀, he₁] at h
+  exact h
+
+private theorem curve_span (n : ℤ) (d : ℕ) (hl : -360 ≤ n) (hu : n + (d : ℤ) + 1 ≤ 360) :
+    (curve n).hi ≤ (curve (n + (d : ℤ) + 1)).lo ∧
+      (curve (n + (d : ℤ) + 1)).hi - (curve n).lo ≤ slopeCap * ((d : ℤ) + 1) := by
+  induction d with
+  | zero =>
+      simpa only [Nat.cast_zero, add_zero, zero_add, mul_one] using curve_adjacent n hl (by omega)
+  | succ d ih =>
+      have hprev := ih (by omega)
+      have hnext := curve_adjacent (n + (d : ℤ) + 1) (by omega) (by omega)
+      have ho := curve_ordered (n + (d : ℤ) + 1) (by omega) (by omega)
+      rw [Nat.cast_succ, ← add_assoc n]
+      constructor
+      · exact hprev.1.trans (ho.trans hnext.1)
+      · rw [mul_add, mul_one]
+        linarith only [hprev.2, hnext.2, ho]
+
+private theorem curve_between (n m : Band) (h : m.val < n.val) :
+    (curve m.val).hi ≤ (curve n.val).lo ∧
+      (curve n.val).hi - (curve m.val).lo ≤ slopeCap * (n.val - m.val) := by
+  have hb := band_bounds n
+  have hm := band_bounds m
+  let d := (n.val - m.val - 1).toNat
+  have hd : (d : ℤ) = n.val - m.val - 1 := by dsimp [d]; omega
+  have hr := curve_span m.val d hm.1 (by omega)
+  rw [hd, show m.val + (n.val - m.val - 1) + 1 = n.val by omega,
+    show n.val - m.val - 1 + 1 = n.val - m.val by omega] at hr
+  exact hr
+
+private theorem curve_sub_eq (n m : ℤ) :
+    ((fastH (1500 - m)).sub (fastH (1500 - n))).add
+      ((fastH (1500 + n)).sub (fastH (1500 + m))) =
+    (curve n).sub (curve m) := by
+  simp only [curve, Iv.add, Iv.sub, Iv.neg]
+  congr 1 <;> ring
+
+private theorem curve_sub_nonneg (n m : Band) (h : m.val < n.val) :
+    Nonnegative ((curve n.val).sub (curve m.val)) := by
+  have hcmp := (curve_between n m h).1
+  have hn := band_bounds n
+  have hm := band_bounds m
+  have no := curve_ordered n.val hn.1 hn.2
+  have mo := curve_ordered m.val hm.1 hm.2
+  simp only [Nonnegative, Iv.sub, Iv.add, Iv.neg]
+  constructor <;> omega
+
+private theorem abs_eq_of_nonnegative (I : Iv) (h : Nonnegative I) : I.abs = I := by
+  obtain ⟨hl, ho⟩ := h
+  unfold Iv.abs
+  have hh : 0 ≤ I.hi := hl.trans ho
+  rw [max_eq_left (by omega : -I.hi ≤ I.lo), max_eq_right hl,
+    max_eq_left (by omega : -I.lo ≤ I.hi)]
+
+private theorem neg_mul_neg_interval (I J : Iv) : I.neg.mul P J.neg = I.mul P J := by
+  simp only [Iv.neg, Iv.mul, neg_mul_neg]
+  congr 1 <;> congr 1 <;> ac_rfl
+
+private theorem neg_sub (I J : Iv) : I.sub J = (J.sub I).neg := by
+  simp only [Iv.sub, Iv.neg, Iv.add]
+  congr 1 <;> ring
+
+private theorem inv_abs_pos (d : ℤ) (hd : 0 < d) : invInt d = Iv.rat P 1 d.natAbs := by
+  simp only [invInt, if_pos hd.le]
+
+private theorem inv_neg (d : ℤ) (hd : 0 < d) : invInt (-d) = (invInt d).neg := by
+  simp only [invInt, Int.natAbs_neg, if_pos hd.le,
+    if_neg (show ¬ 0 ≤ -d by omega), Iv.rat, Iv.neg, one_mul, neg_mul, neg_neg]
+
+private theorem swap_of_lt (n m : Band) (h : n.val < m.val) : tailGramFast n m = tailGramFast m n := by
+  simp only [tailGramFast, if_neg (ne_of_lt h), if_neg (ne_of_gt h), curve_sub_eq]
+  rw [neg_sub (curve n.val) (curve m.val),
+    show n.val - m.val = -(m.val - n.val) by ring, inv_neg _ (by omega), neg_mul_neg_interval]
+
+private theorem positive_cap (n m : Band) (hd : m.val < n.val) :
+    U (tailGramFast n m).abs ≤ 142 / 100000 := by
+  let d := n.val - m.val
+  have hD : 0 < d := by dsimp [d]; omega
+  have hn := band_bounds n
+  have hm := band_bounds m
+  have hB : d ≤ 720 := by dsimp [d]; omega
+  have hR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hD
+  have hDR : (d : ℝ) ≤ 720 := by exact_mod_cast hB
+  have hdn : 0 < d.natAbs := by omega
+  have hcast : (d.natAbs : ℝ) = (d : ℝ) := by
+    rw [← Int.cast_natCast, show (d.natAbs : ℤ) = d by omega]
+  have hsub := curve_sub_nonneg n m hd
+  have hi := rat_nonnegative (a := 1) (by decide) hdn
+  have ht := (curve_between n m hd).2
+  have hCast : (((curve n.val).sub (curve m.val)).hi : ℝ) ≤ (slopeCap : ℝ) * (d : ℝ) := by
+    exact_mod_cast (show ((curve n.val).sub (curve m.val)).hi ≤ slopeCap * d from by
+      simp only [Iv.sub, Iv.add, Iv.neg, ← sub_eq_add_neg]
+      exact ht)
+  have hlimit : (slopeCap : ℝ) / 2 ^ P ≤ 1419 / 1000000 := by norm_num [slopeCap, precision]
+  have hleft : U ((curve n.val).sub (curve m.val)) ≤ (1419 / 1000000) * (d : ℝ) := by
+    calc
+      _ ≤ ((slopeCap : ℝ) * (d : ℝ)) / 2 ^ P :=
+        div_le_div_of_nonneg_right hCast (two_pow_pos P).le
+      _ = (slopeCap : ℝ) / 2 ^ P * (d : ℝ) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hlimit hR.le
+  have hInv : U (Iv.rat P 1 d.natAbs) ≤ (1 : ℝ) / d + 1 / 2 ^ P := by
+    simpa only [Int.cast_one, hcast] using rat_upper 1 hdn
+  simp only [tailGramFast, if_neg (ne_of_gt hd), curve_sub_eq, ← show d = n.val - m.val from rfl,
+    inv_abs_pos d hD]
+  rw [abs_eq_of_nonnegative _ (nonnegative_mul P hsub hi)]
+  calc
+    _ ≤ U ((curve n.val).sub (curve m.val)) * U (Iv.rat P 1 d.natAbs) + 1 / 2 ^ P :=
+      upper_mul_le P hsub hi
+    _ ≤ ((1419 / 1000000) * (d : ℝ)) * ((1 : ℝ) / d + 1 / 2 ^ P) + 1 / 2 ^ P :=
+      add_le_add (mul_le_mul hleft hInv (upper_nonneg P hi) (by positivity)) le_rfl
+    _ = 1419 / 1000000 + ((1419 / 1000000) * (d : ℝ) + 1) / 2 ^ P := by
+      field_simp
+      ring
+    _ ≤ 1419 / 1000000 + ((1419 / 1000000) * 720 + 1) / 2 ^ P :=
+      add_le_add le_rfl (div_le_div_of_nonneg_right
+        (add_le_add (mul_le_mul_of_nonneg_left hDR (by norm_num)) le_rfl) (two_pow_pos P).le)
+    _ ≤ _ := by norm_num [precision]
+
+private theorem diagonal_cap (n : Band) : U (tailGramFast n n).abs ≤ 142 / 100000 := by
+  let i := bandIndex.symm n
+  have h := range_sound diagCheck_all (Nat.zero_le i.val) i.isLt
+  rw [diagCheck, dif_pos i.isLt] at h
+  change decide (100000 * (tailGramFast (bandIndex i) (bandIndex i)).abs.hi ≤ 142 * 2 ^ P) = true at h
+  have he : bandIndex i = n := bandIndex.apply_symm_apply n
+  rw [he] at h
+  have hr : (100000 : ℝ) * ((tailGramFast n n).abs.hi : ℝ) ≤ 142 * 2 ^ P :=
+    by exact_mod_cast (show (100000 : ℤ) * (tailGramFast n n).abs.hi ≤ 142 * 2 ^ P from of_decide_eq_true h)
+  unfold upper
+  apply (div_le_iff₀ (two_pow_pos P)).mpr
+  apply (mul_le_mul_iff_left₀ (by norm_num : (0 : ℝ) < 100000)).mp
+  convert hr using 1 <;> first | rfl | ring
+
+theorem tailKernel_cap (n m : Band) : U (tailGramIv n m).abs ≤ 142 / 100000 := by
+  rw [← tailGramFast_eq]
+  rcases lt_trichotomy n.val m.val with h | h | h
+  · rw [swap_of_lt n m h]
+    exact positive_cap m n h
+  · have h' : n = m := Subtype.ext h
+    subst m
+    exact diagonal_cap n
+  · exact positive_cap n m h
+
+theorem tailKernel_nonneg (n m : Band) : Nonnegative (tailGramIv n m).abs :=
+  nonnegative_abs (ordered_of_mem P (mem_tailGram n m))
+
+end AEGIS.CvSL138AllowanceTailKernelV1
+
+#print axioms AEGIS.CvSL138AllowanceTailKernelV1.tailKernel_cap

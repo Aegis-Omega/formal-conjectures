@@ -1,0 +1,6 @@
+'AEGIS.CvSL138IntegerCheckV1.margin_exact' does not depend on any axioms
+'AEGIS.CvSL138IntegerCheckV1.matrix_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSL138CentredTransferV1.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSL138CentreIntervalV1.lower_mem_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSL138AllowanceEvalV1.allowance_of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean --trust=0 exit=0

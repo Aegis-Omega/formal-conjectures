@@ -1,0 +1,17 @@
+import CvSL138AllowanceRangeV1
+
+namespace AEGIS.CvSL138AllowanceLowProofsV1
+
+open AEGIS.CvSL138AllowanceRangeV1
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+theorem tau768 : checkRange tauWidthAt 768 32 = true := by decide +kernel
+theorem tau800 : checkRange tauWidthAt 800 32 = true := by decide +kernel
+theorem tau832 : checkRange tauWidthAt 832 32 = true := by decide +kernel
+theorem tau864 : checkRange tauWidthAt 864 32 = true := by decide +kernel
+theorem tau896 : checkRange tauWidthAt 896 32 = true := by decide +kernel
+theorem tau928 : checkRange tauWidthAt 928 32 = true := by decide +kernel
+
+end AEGIS.CvSL138AllowanceLowProofsV1

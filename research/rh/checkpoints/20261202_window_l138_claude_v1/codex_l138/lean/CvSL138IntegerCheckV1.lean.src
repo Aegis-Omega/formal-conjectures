@@ -1,0 +1,54 @@
+import Lean
+
+namespace AEGIS.CvSL138IntegerCheckV1
+
+def dim : Nat := 719
+def matrixBits : Nat := 112
+def gramBits : Nat := 128
+def shift : Int := 932365578124365088090488832
+def eta : Int := 478681258468927684330038
+def margin : Int := shift - eta
+
+structure Entry where
+  mid : Int
+  rad : Nat
+
+structure FactorRow where
+  sum : Int
+  forward : Nat
+  backward : Nat
+
+def pack (base : Nat) : List Nat → Nat
+  | [] => 0
+  | h :: t => h + base * pack base t
+
+def FactorRow.valid (b B : Nat) (x : FactorRow) (r : List Int) : Bool :=
+  let u := r.map fun a => (a + (B : Int)).toNat
+  decide (r.length = dim) &&
+  r.all (fun a => decide (-(B : Int) ≤ a ∧ a ≤ B)) &&
+  decide (x.sum = r.sum) &&
+  decide (x.forward = pack (2 ^ b) u) &&
+  decide (x.backward = pack (2 ^ b) u.reverse)
+
+def dot (b B : Nat) (a c : FactorRow) : Int :=
+  (((a.forward * c.backward) >>> (b * (dim - 1))) % (2 ^ b) : Nat) -
+    (B : Int) * (a.sum + c.sum) - (dim : Int) * (B : Int) ^ 2
+
+def rowError (b B : Nat) (a : FactorRow) (i : Nat) (u : Nat) :
+    Nat → List (FactorRow × Nat) → List Entry → Int
+  | j, (c, v) :: cs, e :: es =>
+    let scale : Int := 2 ^ (gramBits - matrixBits - u - v)
+    let x := scale * e.mid - dot b B a c - (if i = j then shift else 0)
+    (x.natAbs : Int) + scale * e.rad + rowError b B a i u (j + 1) cs es
+  | _, _, _ => 0
+
+def checkRow (b B : Nat) (i u : Nat) (r : List Entry) (a : FactorRow)
+    (cols : List (FactorRow × Nat)) : Bool :=
+  decide (cols.length = dim) && decide (r.length = dim) &&
+  cols.all (fun c => decide (u + c.2 ≤ gramBits - matrixBits)) &&
+  decide (rowError b B a i u 0 cols r ≤ eta)
+
+theorem margin_exact : margin = 931886896865896160406158794 ∧ 0 < margin := by
+  decide +kernel
+
+end AEGIS.CvSL138IntegerCheckV1

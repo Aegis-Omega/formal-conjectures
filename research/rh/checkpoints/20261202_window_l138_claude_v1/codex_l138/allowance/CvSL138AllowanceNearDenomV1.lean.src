@@ -1,0 +1,21 @@
+import CvSL138CentreEvalV1
+
+/-! Exact values of the shared normalizing denominators for the two near rows. -/
+
+namespace AEGIS.CvSL138AllowanceNearDenomV1
+
+open AEGIS.CvSL138CentreEvalV1 (nearDenomIv)
+open AEGIS.CvSL138FixedPointV1 (Iv)
+
+def denomData (b : Bool) : Iv :=
+  if b then ⟨387618332029388037988581720520369086835872213453895479647330811194, 387618332029388037988581720520369086835872213453895479647330812002⟩
+  else ⟨431612233492267299280543340844697089997455156469492716376933800292836, 431612233492267299280543340844697089997455156469492716376933800293556⟩
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem denomData_eq (b : Bool) : denomData b = nearDenomIv b := by
+  cases b <;> decide +kernel
+
+end AEGIS.CvSL138AllowanceNearDenomV1
+
+#print axioms AEGIS.CvSL138AllowanceNearDenomV1.denomData_eq

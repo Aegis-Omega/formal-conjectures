@@ -1,0 +1,1235 @@
+name: RH cofinal actual Schur kernel join
+
+on:
+  pull_request:
+    paths:
+      - 'AEGISOverlay/RHMomentDecayCofinalJoinV1.lean'
+      - 'AEGISOverlay/RHCofinalActualTerminalV1.lean'
+      - 'AEGISOverlay/RHCofinalSchurAdapterV1.lean'
+      - 'AEGISOverlay/RHTargetPacketMellinGeneralV2.lean'
+      - 'AEGISOverlay/RHNarrowFixedDetectorV1.lean'
+      - 'AEGISOverlay/RHCrossRepositoryFiveSpineV1.lean'
+      - 'AEGISOverlay/RHFeshbachWeilClosureV2.lean'
+      - 'AEGISOverlay/RHLocalKreinPartitionV1.lean'
+      - 'AEGISOverlay/RHKreinMultiplicativeTransportV1.lean'
+      - 'AEGISOverlay/RHKreinFeshbachFinalAssemblyV1.lean'
+      - 'AEGISOverlay/RHFiniteActualGramJoinV1.lean'
+      - 'AEGISOverlay/RHBaguaWalshV1.lean'
+      - 'AEGISOverlay/RHBaguaActualWeilV1.lean'
+      - 'AEGISOverlay/RHTimeSliceWeilV1.lean'
+      - 'AEGISOverlay/RHLogThreeSignedPrimeProducerV1.lean'
+      - 'AEGISOverlay/RHNarrowDetectingTrigramDenseV1.lean'
+      - 'AEGISOverlay/RHActualNarrowGramSignV1.lean'
+      - 'AEGISOverlay/RHActualLocalGramCoercivityV1.lean'
+      - 'AEGISOverlay/RHActualMixedDefectV1.lean'
+      - 'AEGISOverlay/RHFarPrimeFreeActualGramV1.lean'
+      - 'AEGISOverlay/RHActualLogFourV1.lean'
+      - 'AEGISOverlay/RHActualElevenLatticeV1.lean'
+      - 'AEGISOverlay/RHActualElevenSpectralV1.lean'
+      - 'AEGISOverlay/RHFiniteFinePartitionV1.lean'
+      - 'AEGISOverlay/RHActualUniversalFineGramV1.lean'
+      - 'AEGISOverlay/RHGlobalPrimeArchFineGramControlV1.lean'
+      - 'AEGISOverlay/RHUniformBudgetObstructionV1.lean'
+      - 'AEGISOverlay/RHMixedBudgetRefinementV1.lean'
+      - 'AEGISOverlay/RHScaleRowCompositionV1.lean'
+      - 'AEGISOverlay/RHOptimizedSchurGlobalJoinV1.lean'
+      - 'AEGISOverlay/RHHexagram64MellinWeilFusionV1.lean'
+      - 'AEGISOverlay/RHFourLogThreeActualPrimeV1.lean'
+      - 'AEGISOverlay/RHMellinDetectorCenteredV1.lean'
+      - 'AEGISOverlay/RHFixedPacketFrontierV1.lean'
+      - 'AEGISOverlay/RHFixedPacketDenseShiftV1.lean'
+      - 'AEGISOverlay/RHSnowflakeActualMellinFrameV1.lean'
+      - 'AEGISOverlay/RHArchRow29V1.lean'
+      - 'AEGISOverlay/RHGlobalizationChainV13.lean'
+      - 'AEGISOverlay/AEGIS_RH_Unconditional.lean'
+      - 'AEGISOverlay/RHCheckpointTrigramPacketSchurV1.lean'
+      - 'AEGISOverlay/RHActualCertificateCofinalJoinV1.lean'
+      - 'AEGISOverlay/RHFeshbachScaledErrorV1.lean'
+      - 'AEGISOverlay/RHFeshbachScaledWeilV1.lean'
+      - 'research/rh/assembly/RHProofGraphExport.lean'
+      - 'research/rh/assembly/export_evidence.py'
+      - 'research/rh/assembly/repository_census.py'
+      - 'research/rh/assembly/repository-census.schema.json'
+      - 'research/rh/assembly/repository_census_v11.py'
+      - 'research/rh/assembly/merge_rh_kernel_census_v11.py'
+      - 'research/rh/assembly/auto_join_rh_census_v11.py'
+      - 'research/rh/assembly/test_auto_join_rh_census_v11.py'
+      - 'research/rh/assembly/test_merge_rh_kernel_census_v11.py'
+      - 'research/rh/assembly/validate_repository_census_v11.py'
+      - 'scripts/rh_submission_from_checkpoint.py'
+      - 'scripts/test_rh_submission_from_checkpoint.py'
+      - '.github/workflows/rh-cofinal-actual-schur-v1.yml'
+  workflow_dispatch:
+
+# Preserve an already-running, SHA-pinned kernel replay when new commits arrive.
+# GitHub keeps at most one pending replay in this PR concurrency group, so
+# the latest candidate waits rather than cancelling every expensive proof DAG.
+# Every job still checks out and records its own immutable exact source SHA.
+concurrency:
+  group: rh-cofinal-exact-head-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
+  LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
+  AEGIS_SHA: 2c3d041b633147ec97c7ef753aa9d157a47bb9f5
+  LI_CRITERION_SHA: 35df682f3b709ffe5fbcfdd452dfa964bd622b87
+  LI_CRITERION_ORIGINAL_MATHLIB_SHA: de5ce8a9a66a4aa68a9bdbb35b63a06d34d9ca11
+  FACTORIZATION_SOURCE_BLOB: 10d38a54580ff72d698a30be64fe1c3c44f862a2
+
+jobs:
+  cofinal-actual-schur:
+    runs-on: ubuntu-24.04
+    # The exact Trigram dependency replay exceeded the previous one-hour limit.
+    timeout-minutes: 360
+    steps:
+      - name: Checkout exact candidate head
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Reject hardcoded negative RH verdicts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/rh_static_verdict_gate.py
+          python3 scripts/test_rh_official_target_gate.py
+
+      - name: Install pinned Lean and Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
+          grep -Fq "$MATHLIB_SHA" lake-manifest.json
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake update
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
+          lean --version
+
+      - name: Construct and audit finite smooth local partitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-cofinal .lake/build/lib/lean/AEGISOverlay
+          lake env lean -o .lake/build/lib/lean/AEGISOverlay/RHFiniteFinePartitionV1.olean \
+            AEGISOverlay/RHFiniteFinePartitionV1.lean \
+            2>&1 | tee evidence-cofinal/compile-AEGISOverlay_RHFiniteFinePartitionV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHFiniteFinePartitionV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHFiniteFinePartitionV1.log
+
+      - name: Checkout exact AEGIS source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Aegis-Omega/AEGIS-OMEGA
+          ref: ${{ env.AEGIS_SHA }}
+          path: .aegis
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout exact LiCriterion provider
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: nicholasbulka/li-criterion-rh-equivalence-lean
+          ref: ${{ env.LI_CRITERION_SHA }}
+          path: .li-provider
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Restore pinned LiCriterion provider build
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .li-provider/.lake/build
+          key: rh-li-provider-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ env.LI_CRITERION_SHA }}-${{ env.MATHLIB_SHA }}-${{ env.FACTORIZATION_SOURCE_BLOB }}
+
+      - name: Build and stage exact LiCriterion provider
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C .li-provider rev-parse HEAD)" = "$LI_CRITERION_SHA"
+          test "$(git -C .li-provider hash-object Hadamard/General/Factorization.lean)" = "$FACTORIZATION_SOURCE_BLOB"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          root=Path('.li-provider')
+          p=root/'lakefile.lean'
+          text=p.read_text()
+          old=os.environ['LI_CRITERION_ORIGINAL_MATHLIB_SHA']
+          new=os.environ['MATHLIB_SHA']
+          assert old in text
+          p.write_text(text.replace(old,new))
+          fp=root/'Hadamard/General/Factorization.lean'
+          text=fp.read_text()
+          replacements=[
+            ('eventually_nhdsWithin_of_forall fun w hw => ite_eq_right hw',
+             'eventually_nhdsWithin_of_forall fun w hw => if_neg hw'),
+            ('have hgz : g z = Q z := ite_eq_left rfl',
+             'have hgz : g z = Q z := by simp [g]'),
+            ('rw [ite_eq_right heq, hQ_eq_div z (hz heq)]',
+             'rw [if_neg heq, hQ_eq_div z (hz heq)]'),
+          ]
+          for old,new in replacements:
+              assert text.count(old)==1
+              text=text.replace(old,new)
+          fp.write_text(text)
+          PY
+          # The pinned fork setup already verified Mathlib and fetched ALL
+          # transitive dependencies. LiCriterion depends only on Mathlib:
+          # reuse the exact same package store rather than cloning it twice.
+          # This prevents intermittent GitHub DNS failures in provider setup.
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
+          cp lake-manifest.json .li-provider/lake-manifest.json
+          printf '%s\n' "$LEAN_TOOLCHAIN" > .li-provider/lean-toolchain
+          mkdir -p .li-provider/.lake
+          if test -e .li-provider/.lake/packages; then
+            test "$(readlink -f .li-provider/.lake/packages)" = "$GITHUB_WORKSPACE/.lake/packages"
+          else
+            ln -s "$GITHUB_WORKSPACE/.lake/packages" .li-provider/.lake/packages
+          fi
+          test "$(git -C .li-provider/.lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
+          (
+            cd .li-provider
+            export PATH="$HOME/.elan/bin:$PATH"
+            lake build Hadamard.OrderOne.LogDerivMultiplicity Lc.LiCriterion.XiGrowth Lc.LiCriterion.HadamardSummabilityBridge Lc.LiCriterion.HadamardBridge
+          )
+          cp -R .li-provider/Lc .
+          cp -R .li-provider/Hadamard .
+          cp -R .li-provider/FunctionsOfOneComplexVariable .
+          mkdir -p .lake/build/lib/lean/Lc .lake/build/lib/lean/Hadamard .lake/build/lib/lean/FunctionsOfOneComplexVariable
+          cp -R .li-provider/.lake/build/lib/lean/Lc/. .lake/build/lib/lean/Lc/
+          cp -R .li-provider/.lake/build/lib/lean/Hadamard/. .lake/build/lib/lean/Hadamard/
+          cp -R .li-provider/.lake/build/lib/lean/FunctionsOfOneComplexVariable/. .lake/build/lib/lean/FunctionsOfOneComplexVariable/
+
+      - name: Restore existing source-locked signed-prime and Abel imports
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-cofinal
+          cat > evidence-cofinal/archived-source-lock.txt <<'PINS'
+          RHNarrowFourBlockV2 36d07b81dbb67a765b4f3a37c50b16ee87ad1982
+          RHNarrowArchV1 705f5524d644bdbbf8fa777dbf2e8810edd4e883
+          WeilSignedPrimeKernelV1 4ef031bb4ff987de2687964b92649988acbfbc12
+          WeilSignedKernelReductionV1 5c62344e0c659624e30e3843bbda4b4dc5f5a462
+          WeilGeneralSignedKernelBoundV1 3cd1cfd5ea2659452aea4b963824e8b08aff6b88
+          WeilSignedPrimeEventualBridgeV1 e342ba5a694f58dd59e88818f07637f9a1ec53cd
+          RHBoundedKernelLaplaceV14 c1307d86bab3d6a2febcec613a4b00e6a5e03087
+          RHBoundedKernelCriterionV14 476eba8d560fba42bef9bce93efd857a82e7bad8
+          PINS
+          while read -r module blob; do
+            source="research/rh/assembly/exact-source-inputs/$module.lean.txt"
+            test -f "$source"
+            test "$(git hash-object "$source")" = "$blob"
+            if test -e "$module.lean"; then
+              test "$(git hash-object "$module.lean")" = "$blob"
+            fi
+            cp "$source" "$module.lean"
+          done < evidence-cofinal/archived-source-lock.txt
+          archive=research/rh/integration/AEGIS_PR63_ARCHIVED_ABEL_SOURCES_V6.tar.gz
+          printf '%s  %s\n' dafcf849489f9b5f5ed7275ca74c53e4d0e6740d14bddbe51b62332d79a40801 "$archive" | sha256sum -c -
+          test "$(tar -tzf "$archive" | wc -l)" -eq 4
+          tar -xzf "$archive" -C .
+          # Original PR63 source blobs: reject any altered Abel/Chebyshev implementation.
+          test "$(git hash-object WeilSignedPrimeFiniteSupportV1.lean)" = "5800bea6ca4468c8ea2f028738cadda1f818bc0e"
+          test "$(git hash-object WeilPrimeAbelReductionV1.lean)" = "10ebac3a041ca87840e18aca521a93790f647a20"
+          test "$(git hash-object WeilPrimeDiscrepancyV1.lean)" = "9d43fb9bd3b7bca72c94ab76eb604fde2d0a9e36"
+          test "$(git hash-object WeilPrimeDiscrepancyEstimateV1.lean)" = "a8a48cafc2bc2117e2c7836abdbdf3eef4884600"
+
+      - name: Validate assembly evidence scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile research/rh/assembly/export_evidence.py
+          bash -n research/rh/assembly/RH_EXACT_HEAD_REPLAY.sh
+
+      - name: Stage exact V14 and fine-localization sources from PR721 manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          base = pathlib.Path("research/rh/aegis_pr721_fb983fd")
+          manifest = json.loads((base / "source_manifest.json").read_text())
+          entries = manifest if isinstance(manifest, list) else (
+              manifest.get("files") or manifest.get("sources") or manifest.get("modules") or manifest.get("entries"))
+          if not isinstance(entries, list):
+              raise RuntimeError("UNKNOWN_PR721_MANIFEST_SCHEMA")
+          expected = {
+              "RHMomentNumericsV14": "98db31d2bb9305bdf4ab4062ed982304e1a8005e",
+              "RHWindowNineOver64GlobalizationV14": "a9be154062cf131dd0c07cf6405babffc6b2290c",
+              "RHFineMomentPacketV3": "709bd274400ec98c85756c33d002ae88bf0323f7",
+              "RHFourBlockPrimeEightV3": "5a2394056d7505774f207ed8e3bbafb0e593ed99",
+              "RHRationalNinePacketPrimeWindowV1": "7175f243640df980d9c2effc610cbb6748ffc29b",
+              "RHFineDiagonalUpgradeV3": "576d1f3a17851b20d6a5008d79f45e7c067f3e11",
+              "RHRationalGapNinePrimeBoundV1": "6f0ce19532bb422649d764a0bea930e3756a8c59",
+              "RHRationalGapTenPrimeBoundV1": "c1771ca493a3292d962b77332437c2de3a693ac2",
+          }
+          for name, sha in expected.items():
+              matches = [row for row in entries if row.get("module") == name]
+              if len(matches) != 1 or matches[0].get("sha") != sha:
+                  raise RuntimeError("ORIGINAL_SOURCE_MANIFEST_MISMATCH " + name)
+              src = pathlib.Path(matches[0]["archive"])
+              if not src.is_file():
+                  raise RuntimeError("MISSING_ARCHIVED_SOURCE " + name)
+              actual = subprocess.check_output(["git", "hash-object", str(src)],
+                  text=True).strip()
+              if actual != sha:
+                  raise RuntimeError("SOURCE_BLOB_DRIFT " + name)
+              dst = pathlib.Path(name + ".lean")
+              if dst.exists() and dst.read_bytes() != src.read_bytes():
+                  raise RuntimeError("MODULE_IDENTITY_COLLISION " + name)
+              dst.write_bytes(src.read_bytes())
+              print("EXACT_ORIGINAL_V14_SOURCE", name, sha)
+              if name == "RHFourBlockPrimeEightV3":
+                  # Keep the archived PR721 original immutable. Only this staged
+                  # compilation copy receives the type-explicit Lean 4.33.1 repair.
+                  source = dst.read_text(encoding="utf-8")
+                  repairs = [
+                      ("  have hp := farthest_mixed_nat_zero_v3 g a hw 8 (by norm_num)\n",
+                       "  have hp8 :\n"
+                       "      mixed (translatePacket g 0) (translatePacket g (3 * Real.log 2)) (8 : ℝ) = 0 := by\n"
+                       "    simpa only [Nat.cast_ofNat] using\n"
+                       "      farthest_mixed_nat_zero_v3 g a hw 8 (by norm_num)\n"),
+                      ("  rw [hp, farthest_mixed_reciprocal_center_v3, hv]\n",
+                       "  rw [hp8, farthest_mixed_reciprocal_center_v3 g, hv]\n"),
+                  ]
+                  for before, after in repairs:
+                      if source.count(before) != 1:
+                          raise RuntimeError("PR721_LEAN_REPAIR_SOURCE_DRIFT " + name)
+                      source = source.replace(before, after, 1)
+                  dst.write_text(source, encoding="utf-8")
+                  repaired_blob = subprocess.check_output(
+                      ["git", "hash-object", str(dst)], text=True).strip()
+                  receipt = {
+                      "module": name,
+                      "archived_original_blob": sha,
+                      "compiled_repair_blob": repaired_blob,
+                      "repairs": len(repairs),
+                      "head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                  }
+                  pathlib.Path("evidence-cofinal").mkdir(exist_ok=True)
+                  pathlib.Path("evidence-cofinal/prime-eight-lean-repair.json").write_text(
+                      json.dumps(receipt, indent=2) + "\n")
+                  print("PR721_SOURCE_BOUND_LEAN_REPAIR", repaired_blob)
+          PY
+
+      - name: Reproduce pinned trigram fifteenth-cell correction
+        shell: bash
+        run: |
+          set -euo pipefail
+          gen=research/rh/m8_kernel_v1/cell15_direct/gen.py
+          model=research/rh/m8_kernel_v1/cell15_direct/model.py
+          out=research/rh/m8_kernel_v1/RHKreinFifteenthCellDirectCorrectionV1.lean
+          test "$(git hash-object "$gen")" = "8fc5e3898b30a5047398663334baf083794e673d"
+          test "$(git hash-object "$model")" = "834ba9df2213e01c9ec8668038aa7752552c8de2"
+          python3 "$gen" "$out"
+          test -s "$out"
+          sha256sum "$out" | tee evidence-cofinal/trigram-generated-source-sha256.txt
+
+      - name: Restore SHA-pinned Krein proof dependency checkpoint
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .rh-krein-full
+          key: rh-krein-full-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ env.MATHLIB_SHA }}-${{ env.AEGIS_SHA }}-${{ env.LI_CRITERION_SHA }}-${{ env.FACTORIZATION_SOURCE_BLOB }}
+
+      - name: Restore source-bound partial cofinal checkpoint
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .rh-cofinal-checkpoint
+          key: rh-cofinal-partial-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ env.MATHLIB_SHA }}-${{ env.AEGIS_SHA }}-${{ env.LI_CRITERION_SHA }}-${{ env.FACTORIZATION_SOURCE_BLOB }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            rh-cofinal-partial-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ env.MATHLIB_SHA }}-${{ env.AEGIS_SHA }}-${{ env.LI_CRITERION_SHA }}-${{ env.FACTORIZATION_SOURCE_BLOB }}-
+
+      - name: Compile exact source import DAG and all three joined theorems
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-cofinal .lake/build/lib/lean
+          python3 - <<'PY'
+          import hashlib, json, pathlib, shutil, subprocess
+          root=pathlib.Path(".aegis/sovereign-omega-v2/formal/bridges/lean")
+          overlay=pathlib.Path("AEGISOverlay")
+          targets=["AEGISOverlay.RHSnowflakeActualMellinFrameV1","AEGISOverlay.RHFixedPacketDenseShiftV1","RHFixedPacketFrontierV1","AEGISOverlay.RHMellinDetectorCenteredV1","AEGISOverlay.RHBaguaWalshV1","AEGISOverlay.RHBaguaActualWeilV1","AEGISOverlay.RHTimeSliceWeilV1","AEGISOverlay.RHLogThreeSignedPrimeProducerV1","AEGISOverlay.RHNarrowDetectingTrigramDenseV1","AEGISOverlay.AEGIS_RH_Unconditional","AEGISOverlay.RHCheckpointTrigramPacketSchurV1","AEGISOverlay.RHActualCertificateCofinalJoinV1","RHMomentDecayCofinalJoinV1","RHCofinalActualTerminalV1","RHCofinalSchurAdapterV1","RHLocalKreinPartitionV1","AEGISOverlay.RHKreinMultiplicativeTransportV1","AEGISOverlay.RHKreinFeshbachFinalAssemblyV1","AEGISOverlay.RHFiniteActualGramJoinV1","AEGISOverlay.RHActualNarrowGramSignV1","AEGISOverlay.RHActualLocalGramCoercivityV1","AEGISOverlay.RHActualElevenLatticeV1","AEGISOverlay.RHActualElevenSpectralV1","AEGISOverlay.RHActualMixedDefectV1","AEGISOverlay.RHFarPrimeFreeActualGramV1","AEGISOverlay.RHActualLogFourV1","AEGISOverlay.RHActualUniversalFineGramV1","AEGISOverlay.RHGlobalPrimeArchFineGramControlV1","AEGISOverlay.RHUniformBudgetObstructionV1","AEGISOverlay.RHMixedBudgetRefinementV1","AEGISOverlay.RHScaleRowCompositionV1","AEGISOverlay.RHOptimizedSchurGlobalJoinV1","AEGISOverlay.RHHexagram64MellinWeilFusionV1","AEGISOverlay.RHFourLogThreeActualPrimeV1","AEGISOverlay.RHBaguaRotatingTwoPairMellinV1","AEGISOverlay.RHArchRow29V1","AEGISOverlay.RHGlobalizationChainV13","AEGISOverlay.RHCrossRepositoryFiveSpineV1","RHFeshbachScaledErrorV1","RHFeshbachScaledWeilV1","RHFourBlockPrimeEightV3","RHFineMomentPacketV3","RHNarrowDiagonalUpgradeV2","RHFourBlockConcreteV3","FormalConjecturesUtil.FixedWindowLimitBridge"]
+          deps={}; paths={}; seen=set(); active=set(); order=[]
+          def locate(m):
+              # Trigram uses an existing declaration-free adapter for two
+              # import aliases of the SAME correction definitions. Compiling
+              # full correction source under the bare alias would duplicate
+              # declarations and break the Lean import closure.
+              if m in ("RHKreinExplicitCorrectionV1",
+                       "AEGISOverlay.RHKreinCorrectionSymbolV1"):
+                  return pathlib.Path("research/rh/m8_kernel_v1/CorrectionSymbolAdapter.lean")
+              # Duplicate declaration source has a canonical overlay module.
+              # Compile the bare alias as a declaration-free shim.
+              if m == "RHGlobalPrimeArchFrontierV1":
+                  return pathlib.Path("research/rh/assembly/GlobalPrimeArchFrontierAdapter.lean")
+              if m == "RHCofinalSchurAdapterV1":
+                  return pathlib.Path("research/rh/assembly/CofinalSchurAliasAdapter.lean")
+              if m == "RHFiniteActualGramJoinV1":
+                  return pathlib.Path("research/rh/assembly/FiniteActualGramAliasAdapter.lean")
+              if m == "RHSignedPrimeIntervalExtensionV8":
+                  return pathlib.Path("research/rh/assembly/SignedPrimeIntervalAliasAdapter.lean")
+              if m.startswith("AEGISOverlay."):
+                  p=pathlib.Path(m.replace(".","/")+".lean")
+                  if p.is_file(): return p
+                  # Preserve exact PR52 sources imported under the AEGISOverlay namespace.
+                  if m in ("AEGISOverlay.RHKreinM8AnalyticV1",
+                           "AEGISOverlay.RHKreinCorrectionM8BoundV1"):
+                      candidate=pathlib.Path("research/rh/m8_kernel_v1")/(m.rsplit(".",1)[1]+".lean")
+                      if not candidate.is_file():
+                          raise RuntimeError("missing M8 overlay source: "+str(candidate))
+                      return candidate
+                  return None
+              p=pathlib.Path(m.replace(".","/")+".lean")
+              if m == "RHNarrowMomentPacketV1":
+                  return pathlib.Path("AegisRH/Overlay/RHNarrowMomentPacketV1.lean")
+              if m == "RHFeshbachCoreV1":
+                  return pathlib.Path("research/rh/krein_ring_v1/RHFeshbachCoreV1.lean")
+              # Reuse existing kernel-correct PR606 proof of translatePacket g 0 = g.
+              if m == "WeilTranslationGapInvariantV10":
+                  return pathlib.Path("AegisRH/PR606/Source/WeilTranslationGapInvariantV10.lean")
+              # Reuse the existing corrected PR606 Mellin filter, preserving the
+              # exact archived AEGIS source and checking both Git blob identities.
+              # The original AEGIS V10 fails under pinned Lean 4.33.1 at
+              # mellin sum grouping, norm of cpow, and multiplier at zero.
+              if m == "WeilFiniteDilationFilterV10":
+                  return pathlib.Path("AegisRH/PR606/Source/WeilFiniteDilationFilterV10.lean")
+              # The original AEGIS seed module fails pinned Lean on
+              # complex-exp smoothness and Mellin integral normalization.
+              # Restore the existing PR606 repaired source, pin its exact blob.
+              if m == "WeilOffLineSeedV10":
+                  return pathlib.Path("AegisRH/PR606/Source/WeilOffLineSeedV10.lean")
+              if m in ("RHMomentDecayCofinalJoinV1","RHCofinalActualTerminalV1",
+                       "RHCofinalSchurAdapterV1","RHFeshbachWeilClosureV2",
+                       "RHExistingProofFusionV1"):
+                  return overlay/(m+".lean")
+              # PR721 exact SHA-staged source takes precedence over older
+              # AEGIS checkout ONLY for these manifest-pinned modules.
+              # Stage above already verifies each source Git blob.
+              if m in ("RHMomentNumericsV14", "RHWindowNineOver64GlobalizationV14",
+                       "RHFineMomentPacketV3", "RHFourBlockPrimeEightV3",
+                        "RHRationalNinePacketPrimeWindowV1",
+                       "RHFineDiagonalUpgradeV3", "RHRationalGapNinePrimeBoundV1",
+                       "RHRationalGapTenPrimeBoundV1") and p.is_file():
+                  return p
+              # The source-sharded PR85 trigram certificate, already on this
+              # branch, is outside the repository root and AEGIS checkout.
+              # Prefer its exact tracked shards over older module lookalikes.
+              if m.startswith("RHKreinTrigramAdaptive"):
+                  trigram=pathlib.Path("research/rh/krein_reflective_v1")/(m+".lean")
+                  if trigram.is_file(): return trigram
+              if (root/(m+".lean")).is_file():
+                  return root/(m+".lean")
+              if (overlay/(m+".lean")).is_file():
+                  return overlay/(m+".lean")
+              if p.is_file(): return p
+              # All remaining Krein dependencies are existing research files.
+              # The generated correction is reproducible from SHA-pinned sources.
+              for directory in ("research/rh/krein_reflective_v1",
+                                "research/rh/m8_kernel_v1",
+                                "research/rh/finite_m8_v1",
+                                "research/rh/krein_L105_v1",
+                                "research/rh/krein_ring_v1"):
+                  candidate=pathlib.Path(directory)/(m+".lean")
+                  if candidate.is_file(): return candidate
+              return None
+          def visit(m):
+              if m in seen: return
+              if m in active: raise RuntimeError("import cycle: "+m)
+              p=locate(m)
+              if p is None:
+                  # Source-defined versioned RH/Weil modules are never external libraries.
+                  # Fail BEFORE the long Lean replay if a historical alias is unmapped.
+                  local_versioned=m.rsplit(".",1)[-1]
+                  local_versioned=(local_versioned.startswith(("RH","Weil","Zero","Mellin",
+                      "Riemann","Krein","Restricted")) and "V" in local_versioned)
+                  if m in targets or m.startswith("AEGISOverlay.") or local_versioned:
+                      raise RuntimeError("UNRESOLVED_RH_SOURCE_IMPORT "+m)
+                  return
+              if not p.is_file(): raise RuntimeError("missing pinned source: "+str(p))
+              active.add(m); paths[m]=str(p)
+              ids=[]
+              for line in p.read_text(encoding="utf-8").splitlines():
+                  s=line.strip()
+                  if s.startswith("import "):
+                      ids.extend(s[7:].split())
+              deps[m]=ids
+              for d in ids: visit(d)
+              active.remove(m); seen.add(m); order.append(m)
+          for m in targets: visit(m)
+          # Fail early if distinct import names still elaborate the same
+          # declaration-bearing source under multiple Lean module names.
+          source_aliases={}
+          for module, source_path in paths.items():
+              source_aliases.setdefault(source_path,[]).append(module)
+          for source_path, aliases in source_aliases.items():
+              if (len(aliases)>1 and
+                      source_path != "research/rh/m8_kernel_v1/CorrectionSymbolAdapter.lean"):
+                  raise RuntimeError("DUPLICATE_DECLARATION_SOURCE_ALIASES "+
+                                     source_path+" "+",".join(sorted(aliases)))
+          # The historical PR88 replay tried to compile the cell consumer
+          # without the actual AEGISOverlay.RHKreinM8AnalyticV1 dependency.
+          # Check this path BEFORE any large Lean compilation; never treat
+          # a stale / missing .olean as an analytic theorem failure.
+          m8="AEGISOverlay.RHKreinM8AnalyticV1"
+          consumers=("RHKreinCellAnalyticBridgeV1",
+                     "AEGISOverlay.RHKreinCellAnalyticBridgeV1")
+          for consumer in consumers:
+              if consumer in order:
+                  if (m8 not in order or order.index(m8)>=order.index(consumer)
+                      or m8 not in deps[consumer]):
+                      raise RuntimeError("M8_ANALYTIC_IMPORT_ORDER_INVALID "+consumer)
+                  print("M8_ANALYTIC_IMPORT_ORDER=PASS",m8,consumer)
+          if len(order)>480: raise RuntimeError("source closure exceeds bounded replay")
+          original=pathlib.Path("AEGISOverlay/RHMomentDecayCofinalJoinV1.lean").read_bytes()
+          hdr_end=original.find(b"-/\n\n")
+          if hdr_end<0: raise RuntimeError("missing source wrapper")
+          archived=original[hdr_end+4:]
+          assert hashlib.sha256(archived).hexdigest()=="b5c8c8ee464027694d711a9882135fa76b0e8261e5dcfda8259dae98915196f1", "archived Lean text changed"
+          def git_blob(path):
+              return subprocess.check_output(["git","hash-object",str(path)],text=True).strip()
+          # The legacy AEGIS checkout is still pinned for provenance, but
+          # RHFourBlockPrimeEightV3 resolves from the manifest-verified PR721
+          # archived blob. Do not silently fall back to the AEGIS checkout.
+          prime_module = "RHFourBlockPrimeEightV3"
+          prime_selected = paths.get(prime_module)
+          prime_expected = pathlib.Path("RHFourBlockPrimeEightV3.lean")
+          if prime_selected != str(prime_expected):
+              raise RuntimeError(f"WRONG_FOUR_BLOCK_SOURCE {prime_selected}")
+          prime_sha = git_blob(prime_selected)
+          # Check the staged fixed proof against this run's exact PR721
+          # archive-bound transformation; the original source SHA stays pinned.
+          prime_repair = json.loads(pathlib.Path(
+              "evidence-cofinal/prime-eight-lean-repair.json").read_text())
+          if (prime_repair.get("archived_original_blob") !=
+                  "5a2394056d7505774f207ed8e3bbafb0e593ed99" or
+                  prime_repair.get("compiled_repair_blob") != prime_sha or
+                  prime_repair.get("head") !=
+                  subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()):
+              raise RuntimeError(f"PR721_COMPILED_SOURCE_IDENTITY_MISMATCH {prime_sha}")
+          print("FOUR_BLOCK_PR721_REPAIRED_SOURCE_SELECTED", prime_module, prime_sha)
+          pinned={
+              "AEGISOverlay/RHTargetPacketMellinGeneralV2.lean":"9d87f75caa8711fc858bc594d4701fa8cab8ab17",
+              "AEGISOverlay/RHNarrowFixedDetectorV1.lean":"21ea9492a375e45526f2be0d7076a7ba09661e57",
+              "AEGISOverlay/RHHexagram64MellinWeilFusionV1.lean":"f4bbf4738eb07711ed431177534059ec556f1e9e",
+              "AEGISOverlay/RHBaguaHexagramSignedChebyshevJoinV1.lean":"7efcbbcf71bf35bc31ebb53887f5776c00925aa0",
+              "AEGISOverlay/RHSignedPrimeIntervalExtensionV8.lean":"aca81da53c256cf59b09be7b84ea6fca573c7184",
+              "AegisRH/PR606/Source/WeilTranslationGapInvariantV10.lean":"45b6d528d6bb85e04da115dac85c4a897ae2d432",
+              "AegisRH/PR606/Source/WeilFiniteDilationFilterV10.lean":"3fac46ae976087f75248662af12966dd04ea6770",
+              "AegisRH/PR606/Source/WeilOffLineSeedV10.lean":"36a9554f02786b7dd6de41ac9a649f9aad5d36ee",
+              "research/rh/aegis_source_4d7578e/lean/WeilOffLineSeedV10.lean.src":"255cfa30537da17af7ee3f7fe64b6845808af246",
+              ".aegis/sovereign-omega-v2/formal/bridges/lean/WeilFiniteDilationFilterV10.lean":"6970c598b8af0e25cc051567359f46cff63244bc",
+              ".aegis/sovereign-omega-v2/formal/bridges/lean/RHNineFacesV13.lean":"19da141ee9d81c490555364a687fccdca6ae21b5",
+              ".aegis/sovereign-omega-v2/formal/bridges/lean/RHFourBlockPrimeEightV3.lean":"f0905517b12b25eab1e8b9162755afd6ec9c6870",
+              ".aegis/sovereign-omega-v2/formal/bridges/lean/RHFourBlockConcreteV3.lean":"1dbb003a189e7ec7ba3c58265c7b8202214b740a",
+              ".aegis/sovereign-omega-v2/formal/bridges/lean/RHNarrowDiagonalUpgradeV2.lean":"5861f8808015c4bee93efbbac5d032dd30522289",
+              ".aegis/sovereign-omega-v2/formal/bridges/lean/RHFourBlockActualBridgeV2.lean":"af77d02a41d993462b0613055f94a19fffc3d190",
+              "research/rh/m8_kernel_v1/CorrectionSymbolAdapter.lean":"cb70597230e1cd1863bef40e0901c9e317dedf20",
+              "research/rh/m8_kernel_v1/RHKreinM8AnalyticV1.lean":"27c3d8c4c1ebf3d08887af75fd60ecfd39d4db63",
+              "research/rh/m8_kernel_v1/RHKreinCorrectionM8BoundV1.lean":"50d60b68282b9f17d25a4f9cacaa50e09ba892dc",
+              "research/rh/krein_reflective_v1/RHKreinTrigramAdaptiveV1.lean":"1c5af3c295aa3a358c15e24686b5756a856af270",
+              "research/rh/krein_reflective_v1/RHKreinTrigramAdaptiveCells08V1.lean":"bfe62cdf2072fb7e2f65cd069bb9a0273d5f12d9",
+              "research/rh/m8_kernel_v1/RHKreinFifteenthCellDirectV1.lean":"ce12b737359922aa880e9a438b78d49c7bbfda35",
+          }
+          for path, sha in pinned.items():
+              actual=git_blob(path)
+              if actual!=sha:
+                  raise RuntimeError(f"SOURCE_BLOB_DRIFT {path}: {actual} != {sha}")
+          print("CROSS_REPOSITORY_SOURCE_BLOBS=PASS")
+          records=[]
+          for m in order:
+              src=pathlib.Path(paths[m])
+              dst=pathlib.Path(m.replace(".","/")+".lean")
+              payload=src.read_bytes()
+              if src != dst:
+                  dst.parent.mkdir(parents=True,exist_ok=True)
+                  if dst.exists() and dst.read_bytes()!=payload:
+                      raise RuntimeError("conflicting module identity: "+str(dst))
+                  if not dst.exists(): shutil.copy2(src,dst)
+              records.append({"module":m,"source":str(src),"sha256":hashlib.sha256(payload).hexdigest()})
+          pathlib.Path("evidence-cofinal/source-manifest.json").write_text(json.dumps(records,indent=2)+"\n")
+          pathlib.Path("evidence-cofinal/module-order.txt").write_text("\n".join(order)+"\n")
+          print("EXACT_COFINAL_SOURCE_IDENTITY=PASS")
+          print("SOURCE_DAG_MODULE_COUNT",len(order))
+          for m in order: print("MODULE",m,paths[m])
+          PY
+          if test -d .rh-cofinal-checkpoint; then
+            python3 scripts/rh_restore_source_bound_oleans.py --cache .rh-cofinal-checkpoint
+          else
+            python3 scripts/rh_restore_source_bound_oleans.py
+          fi
+          : > evidence-cofinal/completed-modules.txt
+          while IFS= read -r m; do
+            # Guard the exact module-name OLEAN, not a bare-name alias.
+            # This catches the archived PR88 missing object at the first
+            # bridge consumer, instead of misreporting a new Lean result.
+            if [[ "$m" == "RHKreinCellAnalyticBridgeV1" ||
+                  "$m" == "AEGISOverlay.RHKreinCellAnalyticBridgeV1" ]]; then
+              test -s ".lake/build/lib/lean/AEGISOverlay/RHKreinM8AnalyticV1.olean" || {
+                echo "M8_ANALYTIC_OLEAN_MISSING_BEFORE_CELL_BRIDGE" >&2
+                exit 1
+              }
+            fi
+            case "$m" in
+              *.*) path="${m//.//}" ;;
+              *) path="$m" ;;
+            esac
+            mkdir -p ".lake/build/lib/lean/$(dirname "$path")"
+            if grep -Fxq "$m" evidence-cofinal/reused-modules.txt; then
+              echo "REUSE_VERIFIED_SOURCE_OLEAN $m"
+              printf 'REUSED_VERIFIED_SOURCE_BOUND_OLEAN\\n' > "evidence-cofinal/compile-${m//./_}.log"
+              printf '%s\n' "$m" >> evidence-cofinal/completed-modules.txt
+              continue
+            fi
+            echo "COMPILE $m"
+            if [[ "$m" == "AEGISOverlay.RHGlobalPrimeArchFineGramControlV1" ]]; then
+              lake env lean --trust=0 -o ".lake/build/lib/lean/$path.olean" "$path.lean" \
+                2>&1 | tee "evidence-cofinal/compile-${m//./_}.log"
+              python3 scripts/verify_rh_overlay_axioms.py "$path.lean" \
+                "evidence-cofinal/compile-${m//./_}.log"
+            else
+              lake env lean -o ".lake/build/lib/lean/$path.olean" "$path.lean" \
+                2>&1 | tee "evidence-cofinal/compile-${m//./_}.log"
+            fi
+            ! grep -F 'sorryAx' "evidence-cofinal/compile-${m//./_}.log"
+            ! grep -F 'error:' "evidence-cofinal/compile-${m//./_}.log"
+            printf '%s\n' "$m" >> evidence-cofinal/completed-modules.txt
+          done < evidence-cofinal/module-order.txt
+
+          # Exact-source binary and independent kernel/axiom check for PR92's
+          # conditional two-phase real-kernel theorem; never promotes to RH.
+          TWO_PHASE_MOD=RHFixedPacketFrontierV1
+          test -s .lake/build/lib/lean/RHFixedPacketFrontierV1.olean
+          python3 - <<'PY'
+          import pathlib, re
+          path=pathlib.Path("AEGISOverlay/RHFixedPacketFrontierV1.lean")
+          roots=re.findall(r"^#print axioms (\S+)$",path.read_text(),re.M)
+          expected={
+              "AEGIS.RHFixedPacketFrontierV1.two_phase_real_kernel_bound_v1",
+              "AEGIS.RHFixedPacketFrontierV1.riemannHypothesis_of_two_phase_real_kernel_v1",
+          }
+          if not expected.issubset(set(roots)) or len(set(roots))!=len(roots):
+              raise SystemExit("TWO_PHASE_REQUIRED_AXIOM_ROOTS_MISSING")
+          pathlib.Path("evidence-cofinal/RHTwoPhaseAxiomAudit.lean").write_text(
+              "import RHFixedPacketFrontierV1\n"
+              + "".join("#print axioms " + root + "\n" for root in roots)
+          )
+          PY
+          lake env lean evidence-cofinal/RHTwoPhaseAxiomAudit.lean \
+            2>&1 | tee evidence-cofinal/axioms-RHTwoPhaseV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHFixedPacketFrontierV1.lean \
+            evidence-cofinal/axioms-RHTwoPhaseV1.log
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          root=pathlib.Path(".")
+          module="RHFixedPacketFrontierV1"
+          source=root/"AEGISOverlay/RHFixedPacketFrontierV1.lean"
+          binary=root/".lake/build/lib/lean/RHFixedPacketFrontierV1.olean"
+          if not binary.is_file() or binary.stat().st_size==0:
+              raise SystemExit("TWO_PHASE_OLEAN_MISSING")
+          manifest=json.loads((root/"evidence-cofinal/source-manifest.json").read_text())
+          matches=[rec for rec in manifest if rec["module"]==module]
+          source_hash=hashlib.sha256(source.read_bytes()).hexdigest()
+          if len(matches)!=1 or matches[0]["sha256"]!=source_hash:
+              raise SystemExit("TWO_PHASE_SOURCE_MANIFEST_DRIFT")
+          with binary.open("rb") as f: binary_hash=hashlib.file_digest(f,"sha256").hexdigest()
+          head=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
+          receipt={
+              "status":"VERIFIED_KERNEL_CONDITIONAL_ONLY",
+              "scope":"TWO_PHASE_REAL_KERNEL_REDUCTION_NOT_RH_PROOF",
+              "exact_head":head,
+              "module":module,
+              "source_sha256":source_hash,
+              "olean_sha256":binary_hash,
+              "lean":subprocess.check_output(["lean","--version"],text=True).strip(),
+              "mathlib_sha":"0df444a360eaa60ab8c11dca51a86af692955474",
+              "aegis_provider_sha":"2c3d041b633147ec97c7ef753aa9d157a47bb9f5",
+              "axioms_log":"evidence-cofinal/axioms-RHTwoPhaseV1.log",
+          }
+          (root/"evidence-cofinal/two-phase-exact-head-receipt.json").write_text(
+              json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+          print("TWO_PHASE_SOURCE_BOUND_OLEAN_VERIFIED",head,source_hash,binary_hash)
+          PY
+
+          # Audit the actual newly compiled dense two-phase RH criterion,
+          # including all added #print axioms roots, against the source and OLEAN.
+          test -s .lake/build/lib/lean/AEGISOverlay/RHFixedPacketDenseShiftV1.olean
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHFixedPacketDenseShiftV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHFixedPacketDenseShiftV1.log
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          mod="AEGISOverlay.RHFixedPacketDenseShiftV1"
+          s=pathlib.Path("AEGISOverlay/RHFixedPacketDenseShiftV1.lean")
+          b=pathlib.Path(".lake/build/lib/lean/AEGISOverlay/RHFixedPacketDenseShiftV1.olean")
+          entries=json.loads(pathlib.Path("evidence-cofinal/source-manifest.json").read_text())
+          source_sha=hashlib.sha256(s.read_bytes()).hexdigest()
+          if len([x for x in entries if x["module"]==mod and x["sha256"]==source_sha])!=1:
+              raise SystemExit("DENSE_TWO_PHASE_SOURCE_MANIFEST_DRIFT")
+          with b.open("rb") as stream:
+              olean_sha=hashlib.file_digest(stream,"sha256").hexdigest()
+          receipt={
+            "status":"VERIFIED_KERNEL_CONDITIONAL_ONLY",
+            "scope":"DENSE_TWO_PHASE_RH_EQUIVALENCE_NOT_UNCONDITIONAL_RH",
+            "head":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+            "module":mod,"source_sha256":source_sha,"olean_sha256":olean_sha,
+            "axiom_log":"evidence-cofinal/compile-AEGISOverlay_RHFixedPacketDenseShiftV1.log",
+          }
+          pathlib.Path("evidence-cofinal/dense-two-phase-exact-head-receipt.json").write_text(
+              json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+          print("DENSE_TWO_PHASE_SOURCE_BOUND_OLEAN_VERIFIED",receipt["head"])
+          PY
+
+          # Complete-line strict joint spectral mass: mandatory exact-source
+          # compilation, independent standard-axiom audit, and OLEAN identity.
+          test -s .lake/build/lib/lean/AEGISOverlay/RHSnowflakeActualMellinFrameV1.olean
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHSnowflakeActualMellinFrameV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHSnowflakeActualMellinFrameV1.log
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          mod="AEGISOverlay.RHSnowflakeActualMellinFrameV1"
+          s=pathlib.Path("AEGISOverlay/RHSnowflakeActualMellinFrameV1.lean")
+          b=pathlib.Path(".lake/build/lib/lean/AEGISOverlay/RHSnowflakeActualMellinFrameV1.olean")
+          roots=[
+            line.split("#print axioms ",1)[1].strip()
+            for line in s.read_text().splitlines()
+            if line.startswith("#print axioms ")
+          ]
+          required="AEGIS.RHSnowflakeActualMellinFrameV1.one_actual_pair_critical_line_strict_mass_v1"
+          if roots.count(required)!=1:
+              raise SystemExit("CRITICAL_STRICT_MASS_AXIOM_ROOT_MISSING")
+          entries=json.loads(pathlib.Path("evidence-cofinal/source-manifest.json").read_text())
+          source_sha=hashlib.sha256(s.read_bytes()).hexdigest()
+          if len([x for x in entries if x["module"]==mod and x["sha256"]==source_sha])!=1:
+              raise SystemExit("CRITICAL_STRICT_MASS_SOURCE_MANIFEST_DRIFT")
+          with b.open("rb") as stream:
+              olean_sha=hashlib.file_digest(stream,"sha256").hexdigest()
+          receipt={
+            "status":"VERIFIED_KERNEL_CONDITIONAL_SCOPE_ONLY",
+            "scope":"UNCONDITIONAL_STRICT_MELLIN_PAIR_MASS_ON_CRITICAL_LINE_NOT_RH",
+            "head":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+            "module":mod,"source_sha256":source_sha,"olean_sha256":olean_sha,
+            "axiom_log":"evidence-cofinal/compile-AEGISOverlay_RHSnowflakeActualMellinFrameV1.log",
+          }
+          pathlib.Path("evidence-cofinal/critical-line-strict-pair-exact-head-receipt.json").write_text(
+              json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+          print("CRITICAL_LINE_STRICT_PAIR_SOURCE_BOUND_OLEAN_VERIFIED",receipt["head"])
+          PY
+
+
+          # Issue #96: this explicit axiom-log path also forces fresh V6 compilation
+          # in rh_restore_source_bound_oleans.py (audit_modules), even with a valid cache.
+          test -s .lake/build/lib/lean/RHSignedPrimeChebyshevFiniteBridgeV6.olean
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHSignedPrimeChebyshevFiniteBridgeV6.lean \
+            evidence-cofinal/compile-RHSignedPrimeChebyshevFiniteBridgeV6.log
+          grep -F "AEGIS.RHSignedPrimeChebyshevFiniteBridgeV6.neg_abel_integrand_eq_chebyshev_integrand" \
+            evidence-cofinal/compile-RHSignedPrimeChebyshevFiniteBridgeV6.log
+          grep -F "AEGIS.RHSignedPrimeChebyshevFiniteBridgeV6.signed_prime_eq_finite_chebyshev_convolution" \
+            evidence-cofinal/compile-RHSignedPrimeChebyshevFiniteBridgeV6.log
+          echo "PR96_V6_FRESH_KERNEL_AND_AXIOMS_PASS HEAD=$(git rev-parse HEAD)"
+
+          # Compile and independently audit PR7's nested finite-section theorem.
+          # Do not infer this kernel root from unrelated successful checks.
+          python3 scripts/verify_rh_overlay_axioms.py \
+            FormalConjecturesUtil/FixedWindowLimitBridge.lean \
+            evidence-cofinal/compile-FormalConjecturesUtil_FixedWindowLimitBridge.log
+          grep -F "FormalConjecturesUtil.FixedWindowLimitBridge.nonneg_of_cofinal_nested_shifted_sections" \
+            evidence-cofinal/compile-FormalConjecturesUtil_FixedWindowLimitBridge.log
+
+          # Positive regression: the REAL narrow producer is well typed.
+          # The separate pi-sized probe is intentionally not compiled:
+          # that implication is false and must never be silently admitted.
+          cp research/rh/assembly/RH_CLOSURE_PROBE.txt evidence-cofinal/RH_CLOSURE_PROBE.lean
+          lake env lean evidence-cofinal/RH_CLOSURE_PROBE.lean \
+            2>&1 | tee evidence-cofinal/compile-RH_CLOSURE_PROBE.log
+          ! grep -F 'sorryAx' evidence-cofinal/compile-RH_CLOSURE_PROBE.log
+          ! grep -F 'error:' evidence-cofinal/compile-RH_CLOSURE_PROBE.log
+          grep -F 'AEGIS.RHAssemblyV1.narrow_window_schur_family' \
+            evidence-cofinal/compile-RH_CLOSURE_PROBE.log
+
+          for thm in corrected_packet_moments_and_decay corrected_autocorrelation_zero_summable \
+            scaled_error_of_cofinal_norm_convergence actual_zero_quadratic_nonnegative_of_cofinal_lower_bound; do
+            grep -F "AEGIS.RHMomentDecayCofinalJoinV1.$thm" evidence-cofinal/compile-RHMomentDecayCofinalJoinV1.log
+          done
+          for thm in universal_of_cofinal_lower_certificates riemannHypothesis_of_cofinal_lower_certificates; do
+            grep -F "AEGIS.RHCofinalActualTerminalV1.$thm" evidence-cofinal/compile-RHCofinalActualTerminalV1.log
+          done
+          for thm in cofinal_certificate_of_packet_schur every_packet_certificate_of_schur_norm_families \
+            riemannHypothesis_of_schur_norm_families; do
+            grep -F "AEGIS.RHCofinalSchurAdapterV1.$thm" evidence-cofinal/compile-RHCofinalSchurAdapterV1.log
+          done
+          for thm in narrow_packet_moments_and_detection narrow_packet_local_actual_arithmetic_sign \
+            narrow_packet_actual_zero_of_cofinal three_nine_faces_of_cofinal; do
+            grep -F "AEGIS.RHCrossRepositoryFiveSpineV1.$thm" \
+              evidence-cofinal/compile-AEGISOverlay_RHCrossRepositoryFiveSpineV1.log
+          done
+          grep -F "AEGIS.RHLocalKreinPartitionV1.actual_packet_has_supported_krein_factor" evidence-cofinal/compile-RHLocalKreinPartitionV1.log
+          grep -F "AEGIS.RHLocalKreinPartitionV1.actual_packet_finite_krein_decomposition" evidence-cofinal/compile-RHLocalKreinPartitionV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHKreinMultiplicativeTransportV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHKreinMultiplicativeTransportV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHKreinFeshbachFinalAssemblyV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHKreinFeshbachFinalAssemblyV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/AEGIS_RH_Unconditional.lean \
+            evidence-cofinal/compile-AEGISOverlay_AEGIS_RH_Unconditional.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHCheckpointTrigramPacketSchurV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHCheckpointTrigramPacketSchurV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHActualCertificateCofinalJoinV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHActualCertificateCofinalJoinV1.log
+          for thm in every_moment_zero_packet_two_actual_weil_packets \
+            every_packet_actual_two_block_zero_quadratic; do
+            grep -F "AEGIS.RHKreinMultiplicativeTransportV1.$thm" \
+              evidence-cofinal/compile-AEGISOverlay_RHKreinMultiplicativeTransportV1.log
+          done
+          for thm in packetSum_one_apply every_packet_actual_finite_gram localized_actual_weil_krein_atom localized_actual_weil_diagonal_32_over_25; do
+            grep -F "AEGIS.RHFiniteActualGramJoinV1.$thm" \
+              evidence-cofinal/compile-AEGISOverlay_RHFiniteActualGramJoinV1.log
+          done
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHActualNarrowGramSignV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHActualNarrowGramSignV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHActualMixedDefectV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHActualMixedDefectV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHActualLogFourV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHActualLogFourV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            research/rh/aegis_pr721_fb983fd/lean/RHMomentNumericsV14.lean.src \
+            evidence-cofinal/compile-RHMomentNumericsV14.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            research/rh/aegis_pr721_fb983fd/lean/RHWindowNineOver64GlobalizationV14.lean.src \
+            evidence-cofinal/compile-RHWindowNineOver64GlobalizationV14.log
+          for theorem in quantitative_lower_of_diagonal every_packet_actual_mixed_defect_bound actual_zero_sign_of_paid_mixed_defect; do
+            grep -F "AEGIS.RHActualMixedDefectV1.$theorem" \
+              evidence-cofinal/compile-AEGISOverlay_RHActualMixedDefectV1.log
+          done
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHFiniteFinePartitionV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHFiniteFinePartitionV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHActualUniversalFineGramV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHActualUniversalFineGramV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHUniformBudgetObstructionV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHUniformBudgetObstructionV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHMixedBudgetRefinementV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHMixedBudgetRefinementV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHScaleRowCompositionV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHScaleRowCompositionV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHOptimizedSchurGlobalJoinV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHOptimizedSchurGlobalJoinV1.log
+           python3 scripts/verify_rh_overlay_axioms.py \
+             AEGISOverlay/RHHexagram64MellinWeilFusionV1.lean \
+             evidence-cofinal/compile-AEGISOverlay_RHHexagram64MellinWeilFusionV1.log
+           for fusion_theorem in mellin_packetSum_exact every_moment_zero_packet_actual_mellin_weil_zero_fusion \
+             every_moment_zero_packet_actual_prime_line_mellin_fusion hexagram64_zero_summand_mellin_exact \
+             hexagram64_mellin_weil_joint_exact; do
+             grep -F "AEGIS.RHHexagram64MellinWeilFusionV1.$fusion_theorem" \
+               evidence-cofinal/compile-AEGISOverlay_RHHexagram64MellinWeilFusionV1.log
+           done
+          python3 scripts/verify_rh_overlay_axioms.py \
+             AEGISOverlay/RHMellinDetectorCenteredV1.lean \
+             evidence-cofinal/compile-AEGISOverlay_RHMellinDetectorCenteredV1.log
+           grep -F 'AEGIS.RHMellinDetectorCenteredV1.narrow_hexagram64_full_actual_margin' \
+             evidence-cofinal/compile-AEGISOverlay_RHMellinDetectorCenteredV1.log
+           grep -F 'AEGIS.RHOptimizedSchurGlobalJoinV1.riemannHypothesis_of_optimized_actual_row_producer' \
+            evidence-cofinal/compile-AEGISOverlay_RHOptimizedSchurGlobalJoinV1.log
+          # Audit the arithmetic producer even if its exact-source .olean was
+          # restored from a verified checkpoint (which has no compile log).
+          # Generate every probe from this HEAD's source, not a static list.
+          python3 - <<'PY'
+          import pathlib, re
+          src = pathlib.Path("AEGISOverlay/RHFourLogThreeActualPrimeV1.lean")
+          names = re.findall(r"^#print axioms (\S+)$", src.read_text(), re.M)
+          if not names or len(names) != len(set(names)):
+              raise RuntimeError("FOUR_LOG_THREE_AXIOM_PROBES_INVALID")
+          pathlib.Path("RHFourLogThreeAxiomAudit.lean").write_text(
+              "import AEGISOverlay.RHFourLogThreeActualPrimeV1\n\n"
+              + "\n".join("#print axioms " + name for name in names) + "\n")
+          print("FOUR_LOG_THREE_AXIOM_PROBE_COUNT", len(names))
+          PY
+          lake env lean RHFourLogThreeAxiomAudit.lean \
+            2>&1 | tee evidence-cofinal/axioms-RHFourLogThreeActualPrimeV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHFourLogThreeActualPrimeV1.lean \
+            evidence-cofinal/axioms-RHFourLogThreeActualPrimeV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHArchRow29V1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHArchRow29V1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHActualElevenLatticeV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHActualElevenLatticeV1.log
+          # Exact named independent-shape consumer: make its axiom output an explicit CI gate.
+          grep -F "AEGIS.RHActualElevenLatticeV1.independent_eleven_exact_coercive_of_actual_cross" \
+            evidence-cofinal/compile-AEGISOverlay_RHActualElevenLatticeV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHBaguaActualWeilV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHBaguaActualWeilV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHLogThreeSignedPrimeProducerV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHLogThreeSignedPrimeProducerV1.log
+          grep -F "AEGIS.RHLogThreeSignedPrimeProducerV1.actual_signed_prime_gap_two_log_three" \
+            evidence-cofinal/compile-AEGISOverlay_RHLogThreeSignedPrimeProducerV1.log
+          grep -F "AEGIS.RHLogThreeSignedPrimeProducerV1.actual_two_log_three_gram_coercive" \
+            evidence-cofinal/compile-AEGISOverlay_RHLogThreeSignedPrimeProducerV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHTimeSliceWeilV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHTimeSliceWeilV1.log
+          for slice_theorem in zeroSliceFactor_two_one_fs_iff_critical \
+            timeSlice_mellin timeSlice_moments timeSlice_energy \
+            timeSliceEight_actual_full_gram timeSliceEight_bagua_four_sector \
+            bagua_time_64_pow_2_pow_3_q16 bagua_time_three_exact_q16_product \
+            fsLogSlice_list_sum zeroSliceFactor_list_product; do
+            grep -F "AEGIS.RHTimeSliceWeilV1.$slice_theorem" \
+              evidence-cofinal/compile-AEGISOverlay_RHTimeSliceWeilV1.log
+          done
+          for bagua_theorem in bagua_actual_gram_exact bagua_actual_gram_hermitian \
+            bagua_mode_moments bagua_mode_window bagua_actual_weighted_gram_exact \
+            bagua_actual_full_weighted_margin bagua_sector_four_block_exact \
+            bagua_actual_weil_four_sector_identity; do
+            grep -F "AEGIS.RHBaguaActualWeilV1.$bagua_theorem" \
+              evidence-cofinal/compile-AEGISOverlay_RHBaguaActualWeilV1.log
+          done
+          grep -F "AEGIS.RHScaleRowCompositionV1.actual_optimized_weighted_schur_unequal_energy_from_fine_diagonals" \
+            evidence-cofinal/compile-AEGISOverlay_RHScaleRowCompositionV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHActualElevenSpectralV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHActualElevenSpectralV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHNarrowDetectingTrigramDenseV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHNarrowDetectingTrigramDenseV1.log
+          for detecting_theorem in exact_trigram_shift_radius \
+            narrow_detector_trigram_two_point_window \
+            narrow_detector_trigram_two_point_sign \
+            riemannHypothesis_of_dense_narrow_detector \
+            dense_narrow_detector_of_riemannHypothesis \
+            dense_narrow_detector_iff_riemannHypothesis; do
+            grep -F "AEGIS.RHNarrowDetectingTrigramDenseV1.$detecting_theorem" \
+              evidence-cofinal/compile-AEGISOverlay_RHNarrowDetectingTrigramDenseV1.log
+          done
+          for spectral_theorem in cost_reflect even_zero_action even_one_action \
+            even_middle_action odd_zero_action odd_one_action \
+            middle_difference_eigen witness_norm_exact witness_cost_quadratic_exact \
+            rayleigh_gt_46687 no_smaller_integral_quadratic_bound; do
+            grep -F "AEGIS.RHActualElevenSpectralV1.$spectral_theorem" \
+              evidence-cofinal/compile-AEGISOverlay_RHActualElevenSpectralV1.log
+          done
+          # Audit SHA-locked originals in a separate Lean import.
+          for original in RHFineMomentPacketV3 RHRationalNinePacketPrimeWindowV1 RHFineDiagonalUpgradeV3 RHRationalGapNinePrimeBoundV1 RHRationalGapTenPrimeBoundV1; do
+            python3 - "$original" <<'PY'
+          import pathlib, re, sys
+          mod = sys.argv[1]
+          source = pathlib.Path("research/rh/aegis_pr721_fb983fd/lean") / (mod + ".lean.src")
+          names = re.findall(r"^#print axioms (\S+)$", source.read_text(), re.M)
+          assert names and len(names) == len(set(names)), "INVALID_AXIOM_PROBES " + mod
+          pathlib.Path("RHOriginalAxiomAudit.lean").write_text(
+              "import " + mod + "\n\n" +
+              "\n".join("#print axioms " + name for name in names) + "\n")
+          PY
+            lake env lean RHOriginalAxiomAudit.lean \
+              2>&1 | tee "evidence-cofinal/axioms-$original.log"
+            python3 scripts/verify_rh_overlay_axioms.py \
+              "research/rh/aegis_pr721_fb983fd/lean/$original.lean.src" \
+              "evidence-cofinal/axioms-$original.log"
+          done
+          grep -F "AEGIS.RHActualLocalGramCoercivityV1.every_packet_actual_fine_coercive_gram" \
+            evidence-cofinal/compile-AEGISOverlay_RHActualLocalGramCoercivityV1.log
+          grep -F "AEGIS.RHActualLocalGramCoercivityV1.every_packet_actual_narrow_coercive_gram" \
+            evidence-cofinal/compile-AEGISOverlay_RHActualLocalGramCoercivityV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHActualLocalGramCoercivityV1.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHActualLocalGramCoercivityV1.log
+          for theorem in prime_free_far_actual_B_q16 prime_free_far_two_packet_actual_gram_margin prime_free_far_two_packet_actual_zero_margin; do
+            grep -F "AEGIS.RHFarPrimeFreeActualGramV1.$theorem" \
+              evidence-cofinal/compile-AEGISOverlay_RHFarPrimeFreeActualGramV1.log
+          done
+          grep -F "AEGIS.RHActualNarrowGramSignV1.every_narrow_packet_actual_full_gram_nonpositive" \
+            evidence-cofinal/compile-AEGISOverlay_RHActualNarrowGramSignV1.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHGlobalizationChainV13.lean \
+            evidence-cofinal/compile-AEGISOverlay_RHGlobalizationChainV13.log
+          grep -F "AEGIS.RHGlobalizationChainV13.rh_of_vanishing_error_on_exhaustion" \
+            evidence-cofinal/compile-AEGISOverlay_RHGlobalizationChainV13.log
+          grep -F "AEGIS.RHFeshbachScaledErrorV1.nonneg_of_invFourth_scaled_error" \
+            evidence-cofinal/compile-RHFeshbachScaledErrorV1.log
+          for thm in packet_zero_quadratic_nonnegative packet_weil_nonpositive riemannHypothesis_of_window_scaled_schur_families; do
+            grep -F "AEGIS.RHFeshbachScaledWeilV1.$thm" evidence-cofinal/compile-RHFeshbachScaledWeilV1.log
+          done
+          echo "SCALED_WEIL_JOIN=KERNEL_PASS; CANONICAL_RH_ADMISSION=EVALUATED_BY_EXACT_HEAD_PROOF_GRAPH_EXPORT"
+
+      - name: V7 finite-prime sieve first kernel probe (non-admission)
+        shell: bash
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git hash-object AEGISOverlay/RHFinitePrimeSieveBridgeV1.lean)" = "be3a3a32f806ede2d30339ca495ff9293e45b106"
+          mkdir -p evidence-cofinal/v7 .lake/build/lib/lean/AEGISOverlay
+          lake env lean --trust=0 \
+            -o .lake/build/lib/lean/AEGISOverlay/WeilPrimeReindexV1.olean \
+            AEGISOverlay/WeilPrimeReindexV1.lean \
+            > evidence-cofinal/v7/reindex.log 2>&1 || {
+              tail -n 100 evidence-cofinal/v7/reindex.log; exit 1;
+            }
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/WeilPrimeReindexV1.lean evidence-cofinal/v7/reindex.log
+          lake env lean --trust=0 \
+            -o .lake/build/lib/lean/AEGISOverlay/RHFinitePrimeSieveBridgeV1.olean \
+            AEGISOverlay/RHFinitePrimeSieveBridgeV1.lean \
+            > evidence-cofinal/v7/first-module.log 2>&1 || {
+              tail -n 100 evidence-cofinal/v7/first-module.log; exit 1;
+            }
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHFinitePrimeSieveBridgeV1.lean evidence-cofinal/v7/first-module.log
+          test -s .lake/build/lib/lean/AEGISOverlay/RHFinitePrimeSieveBridgeV1.olean
+          echo "V7_FIRST_MODULE_KERNEL_PASS HEAD=$(git rev-parse HEAD) RH_ADMISSION=OPEN"
+
+      - name: V7 rational endpoint closure kernel probe (non-admission)
+        shell: bash
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git hash-object AEGISOverlay/RHFinitePrimeEndpointClosureV1.lean)" = "67b0a33135f96c2613b65f40d8d97286b100f80e"
+          test -s .lake/build/lib/lean/AEGISOverlay/RHFinitePrimeSieveBridgeV1.olean
+          mkdir -p evidence-cofinal/v7 .lake/build/lib/lean/AEGISOverlay
+          lake env lean --trust=0 \
+            -o .lake/build/lib/lean/AEGISOverlay/RHFinitePrimeEndpointClosureV1.olean \
+            AEGISOverlay/RHFinitePrimeEndpointClosureV1.lean \
+            > evidence-cofinal/v7/endpoint.log 2>&1 || {
+              tail -n 120 evidence-cofinal/v7/endpoint.log; exit 1;
+            }
+          python3 scripts/verify_rh_overlay_axioms.py \
+            AEGISOverlay/RHFinitePrimeEndpointClosureV1.lean evidence-cofinal/v7/endpoint.log
+          test -s .lake/build/lib/lean/AEGISOverlay/RHFinitePrimeEndpointClosureV1.olean
+          echo "V7_ENDPOINT_KERNEL_PASS HEAD=$(git rev-parse HEAD) RH_ADMISSION=OPEN"
+
+      - name: Compile exact official RH target into the same proof environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build FormalConjecturesUtil
+          mkdir -p .lake/build/lib/lean/FormalConjectures/Millennium
+          lake env lean \
+            -o .lake/build/lib/lean/FormalConjectures/Millennium/RiemannHypothesis.olean \
+            FormalConjectures/Millennium/RiemannHypothesis.lean \
+            2>&1 | tee evidence-cofinal/official-rh-compile.log
+          cat > RHOfficialImportedAxiomAudit.lean <<'LEAN'
+          import FormalConjectures.Millennium.RiemannHypothesis
+
+          /-!
+          # Official RH axiom audit
+          -/
+
+          #check RiemannHypothesis.riemannHypothesis
+          #print axioms RiemannHypothesis.riemannHypothesis
+          LEAN
+          lake env lean RHOfficialImportedAxiomAudit.lean \
+            2>&1 | tee evidence-cofinal/official-rh-axioms.log
+          grep -F "'RiemannHypothesis.riemannHypothesis'" \
+            evidence-cofinal/official-rh-axioms.log
+
+      - name: Export actual proof dependencies and observed closure test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-cofinal/assembly
+          lake env lean research/rh/assembly/RHProofGraphExport.lean \
+            2>&1 | tee evidence-cofinal/assembly/graph-export.log
+          ! grep -F 'error:' evidence-cofinal/assembly/graph-export.log
+          python3 research/rh/assembly/export_evidence.py
+          python3 research/rh/assembly/repository_census.py --self-test
+          python3 research/rh/assembly/repository_census.py \
+            --proof-graph evidence-cofinal/assembly/RH_PROOF_GRAPH.json \
+            --proof-terms evidence-cofinal/assembly/proof-terms.json \
+            --environment-census evidence-cofinal/assembly/environment-rh-candidates.json \
+            --proof-passport evidence-cofinal/assembly/RH_EVIDENCE_PASSPORT.json \
+            --output evidence-cofinal/assembly/repository_census.json
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          r=json.loads(Path("evidence-cofinal/assembly/repository_census.json").read_text())
+          h=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
+          assert r["repository"]["exact_head"]==h
+          assert r["kernel_inventory_summary"]["status"]=="EXACT_HEAD_LEAN_EXPORT_BUNDLE_VERIFIED"
+          assert r["kernel_inventory_summary"]["reachable_declaration_rows"]==len(r["kernel_reachable_declaration_inventory"])
+          assert r["total_declarations"] is None
+          print("RH_CENSUS_KERNEL_GRAPH_BOUND",h,
+                r["kernel_inventory_summary"]["reachable_declaration_rows"],
+                r["kernel_inventory_summary"]["imported_environment_declarations"])
+          PY
+
+      - name: Prepare official RH submission from existing kernel checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/test_rh_submission_from_checkpoint.py
+          python3 scripts/rh_submission_from_checkpoint.py
+
+      - name: Census kernel cross-artifact auto join (kernel worker, exact head)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_EXACT: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet 'jsonschema==4.25.1'
+          python3 research/rh/assembly/test_merge_rh_kernel_census_v11.py
+          python3 research/rh/assembly/test_auto_join_rh_census_v11.py
+          python3 research/rh/assembly/auto_join_rh_census_v11.py \
+            --mode kernel-local \
+            --output-dir evidence-cofinal/assembly
+
+      - name: Preserve completed source-bound cofinal modules
+        id: cofinal-checkpoint
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, pathlib, shutil, subprocess
+          root=pathlib.Path("evidence-cofinal")
+          manifest=root/"source-manifest.json"
+          done=root/"completed-modules.txt"
+          if not manifest.is_file() or not done.is_file():
+              print("NO_COMPLETED_COFINAL_CHECKPOINT")
+              raise SystemExit(0)
+          rows=json.loads(manifest.read_text())
+          completed=set(done.read_text().splitlines())
+          available={row["module"] for row in rows}
+          cache=pathlib.Path(".rh-cofinal-checkpoint")
+          if cache.exists():
+              shutil.rmtree(cache)
+          (cache/"oleans").mkdir(parents=True)
+          blobs=[]; hashes=[]; accepted=set()
+          for row in rows:
+              module=row["module"]
+              if module not in completed:
+                  continue
+              src=pathlib.Path(row["source"])
+              if hashlib.sha256(src.read_bytes()).hexdigest()!=row["sha256"]:
+                  raise RuntimeError("CHECKPOINT_SOURCE_DRIFT "+module)
+              deps=set()
+              for line in src.read_text().splitlines():
+                  if line.strip().startswith("import "):
+                      deps.update(line.strip()[7:].split())
+              if not (deps & available)<=accepted:
+                  continue
+              olean=pathlib.Path(".lake/build/lib/lean")/(module.replace(".","/")+".olean")
+              if not olean.is_file():
+                  raise RuntimeError("CHECKPOINT_OLEAN_MISSING "+module)
+              blob=subprocess.check_output(["git","hash-object",str(src)],text=True).strip()
+              rel="oleans/"+module+".olean"
+              shutil.copyfile(olean,cache/rel)
+              with (cache/rel).open("rb") as binary:
+                  digest=hashlib.file_digest(binary,"sha256").hexdigest()
+              blobs.append(module+" "+blob+"\n")
+              hashes.append(digest+"  "+rel+"\n")
+              accepted.add(module)
+          # Independently audited V7 kernels belong in the same source-bound cache.
+          # A compiled but unaudited .olean is not proof admission.
+          for module, srcname, logname in (
+              ("AEGISOverlay.WeilPrimeReindexV1",
+               "AEGISOverlay/WeilPrimeReindexV1.lean", "v7/reindex.log"),
+              ("AEGISOverlay.RHFinitePrimeSieveBridgeV1",
+               "AEGISOverlay/RHFinitePrimeSieveBridgeV1.lean", "v7/first-module.log"),
+              ("AEGISOverlay.RHFinitePrimeEndpointClosureV1",
+               "AEGISOverlay/RHFinitePrimeEndpointClosureV1.lean", "v7/endpoint.log"),
+          ):
+              if module in accepted:
+                  continue
+              src=pathlib.Path(srcname)
+              log=root/logname
+              olean=pathlib.Path(".lake/build/lib/lean")/(module.replace(".","/")+".olean")
+              if not (src.is_file() and log.is_file() and olean.is_file()
+                      and olean.stat().st_size):
+                  continue
+              audit=subprocess.run(["python3","scripts/verify_rh_overlay_axioms.py",
+                                    str(src),str(log)],capture_output=True,text=True)
+              if audit.returncode!=0:
+                  print("V7_CHECKPOINT_NOT_ADMITTED",module,audit.stderr)
+                  continue
+              blob=subprocess.check_output(["git","hash-object",str(src)],
+                                           text=True).strip()
+              rel="oleans/"+module+".olean"
+              shutil.copyfile(olean,cache/rel)
+              with (cache/rel).open("rb") as binary:
+                  digest=hashlib.file_digest(binary,"sha256").hexdigest()
+              blobs.append(module+" "+blob+"\n")
+              hashes.append(digest+"  "+rel+"\n")
+              accepted.add(module)
+              print("V7_SOURCE_AND_OLEAN_CHECKPOINTED",module,digest)
+          (cache/"source-blobs.txt").write_text("".join(blobs))
+          (cache/"oleans.sha256").write_text("".join(hashes))
+          (cache/"head.txt").write_text(subprocess.check_output(["git","rev-parse","HEAD"],text=True))
+          # Keep an inspectable receipt inside the existing CI evidence archive;
+          # binary .oleans remain in the verified GitHub cache, not in Git.
+          receipt_dir=root/"checkpoint"
+          receipt_dir.mkdir(exist_ok=True)
+          for filename in ("source-blobs.txt","oleans.sha256","head.txt"):
+              shutil.copyfile(cache/filename,receipt_dir/filename)
+          (receipt_dir/"status.json").write_text(json.dumps({
+              "schema":"aegis.rh.cofinal_olean_checkpoint.v1",
+              "head":(cache/"head.txt").read_text().strip(),
+              "verified_module_count":len(accepted),
+              "module_names":sorted(accepted),
+              "binary_storage":"GitHub Actions source-bound cache",
+              "rh_unconditional":None,
+              "admission":"OPEN"
+          },indent=2)+"\n")
+          with open(__import__("os").environ["GITHUB_OUTPUT"],"a") as out:
+              out.write("count="+str(len(accepted))+"\n")
+          print("SAVED_SOURCE_BOUND_PARTIAL_MODULES",len(accepted))
+          PY
+
+      - name: Save partial cofinal checkpoint
+        if: always() && steps.cofinal-checkpoint.outputs.count != '' && steps.cofinal-checkpoint.outputs.count != '0'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: .rh-cofinal-checkpoint
+          key: rh-cofinal-partial-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ env.MATHLIB_SHA }}-${{ env.AEGIS_SHA }}-${{ env.LI_CRITERION_SHA }}-${{ env.FACTORIZATION_SOURCE_BLOB }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Record exact-head receipt
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-cofinal
+          git rev-parse HEAD > evidence-cofinal/formal-conjectures-sha.txt
+          git -C .lake/packages/mathlib rev-parse HEAD > evidence-cofinal/mathlib-sha.txt || true
+          lean --version > evidence-cofinal/lean-version.txt || true
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rh-cofinal-actual-schur-${{ github.sha }}-${{ github.run_id }}
+          # One evidence artifact includes actual .olean files, not just logs.
+          # The checkpoint directory begins with '.', so opt in explicitly.
+          path: |
+            evidence-cofinal/
+            .rh-cofinal-checkpoint/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 30

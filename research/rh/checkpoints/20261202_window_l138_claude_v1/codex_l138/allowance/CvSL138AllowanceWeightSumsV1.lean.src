@@ -1,0 +1,27 @@
+import CvSL138AllowanceWeightBlock00V1
+import CvSL138AllowanceWeightBlock06V1
+import CvSL138AllowanceWeightBlock12V1
+import CvSL138AllowanceWeightBlock18V1
+import CvSL138AllowanceWeightBlock24V1
+import CvSL138AllowanceWeightBlock30V1
+import CvSL138AllowanceWeightBlock36V1
+import CvSL138AllowanceWeightBlock42V1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+open AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138CentreEvalV1 AEGIS.CvSL138FixedPointV1
+namespace AEGIS.CvSL138AllowanceWeightSumsV1
+
+theorem weightSum0 : Iv.sum Finset.univ (fun i => (col0 i).abs) = ⟨5811011167830845447799773752968332251108661161834375650587479863689, 5811011167830845447799773752968332251108661161834375650587479896538⟩ := by
+  rw [← sumBlocks_all (fun i => (col0 i).abs) [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 15] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block0_0, block0_32, block0_64, block0_96, block0_128, block0_160, block0_192, block0_224, block0_256, block0_288, block0_320, block0_352, block0_384, block0_416, block0_448, block0_480, block0_512, block0_544, block0_576, block0_608, block0_640, block0_672, block0_704]
+  decide +kernel
+
+theorem weightSum1 : Iv.sum Finset.univ (fun i => (col1 i).abs) = ⟨326358984916810331132636313927735047674867822155099558960514370313487, 326358984916810331132636313927735047674867822155099558960514372289683⟩ := by
+  rw [← sumBlocks_all (fun i => (col1 i).abs) [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 15] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block1_0, block1_32, block1_64, block1_96, block1_128, block1_160, block1_192, block1_224, block1_256, block1_288, block1_320, block1_352, block1_384, block1_416, block1_448, block1_480, block1_512, block1_544, block1_576, block1_608, block1_640, block1_672, block1_704]
+  decide +kernel
+
+end AEGIS.CvSL138AllowanceWeightSumsV1
+
+#print axioms AEGIS.CvSL138AllowanceWeightSumsV1.weightSum0
+#print axioms AEGIS.CvSL138AllowanceWeightSumsV1.weightSum1

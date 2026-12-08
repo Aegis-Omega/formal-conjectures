@@ -1,0 +1,179 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+import CvSAtomInversionV1
+import CvSLowBlockMatrixV1
+
+/-!
+# Inverting the 719 sin² atom stencils
+
+Two vanishing moments give a second-difference inverse on the frequency
+interval `[-360, 360]`. The coefficients use `CvSAtomInversionV1.alpha`.
+-/
+
+open Finset
+open AEGIS.CvSAtomInversionV1 AEGIS.CvSMomentBasisV1 AEGIS.CvSLowBlockMatrixV1
+
+noncomputable section
+
+namespace AEGIS.CvSL138AtomInverseV1
+
+/-- The atom centres, in the order used by the window interface. -/
+def center (i : Fin 719) : ℤ := (i.val : ℤ) - 359
+
+/-- The full band of the sin² stencils. -/
+abbrev F : Finset ℤ := Icc (-360) 360
+
+/-- The coefficient of frequency `m` in the unweighted atom stencil. -/
+def wt (m : ℤ) (i : Fin 719) : ℂ :=
+  if m ∈ sinSqSupport (center i) then sinSqWeight (center i) m else 0
+
+theorem support_sub (i : Fin 719) : sinSqSupport (center i) ⊆ F := by
+  intro n hn
+  have hi := i.isLt
+  simp only [sinSqSupport, center, Finset.mem_insert, Finset.mem_singleton] at hn
+  simp only [F, Finset.mem_Icc]
+  omega
+
+theorem mem_F_of_bounds {n : ℤ} (h1 : -360 ≤ n) (h2 : n ≤ 360) : ∃ i : Fin 719, n ∈ sinSqSupport (center i) := by
+  by_cases h : n = -360
+  · refine ⟨⟨0, by norm_num⟩, ?_⟩
+    simp [sinSqSupport, center, h]
+  by_cases h' : n = 360
+  · refine ⟨⟨718, by norm_num⟩, ?_⟩
+    simp [sinSqSupport, center, h']
+  · obtain ⟨k, hk⟩ : ∃ k : ℕ, (k : ℤ) = n + 359 := ⟨(n + 359).toNat, Int.toNat_of_nonneg (by omega)⟩
+    refine ⟨⟨k, by omega⟩, ?_⟩
+    simp only [sinSqSupport, center, Finset.mem_insert, Finset.mem_singleton]
+    omega
+
+theorem lowFreq_eq : lowFreq (fun i : Fin 719 => sinSqSupport (center i)) = F := by
+  ext n
+  simp only [lowFreq, Finset.mem_biUnion, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨i, hi⟩; exact support_sub i hi
+  · intro hn
+    rw [Finset.mem_Icc] at hn
+    exact mem_F_of_bounds hn.1 hn.2
+
+/-- The atom coefficients reproducing `x`. -/
+def lamOf (x : ℤ → ℂ) (i : Fin 719) : ℂ := alpha 360 x (i.val + 1)
+
+theorem alpha_zero (x : ℤ → ℂ) : alpha 360 x 0 = 0 := by simp [alpha, dsum_zero]
+
+theorem moments (x : ℤ → ℂ) (h0 : ∑ k ∈ F, x k = 0) (h1 : ∑ k ∈ F, (k : ℂ) * x k = 0) :
+    ∑ j ∈ range (2 * 360 + 1), x ((j : ℤ) - 360) = 0 ∧
+      ∑ j ∈ range (2 * 360 + 1), (j : ℂ) * x ((j : ℤ) - 360) = 0 := by
+  have c0 : ∑ j ∈ range (2 * 360 + 1), x ((j : ℤ) - 360) = 0 := by
+    have := sum_Icc_eq_range 360 x
+    push_cast at this
+    rw [← this]; exact h0
+  refine ⟨c0, ?_⟩
+  have e : ∑ j ∈ range (2 * 360 + 1), (j : ℂ) * x ((j : ℤ) - 360) =
+      ∑ k ∈ F, ((k : ℂ) + 360) * x k := by
+    have := sum_Icc_eq_range 360 (fun k => ((k : ℂ) + 360) * x k)
+    push_cast at this
+    rw [this]
+    refine sum_congr rfl fun j _ => ?_
+    ring
+  rw [e]
+  simp only [add_mul, sum_add_distrib, h1, zero_add]
+  rw [← mul_sum, h0, mul_zero]
+
+theorem alpha_720 (x : ℤ → ℂ) (h0 : ∑ k ∈ F, x k = 0) (h1 : ∑ k ∈ F, (k : ℂ) * x k = 0) :
+    alpha 360 x 720 = 0 := by
+  obtain ⟨c0, c1⟩ := moments x h0 h1
+  simp only [alpha]
+  rw [dsum_end]
+  push_cast at c0 c1 ⊢
+  rw [c0, c1]
+  ring
+
+theorem alpha_721 (x : ℤ → ℂ) (h0 : ∑ k ∈ F, x k = 0) (h1 : ∑ k ∈ F, (k : ℂ) * x k = 0) :
+    alpha 360 x 721 = 0 := by
+  obtain ⟨c0, c1⟩ := moments x h0 h1
+  simp only [alpha]
+  rw [show (721 : ℕ) = 720 + 1 from rfl, dsum_succ, dsum_end]
+  push_cast at c0 c1 ⊢
+  rw [c0, c1]
+  ring
+
+/-- The weight of atom `i` at `m`. -/
+theorem wt_eq (m : ℤ) (i : Fin 719) :
+    wt m i = -(1 / 4) * (if m = center i - 1 then 1 else 0) + (1 / 2) * (if m = center i then 1 else 0) -
+      (1 / 4) * (if m = center i + 1 then 1 else 0) := by
+  unfold wt sinSqWeight
+  have hS : (m ∈ sinSqSupport (center i)) ↔ (m = center i - 1 ∨ m = center i ∨ m = center i + 1) := by
+    simp only [sinSqSupport, mem_insert, mem_singleton]
+  by_cases h1 : m = center i - 1
+  · rw [if_pos (hS.mpr (Or.inl h1)), if_neg (show ¬ m = center i by omega),
+      if_pos (show m = center i - 1 ∨ m = center i + 1 from Or.inl h1), if_pos h1,
+      if_neg (show ¬ m = center i by omega), if_neg (show ¬ m = center i + 1 by omega)]
+    norm_num
+  by_cases h2 : m = center i
+  · rw [if_pos (hS.mpr (Or.inr (Or.inl h2))), if_pos h2, if_neg h1, if_pos h2,
+      if_neg (show ¬ m = center i + 1 by omega)]
+    norm_num
+  by_cases h3 : m = center i + 1
+  · rw [if_pos (hS.mpr (Or.inr (Or.inr h3))), if_neg h2,
+      if_pos (show m = center i - 1 ∨ m = center i + 1 from Or.inr h3), if_neg h1, if_neg h2, if_pos h3]
+    norm_num
+  · rw [if_neg (show m ∉ sinSqSupport (center i) by rw [hS]; omega), if_neg h1, if_neg h2, if_neg h3]
+    norm_num
+
+set_option maxRecDepth 100000 in
+theorem inv_coeff (x : ℤ → ℂ) (h0 : ∑ k ∈ F, x k = 0) (h1 : ∑ k ∈ F, (k : ℂ) * x k = 0)
+    {m : ℤ} (hm : m ∈ F) : ∑ i : Fin 719, lamOf x i * wt m i = x m := by
+  have hmF := mem_Icc.mp hm
+  set p0 := (m + 360).toNat with hp0
+  have hp0' : ((p0 : ℕ) : ℤ) = m + 360 := by omega
+  set E : ℕ → ℂ := fun p => if (p : ℤ) = m + 360 then 1 else 0 with hE
+  have hs := shift_sum (alpha 360 x) E 719 (alpha_zero x) (alpha_720 x h0 h1) (alpha_721 x h0 h1)
+  have lhs : ∑ i : Fin 719, lamOf x i * wt m i =
+      ∑ i ∈ range 719, alpha 360 x (i + 1) * (-(1 / 4) * E i + (1 / 2) * E (i + 1) - (1 / 4) * E (i + 2)) := by
+    rw [← Fin.sum_univ_eq_sum_range (fun i => alpha 360 x (i + 1) *
+      (-(1 / 4) * E i + (1 / 2) * E (i + 1) - (1 / 4) * E (i + 2))) 719]
+    refine sum_congr rfl fun i _ => ?_
+    rw [wt_eq m i]
+    have c1 : (m = center i - 1) ↔ (((i : ℕ) : ℤ) = m + 360) := by simp only [center]; omega
+    have c2 : (m = center i) ↔ ((((i : ℕ) + 1 : ℕ) : ℤ) = m + 360) := by simp only [center]; push_cast; omega
+    have c3 : (m = center i + 1) ↔ ((((i : ℕ) + 2 : ℕ) : ℤ) = m + 360) := by simp only [center]; push_cast; omega
+    simp only [lamOf, hE, c1, c2, c3]
+  rw [lhs, hs]
+  rw [Finset.sum_eq_single p0]
+  · simp only [hE, if_pos hp0', mul_one]
+    rcases Nat.eq_zero_or_pos p0 with h | h
+    · rw [h]
+      simp only [alpha, dsum]
+      have hm' : m = -360 := by omega
+      simp [hm']
+    · obtain ⟨p', hp'⟩ : ∃ p', p0 = p' + 1 := ⟨p0 - 1, by omega⟩
+      rw [hp']
+      have := dsum_second (fun j : ℕ => x ((j : ℤ) - ((360 : ℕ) : ℤ))) p'
+      simp only [alpha, show p' + 1 - 1 = p' by omega, show p' + 1 + 1 = p' + 2 by ring]
+      have hx : x ((((p' + 1 : ℕ)) : ℤ) - ((360 : ℕ) : ℤ)) = x m := by
+        congr 1; push_cast; omega
+      rw [← hx]
+      linear_combination this
+  · intro p _ hp
+    have : ¬ ((p : ℤ) = m + 360) := fun h => hp (by omega)
+    simp only [hE, if_neg this, mul_zero]
+  · intro h
+    exfalso; apply h; rw [mem_range]; omega
+
+end AEGIS.CvSL138AtomInverseV1
+
+#print axioms AEGIS.CvSL138AtomInverseV1.lowFreq_eq
+#print axioms AEGIS.CvSL138AtomInverseV1.inv_coeff
