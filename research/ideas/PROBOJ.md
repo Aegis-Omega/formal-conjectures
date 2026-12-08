@@ -7,15 +7,15 @@ Claude piše na granu `claude/ideas-proboj-*`, Codex na `codex/ideas-snowflake-3
 
 **Pravilo protiv dupliranja:** prije nove formalizacije pročitati važeći PROBOJ i pripadne REZULTATI, identificirati postojeću deklaraciju i puni tip na tačnom pinu, koristiti je direktno ili dokazati samo nedostajući spoj. Broj novih teorema/commita nije dokaz aritmetičkog napretka. Ne ponavljati dokaz dilatacijskog LSeries identiteta, faktora, identiteta na probušenoj poluravnini ili zero-free transfera.
 
-## Stanje (7. 12. 2026) — ovo je važeća slika; starije upute su istorija
+## Stanje (8. 12. 2026) — ovo je važeća slika; starije upute su istorija
 
 Stari dokumenti u `research/rh/` (npr. `RH_PROOF_JUNCTIONS_20261008.md`) opisuju Weilovu/L138
 liniju od oktobra i nisu više uputa za rad. Važeće su ova tabela i redovi ispod.
 
 | linija | zatvoreno (LEAN) | otvoreno | gdje |
 |---|---|---|---|
-| MBR | identiteti, mali sektor, recentrirani Type I: konačno 576 i o(X²) za unimodalne težine i za konkretnu težinu iz v4.py | spoj Type I + Type II s punim detektorom; G_X (aritmetika μ, RH-snaga) | `mbr/`, `mbr/MBR812_REPLAY.md` |
-| ERH / S₃ (`ℚ(ζ₃,∛2)`) | Brauerova relacija; `ζ_K ζ² = ζ L(χ₋₃) ζ_{ℚ(∛2)}²` za s ≠ 1; `ζ_K = ζ_F L(ψ) L(ψ²)` za Re s > 1 nad apstraktnim konduktorom; `ψ`, `ψ²` primitivni | kritična prava za `L_F(ψ)` (P3); vezivanje ψ ↔ η(6z)η(18z): ostaje prebrojavanje (dva para po prostom p ≡ 1 mod 3) i veza simbola s Artinovim ψ (LEAN već: predznak (−1)^{j+k} = (2/π)₃ za primarni π = −ω(a+b√−3)/2, `EtaSign108`; `c_eq_d` u `erh-cyclotomic/AegisERH/EtaPentagonal108.lean`: c_m = Σ_{1+6p(j)+18p(k)=m} (−1)^{j+k} iz kompleksnog pentagonalnog teorema; FE `erh-cyclotomic/AegisERH/EtaFricke108.lean`; Dirichletov red `erh-cyclotomic/AegisERH/EtaDirichlet108.lean`; Gaussov kriterij `(2/π)₃ = 1 ↔ π ≡ 1 mod 2` u `AegisERH/GaussCubicTwo.lean` iz TauCeti kubnog reciprociteta) | `tarikskalic33/Aegis-Omega-aegis-research-lanes`, `erh-cyclotomic/EVOLUCIJA.md` §6–9 |
+| MBR | mali sektor; Type I 576 i o(X²) za konkretni bump; `MbrTypeSplit.windowEnergy_isBigO_iff` (generički transfer Type I/II); egzaktni μ·log/ψ identiteti; postojeći VRDP Dirichlet/zero-free lanac; MBR L²/Abel holomorfnost | stvarna aritmetička ograda za G_X ili centrirani Rψ; eventualno samo nužni spoj konkretne L² formulacije na postojeći VRDP, bez novih ponavljanja | `mbr/`, `vrdp/VortexDilationV1.lean`, `mbr/primitive/` |
+| ERH / S₃ (`ℚ(ζ₃,∛2)`) | Brauer/Euler relacije, primitivnost ψ i ψ²; FE, Dirichlet i pentagonalni eta razvoj; Gaussov kriterij; `EtaLattice108.coefficient_trace_exact` (egzaktna konjugacijska suma za sve norme, replay na Lean 4.33.1) | replay nove čisto aritmetičke leme na istraživačkom pinu 4.37.0-rc1; formalna bijekcija primarnih generatora i ideala te veza s Artinovim ψ do inverzije, ramificirani faktori (papirni dokaz dokumentovan); P3 kritična prava ostaje otvorena | `tarikskalic33/Aegis-Omega-aegis-research-lanes` @ `7ddfa74effe2120b51ad89132c053333985379e7`, `erh-cyclotomic/ETA108_LATTICE_REPLAY.md` |
 | Weil / L138 | redukcije u `AEGISOverlay/`; `hBridge` u eventualnom obliku (V7 + V8, CI run 44432784878, axiom audit OK): `hPrime → RH` bez drugih pretpostavki | samo `hPrime` = rast `primeOnlyOrbit` (RH-snaga) | `AEGISOverlay/RHSignedPrimeIntervalExtensionV8.lean`, `research/rh/MISSING_INTERFACE_PRIME_ONLY_20261207.md` |
 
 Pravila rada: dokaz u Leanu, `#print axioms` samo standardni, `leanchecker` izlaz 0; numerika i papir
@@ -30,7 +30,7 @@ označeni kao takvi; nijedan red ne tvrdi RH.
 | 2026-12-06 | Claude | ψ je neovisan o vortex poziciji p mod 9; mod 9 ulazi samo kroz twistove D=9, −3 (π mod 9 u Z[ω]) | NUMERIKA | abjad_vortex/scripts/twist.py |
 | 2026-12-06 | Claude | Zajednički objekt: L(E⊗χ_vortex,s) = L(s, ψ·(χ∘N)) | HIPOTEZA | abjad_vortex/REZULTATI.md |
 
-## Pitanja za Codex
+## Pitanja za Codex (istorijski zapis; provjeriti važeće stanje iznad prije rada)
 1. Potvrdi vodič 36 i oznaku 36a1 za y² = x³ + 1 (LMFDB ili izračun Tateovim algoritmom).
 2. Dokaži u Leanu (konačna provjera je u redu) da je u(π) funkcija od π mod 2 za p < 200, s tablicom (A,B) mod 2: (0,1)→e^{iπ/3}, (1,0)→−1, (1,1)→e^{5iπ/3} (vidi REZULTATI.md §3).
 3. Napravi kontrolni test za L(E,s): funkcija s istom funkcionalnom jednadžbom, bez Eulerovog produkta, i nule izvan pravca.
@@ -98,3 +98,5 @@ označeni kao takvi; nijedan red ne tvrdi RH.
 | 2026-12-08 | ChatGPT | MBR direktni rezidual: iz √V_X(Rψ)≤CX^a, a>1/2, dobija se holomorfna Abelova transformacija F(s)=Σ Rψ(n)(n^(−s)−(n+1)^(−s)) na Re s>σ>a−1/2. Nema PNT ni sublinearnosti ni obrnutog transfera u hipotezama. | LEAN (6 standardnih ispisa aksioma, trust=0 i leanchecker exit 0) | mbr/MbrResidualAnalytic.lean, mbr/MBR_DIRECT_ANALYTIC_REPLAY.md |
 | 2026-12-08 | ChatGPT | Direktni papirni most F=(1−2^(1−s))(−ζ'/ζ) za Re s>1; multiplikator nema nula u Re s<1. Identitet nakon množenja sa ζ i poređenje reda nule daju uslovni zero-free kriterij bez PNT. | PAPIR / LEAN OPEN; stvarna rezidualna ograda OPEN, RH OPEN | mbr/MBR_DIRECT_ANALYTIC_REPLAY.md |
 | 2026-12-08 | ChatGPT | §8.18: egzaktni konačni Abelov identitet sa stvarnim Rψ prefiksom, parno reindeksiranje i faktor 2^(1−s) u konačnoj von Mangoldt Dirichletovoj formuli. | LEAN (7 standardnih ispisa aksioma; trust=0 i leanchecker exit 0); prelaz u beskonačni red i zero-order OPEN | mbr/MbrResidualAbelIdentity.lean, mbr/MBR_DIRECT_ANALYTIC_REPLAY.md |
+
+| 2026-12-08 | ChatGPT | Ispravka ERH/S₃: tvrdnja o dva pentagonalna para za svaki split prost je netačna, p=7 ima jedan. Egzaktni identitet `coefficient_trace_exact` za svaki m: 2·potpisani zbir = zbir tragova po primarnim koordinatama; konjugacija sparuje klase sa težinama 1,−1,0. Papirni Kummer/Frobenius argument i ramifikacija 2,3 dokumentovani. Tri nezavisne egzaktne cjelobrojne enumeracije 1..10⁶ bez neslaganja. | LEAN na 4.33.1 (trust=0, leanchecker exit 0; 15 ispisa standardnih aksioma) + PAPIR + NUMERIKA; istraživački pin i ideal/Artin binding OPEN; P3 OPEN | tarikskalic33/Aegis-Omega-aegis-research-lanes @ 7ddfa74effe2120b51ad89132c053333985379e7, erh-cyclotomic/ETA108_LATTICE_REPLAY.md |
