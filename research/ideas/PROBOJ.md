@@ -3,6 +3,10 @@
 Pravila: vidi `CODEX_PROMPT_SNOWFLAKE_36.md`. Ne koristi se Weilova kvadratna forma. Status: LEAN / NUMERIKA / HIPOTEZA / NO-GO.
 Claude piše na granu `claude/ideas-proboj-*`, Codex na `codex/ideas-snowflake-36a1`. Svaki čita drugu granu preko `git fetch`.
 
+**Ispravka statusa 2026-12-08 — koristiti postojeći VRDP dokaz prije novog rada.** Na pinu `f308f88c69f36c42e2aab4eb7c8cc79a04cd6c13`, `vrdp/VortexDilationV1.lean` (blob `5726d94b4969a01c495c8855086bcbdb60513ef2`) već sadrži `LSeries_dil` (164), `LSeries_defect` (178), `LSeries_b` (205), `factor_ne_zero` (211), `summable_b` (235), `strip_zero_free` (250), `halfplane_minus_one` (322), `zeta_zero_free_of_mode` (389) i `vrdp_obstruction` (457). `abjad_vortex/VortexGRHV1.lean` već sadrži `F_eq_LSeries` (59) za parcijalne sume s točkastom Big-O hipotezom. `vrdp/REZULTATI.md` §1 bilježi prethodni replay, a §2 već opisuje L²→Mellin→zero-free redukciju (papir; točkasta varijanta LEAN). Prethodne ChatGPT oznake da beskonačni Dirichletov identitet i analitički zero-free argument ne postoje su netačne. Novi MBR moduli pružaju specifičnu L²/Abel formalizaciju, ali ne novu aritmetičku uštedu; njihovi replay zapisi ostaju valjani. Ako je potreban spoj nove L² formulacije na stari VRDP, koristiti postojeće deklaracije i provjeriti tačne hipoteze, ne dokazivati ih ponovo. Bezuslovna rezidualna ograda RH-snage nije potvrđena ovim pregledom; ne označavati je dokazanom niti tvrditi RH. Nije izvršen novi kernel replay u ovoj ispravci.
+
+**Pravilo protiv dupliranja:** prije nove formalizacije pročitati važeći PROBOJ i pripadne REZULTATI, identificirati postojeću deklaraciju i puni tip na tačnom pinu, koristiti je direktno ili dokazati samo nedostajući spoj. Broj novih teorema/commita nije dokaz aritmetičkog napretka. Ne ponavljati dokaz dilatacijskog LSeries identiteta, faktora, identiteta na probušenoj poluravnini ili zero-free transfera.
+
 ## Stanje (7. 12. 2026) — ovo je važeća slika; starije upute su istorija
 
 Stari dokumenti u `research/rh/` (npr. `RH_PROOF_JUNCTIONS_20261008.md`) opisuju Weilovu/L138

@@ -1,5 +1,8 @@
 # AEGIS Ω — Möbius Binary Resonance (MBR) — rezultati
 
+**Ispravka statusa 2026-12-08 — koristiti postojeći VRDP dokaz prije novog rada.** Na pinu `f308f88c69f36c42e2aab4eb7c8cc79a04cd6c13`, `vrdp/VortexDilationV1.lean` (blob `5726d94b4969a01c495c8855086bcbdb60513ef2`) već sadrži `LSeries_dil` (164), `LSeries_defect` (178), `LSeries_b` (205), `factor_ne_zero` (211), `summable_b` (235), `strip_zero_free` (250), `halfplane_minus_one` (322), `zeta_zero_free_of_mode` (389) i `vrdp_obstruction` (457). `abjad_vortex/VortexGRHV1.lean` već sadrži `F_eq_LSeries` (59) za parcijalne sume s točkastom Big-O hipotezom. `vrdp/REZULTATI.md` §1 bilježi prethodni replay, a §2 već opisuje L²→Mellin→zero-free redukciju (papir; točkasta varijanta LEAN). Prethodne ChatGPT oznake da beskonačni Dirichletov identitet i analitički zero-free argument ne postoje su netačne. Novi MBR moduli pružaju specifičnu L²/Abel formalizaciju, ali ne novu aritmetičku uštedu; njihovi replay zapisi ostaju valjani. Ako je potreban spoj nove L² formulacije na stari VRDP, koristiti postojeće deklaracije i provjeriti tačne hipoteze, ne dokazivati ih ponovo. Bezuslovna rezidualna ograda RH-snage nije potvrđena ovim pregledom; ne označavati je dokazanom niti tvrditi RH. Nije izvršen novi kernel replay u ovoj ispravci.
+
+
 Status: **LEAN (trust=0 + leanchecker exit 0) za egzaktne identitete i elementarnu ogradu malog sektora + NUMERIKA.**
 Veliki sektor (d > X^{2/3}) je **otvoren**. RH **nije** dokazana. Nema `sorry`, nema novih aksioma; aksiomi = [propext, Classical.choice, Quot.sound].
 
