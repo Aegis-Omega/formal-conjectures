@@ -13,8 +13,9 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -/
+module
 
-import FormalConjecturesUtil
+public import FormalConjecturesUtil
 
 /-!
 # Erdős Problem 548
@@ -36,10 +37,13 @@ import FormalConjecturesUtil
   contain no {$C_4$}*. Acta Math. Appl. Sin. Engl. Ser. (2004), 397-400.
 -/
 
+@[expose] public section
+
 open SimpleGraph
 
 namespace Erdos548
 
+set_option linter.style.formal_proof_palomar false in
 /--
 Let $n\geq k+1$. Every graph on $n$ vertices with at least $\frac{k-1}{2}n+1$ edges contains every tree on $k+1$ vertices.
 -/
