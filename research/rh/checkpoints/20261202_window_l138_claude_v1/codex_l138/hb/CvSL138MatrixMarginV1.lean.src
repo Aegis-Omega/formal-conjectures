@@ -1,0 +1,121 @@
+import CvSL138ChecksV1
+import CvSL138MarginV1
+
+/-! Recover the weighted real margin from the fixed certificate rows. -/
+
+namespace AEGIS.CvSL138MatrixMarginV1
+
+open Finset
+open scoped BigOperators ComplexConjugate
+open AEGIS.CvSL138IntegerCheckV1 AEGIS.CvSL138WitnessSoundV1 AEGIS.CvSL138WitnessTransferV1
+open AEGIS.CvSL138ChecksV1 (CentreIntervals)
+open AEGIS.CvSL138CentredMatrixV1 (lowerForm lowerForm_symm)
+open AEGIS.CvSL138GramFormV1 (form)
+open AEGIS.CvSL138PerturbationV1 (energy)
+
+noncomputable section
+
+variable {bits B : ℕ} {cols : List (FactorRow × ℕ)}
+
+private theorem margin_of_checked (w : Fin dim → VerifiedRow bits B cols)
+    (wi : ∀ i, (w i).index = i.val)
+    (wc : ∀ j, cols.getD j.val ⟨⟨0, 0, 0⟩, 0⟩ = ((w j).packed, (w j).exponent))
+    (hb : dim * dim * (2 * B * (2 * B)) < 2 ^ bits)
+    (A : Fin dim → Fin dim → ℝ) (hA : ∀ i j, A i j = A j i)
+    (hbox : ∀ i j,
+      let e := (w i).entries.getD j.val ⟨0, 0⟩
+      |A i j - (e.mid : ℝ) / 2 ^ matrixBits| ≤ (e.rad : ℝ) / 2 ^ matrixBits)
+    (z : Fin dim → ℂ) :
+    (margin : ℝ) * energy (fun i => ((2 : ℝ) ^ (w i).exponent : ℝ) * z i) ≤
+      (2 : ℝ) ^ gramBits * form A z := by
+  let D (i k : Fin dim) : ℝ := ((w i).factor.getD k.val 0 : ℤ)
+  let G (i j : Fin dim) : ℝ := (∑ k, D i k * D j k) + if i = j then (shift : ℝ) else 0
+  let R (i j : Fin dim) : ℝ :=
+    |(2 : ℝ) ^ gramBits * (A i j / (2 ^ (w i).exponent * 2 ^ (w j).exponent)) - G i j|
+  have hR (i j) : R i j = R j i := by
+    have hG : G i j = G j i := by
+      unfold G
+      rw [show (∑ k, D i k * D j k) = ∑ k, D j k * D i k from
+        sum_congr rfl fun k _ => mul_comm _ _]
+      by_cases h : i = j
+      · subst j
+        rfl
+      · simp [h, Ne.symm h]
+    unfold R
+    rw [hA i j, mul_comm ((2 : ℝ) ^ (w i).exponent), hG]
+  have hd (i j : Fin dim) :
+      (dot bits B (w i).packed (w j).packed : ℝ) = ∑ k, D i k * D j k := by
+    rw [dot_correct (w i).valid (w j).valid hb, ← Fin.sum_univ_eq_sum_range]
+    push_cast
+    rfl
+  have hrow (i : Fin dim) : ∑ j, R i j ≤ (eta : ℝ) := by
+    have h := checkRow_sound (w i).checked
+    rw [wi i, ← Fin.sum_univ_eq_sum_range] at h
+    have h' : (∑ j : Fin dim, (entryError bits B (w i).packed i.val (w i).exponent j.val
+        (cols.getD j.val ⟨⟨0, 0, 0⟩, 0⟩) ((w i).entries.getD j.val ⟨0, 0⟩) : ℝ)) ≤ (eta : ℝ) := by
+      exact_mod_cast h
+    refine (sum_le_sum fun j _ => ?_).trans h'
+    have hc : ((w j).packed, (w j).exponent) ∈ cols := by
+      rw [← wc j]
+      apply CvSL138PackSoundV1.getD_mem
+      have hl := (w i).checked
+      simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq] at hl
+      rw [hl.1.1.1]
+      exact j.isLt
+    have hE := CvSL138CertificateScaleV1.entry_scale _ _ (w i).exponent (w j).exponent
+      (exponents_fit (w i) hc) (hbox i j) (G i j)
+    rw [wc j]
+    have hAbsCast (t : ℤ) : ((t.natAbs : ℤ) : ℝ) = |(t : ℝ)| := by
+      rw [Int.cast_natCast, Nat.cast_natAbs, Int.cast_abs]
+    simp only [entryError, Int.cast_add, hAbsCast, Int.cast_sub, Int.cast_mul, Int.cast_pow,
+      Int.cast_ofNat, Int.cast_natCast, hd]
+    have hdiagonal :
+        ((if i.val = j.val then shift else 0 : ℤ) : ℝ) =
+          if i = j then (shift : ℝ) else 0 := by
+      by_cases hij : i = j
+      · simp [hij]
+      · simp [Fin.val_inj, hij]
+    rw [hdiagonal]
+    simpa only [R, G, sub_add_eq_sub_sub] using hE
+  exact CvSL138MarginV1.scaled_margin A D R (fun i => (w i).exponent)
+    hR hrow (fun _ _ => le_rfl) z
+
+/-- The weighted margin of the matrix with its original interval entries. -/
+theorem centre_scaled_margin (h : CentreIntervals) (z : Fin dim → ℂ) :
+    (margin : ℝ) * energy (fun i => ((2 : ℝ) ^ (witness i).exponent : ℝ) * z i) ≤
+      (2 : ℝ) ^ gramBits * form lowerForm z :=
+  margin_of_checked witness (indexed_index witnesses witness_length witness_indices)
+    (indexed_column witnesses witness_length witness_columns) base_ok lowerForm lowerForm_symm h z
+
+def realMargin : ℝ := (margin : ℝ) / 2 ^ gramBits
+
+theorem realMargin_eq : realMargin = (931886896865896160406158794 : ℝ) / 2 ^ 128 := by
+  rw [realMargin, margin_exact.1]
+  rfl
+
+/-- Each diagonal multiplier is at least one, so the same certificate gives a
+uniform lower bound in the original, unscaled coordinates. -/
+theorem centre_margin (h : CentreIntervals) (z : Fin dim → ℂ) :
+    realMargin * energy z ≤ form lowerForm z := by
+  have he : energy z ≤ energy (fun i => ((2 : ℝ) ^ (witness i).exponent : ℝ) * z i) := by
+    unfold energy
+    refine Finset.sum_le_sum fun i _ => ?_
+    have hs : 1 ≤ (2 : ℝ) ^ (witness i).exponent := one_le_pow₀ (by norm_num)
+    have hn := mul_le_mul_of_nonneg_right hs (norm_nonneg (z i))
+    rw [one_mul] at hn
+    simp only [Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (by positivity : 0 ≤ (2 : ℝ) ^ (witness i).exponent)]
+    exact pow_le_pow_left₀ (norm_nonneg _) hn 2
+  have hm : 0 ≤ (margin : ℝ) := by exact_mod_cast margin_exact.2.le
+  have hb := (mul_le_mul_of_nonneg_left he hm).trans (centre_scaled_margin h z)
+  have hS : (0 : ℝ) < 2 ^ gramBits := by positivity
+  rw [realMargin, div_mul_eq_mul_div, div_le_iff₀ hS, mul_comm (form lowerForm z)]
+  exact hb
+
+end
+
+end AEGIS.CvSL138MatrixMarginV1
+
+#print axioms AEGIS.CvSL138MatrixMarginV1.realMargin_eq
+#print axioms AEGIS.CvSL138MatrixMarginV1.centre_scaled_margin
+#print axioms AEGIS.CvSL138MatrixMarginV1.centre_margin

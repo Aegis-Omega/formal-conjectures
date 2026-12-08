@@ -1,0 +1,23 @@
+import CvSL138AllowanceLowRow359Block00V1
+import CvSL138AllowanceLowRow359Block05V1
+import CvSL138AllowanceLowRow359Block10V1
+import CvSL138AllowanceLowRow359Block15V1
+import CvSL138AllowanceLowRow359Block20V1
+import CvSL138AllowanceLowRow359Block25V1
+import CvSL138AllowanceLowRow359Block30V1
+import CvSL138AllowanceLowRow359Block35V1
+import CvSL138AllowanceLowRow359Block40V1
+open AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138FixedPointV1
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+namespace AEGIS.CvSL138AllowanceLowRow359V1
+
+theorem row359 :
+    Iv.sum Finset.univ (lowErrorIv 359) = ⟨18159533231642448586841457546201359640068454463929157447, 18159533231642448586841457546201359640068454463929164037⟩ := by
+  rw [← sumBlocks_all (lowErrorIv 359) [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 15] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block0, block16, block32, block48, block64, block80, block96, block112, block128, block144, block160, block176, block192, block208, block224, block240, block256, block272, block288, block304, block320, block336, block352, block368, block384, block400, block416, block432, block448, block464, block480, block496, block512, block528, block544, block560, block576, block592, block608, block624, block640, block656, block672, block688, block704]
+  decide +kernel
+
+end AEGIS.CvSL138AllowanceLowRow359V1
+
+#print axioms AEGIS.CvSL138AllowanceLowRow359V1.row359

@@ -1,0 +1,93 @@
+import CvSL138AllowanceNearSquaresV1
+import CvSL138AllowanceNearDenomV1
+import CvSL138AllowanceNearRadiusV1
+import CvSL138AllowancePartsV1
+
+/-! The finite near-table validators recover the original near perturbation sum. -/
+
+namespace AEGIS.CvSL138AllowanceNearSoundV1
+
+open Finset
+open AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138AllowanceRangeV1 AEGIS.CvSL138AllowanceEvalV1
+open AEGIS.CvSL138AllowanceNearRadiusV1 AEGIS.CvSL138AllowanceNearDataV1
+open AEGIS.CvSL138AllowanceNearEvalV1 AEGIS.CvSL138AllowanceNearFastV1
+open AEGIS.CvSL138AllowanceNearDenomV1 (denomData_eq)
+open AEGIS.CvSL138AllowanceNearSquaresV1 AEGIS.CvSL138AllowanceUpperV1
+open AEGIS.CvSL138AllowancePartsV1 AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138CentredMatrixV1 (Band)
+open AEGIS.CvSL138CentreScalarsV1 (precision invInt twoPiIv offScaleIv)
+
+set_option maxRecDepth 12000
+
+structure TablesOK : Prop where
+  tau : checkRange tauCheck 0 721 = true
+  diag : checkRange diagCheck 0 721 = true
+  inv : checkRange invCheck 0 721 = true
+  units : ∀ b, checkRange (unitBoundCheck b) 0 721 = true
+  rawRows : ∀ b, checkRange (fastCheck b) 0 721 = true
+
+private theorem tau_sound (h : TablesOK) (i : Fin 721) :
+    tables.tauRad i = tauRadiusIv (bandIndex i) ∧ Nonnegative (tables.tauRad i) := by
+  have hi := range_sound h.tau (Nat.zero_le i.val) i.isLt
+  rw [tauCheck, dif_pos i.isLt] at hi
+  change tauAt i.val = tauRadiusIv (bandIndex i) ∧ 0 ≤ (tauAt i.val).lo ∧
+    (tauAt i.val).lo ≤ (tauAt i.val).hi
+  exact of_decide_eq_true hi
+
+private theorem diag_sound (h : TablesOK) (i : Fin 721) :
+    tables.diagRad i = entryRadiusIv (bandIndex i) (bandIndex i) := by
+  have hi := range_sound h.diag (Nat.zero_le i.val) i.isLt
+  rw [diagCheck, dif_pos i.isLt] at hi
+  exact of_decide_eq_true hi
+
+private theorem inv_sound (h : TablesOK) (i : ℕ) (hi : i ≤ 720) :
+    tables.reprInv i = invInt (i : ℤ) :=
+  of_decide_eq_true (range_sound h.inv (Nat.zero_le i) (by omega))
+
+private theorem divisor_sound (b : Bool) : divisor b = normDivisorIv b := by
+  rw [normDivisorIv, ← denomData_eq b]
+  cases b <;> decide +kernel
+
+private theorem unit_sound (h : TablesOK) (b : Bool) (i : Fin 721) :
+    unit b i = unitAbsIv b (bandIndex i) ∧ Nonnegative (unit b i) := by
+  have hi := range_sound (h.units b) (Nat.zero_le i.val) i.isLt
+  rw [unitBoundCheck, dif_pos i.isLt] at hi
+  have ⟨he, hn⟩ := Bool.and_eq_true_iff.mp hi
+  rw [unitCheck, dif_pos i.isLt] at he
+  have hPos : 0 ≤ (unit b i).lo ∧ (unit b i).lo ≤ (unit b i).hi := of_decide_eq_true hn
+  exact ⟨(of_decide_eq_true he).trans (unitUsing_eq divisor divisor_sound b i), hPos⟩
+
+private theorem raw_sound (h : TablesOK) (b : Bool) (i : Fin 721) :
+    raw b i = nearRawUsing (fun u j => unitAbsIv u (bandIndex j)) b (bandIndex i) := by
+  have hi := range_sound (h.rawRows b) (Nat.zero_le i.val) i.isLt
+  rw [fastCheck, dif_pos i.isLt] at hi
+  have hR : ∀ j k, radiusFast tables j k = entryRadiusIv (bandIndex j) (bandIndex k) :=
+    radiusFast_eq tables (fun j => (tau_sound h j).1) (diag_sound h)
+      (fun j _ hj => inv_sound h j hj) (by decide +kernel)
+      (fun j => (tau_sound h j).2) (by unfold Nonnegative; decide +kernel)
+  have hf := rawFast_eq tables unit hR (by decide +kernel)
+    (by unfold Nonnegative; decide +kernel) (fun u j => (unit_sound h u j).2) b i
+  have hu : unit = fun u j => unitAbsIv u (bandIndex j) := by
+    funext u j
+    exact (unit_sound h u j).1
+  exact (of_decide_eq_true hi).trans (hf.trans (congrArg (fun f => nearRawUsing f b (bandIndex i)) hu))
+
+theorem nearSquare_eq (h : TablesOK) (b : Bool) (i : Fin 719) :
+    nearSquare b i = (nearErrorIv b i).square precision := by
+  have hr (u : Bool) (n : Band) :
+      rawAt u n = nearRawUsing (fun v j => unitAbsIv v (bandIndex j)) u n := by
+    simpa only [rawAt, bandIndex.apply_symm_apply] using raw_sound h u (bandIndex.symm n)
+  unfold nearSquare
+  rw [nearErrorUsing_eq rawAt hr]
+
+private theorem sum_bool_iv (f : Bool → Iv) : Iv.sum univ f = (f true).add (f false) := by
+  simp only [Iv.sum, Iv.add, Fintype.sum_bool]
+
+theorem nearErrorSum_eq_cached (h : TablesOK) :
+    nearErrorSum = (Iv.sum univ (nearSquare true)).add (Iv.sum univ (nearSquare false)) := by
+  rw [nearErrorSum, sum_bool_iv]
+  simp only [← nearSquare_eq h]
+
+end AEGIS.CvSL138AllowanceNearSoundV1
+
+#print axioms AEGIS.CvSL138AllowanceNearSoundV1.nearErrorSum_eq_cached

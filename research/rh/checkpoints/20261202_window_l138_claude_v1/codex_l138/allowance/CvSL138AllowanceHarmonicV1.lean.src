@@ -1,0 +1,55 @@
+import CvSL138AllowanceBlocksV1
+
+/-! Validate harmonic prefix intervals by checking one exact fixed-point step per index. -/
+
+namespace AEGIS.CvSL138AllowanceHarmonicV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+open AEGIS.CvSL138CentreEvalV1 (harmonicIv)
+
+private theorem harmonic_zero : harmonicIv 0 = ⟨0, 0⟩ := by
+  simp [harmonicIv, Iv.sum]
+
+private theorem harmonic_succ (n : ℕ) :
+    harmonicIv (((n + 1 : ℕ) : ℤ)) =
+      (harmonicIv (n : ℤ)).add (Iv.rat precision 1 (n + 1)) := by
+  simp only [harmonicIv, Int.toNat_natCast, Iv.sum, Iv.add, sum_range_succ]
+
+/-- At index `n`, the next interval must add precisely the rounded reciprocal of `n + 1`. -/
+def checkPrefix (n : ℕ) (a : Iv) : List Iv → Bool
+  | [] => true
+  | b :: bs => decide (b = a.add (Iv.rat precision 1 (n + 1))) && checkPrefix (n + 1) b bs
+
+theorem prefix_sound (values : List Iv) (n : ℕ) (a : Iv)
+    (ha : a = harmonicIv (n : ℤ)) (h : checkPrefix n a values = true)
+    {k : ℕ} (hk : k ≤ values.length) :
+    (a :: values).getD k ⟨0, 0⟩ = harmonicIv ((n + k : ℕ) : ℤ) := by
+  induction values generalizing n a k with
+  | nil =>
+    have h0 : k = 0 := by simpa using hk
+    subst k
+    simpa using ha
+  | cons b bs ih =>
+    cases k with
+    | zero => simpa using ha
+    | succ k =>
+      have hpair : b = a.add (Iv.rat precision 1 (n + 1)) ∧
+          checkPrefix (n + 1) b bs = true := by
+        simpa only [checkPrefix, Bool.and_eq_true, decide_eq_true_eq] using h
+      have hb : b = harmonicIv ((n + 1 : ℕ) : ℤ) := by
+        rw [harmonic_succ, ← ha]
+        exact hpair.1
+      simpa only [List.getD_cons_succ, Nat.add_right_comm n 1 k,
+        Nat.add_assoc, Nat.succ_eq_add_one, Nat.add_comm 1 k] using
+        ih (n + 1) b hb hpair.2 (by simpa using hk : k ≤ bs.length)
+
+theorem harmonicFromZero (values : List Iv) (h : checkPrefix 0 ⟨0, 0⟩ values = true)
+    {k : ℕ} (hk : k ≤ values.length) :
+    (⟨0, 0⟩ :: values).getD k ⟨0, 0⟩ = harmonicIv (k : ℤ) := by
+  simpa only [Nat.zero_add] using prefix_sound values 0 ⟨0, 0⟩ harmonic_zero.symm h hk
+
+end AEGIS.CvSL138AllowanceHarmonicV1
+
+#print axioms AEGIS.CvSL138AllowanceHarmonicV1.harmonicFromZero

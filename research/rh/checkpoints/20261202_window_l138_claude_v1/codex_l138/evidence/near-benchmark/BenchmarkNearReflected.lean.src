@@ -1,0 +1,20 @@
+import CvSL138AllowanceNearReflectionDataV1
+
+open AEGIS.CvSL138AllowanceNearRadiusV1 AEGIS.CvSL138AllowanceRangeV1
+open AEGIS.CvSL138AllowanceNearReflectionV1 AEGIS.CvSL138AllowanceNearReflectionDataV1
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+theorem low_rows : checkRange (fastCheck true) 0 8 = true := by decide +kernel
+theorem high_rows : checkRange (fastCheck true) 713 8 = true := by
+  apply List.all_eq_true.mpr
+  intro k hk
+  obtain ⟨ha,hb⟩ := List.mem_range'_1.mp hk
+  let j : Fin 721 := ⟨k, by omega⟩
+  have hj : j.rev.val < 8 := by rw [Fin.val_rev]; change 721 - (k + 1) < 8; omega
+  have h := range_sound low_rows (Nat.zero_le j.rev.val) hj
+  rwa [fastCheck_rev reflect_all true j] at h
+
+#print axioms low_rows
+#print axioms high_rows
