@@ -40,8 +40,7 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
-      - &checkout
-        name: Checkout exact head, AEGIS-OMEGA and the pinned Li provider
+      - name: Checkout exact head, AEGIS-OMEGA and the pinned Li provider
         shell: bash
         run: |
           set -euo pipefail
@@ -56,8 +55,7 @@ jobs:
           git -C .li-provider fetch -q --no-tags --depth=1 origin "$LI_CRITERION_SHA"
           git -C .li-provider checkout -q --detach FETCH_HEAD
           test "$(git -C .li-provider rev-parse HEAD)" = "$LI_CRITERION_SHA"
-      - &lean
-        name: Install pinned Lean and Mathlib
+      - name: Install pinned Lean and Mathlib
         shell: bash
         run: |
           set -euo pipefail
@@ -70,16 +68,13 @@ jobs:
           lake update
           lake exe cache get
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
-      - &provider
-        name: Build pinned, patched Li provider
+      - name: Build pinned, patched Li provider
         shell: bash
         run: bash scripts/closure/krein_replay.sh provider
-      - &prepare
-        name: Gate, regenerate sources, materialize closure
+      - name: Gate, regenerate sources, materialize closure
         shell: bash
         run: bash scripts/closure/krein_replay.sh prepare .aegis .closure
-      - &core
-        name: Build core (everything except the 219 batches and the final assembly)
+      - name: Build core (everything except the 219 batches and the final assembly)
         shell: bash
         run: lake env python3 scripts/closure/build_closure.py build .closure/src -j 3 --select '^(?!RHKreinCellBatch[0-9]{4}$)(?!.*RHKreinAllCellsV1$)'
       - name: Build batch shard ${{ matrix.shard }}/${{ env.SHARDS }}
@@ -113,11 +108,43 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
-      - *checkout
-      - *lean
-      - *provider
-      - *prepare
-      - *core
+      - name: Checkout exact head, AEGIS-OMEGA and the pinned Li provider
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git -C "$GITHUB_WORKSPACE" fetch -q --no-tags --depth=1 origin "$HEAD_SHA"
+          git -C "$GITHUB_WORKSPACE" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$HEAD_SHA"
+          git clone -q "$GITHUB_SERVER_URL/Aegis-Omega/AEGIS-OMEGA.git" .aegis
+          git init -q .li-provider
+          git -C .li-provider remote add origin "$GITHUB_SERVER_URL/nicholasbulka/li-criterion-rh-equivalence-lean.git"
+          git -C .li-provider fetch -q --no-tags --depth=1 origin "$LI_CRITERION_SHA"
+          git -C .li-provider checkout -q --detach FETCH_HEAD
+          test "$(git -C .li-provider rev-parse HEAD)" = "$LI_CRITERION_SHA"
+      - name: Install pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
+          grep -Fq "$MATHLIB_SHA" lake-manifest.json
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
+      - name: Build pinned, patched Li provider
+        shell: bash
+        run: bash scripts/closure/krein_replay.sh provider
+      - name: Gate, regenerate sources, materialize closure
+        shell: bash
+        run: bash scripts/closure/krein_replay.sh prepare .aegis .closure
+      - name: Build core (everything except the 219 batches and the final assembly)
+        shell: bash
+        run: lake env python3 scripts/closure/build_closure.py build .closure/src -j 3 --select '^(?!RHKreinCellBatch[0-9]{4}$)(?!.*RHKreinAllCellsV1$)'
       - name: Fetch the batch shards
         shell: bash
         env:
