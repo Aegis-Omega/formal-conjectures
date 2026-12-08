@@ -1,0 +1,20 @@
+a/src/research/rh/feshbach_lean_v1/CvSShiftedTauV1.lean:79:17: error: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+a/src/research/rh/feshbach_lean_v1/CvSShiftedTauV1.lean:101:35: error(lean.unknownIdentifier): Unknown identifier `sourceS`
+a/src/research/rh/feshbach_lean_v1/CvSShiftedTauV1.lean:164:9: error(lean.unknownIdentifier): Unknown identifier `sourceS`
+a/src/research/rh/feshbach_lean_v1/CvSShiftedTauV1.lean:164:25: error(lean.unknownIdentifier): Unknown identifier `sourceS`
+a/src/research/rh/feshbach_lean_v1/CvSShiftedTauV1.lean:165:55: error(lean.unknownIdentifier): Unknown identifier `sourceS`
+a/src/research/rh/feshbach_lean_v1/CvSShiftedTauV1.lean:166:36: error(lean.unknownIdentifier): Unknown identifier `sourceS`
+a/src/research/rh/feshbach_lean_v1/CvSShiftedTauV1.lean:162:30: error: `simp` made no progress
+a/src/research/rh/feshbach_lean_v1/CvSShiftedTauV1.lean:187:29: error: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'AEGIS.CvSShiftedTauV1.shifted_cos_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTauV1.shifted_cos_pairing_far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTauV1.old_node_blind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTauV1.shifted_node_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTauV1.shiftedEntry_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTauV1.shiftedEntry_off' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTauV1.shiftedEntry_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSShiftedTauV1.shifted_quad_trigPoly' depends on axioms: [propext, Classical.choice, Quot.sound]

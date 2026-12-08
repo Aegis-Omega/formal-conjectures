@@ -1,0 +1,5 @@
+'AEGIS.CvSL138CentreGramV1.lowerForm_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSL138CentreGramV1.compress_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSL138CentreGramV1.far_frobenius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSL138CentreGramV1.near_frobenius' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean --trust=0 exit=0

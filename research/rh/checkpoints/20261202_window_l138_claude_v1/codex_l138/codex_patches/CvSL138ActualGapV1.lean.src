@@ -1,0 +1,235 @@
+import CvSL138ProjectorV1
+import CvSL138FrequencyBasisV1
+import CvSL138CentredTransferV1
+
+open Finset
+open scoped BigOperators ComplexConjugate
+
+noncomputable section
+
+namespace AEGIS.CvSL138ActualGapV1
+
+set_option maxRecDepth 4000
+
+open AEGIS.CvSL138AtomInverseV1 AEGIS.CvSL138ProjectorV1
+open AEGIS.CvSL138FrequencyBasisV1 AEGIS.CvSL138PerturbationV1
+open AEGIS.CvSL138GramFormV1 AEGIS.CvSL138GapBoundV1
+open AEGIS.CvSLowBlockMatrixV1 AEGIS.CvSCrossCertV1 AEGIS.CvSRowTailV1
+open AEGIS.CvSGramTailV1 (gform)
+open AEGIS.CvSGramTail2V1 (gramTail2 gramUp2)
+open AEGIS.CvSMomentBasisV1
+
+local notation "projectorInner" => AEGIS.CvSL138ProjectorV1.inner
+
+local notation "L" => (13 / 8 : ℝ)
+abbrev Band := AEGIS.CvSL138CentredMatrixV1.Band
+abbrev Far := AEGIS.CvSL138CentredMatrixV1.Far
+
+private theorem bandSum {α : Type*} [AddCommMonoid α] (f : ℤ → α) :
+    (∑ n : Band, f n) = ∑ n ∈ F, f n :=
+  Finset.sum_coe_sort modes f
+
+def coeffs (c : Fin 719 → ℂ) : Band → ℂ := fun n => acoef c n
+def coords (c : Fin 719 → ℂ) : Fin 719 → ℂ := fun i => acoef c (mode i)
+
+def lowEntries (n m : Band) : ℝ := cvsEntry 5 L n m
+def crossEntries (m n : ℤ) : ℝ := 2 * Real.pi * cvsEntry 5 L m n
+def nearEntries (i : Bool) (n : Band) : ℝ :=
+  normalizedRow (κ := Band) (fun m => if i then g₁ m else g₀ m)
+    (fun m k => crossEntries m k) n
+def farEntries (m : Far) (n : Band) : ℝ := crossEntries m n
+
+def tailEntries : Band → Band → ℝ :=
+  AEGIS.CvSL138GramFormV1.tail (fun n m => gramUp2 1500 n m) (fun n => tau 5 L n)
+    ((L / Real.pi) ^ 2 * (1 + 7 / 5)) ((L / Real.pi) ^ 2 * (1 + 1 / (7 / 5 : ℝ)) * 19 ^ 2)
+
+def actualGap : Fin 719 → Fin 719 → ℝ :=
+  compress (fun n : Band => basis g₀ n) (gap lowEntries nearEntries farEntries tailEntries)
+
+theorem weight_moments (i : Fin 719) :
+    (∑ n ∈ F, wt n i) = 0 ∧ (∑ n ∈ F, wt n i * (n : ℂ)) = 0 := by
+  have hz (n : ℤ) (hn : n ∉ sinSqSupport (center i)) : wt n i = 0 := by
+    simp [wt, hn]
+  constructor
+  · rw [← sum_subset (support_sub i) (fun n _ hn => hz n hn)]
+    simpa only [wt] using (sum_congr rfl (fun n hn => if_pos hn)).trans (sinSqWeight_sum (center i))
+  · rw [← sum_subset (support_sub i) (fun n _ hn => by rw [hz n hn, zero_mul])]
+    refine (sum_congr rfl fun n hn => ?_).trans (sinSqWeight_sum_k (center i))
+    simp only [wt, if_pos hn]
+
+theorem moment_constraints (c : Fin 719 → ℂ) :
+    (∑ n ∈ F, (g₀ n : ℂ) * acoef c n) = 0 ∧
+    (∑ n ∈ F, (n : ℂ) * (g₀ n : ℂ) * acoef c n) = 0 := by
+  have hφ (n : ℤ) : (g₀ n : ℂ) * (φ n : ℂ) = 1 := by
+    rw [← Complex.ofReal_mul, g₀, div_mul_cancel₀ _ (φ_ne n), Complex.ofReal_one]
+  constructor
+  · simp only [acoef_eq]
+    simp_rw [mul_sum]
+    rw [sum_comm]
+    refine sum_eq_zero fun i _ => ?_
+    have h (n : ℤ) : (g₀ n : ℂ) * (c i * wt n i * (φ n : ℂ)) = c i * wt n i := by
+      calc
+        _ = c i * wt n i * ((g₀ n : ℂ) * (φ n : ℂ)) := by ring
+        _ = _ := by rw [hφ, mul_one]
+    simp_rw [h]
+    rw [← mul_sum, (weight_moments i).1, mul_zero]
+  · simp only [acoef_eq]
+    simp_rw [mul_sum]
+    rw [sum_comm]
+    refine sum_eq_zero fun i _ => ?_
+    have h (n : ℤ) :
+        (n : ℂ) * (g₀ n : ℂ) * (c i * wt n i * (φ n : ℂ)) = c i * (wt n i * (n : ℂ)) := by
+      calc
+        _ = c i * (wt n i * (n : ℂ)) * ((g₀ n : ℂ) * (φ n : ℂ)) := by ring
+        _ = _ := by rw [hφ, mul_one]
+    simp_rw [h]
+    rw [← mul_sum, (weight_moments i).2, mul_zero]
+
+theorem coeffs_eq (c : Fin 719 → ℂ) :
+    rowEval (κ := Band) (fun n => basis g₀ n) (coords c) = coeffs c := by
+  funext n
+  have hg (k : ℤ) : g₀ k ≠ 0 := one_div_ne_zero (φ_ne k)
+  exact apply_basis g₀ (acoef c) (hg 0) (hg 1)
+    (moment_constraints c).1 (moment_constraints c).2 n.property
+
+theorem cross_eval (c : Fin 719 → ℂ) (m : ℤ) :
+    (∑ n : Band, (crossEntries m n : ℂ) * coeffs c n) = yrow c m := by
+  change (∑ n : Band, (crossEntries m n : ℂ) * acoef c n) = _
+  rw [bandSum (fun n : ℤ => (crossEntries m n : ℂ) * acoef c n)]
+  unfold yrow crossRow
+  rw [mul_sum]
+  refine sum_congr rfl fun n _ => ?_
+  rw [cvsEntry_symm 5 (by norm_num : (0 : ℝ) < L) n m]
+  simp only [crossEntries, Complex.ofReal_mul, Complex.ofReal_ofNat]
+  ring
+
+private theorem form_band (G : ℤ → ℤ → ℝ) (v : ℤ → ℂ) :
+    form (fun n m : Band => G n m) (fun n => v n) = gform F v G := by
+  unfold form gform
+  have hInner (n : ℤ) :
+      (∑ m : Band, v n * conj (v m) * (G n m : ℂ)) =
+        ∑ m ∈ F, v n * conj (v m) * (G n m : ℂ) :=
+    bandSum (fun m => v n * conj (v m) * (G n m : ℂ))
+  simp_rw [hInner]
+  rw [bandSum (fun n => ∑ m ∈ F, v n * conj (v m) * (G n m : ℂ))]
+
+theorem tail_eq (c : Fin 719 → ℂ) :
+    form tailEntries (coeffs c) = gramTail2 5 L F (acoef c) 19 (7 / 5) 1500 := by
+  unfold tailEntries
+  rw [form_tail]
+  have ht := form_band (gramUp2 1500) (fun n => acoef c n * (tau 5 L n : ℂ))
+  have hc := form_band (gramUp2 1500) (acoef c)
+  change _ * form (fun n m : Band => gramUp2 1500 n m)
+      (fun n => acoef c n * (tau 5 L n : ℂ)) +
+    _ * form (fun n m : Band => gramUp2 1500 n m) (fun n => acoef c n) = _
+  rw [ht, hc]
+  unfold gramTail2
+  ring
+
+theorem near_energy (c : Fin 719 → ℂ) :
+    energy (rowEval nearEntries (coeffs c)) =
+      ‖projectorInner (yrow c) g₀‖ ^ 2 / sqSum g₀ +
+      ‖projectorInner (yrow c) g₁‖ ^ 2 / sqSum g₁ := by
+  have h (v : ℤ → ℝ) (hv : 0 < sqSum v) :
+      ‖(∑ n : Band, (normalizedRow (fun m : Band => v m)
+          (fun m k : Band => crossEntries m k) n : ℂ) * coeffs c n)‖ ^ 2 =
+        ‖projectorInner (yrow c) v‖ ^ 2 / sqSum v := by
+    have hs : (∑ m : Band, v m ^ 2) = sqSum v :=
+      bandSum (fun m => v m ^ 2)
+    have he (m : Band) :
+        rowEval (fun k n : Band => crossEntries k n) (coeffs c) m = yrow c m :=
+      cross_eval c m
+    have hi : (∑ m : Band, (v m : ℂ) * yrow c m) = projectorInner (yrow c) v := by
+      rw [bandSum (fun m : ℤ => (v m : ℂ) * yrow c m)]
+      unfold AEGIS.CvSL138ProjectorV1.inner
+      exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+    have hr := normalizedRow_energy (fun m : Band => v m)
+      (fun m k : Band => crossEntries m k) (coeffs c) (hs.symm ▸ hv)
+    simpa only [he, hi, hs] using hr
+  unfold energy
+  rw [Fintype.sum_bool]
+  change ‖(∑ n : Band, (normalizedRow (fun m : Band => g₁ m)
+      (fun m k : Band => crossEntries m k) n : ℂ) * coeffs c n)‖ ^ 2 +
+    ‖(∑ n : Band, (normalizedRow (fun m : Band => g₀ m)
+      (fun m k : Band => crossEntries m k) n : ℂ) * coeffs c n)‖ ^ 2 = _
+  rw [h g₁ sqSum_g₁_pos, h g₀ sqSum_g₀_pos]
+  exact add_comm _ _
+
+/-- The compressed four terms give the gap for the original rowBudget and lam. -/
+theorem gap_eq (c : Fin 719 → ℂ) :
+    form actualGap (coords c) =
+      63 * CvSWindowL138GramV1.lowForm c - CvSWindowL138GramV1.rowBudget lam c := by
+  unfold actualGap
+  rw [form_compress, coeffs_eq, gap_form, near_energy, tail_eq, rowBudget_eq, lowForm_eq]
+  have hlow : form lowEntries (coeffs c) =
+      (∑ n ∈ F, ∑ m ∈ F, acoef c n * conj (acoef c m) * (cvsEntry 5 L n m : ℂ)).re := by
+    exact form_band (cvsEntry 5 L) (acoef c)
+  have hfar : energy (rowEval farEntries (coeffs c)) =
+      ∑ n ∈ Icc (-1500 : ℤ) 1500 \ F, ‖yrow c n‖ ^ 2 := by
+    have he (m : Far) : rowEval farEntries (coeffs c) m = yrow c m := cross_eval c m
+    unfold energy
+    simp only [he]
+    exact Finset.sum_coe_sort (Icc (-1500 : ℤ) 1500 \ modes) (fun n => ‖yrow c n‖ ^ 2)
+  rw [hlow, hfar]
+  ring
+
+open AEGIS.CvSL138CentredTransferV1 (nearOf farOf compressedGap)
+open AEGIS.CvSL138CentredMatrixV1
+  (frequencyWeight coeffMatrix complement unitComplement tailGram psi c₁ c₀ composeRows)
+
+theorem frequencyWeight_eq (n : ℤ) : frequencyWeight n = -g₀ n := by
+  unfold frequencyWeight g₀ φ
+  rw [div_neg, neg_neg]
+
+theorem coeffMatrix_eq : coeffMatrix = fun n : Band => basis g₀ n := by
+  funext n i
+  simp only [coeffMatrix, basis, frequencyWeight_eq]
+  split_ifs <;> ring_nf
+
+theorem complement_eq (b : Bool) (n : Band) :
+    complement b n = -(if b then g₁ n else g₀ n) := by
+  cases b
+  · exact frequencyWeight_eq n
+  · change (n.val : ℝ) * frequencyWeight n = -g₁ n
+    simp only [frequencyWeight_eq, g₀, g₁, mul_neg, div_eq_mul_inv, one_mul]
+
+theorem nearOf_eq (b : Bool) (n : Band) :
+    nearOf (cvsEntry 5 L) b n = -nearEntries b n := by
+  unfold nearOf nearEntries normalizedRow
+  simp only [unitComplement, complement_eq, neg_sq, neg_div, neg_mul, sum_neg_distrib]
+  apply congrArg Neg.neg
+  simp only [div_eq_mul_inv, sum_mul, crossEntries]
+  exact sum_congr rfl fun _ _ => by ring
+
+theorem tailGram_eq (n m : ℤ) : tailGram n m = gramUp2 1500 n m := by
+  by_cases h : n = m
+  · simp [tailGram, gramUp2, h, psi, AEGIS.CvSGramTail2V1.psiUp]
+  · simp [tailGram, gramUp2, AEGIS.CvSGramTailV1.gramUp, h,
+      AEGIS.CvSL138CentredMatrixV1.H, AEGIS.CvSGramTailV1.H]
+
+theorem compressedGap_eq :
+    compressedGap (cvsEntry 5 L) (tau 5 L) = actualGap := by
+  funext i j
+  unfold actualGap compressedGap
+  rw [compress_gap, coeffMatrix_eq]
+  have ht : tail (fun n m : Band => tailGram n m) (fun n : Band => tau 5 L n) c₁ c₀ =
+      tailEntries := by
+    funext n m
+    rw [tail, tailGram_eq]
+    rfl
+  rw [ht]
+  have hin (b : Bool) (k : Fin 719) :
+      (∑ n : Band, nearOf (cvsEntry 5 L) b n * basis g₀ n k) =
+        -(∑ n : Band, nearEntries b n * basis g₀ n k) := by
+    simp only [nearOf_eq, neg_mul, sum_neg_distrib]
+  have hG : gram (fun b k => ∑ n : Band, nearOf (cvsEntry 5 L) b n * basis g₀ n k) i j =
+      gram (fun b k => ∑ n : Band, nearEntries b n * basis g₀ n k) i j := by
+    simp only [gram, hin, neg_mul_neg]
+  unfold gap composeRows
+  rw [coeffMatrix_eq, hG]
+  rfl
+
+end AEGIS.CvSL138ActualGapV1
+
+#print axioms AEGIS.CvSL138ActualGapV1.gap_eq
+#print axioms AEGIS.CvSL138ActualGapV1.compressedGap_eq

@@ -1,0 +1,11 @@
+import CvSL138AllowanceNearRadiusV1
+open AEGIS.CvSL138AllowanceNearRadiusV1 AEGIS.CvSL138AllowanceRangeV1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+namespace AEGIS.CvSL138AllowanceNearChecksV1
+
+theorem inv_256 : checkRange (invCheck) 256 64 = true := by decide +kernel
+theorem inv_320 : checkRange (invCheck) 320 64 = true := by decide +kernel
+theorem inv_384 : checkRange (invCheck) 384 64 = true := by decide +kernel
+theorem inv_448 : checkRange (invCheck) 448 64 = true := by decide +kernel
+end AEGIS.CvSL138AllowanceNearChecksV1

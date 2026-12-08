@@ -1,0 +1,704 @@
+name: RH Feshbach Schur lower bound V1
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches:
+      - 'proof/rh-feshbach-schur-v1'
+    paths:
+      - 'research/rh/feshbach_lean_v1/**'
+      - 'research/rh/feasibility_v1/**'
+      - '.github/workflows/rh-feshbach-schur-v1.yml'
+  pull_request:
+    paths:
+      - 'research/rh/feshbach_lean_v1/**'
+      - '.github/workflows/rh-feshbach-schur-v1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
+  LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
+  LI_CRITERION_SHA: 35df682f3b709ffe5fbcfdd452dfa964bd622b87
+  LI_CRITERION_ORIGINAL_MATHLIB_SHA: de5ce8a9a66a4aa68a9bdbb35b63a06d34d9ca11
+  FACTORIZATION_SOURCE_BLOB: 10d38a54580ff72d698a30be64fe1c3c44f862a2
+  # Exact successful historical Trigram replay; not a proof of unconditional RH.
+  CHECKPOINT_RUN_ID: '48012968848'
+  CHECKPOINT_HEAD: a12cef4e09cdeabae89946c1d4fc7f8a970cc6a2
+  CHECKPOINT_MANIFEST_SHA256: 78cced2219ff5122ef42d8f66d9c230978f922d390d05a2b60170c4069fbebd9
+  CHECKPOINT_PLAN_SHA256: 16f4c87f147d2bebc6437e231ff2549020a9f2c1c276af964115a7de081bef32
+  CHECKPOINT_ORDER_SHA256: b910849a516b409e31794b54ec87bef163cf6173cd680041ca98f14873a08c72
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact head
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Bind pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
+          grep -F "$MATHLIB_SHA" lake-manifest.json
+          ! grep -rn -E '\bsorry\b|\badmit\b|^axiom ' research/rh/feshbach_lean_v1 research/rh/feasibility_v1 --include='*.lean'
+          test "$(git hash-object research/rh/critical_line_v1/RHFixIntervalV1.lean)" = 0ee94b9be264c170986500bc95598eb5a7e365f6
+
+      - name: Install pinned Lean and Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lean --version
+
+      - name: Compile and audit Feshbach lower bound
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$GITHUB_WORKSPACE/.lake/feshbach"
+          mkdir -p "$OUT"
+          lake env lean -DwarningAsError=true -o "$OUT/CvSResidualCertificateV1.olean" research/rh/feshbach_lean_v1/CvSResidualCertificateV1.lean 2>&1 | tee residual.log
+          lake env lean -DwarningAsError=true research/rh/feasibility_v1/SignedCliqueObstruction.lean 2>&1 | tee pilots.log
+          lake env lean -DwarningAsError=true research/rh/feasibility_v1/ReciprocalPairObstruction.lean 2>&1 | tee -a pilots.log
+          lake env lean -o "$OUT/FeshbachSchurV1.olean" research/rh/feshbach_lean_v1/FeshbachSchurV1.lean 2>&1 | tee feshbach.log
+          export LEAN_PATH="$OUT:$(lake env printenv LEAN_PATH)"
+          lean -DwarningAsError=true research/rh/feshbach_lean_v1/tests/CvSResidualCertificateTestV1.lean
+          lean -o "$OUT/FeshbachSchurHermitianV1.olean" research/rh/feshbach_lean_v1/FeshbachSchurHermitianV1.lean 2>&1 | tee -a feshbach.log
+          lean research/rh/feshbach_lean_v1/FeshbachComplementV1.lean 2>&1 | tee -a feshbach.log
+          lean -o "$OUT/CvSPrimeBlockV1.olean" research/rh/feshbach_lean_v1/CvSPrimeBlockV1.lean 2>&1 | tee -a feshbach.log
+          lean research/rh/feshbach_lean_v1/CvSMomentV1.lean 2>&1 | tee -a feshbach.log
+          lean -o "$OUT/CvSArchLorentzV1.olean" research/rh/feshbach_lean_v1/CvSArchLorentzV1.lean 2>&1 | tee -a feshbach.log
+          lean -o "$OUT/CvSArchSourceV1.olean" research/rh/feshbach_lean_v1/CvSArchSourceV1.lean 2>&1 | tee -a feshbach.log
+          lean -o "$OUT/CvSArchDiagV1.olean" research/rh/feshbach_lean_v1/CvSArchDiagV1.lean 2>&1 | tee -a feshbach.log
+          lean research/rh/feshbach_lean_v1/CvSArchIntegrableV1.lean 2>&1 | tee -a feshbach.log
+          lean research/rh/feshbach_lean_v1/CvSMassV1.lean 2>&1 | tee -a feshbach.log
+          lean research/rh/feshbach_lean_v1/CvSPrimePairV1.lean 2>&1 | tee -a feshbach.log
+          lean -o "$OUT/RHFixIntervalV1.olean" research/rh/critical_line_v1/RHFixIntervalV1.lean 2>&1 | tee -a feshbach.log
+          lean -o "$OUT/CvSPackedGramV1.olean" research/rh/feshbach_lean_v1/CvSPackedGramV1.lean 2>&1 | tee -a feshbach.log
+          python3 research/rh/feshbach_lean_v1/tools/packed_gram_cert.py 140 1508 > "$RUNNER_TEMP/HilbCert140.lean"
+          lean "$RUNNER_TEMP/HilbCert140.lean" 2>&1 | tee -a feshbach.log
+          python3 - <<'PY'
+          import re
+          log = open('feshbach.log').read() + open('residual.log').read() + open('pilots.log').read()
+          if 'sorryAx' in log:
+              raise SystemExit('SORRY_AXIOM')
+          names = ['FeshbachSchurV1.' + n for n in [
+              'neg_two_mul_le_of_sq_le', 'feshbach_lower_bound', 'schur_of_matrix',
+              'feshbach_lower_bound_hermitian', 'schur_of_matrix_hermitian',
+              'cross_term_le', 'hermitian_quadratic_nonneg_of_real_part',
+              'norm_inner_sq_le_of_mem_orthogonal', 'slack_le_trace_mul_norm_sq',
+              'complement_lower_bound_of_slack', 'feshbach_of_krein_slack']]
+          names += ['CvSResidualCertificateV1.' + n for n in [
+              'residual_entry_le', 'abs_sub_le_of_enclosure', 'residual_quadratic_le',
+              'actual_quadratic_nonneg', 'actual_hermitian_nonneg', 'exists_uniform_shifted_cutoff']]
+          names += ['RouteC.SignedCliqueObstruction.' + n for n in [
+              'clique_floor_le_weighted_ceiling', 'q16_clique_admission', 'signed_rank_one_nonpositive']]
+          names += ['RouteD.' + n for n in [
+              'reciprocal_pair_strict_negative', 'reciprocal_pair_nonnegative_iff_unit']]
+          names += ['CvSPrimeBlockV1.' + n for n in [
+              'trigAtom_mul_conj', 'trigAtom_autocorrelation', 'atom_exp_eq',
+              'trigAtom_hermitian_block', 'trigAtom_mul_conj_integrable',
+              'trigPoly_autocorrelation', 'trigPoly_autocorrelation_neg', 'trigPoly_prime_block']]
+          names += ['CvSMomentV1.' + n for n in [
+              'trigAtom_moment', 'trigPoly_moment', 'half_add_ne_zero']]
+          names += ['CvSArchLorentzV1.' + n for n in [
+              'expAbs_integrable', 'expAbs_fourier', 'lorentz_integrable',
+              'expAbs_fourier_integrable', 'lorentz_exp_integral', 'lorentz_cos_integral',
+              "sin_int_mul_two_pi'", 'sin_node', 'sin_exp_hasDerivAt', 'sin_exp_integral',
+              'lorentz_source', 'lorentz_source_value']]
+          names += ['CvSArchSourceV1.' + n for n in [
+              'source_identity', 'sourceS_abs_le', 'sq_mul_sourceS_abs_le', 'sourceS_continuous',
+              'sourceS_bound', 'sourceS_integrable', 'lorentz_total', 'inv_lorentz_integral',
+              'eq_zero_of_abs_le_div', 'sourceS_integral_eq_zero', 'archTerm_split',
+              'archTerm_abs_le', 'archTerm_summable', 'archTerm_source_integrable',
+              'archTerm_source_integral', 'archTerm_source_norm_integral_le',
+              'archTerm_source_summable', 'arch_series_source']]
+          names += ['CvSArchDiagV1.' + n for n in [
+              'cosT_continuous', 'lorentz_profile', 'integrable_of_bounds', 'archTerm_mul_integrable',
+              'archTerm_mul_norm_integral_le', 'archTerm_mul_summable', 'arch_series_generic',
+              'diag_hasDerivAt', 'diag_identity', 'diagD_abs_le', 'sq_mul_diagD_abs_le',
+              'exp_trig_hasDerivAt', 'diag_exp_integral', 'lorentz_diag', 'eq_of_abs_sub_le_div',
+              'diagD_integral', 'archTerm_diag_integral', 'summable_diag_tail', 'arch_series_diag']]
+          names += ['CvSArchIntegrableV1.' + n for n in [
+              'integrable_tsum_of_summable_integral_norm', 'arch_mul_integrable',
+              'arch_mul_sourceS_integrable', 'arch_mul_diagD_integrable']]
+          names += ['CvSMassV1.' + n for n in [
+              'conjRefl_integrable', 'fourier_conjRefl', 'conv_conjRefl', 'normSq_fourier',
+              'autocorr_integrable', 'mass_eq_cos', 'trigPoly_integrable', 'autocorr_trigPoly_eq_zero',
+              'cos_autocorr_fold', 'mass_trigPoly']]
+          names += ['CvSPrimePairV1.' + n for n in [
+              'evenExt_continuous', 'evenExt_eq_indicator', 'evenExt_integrable', 'fourier_evenExt',
+              'cosT_bound', 'fourier_evenExt_integrable', 'cos_pairing']]
+          names += ['CvSPackedGramV1.' + n for n in [
+              'pack_eq', 'packDot_core', 'packDot_eq', 'gramEntry_eq', 'rowErr_eq', 'rowsOk_spec',
+              'check_spec', 'quad_lower', 'quad_lower_complex', 'hilbIv_mem', 'hilb8_check',
+              'hilbert8_posDef', 'hilb_check']]
+          for name in names:
+              m = re.search(r"'AEGIS\." + re.escape(name) +
+                            r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
+              if not m:
+                  raise SystemExit(f'AXIOM_AUDIT_MISSING {name}')
+              axioms = {x.strip() for x in m.group(1).split(',') if x.strip()}
+              if not axioms <= {'propext', 'Classical.choice', 'Quot.sound'}:
+                  raise SystemExit(f'UNEXPECTED_AXIOMS {name}: {sorted(axioms)}')
+              print(f'AXIOM_AUDIT_PASS {name}: {sorted(axioms)}')
+          PY
+
+  krein-slack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Checkout exact head
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Bind pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
+          grep -F "$MATHLIB_SHA" lake-manifest.json
+          test "$(git hash-object research/rh/krein_L105_v1/RHKreinHatAtV1.lean)" = 06c59b97987c5b9745e3989181808e87f704ede4
+          if grep -n -E '\bsorry\b|\badmit\b|^axiom ' research/rh/feshbach_lean_v1/KreinSlackV1.lean; then exit 1; fi
+
+      - name: Verify exact Trigram producer and available final artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          endpoint="repos/${{ github.repository }}/actions/runs/$CHECKPOINT_RUN_ID"
+          test "$(gh api "$endpoint" --jq .head_sha)" = "$CHECKPOINT_HEAD"
+          test "$(gh api "$endpoint" --jq .conclusion)" = success
+          test "$(gh api "$endpoint" --jq .path)" = .github/workflows/rh-trigram-exact-head-v1.yml
+          gh api "$endpoint/artifacts?per_page=100" > trigram-artifacts.json
+          python3 - <<'PY'
+          import json, os
+          data=json.load(open('trigram-artifacts.json'))
+          head=os.environ['CHECKPOINT_HEAD']
+          run=os.environ['CHECKPOINT_RUN_ID']
+          for kind in ('stage','evidence'):
+              name=f'rh-trigram-{kind}-7-{head}-{run}'
+              matches=[a for a in data['artifacts'] if a['name']==name and a['expired'] is False]
+              if len(matches)!=1:
+                  raise SystemExit('MISSING_OR_AMBIGUOUS_TRIGRAM_ARTIFACT:'+name)
+          PY
+      - name: Reproduce exact generated fifteenth-cell source
+        shell: bash
+        run: |
+          set -euo pipefail
+          gen=research/rh/m8_kernel_v1/cell15_direct/gen.py
+          model=research/rh/m8_kernel_v1/cell15_direct/model.py
+          out=research/rh/m8_kernel_v1/RHKreinFifteenthCellDirectCorrectionV1.lean
+          test "$(git hash-object "$gen")" = 8fc5e3898b30a5047398663334baf083794e673d
+          test "$(git hash-object "$model")" = 834ba9df2213e01c9ec8668038aa7752552c8de2
+          python3 "$gen" "$out"
+          printf '%s  %s\n' 0d3845e40e1079b395cec3b172d33f5ca1b966315513c1ebcb19262fc09cf82f "$out" | sha256sum --check
+
+      - name: Install pinned Lean and Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
+          lean --version
+
+      # Same provider recipe as rh-trigram-exact-head-v1.yml.
+      - name: Checkout immutable PR51 source for the pinned provider recipe
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e279d5765b2dc0cb8b4ec4f62b8db96b4dc69121
+          path: .baseline
+          persist-credentials: false
+      - name: Checkout exact external provider
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: nicholasbulka/li-criterion-rh-equivalence-lean
+          ref: ${{ env.LI_CRITERION_SHA }}
+          path: .li-provider
+          persist-credentials: false
+      - name: Restore pinned provider build
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .li-provider/.lake/build
+          key: rh-li-provider-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ env.LI_CRITERION_SHA }}-${{ env.MATHLIB_SHA }}-${{ env.FACTORIZATION_SOURCE_BLOB }}
+      - name: Build pinned LiCriterion/Hadamard provider with the PR53 recipe
+        run: python3 research/rh/m8_kernel_v1/replay.py provider
+
+      - name: Download kernel-checked trigram closure checkpoint
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rh-trigram-stage-7-${{ env.CHECKPOINT_HEAD }}-${{ env.CHECKPOINT_RUN_ID }}
+          path: trigram-checkpoint
+          run-id: ${{ env.CHECKPOINT_RUN_ID }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+
+      - name: Download exact Trigram stage-7 source and axiom evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rh-trigram-evidence-7-${{ env.CHECKPOINT_HEAD }}-${{ env.CHECKPOINT_RUN_ID }}
+          path: trigram-evidence
+          run-id: ${{ env.CHECKPOINT_RUN_ID }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+
+      - name: Validate checkpoint and install its oleans
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, shutil, subprocess
+          root=pathlib.Path('trigram-checkpoint')
+          evidence=pathlib.Path('trigram-evidence')
+          def digest(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          manifest=root/'manifest.json'
+          ordered=evidence/'ordered-modules.tsv'
+          assert digest(manifest)==os.environ['CHECKPOINT_MANIFEST_SHA256'], 'MANIFEST_DRIFT'
+          assert digest(ordered)==os.environ['CHECKPOINT_ORDER_SHA256'], 'ORDER_DRIFT'
+          m=json.loads(manifest.read_text())
+          assert m['schema']=='aegis.rh.trigram.checkpoint.v1'
+          assert m['head']==os.environ['CHECKPOINT_HEAD']
+          assert m['plan_sha256']==os.environ['CHECKPOINT_PLAN_SHA256']
+          assert m['stage']==7 and m['end']==145 and len(m['modules'])==145
+          assert m['unconditional_rh_proven'] is None
+          assert (evidence/'head.txt').read_text().strip()==m['head']
+          order=[line.split('\t') for line in ordered.read_text().splitlines()]
+          assert len(order)==145 and len({n for n,p in order})==145
+          oleans=root/'oleans'
+          expected=set()
+          for (name,source),rec in zip(order,m['modules']):
+              assert name==rec['name'], 'ORDER_MODULE_DRIFT'
+              assert re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]*', name), 'INVALID_MODULE'
+              src=pathlib.Path(source)
+              assert not src.is_absolute() and '..' not in src.parts and src.is_file()
+              blob=subprocess.check_output(['git','hash-object',str(src)],text=True).strip()
+              if blob!=rec['source_blob']:
+                  raise SystemExit('CHECKPOINT_SOURCE_DRIFT:'+name)
+              rel=pathlib.Path(*name.split('.')).with_suffix('.olean')
+              f=oleans/rel
+              expected.add(rel.as_posix())
+              if digest(f)!=rec['olean_sha256'] or f.stat().st_size!=rec['bytes']:
+                  raise SystemExit('CHECKPOINT_OLEAN_MISMATCH:'+name)
+          actual={p.relative_to(oleans).as_posix() for p in oleans.rglob('*.olean')}
+          assert actual==expected and len(expected)==145, 'CHECKPOINT_FILE_SET_MISMATCH'
+          log=(evidence/'module-144.log').read_text()
+          for theorem in ('finiteIntervalCertificate_trigram_v1','pointwiseCertificate_trigram_v1',
+                          'zero_quadratic_margin_trigram_v1','arithmetic_sign_window_two_fifths_trigram_v1',
+                          'window_two_fifths_trigram_v1','window_le_two_fifths_trigram_v1'):
+              match=re.search(r"'AEGIS\.RHKreinTrigramAdaptiveV1\."+theorem+r"'\s+depends on axioms:\s*\[([^\]]*)\]",log)
+              assert match and {x.strip() for x in match.group(1).split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'}, 'AXIOM_AUDIT_FAILED:'+theorem
+          # Install only after every source, object and theorem audit has passed.
+          for rel in sorted(expected):
+              dest=pathlib.Path('.lake/build/lib/lean')/rel
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(oleans/rel,dest)
+          print('CHECKPOINT_VALIDATED', len(expected))
+          PY
+
+      - name: Compile and audit Krein certificate with slack and the archimedean digamma bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean -o .lake/build/lib/lean/RHKreinHatAtV1.olean research/rh/krein_L105_v1/RHKreinHatAtV1.lean
+          lake env lean research/rh/feshbach_lean_v1/KreinSlackV1.lean 2>&1 | tee slack.log
+          lake env lean -o .lake/build/lib/lean/CvSArchLorentzV1.olean research/rh/feshbach_lean_v1/CvSArchLorentzV1.lean
+          lake env lean -o .lake/build/lib/lean/CvSArchSourceV1.olean research/rh/feshbach_lean_v1/CvSArchSourceV1.lean
+          for m in CvSArchDiagV1 CvSArchIntegrableV1 CvSPrimeBlockV1 CvSMassV1 CvSPrimePairV1; do
+            lake env lean -o ".lake/build/lib/lean/$m.olean" "research/rh/feshbach_lean_v1/$m.lean"
+          done
+          lake env lean -o .lake/build/lib/lean/CvSDigammaSeriesV1.olean research/rh/feshbach_lean_v1/CvSDigammaSeriesV1.lean 2>&1 | tee -a slack.log
+          lake env lean research/rh/feshbach_lean_v1/CvSArchDigammaV1.lean 2>&1 | tee -a slack.log
+          lake env lean research/rh/feshbach_lean_v1/CvSQuadV1.lean 2>&1 | tee -a slack.log
+          python3 - <<'PY'
+          import re
+          log = open('slack.log').read()
+          if 'sorryAx' in log:
+              raise SystemExit('SORRY_AXIOM')
+          names = ['KreinSlackV1.' + n for n in [
+              'actual_margin_with_slack', 'zero_quadratic_margin_with_slack',
+              'zero_quadratic_margin_with_slack_from_genuine_certificate',
+              'fourier_finset_sum', 'zero_quadratic_margin_with_slack_of_hats']]
+          names += ['CvSDigammaSeriesV1.' + n for n in [
+              'quarter_re_pos', 'seriesTerm_re', 'seriesTerm_im', 'hplus_eq_tsum', 'half_im_digamma',
+              'summable_inv_width', 'hplus_source_integral', 'hplus_diag_integral',
+              'hplus_mul_sourceS_integrable', 'hplus_mul_diagD_integrable']]
+          names += ['CvSArchDigammaV1.' + n for n in [
+              'archSymbol_eq_hplus', 'archSymbol_source_integral', 'archSymbol_diag_integral']]
+          names += ['CvSQuadV1.' + n for n in [
+              'blockFn_diag', 'blockFn_off', 'cosB_diag', 'cosB_off', 'blockFn_at_L', 'cosB_bounds',
+              'cosB_integrable', 'cos_cosB', 'hplus_cosB_integrable', 'hplus_cosB_diag', 'hplus_cosB_off',
+              'qsym_cosB_integrable', 'qsym_cosB_integral', 'quad_trigPoly']]
+          for name in names:
+              m = re.search(r"'AEGIS\." + re.escape(name) +
+                            r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
+              if not m:
+                  raise SystemExit(f'AXIOM_AUDIT_MISSING {name}')
+              axioms = {x.strip() for x in m.group(1).split(',') if x.strip()}
+              if not axioms <= {'propext', 'Classical.choice', 'Quot.sound'}:
+                  raise SystemExit(f'UNEXPECTED_AXIOMS {name}: {sorted(axioms)}')
+              print(f'AXIOM_AUDIT_PASS {name}: {sorted(axioms)}')
+          PY
+
+  # krein_ring_v1 (symbol for every window, Krein certificate with slack) compiled from sources,
+  # with the PR #693 WeilFixedLine*V10 versions; no checkpoint oleans are used in this job.
+  krein-ring:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact head
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Bind pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
+          grep -F "$MATHLIB_SHA" lake-manifest.json
+
+      - name: Install pinned Lean and Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
+          lean --version
+
+      # Same provider recipe as rh-trigram-exact-head-v1.yml.
+      - name: Checkout immutable PR51 source for the pinned provider recipe
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e279d5765b2dc0cb8b4ec4f62b8db96b4dc69121
+          path: .baseline
+          persist-credentials: false
+      - name: Checkout exact external provider
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: nicholasbulka/li-criterion-rh-equivalence-lean
+          ref: ${{ env.LI_CRITERION_SHA }}
+          path: .li-provider
+          persist-credentials: false
+      - name: Restore pinned provider build
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .li-provider/.lake/build
+          key: rh-li-provider-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ env.LI_CRITERION_SHA }}-${{ env.MATHLIB_SHA }}-${{ env.FACTORIZATION_SOURCE_BLOB }}
+      - name: Build pinned LiCriterion/Hadamard provider with the PR53 recipe
+        run: python3 research/rh/m8_kernel_v1/replay.py provider
+
+      - name: Compile the krein_ring_v1 source closure and the CvS ring bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          RING="$GITHUB_WORKSPACE/.lake/ringout"
+          export LEAN_PATH="$RING:$(lake env printenv LEAN_PATH)"
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          root = pathlib.Path('research/rh/feshbach_lean_v1')
+          manifest = json.loads((root / 'tools/k3_source_graft.json').read_text())
+          for field in ('copied_blobs', 'reused_identical_blobs'):
+              for rel, expected in manifest[field].items():
+                  path = root / rel
+                  observed = subprocess.check_output(
+                      ['git', 'hash-object', str(path)], text=True
+                  ).strip()
+                  if observed != expected:
+                      raise SystemExit(f'K3_SOURCE_BINDING_FAILED {field} {rel} {observed} != {expected}')
+          print('K3_SOURCE_BINDING_PASS')
+          PY
+          python3 research/rh/feshbach_lean_v1/tools/build_krein_ring.py \
+            research/rh/feshbach_lean_v1/tools/krein_ring_closure.json "$RING" ring.log
+          for m in CvSArchLorentzV1 CvSArchSourceV1 CvSArchDiagV1 CvSArchIntegrableV1 CvSPrimeBlockV1 \
+                   CvSMassV1 CvSPrimePairV1 CvSDigammaSeriesV1 CvSQuadV1; do
+            lean -o "$RING/$m.olean" "research/rh/feshbach_lean_v1/$m.lean" 2>&1 | tee -a ring.log
+          done
+          lean -o "$RING/CvSRingBridgeV1.olean" research/rh/feshbach_lean_v1/CvSRingBridgeV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSRoughV1.olean" research/rh/feshbach_lean_v1/CvSRoughV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSKreinRoughV1.olean" research/rh/feshbach_lean_v1/CvSKreinRoughV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSPlancherelRoughV1.olean" research/rh/feshbach_lean_v1/CvSPlancherelRoughV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSTraceV1.olean" research/rh/feshbach_lean_v1/CvSTraceV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSFeshbachWindowV1.olean" research/rh/feshbach_lean_v1/CvSFeshbachWindowV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSWindowCertV1.olean" research/rh/feshbach_lean_v1/CvSWindowCertV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSLowBlockDecayV1.olean" research/rh/feshbach_lean_v1/CvSLowBlockDecayV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSMomentBasisV1.olean" research/rh/feshbach_lean_v1/CvSMomentBasisV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSLowBlockMatrixV1.olean" research/rh/feshbach_lean_v1/CvSLowBlockMatrixV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSCrossMatrixV1.olean" research/rh/feshbach_lean_v1/CvSCrossMatrixV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSCrossBoundV1.olean" research/rh/feshbach_lean_v1/CvSCrossBoundV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSFourierIntervalV1.olean" research/rh/feshbach_lean_v1/CvSFourierIntervalV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSCrossCertV1.olean" research/rh/feshbach_lean_v1/CvSCrossCertV1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSResidualCertificateV1.olean" research/rh/feshbach_lean_v1/CvSResidualCertificateV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSRowTailV1.olean" research/rh/feshbach_lean_v1/CvSRowTailV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSArctanTailV1.olean" research/rh/feshbach_lean_v1/CvSArctanTailV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSTauSourceV1.olean" research/rh/feshbach_lean_v1/CvSTauSourceV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSTauL12V1.olean" research/rh/feshbach_lean_v1/CvSTauL12V1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSTauL12DataV1.olean" research/rh/feshbach_lean_v1/CvSTauL12DataV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSTauPrimeL12V1.olean" research/rh/feshbach_lean_v1/CvSTauPrimeL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSTauR1SourceL12V1.olean" research/rh/feshbach_lean_v1/CvSTauR1SourceL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSTauR1PrimeL12V1.olean" research/rh/feshbach_lean_v1/CvSTauR1PrimeL12V1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSDiagTelV1.olean" research/rh/feshbach_lean_v1/CvSDiagTelV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/RHFixIntervalV1.olean" research/rh/critical_line_v1/RHFixIntervalV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSPackedGramV1.olean" research/rh/feshbach_lean_v1/CvSPackedGramV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSDiagL12V1.olean" research/rh/feshbach_lean_v1/CvSDiagL12V1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSProjectedPackedCertificateL12V1.olean" research/rh/feshbach_lean_v1/CvSProjectedPackedCertificateL12V1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSProjectedSymmetryV1.olean" research/rh/feshbach_lean_v1/CvSProjectedSymmetryV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSSchurClosureFromBoundsV1.olean" research/rh/feshbach_lean_v1/CvSSchurClosureFromBoundsV1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSFiniteCongruenceV1.olean" research/rh/feshbach_lean_v1/CvSFiniteCongruenceV1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSProjectedSchurBridgeL12V1.olean" research/rh/feshbach_lean_v1/CvSProjectedSchurBridgeL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSProjectedTransportL12V1.olean" research/rh/feshbach_lean_v1/CvSProjectedTransportL12V1.lean 2>&1 | tee -a ring.log
+          lean -o "$RING/CvSDividedDifferenceCollectionV1.olean" research/rh/checkpoints/20261019_transport/analytic_bridge/CvSDividedDifferenceCollectionV1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSProjectedEntryL12V1.olean" research/rh/feshbach_lean_v1/CvSProjectedEntryL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSTriangularTransportV1.olean" research/rh/feshbach_lean_v1/CvSTriangularTransportV1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSRealBasisBoundV1.olean" research/rh/feshbach_lean_v1/CvSRealBasisBoundV1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSProjectedBasisL12V1.olean" research/rh/feshbach_lean_v1/CvSProjectedBasisL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/FastKronV1.olean" research/rh/feshbach_lean_v1/FastKronV1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSProjectedEntryFastL12V1.olean" research/rh/feshbach_lean_v1/CvSProjectedEntryFastL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSProjectedEntryReplayL12V1.olean" research/rh/feshbach_lean_v1/CvSProjectedEntryReplayL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSLowCoercivityL12V1.olean" research/rh/feshbach_lean_v1/CvSLowCoercivityL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSRelativeBudgetL12V1.olean" research/rh/feshbach_lean_v1/CvSRelativeBudgetL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSWindowL12V1.olean" research/rh/feshbach_lean_v1/CvSWindowL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSTauFarL12V1.olean" research/rh/feshbach_lean_v1/CvSTauFarL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSGramTailV1.olean" research/rh/feshbach_lean_v1/CvSGramTailV1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSWindowGramL12V1.olean" research/rh/feshbach_lean_v1/CvSWindowGramL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSHplusBoundsV1.olean" research/rh/feshbach_lean_v1/CvSHplusBoundsV1.lean 2>&1 | tee -a ring.log
+          python3 -c "import json; [print(m['name']) for m in json.load(open('research/rh/feshbach_lean_v1/tools/krein_trace_modules.json'))['modules']]" > krein_trace_modules.txt
+          while read -r m; do
+            lean -DwarningAsError=true -o "$RING/$m.olean" "research/rh/feshbach_lean_v1/$m.lean" 2>&1 | tee -a ring.log
+          done < krein_trace_modules.txt
+          # V10: independently kernel-check the NEW five-mode source, never infer
+          # its compilation from unrelated successful cofinal/K3 checks.
+          echo "V10_SINFOURTH_KERNEL_START"
+          lean -DwarningAsError=true -o "$RING/CvSSinFourthAtomV1.olean" research/rh/feshbach_lean_v1/CvSSinFourthAtomV1.lean 2>&1 | tee -a ring.log
+          test -s "$RING/CvSSinFourthAtomV1.olean"
+          python3 - <<'PYV10'
+          import re
+          from pathlib import Path
+          log = Path('ring.log').read_text()
+          permitted = {'propext', 'Classical.choice', 'Quot.sound'}
+          names = [
+              'AEGIS.CvSSinFourthAtomV1.sinFourthAtom_eq_fiveEz',
+              'AEGIS.CvSSinFourthAtomV1.fiveStencil_sum_zero',
+              'AEGIS.CvSSinFourthAtomV1.fiveStencil_firstMoment_zero',
+          ]
+          for name in names:
+              m = re.search(r"'" + re.escape(name) + r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
+              if m:
+                  found = {v.strip() for v in m.group(1).split(',') if v.strip()}
+              elif "'" + name + "' does not depend on any axioms" in log:
+                  found = set()
+              else:
+                  raise SystemExit("V10_AXIOM_AUDIT_MISSING " + name)
+              if not found <= permitted:
+                  raise SystemExit("V10_AXIOM_AUDIT_UNEXPECTED " + name + " " + repr(sorted(found)))
+              print("V10_AXIOM_AUDIT_PASS", name, sorted(found), flush=True)
+          print("V10_SINFOURTH_KERNEL_PASS", flush=True)
+          PYV10
+          # Strict K3 determinant obligation: build AFTER the trace source closure.
+          for m in CvSK3DetGBridgeV2 CvSK3FourierMinorV2; do
+            echo "K3_KERNEL_START $m"
+            lean -DwarningAsError=true -o "$RING/$m.olean" "research/rh/feshbach_lean_v1/$m.lean" 2>&1 | tee -a ring.log
+            test -s "$RING/$m.olean"
+            echo "K3_KERNEL_BUILT $m"
+          done
+          python3 - <<'PYK3'
+          import re
+          from pathlib import Path
+          log = Path('ring.log').read_text()
+          names = [
+              'AEGIS.CvSK3DetGBridgeV2.detG_ne_zero_of_two_sample_minor',
+              'AEGIS.CvSK3DetGBridgeV2.detG70_ne_zero_of_minor',
+              'AEGIS.CvSK3FourierMinorV2.q_two_sample_minor_ne',
+              'AEGIS.CvSK3FourierMinorV2.detG_ne_zero_of_posN',
+              'AEGIS.CvSK3FourierMinorV2.detG70_ne_zero',
+              'AEGIS.CvSK3FourierMinorV2.moment_conds70',
+          ]
+          permitted = {'propext', 'Classical.choice', 'Quot.sound'}
+          for name in names:
+              m = re.search(r"'" + re.escape(name) + r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
+              if m:
+                  found = {s.strip() for s in m.group(1).split(',') if s.strip()}
+              elif "'" + name + "' does not depend on any axioms" in log:
+                  found = set()
+              else:
+                  raise SystemExit('K3_AXIOM_AUDIT_MISSING ' + name)
+              if not found <= permitted:
+                  raise SystemExit('K3_AXIOM_AUDIT_UNEXPECTED ' + name + ': ' + str(sorted(found)))
+              print('K3_AXIOM_AUDIT_PASS', name, sorted(found))
+          print('K3_DETG70_KERNEL_AND_AXIOM_PASS')
+          PYK3
+          lean -DwarningAsError=true -o "$RING/CvSMomentTraceV1.olean" research/rh/checkpoints/20261020_row_budget_bridge/CvSMomentTraceV1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSCheckedLowBridgeV1.olean" research/rh/feshbach_lean_v1/CvSCheckedLowBridgeV1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSK3PR90InteropV1.olean" research/rh/feshbach_lean_v1/CvSK3PR90InteropV1.lean 2>&1 | tee -a ring.log
+          python3 research/rh/feshbach_lean_v1/tools/gen_projected_entry.py
+          python3 - <<'PY'
+          import json, re
+          log = open('ring.log').read()
+          if 'sorryAx' in log:
+              raise SystemExit('SORRY_AXIOM')
+          names = ['RHKreinZetaBridgeV1.' + n for n in [
+              'zero_quadratic_eq_scert', 'certificate_zero_quadratic_lower',
+              'certificate_zero_quadratic_nonneg']]
+          names += ['RHKreinZetaBridgeV2.' + n for n in [
+              'certificate_generic', 'zero_quadratic_eq_scert3', 'certificate3_zero_quadratic_nonneg']]
+          names += ['RHKreinZetaBridgeV3.' + n for n in [
+              'zero_quadratic_eq_scertM', 'certificateM_zero_quadratic_nonneg']]
+          names += ['RHKreinZetaBridgeV4.certificate_slack', 'RHFeshbachCoreV1.inner_orth_le',
+                    'RHFeshbachCoreV1.feshbach_lower', 'RHExactLDLTV1.ldltCheck_sound',
+                    'RHPlancherelPacketV1.energy_eq_L2', 'RHMollifyV1.fourier_moll_sub_one']
+          names += ['CvSDigammaSeriesV1.hplus_source_integral', 'CvSDigammaSeriesV1.hplus_diag_integral',
+                    'CvSQuadV1.quad_trigPoly', 'CvSQuadV1.qsym_cosB_integral']
+          names += ['CvSRingBridgeV1.' + n for n in [
+              'psi_sub_log_eq_hplus', 'scertM_eq_qsym', 'scertM_quad_trigPoly']]
+          names += ['CvSRoughV1.' + n for n in [
+              'mollify_contDiff', 'mollify_tsupport', 'mollify_momentZero', 'mollify_energy',
+              'fourier_moll_norm_le', 'fourier_moll_tendsto', 'mfac_le_one', 'mfac_tendsto',
+              'rough_of_smooth']]
+          names += ['CvSKreinRoughV1.' + n for n in [
+              'energy_factor', 'krein_smooth', 'krein_rough', 'krein_slack_rough']]
+          names += ['CvSPlancherelRoughV1.' + n for n in [
+              'fourier_self_adjoint', 'fourier_pairing', 'mollify_ae_tendsto', 'mollify_norm_le',
+              'plancherel_rough', 'energy_eq_two_pi_L2']]
+          names += ['CvSTraceV1.' + n for n in [
+              'cauchy_schwarz', 'fourier_eq_pairing', 'energy_le_dist', 'slack_le_trace',
+              'complement_bound']]
+          names += ['CvSFeshbachWindowV1.' + n for n in [
+              'energy_add', 'quad_add', 'scertM_measurable', 'feshbach_combine',
+              'zero_quadratic_eq_energy', 'window_nonneg', 'window_nonneg_of_krein']]
+          names += ['CvSWindowCertV1.' + n for n in [
+              'exists_orth_coeffs', 'energy_translate', 'momentZero_translate',
+              'lowBlock_momentZero', 'energy_sub_le', 'window_of_certificate']]
+          names += ['CvSLowBlockDecayV1.' + n for n in [
+              'fourier_indicator_bound', 'lowBlock_energy_bounds', 'lowBlock_energy_integrable',
+              'lowBlock_scertM_integrable', 'window_of_certificate_C1']]
+          names += ['CvSMomentBasisV1.' + n for n in [
+              'ibp_twice', 'momentZero_of_ode', 'basisFun_momentZero', 'momentAtom_momentZero',
+              'window_of_certificate_basis']]
+          names += ['CvSLowBlockMatrixV1.' + n for n in [
+              'scertM_neg', 'quad_eq_symm', 'lowBlock_eq_trigPoly', 'lowBlock_quad_eq',
+              'window_of_certificate_matrix']]
+          names += ['CvSCrossMatrixV1.' + n for n in [
+              'trigPoly_eq_lowBlock', 'trigPoly_scertM_integrable', 'trigPoly_quad_eq',
+              'cross_trigPoly']]
+          names += ['CvSCrossBoundV1.' + n for n in [
+              'archTerm_abs_le_interp', 'hplus_abs_le', 'scertM_abs_le', 'scertM_sq_mul_integrable',
+              'lowBlock_scertM_sq_integrable', 'cross_sq_le']]
+          names += ['CvSFourierIntervalV1.' + n for n in [
+              'coef_eq', 'hasSum_coef', 'integral_normSq_trigPoly', 'integral_mul_conj_trigPoly',
+              'norm_sub_trigPoly', 'tendsto_partialSum']]
+          names += ['CvSCrossCertV1.' + n for n in [
+              'cross_sub', 'tendsto_cross_partialSum', 'cross_trigPoly_row', 'atom_orth',
+              'cross_sq_le_of_rows', 'window_of_certificate_rows']]
+          names += ['CvSRowTailV1.' + n for n in [
+              'cvsEntry_off', 'cvsEntry_symm', 'tsum_abs_width_le', 'source_integral_abs_le',
+              'tau_abs_le', 'crossRow_off', 'inv_sub_expand', 'crossRow_tail_le',
+              'sum_Ioc_inv_pow_le', 'sum_Ioc_shift_le', 'sum_int_tail_le', 'rows_tail_le',
+              'rows_split', 'window_of_certificate_tail', 'rowTail_zero', 'exists_uniform_rows_tail_cutoff']]
+          names += ['CvSArctanTailV1.' + n for n in [
+              'arctan_hasSum', 'arctan_le_partial', 'partial_le_arctan', 'arctan_step', 'tail_bracket']]
+          names += ['CvSTauSourceV1.' + n for n in ['source_integral_series', 'source_bracket']]
+          names += ['CvSTauL12V1.' + n for n in [
+              'pi_bounds', 'e35_bounds', 'head_bounds', 'tauCheck_sound', 'tauBatch0_true',
+              'source_integral_mem']]
+          names += ['CvSTauPrimeL12V1.' + n for n in [
+              'log2_bounds', 'log3_bounds', 'sinQ_bounds', 'sinPi_bounds', 'primeSum_eq',
+              'prime_bounds', 'tauFullCheck_sound', 'tauFullAll_true', 'tau_mem', 'tau_neg',
+              'tau_zero']]
+          names += ['CvSTauR1SourceL12V1.source_integral_mem_R1', 'CvSTauR1PrimeL12V1.tau_mem_R1']
+          names += ['CvSDiagTelV1.' + n for n in [
+              'log_step_bound', 'cube_tel', 'sq_tel', 'tail_limit', 'hplus_limit', 'logG_limit',
+              'step_bound', 'hplus_tel', 'stepD_bound', 'diagSeries_tel']]
+          names += ['CvSDiagL12V1.' + n for n in [
+              'log_bounds', 'idiv_bounds', 'lpi_bounds', 'hplus_bounds', 'D_bounds', 'cvsEntry_diag_eq',
+              'Pd_bounds', 'diagCheck_sound', 'diagAll_true', 'diag_mem', 'cvsEntry_diag_neg']]
+          names += ['CvSProjectedPackedCertificateL12V1.' + n for n in [
+              'packed_check_true', 'projected_lower', 'projected_nonnegative']]
+          names += ['CvSSchurClosureFromBoundsV1.' + n for n in [
+              'hlow_of_coercivity_and_budget', 'cvs_hlow_of_coercivity_and_budget']]
+          names += ['CvSProjectedSymmetryV1.' + n for n in [
+              'signedEntry_symm', 'projectedEntry_symm',
+              'projected_lower_of_Iv', 'projected_nonnegative_of_Iv']]
+          names += ['CvSProjectedSchurBridgeL12V1.' + n for n in [
+              'original_atom_coercivity', 'hlow_of_projected_packed']]
+          names += ['CvSFiniteCongruenceV1.' + n for n in [
+              'rotate_four_sums', 'quadratic_form_finite_congruence',
+              'transformed_coeff_linear', 'quadratic_form_real_congruence']]
+          names += ['CvSProjectedTransportL12V1.' + n for n in [
+              'signedFreq_injective', 'lowFreq_mem_iff', 'sum_signedFreq',
+              'frequency_factor', 'atomWeight_eq', 'transformed_coeff_eq_lowCoeff',
+              'projectedQ_eq_signed_form', 'hTransport',
+              'original_atom_coercivity_of_transport', 'hlow_of_projected_packed_of_transport']]
+          names += ['CvSDividedDifferenceCollectionV1.' + n for n in [
+              'divided_difference_collection', 'diagonal_divided_difference_collection']]
+          names += ['CvSProjectedEntryL12V1.' + n for n in [
+              'cs_bound', 'entry_error', 'gram_range', 'tabOk_true', 'transformedCoeff_eq', 'signedEntry_eq', 'projectedEntry_collect', 'diag_box',
+              'tau_box', 'pi_sq_bounds', 'X_err', 'Rpi_le', 'ivOk_mem', 'C_bounds', 'hI_eq', 'neI_eq',
+              'kp_real', 'H_err', 'Ehat_eq', 'entry_mem_le', 'projectedEntry_mem_certI_of_check', 'projected_lower_L12_of_check']]
+          names += ['CvSTriangularTransportV1.upper_triangular_surjective']
+          names += ['CvSRealBasisBoundV1.' + n for n in ['real_row_normSq_le', 'real_matrix_normSq_le', 'frobenius_pos_of_entry']]
+          names += ['CvSProjectedBasisL12V1.' + n for n in ['certR_upper', 'certR_diag_ne_zero', 'rCoeff_diag_ne_zero', 'R_basis_surjective', 'basisFrobenius_pos', 'R_basis_normSq_bound', 'R_basis_frobenius_bound', 'original_atom_coercivity_of_basis', 'original_atom_coercivity_of_checked_source', 'hlow_of_checked_source']]
+          names += ['FastKronV1.' + n for n in [
+              'packS_eq', 'ldotS_eq', 'unpackZ_getD', 'unpackR_getD', 'transC_eq', 'transP_getD']]
+          names += ['CvSProjectedEntryFastL12V1.' + n for n in [
+              'xsF_getD', 'xpF_getD', 'hpF_getD', 'row_value_of', 'ivF_ivOk', 'rowOk_of_chunk',
+              'bigCheck_of_rows', 'rows_ok_of_chunks']]
+          names += ['CvSProjectedEntryReplayL12V1.' + n for n in [
+              'bigCheck_true', 'projectedEntry_mem_certI', 'projected_lower_L12']]
+          names += ['CvSLowCoercivityL12V1.' + n for n in [
+              'coercivity_const_pos', 'original_atom_coercivity_L12', 'hlow_L12']]
+          names += ['CvSRelativeBudgetL12V1.' + n for n in [
+              'hlow_of_relative_budget', 'Q_nonneg_L12', 'hlow_L12_relative']]
+          names += ['CvSWindowL12V1.' + n for n in [
+              'lt_log_of_three_le', 'atomCenter_range', 'window_L12']]
+          names += ['CvSTauFarL12V1.' + n for n in [
+              'sum_width_le_inv', 'source_integral_abs_le_inv', 'tau_abs_le_far']]
+          names += ['CvSGramTailV1.' + n for n in [
+              'gram_tail_le', 'rows_gram_le', 'window_of_certificate_gram']]
+          names += ['CvSWindowGramL12V1.' + n for n in ['tau_far_rows', 'window_L12_gram']]
+          names += ['CvSHplusBoundsV1.' + n for n in [
+              'hplus_le_of_sq_le', 'hplus_ge_of_sq', 'scertM_three_ge']]
+          for mod in json.load(open('research/rh/feshbach_lean_v1/tools/krein_trace_modules.json'))['modules']:
+              names += [mod['name'] + '.' + n for n in mod['audit']]
+          names += ['CvSK3PR90InteropV1.augmented_trace_family',
+                    'CvSCheckedLowBridgeV1.hlow_of_checked_projected_source']
+          for name in names:
+              m = re.search(r"'AEGIS\." + re.escape(name) +
+                            r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
+              if not m:
+                  raise SystemExit(f'AXIOM_AUDIT_MISSING {name}')
+              axioms = {x.strip() for x in m.group(1).split(',') if x.strip()}
+              if not axioms <= {'propext', 'Classical.choice', 'Quot.sound'}:
+                  raise SystemExit(f'UNEXPECTED_AXIOMS {name}: {sorted(axioms)}')
+              print(f'AXIOM_AUDIT_PASS {name}: {sorted(axioms)}')
+          PY

@@ -1,0 +1,74 @@
+import CvSL138ModelCacheChecksV1
+
+namespace AEGIS.CvSL138ModelRowsV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138CentreEvalV1
+open AEGIS.CvSL138CentredMatrixV1 (Band)
+open AEGIS.CvSL138CentreScalarsV1 (precision tIv invInt)
+open AEGIS.CvSL138CentreReflectionV1
+open AEGIS.CvSL138AllowanceNearDenomV1
+open AEGIS.CvSL138ModelCacheV1 AEGIS.CvSL138ModelCacheDataV1 AEGIS.CvSL138ModelCacheChecksV1
+
+local notation "P" => precision
+local infixl:65 " +ᵢ " => Iv.add
+local infixl:65 " -ᵢ " => Iv.sub
+local infixl:70 " *ᵢ " => Iv.mul P
+
+set_option maxRecDepth 12000
+
+def nearCached (b : Bool) : Band → Iv :=
+  if b then cached true near1Data else cached false near0Data
+
+theorem nearCached_eq (b : Bool) : nearCached b = nearNumerIv b := by
+  funext n
+  cases b
+  · simpa [nearCached] using
+      cached_eq false near0Data (nearNumerIv false) near0_all
+        (fun m => by simpa using nearNumer_false_reflect m) n
+  · simpa [nearCached] using
+      cached_eq true near1Data (nearNumerIv true) near1_all
+        (fun m => by simpa using nearNumer_true_reflect m) n
+
+theorem moment0_eq (n : Band) : cached true moment0Data n = momentIv 0 n :=
+  cached_eq true moment0Data (momentIv 0) moment0_all
+    (fun m => by simpa using moment_even_reflect 0 (.inl rfl) m) n
+
+theorem moment1_eq (n : Band) : cached false moment1Data n = momentIv 1 n :=
+  cached_eq false moment1Data (momentIv 1) moment1_all
+    (fun m => by simpa using moment_one_reflect m) n
+
+theorem moment2_eq (n : Band) : cached true moment2Data n = momentIv 2 n :=
+  cached_eq true moment2Data (momentIv 2) moment2_all
+    (fun m => by simpa using moment_even_reflect 2 (.inr rfl) m) n
+
+theorem farDiag_eq (n : Band) : cached false farDiagData n = farDiagIv n :=
+  cached_eq false farDiagData farDiagIv farDiag_all
+    (fun m => by simpa using farDiag_reflect m) n
+
+/-- Reflect/cache the shared primitive moments before the nonsymmetric pivot compression. -/
+def farCached (n j : Band) : Iv :=
+  rateIv.square P *ᵢ
+    if n = j then cached false farDiagData n
+    else ((cached true moment2Data n -ᵢ cached true moment2Data j) -ᵢ
+      (tIv n +ᵢ tIv j) *ᵢ (cached false moment1Data n -ᵢ cached false moment1Data j) +ᵢ
+      tIv n *ᵢ tIv j *ᵢ (cached true moment0Data n -ᵢ cached true moment0Data j)) *ᵢ
+      invInt (n.val - j.val)
+
+theorem farCached_eq : farCached = farBaseIv := by
+  funext n j
+  simp only [farCached, farBaseIv, moment0_eq, moment1_eq, moment2_eq, farDiag_eq]
+
+/-- The original evaluator uses multiplication, not the clamped `Iv.square`. -/
+def nearRow (i : Fin 719) : Iv :=
+  Iv.sum univ fun b =>
+    let u := applyColumnIv (nearCached b) i
+    (u *ᵢ u).div P (denomData b)
+
+def farRow (i : Fin 719) : Iv := compressIv farCached i i
+
+end AEGIS.CvSL138ModelRowsV1
+
+#print axioms AEGIS.CvSL138ModelRowsV1.nearCached_eq
+#print axioms AEGIS.CvSL138ModelRowsV1.farCached_eq

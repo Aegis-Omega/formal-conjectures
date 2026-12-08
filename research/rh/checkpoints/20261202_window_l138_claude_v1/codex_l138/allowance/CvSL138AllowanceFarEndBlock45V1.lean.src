@@ -1,0 +1,8 @@
+import CvSL138AllowanceFarEndsV1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+open AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138AllowanceFarEndsV1 AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138AllowanceEvalV1
+namespace AEGIS.CvSL138AllowanceFarEndSumsV1
+theorem block1_704 : sumBlock (onFin (farErrorIv right)) 704 15 = ⟨4767634113831160651448323196410096680251477421793303675, 4767634113831160651448323196410096680251477421793303811⟩ := by decide +kernel
+end AEGIS.CvSL138AllowanceFarEndSumsV1

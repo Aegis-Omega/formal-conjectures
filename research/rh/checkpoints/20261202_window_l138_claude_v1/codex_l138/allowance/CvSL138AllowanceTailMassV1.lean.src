@@ -1,0 +1,24 @@
+import CvSL138AllowanceTailMassT0V1
+import CvSL138AllowanceTailMassT12V1
+import CvSL138AllowanceTailMassR0V1
+import CvSL138AllowanceTailMassR12V1
+
+open AEGIS.CvSL138AllowanceTailRowDataV1 AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138FixedPointV1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+namespace AEGIS.CvSL138AllowanceTailMassV1
+
+theorem sum_t : Iv.sum Finset.univ tProjected = ⟨107351760740042307661300861237084180905033549732071302128784857004212645, 107351760740042307661300861237084180905033549732071302128784857005041542⟩ := by
+  rw [← sumBlocks_all tProjected [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 15] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, t0, t32, t64, t96, t128, t160, t192, t224, t256, t288, t320, t352, t384, t416, t448, t480, t512, t544, t576, t608, t640, t672, t704]
+  decide +kernel
+
+theorem sum_r : Iv.sum Finset.univ rProjected = ⟨1011737009855270559443336416081992623410071349746847389483, 1011737009855270559443336416081992623410071349746847390203⟩ := by
+  rw [← sumBlocks_all rProjected [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 15] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, r0, r32, r64, r96, r128, r160, r192, r224, r256, r288, r320, r352, r384, r416, r448, r480, r512, r544, r576, r608, r640, r672, r704]
+  decide +kernel
+
+end AEGIS.CvSL138AllowanceTailMassV1
+
+#print axioms AEGIS.CvSL138AllowanceTailMassV1.sum_t
+#print axioms AEGIS.CvSL138AllowanceTailMassV1.sum_r

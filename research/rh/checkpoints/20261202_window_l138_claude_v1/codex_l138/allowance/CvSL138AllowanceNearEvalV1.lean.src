@@ -1,0 +1,48 @@
+import CvSL138AllowanceBlocksV1
+
+/-! Reindex the near perturbation sums so that a checked unit vector and the raw rows can be reused. -/
+
+namespace AEGIS.CvSL138AllowanceNearEvalV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138AllowanceBlocksV1
+open AEGIS.CvSL138CentreEvalV1 (complementIv)
+open AEGIS.CvSL138CentreScalarsV1 (precision twoPiIv)
+open AEGIS.CvSL138CentredMatrixV1 (Band)
+
+set_option maxRecDepth 12000
+
+local notation "P" => precision
+
+def unitUsing (divisor : Bool → Iv) (b : Bool) (j : Fin 721) : Iv :=
+  (complementIv b (bandIndex j)).abs.div P (divisor b)
+
+theorem unitUsing_eq (divisor : Bool → Iv) (h : ∀ b, divisor b = normDivisorIv b)
+    (b : Bool) (j : Fin 721) : unitUsing divisor b j = unitAbsIv b (bandIndex j) := by
+  rw [unitUsing, h]
+  rfl
+
+def nearRawUsing (unit : Bool → Fin 721 → Iv) (b : Bool) (n : Band) : Iv :=
+  Iv.sum univ fun j => (unit b j).mul P (twoPiIv.mul P (entryRadiusIv (bandIndex j) n))
+
+theorem nearRawUsing_eq (unit : Bool → Fin 721 → Iv)
+    (h : ∀ b j, unit b j = unitAbsIv b (bandIndex j)) (b : Bool) (n : Band) :
+    nearRawUsing unit b n = Iv.sum univ (fun m : Band =>
+      (unitAbsIv b m).mul P (twoPiIv.mul P (entryRadiusIv m n))) := by
+  unfold nearRawUsing
+  simp only [h]
+  exact sum_index bandIndex (fun m => (unitAbsIv b m).mul P (twoPiIv.mul P (entryRadiusIv m n)))
+
+theorem nearErrorUsing_eq (raw : Bool → Band → Iv)
+    (h : ∀ b n, raw b n = nearRawUsing (fun b j => unitAbsIv b (bandIndex j)) b n)
+    (b : Bool) (i : Fin 719) : applyAbs (raw b) i = nearErrorIv b i := by
+  have hrow : raw b = fun n : Band => Iv.sum univ fun m : Band =>
+      (unitAbsIv b m).mul P (twoPiIv.mul P (entryRadiusIv m n)) := by
+    funext n
+    exact (h b n).trans (nearRawUsing_eq _ (fun _ _ => rfl) b n)
+  exact congrArg (fun row => applyAbs row i) hrow
+
+end AEGIS.CvSL138AllowanceNearEvalV1
+
+#print axioms AEGIS.CvSL138AllowanceNearEvalV1.nearRawUsing_eq
+#print axioms AEGIS.CvSL138AllowanceNearEvalV1.nearErrorUsing_eq

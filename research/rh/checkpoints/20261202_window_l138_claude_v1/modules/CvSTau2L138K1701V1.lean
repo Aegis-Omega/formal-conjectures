@@ -1,0 +1,206 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+import CvSTauFast2L138LocalV1
+
+/-!
+# `τ_k` at `L = 13/8`, `k = 1701, …, 1750`, second-order tail
+
+Outward `2⁻⁴⁸` boxes (worst width `5.329e-14`) proposed by `#eval` of `CvSTauFast2L138LocalV1` itself and checked in
+batches of five by `tauF2` with `decide +kernel`; `tau_mem` encloses `τ_k` for every prime cutoff `M ≥ 5`
+(prime powers `2, 3, 4, 5`). Not RH.
+-/
+
+namespace AEGIS.CvSTau2L138K1701V1
+
+open AEGIS.CvSTauFast2L138LocalV1 AEGIS.CvSRowTailV1
+
+def k0 : ℕ := 1701
+
+def tJ : List ℕ := [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]
+
+def tLo : List ℚ := [
+  212920828995716 / 281474976710656,
+  -913699047031712 / 281474976710656,
+  1029096263758854 / 281474976710656,
+  -901462935359971 / 281474976710656,
+  -98757377758947 / 281474976710656,
+  656025052434365 / 281474976710656,
+  1917025238518324 / 281474976710656,
+  -622834053066266 / 281474976710656,
+  797210608403430 / 281474976710656,
+  943004461087835 / 281474976710656,
+  -1848216122121248 / 281474976710656,
+  1896552008245324 / 281474976710656,
+  1027937955301278 / 281474976710656,
+  794789841235177 / 281474976710656,
+  1167927130479479 / 281474976710656,
+  1242997584282369 / 281474976710656,
+  -146972159939396 / 281474976710656,
+  -137106751745126 / 281474976710656,
+  2966960476265969 / 281474976710656,
+  -25885691010335 / 281474976710656,
+  2201625429084517 / 281474976710656,
+  2412102979451834 / 281474976710656,
+  -74252983642903 / 281474976710656,
+  1166824714482883 / 281474976710656,
+  1452096218012966 / 281474976710656,
+  1955733022192991 / 281474976710656,
+  1060961353595463 / 281474976710656,
+  3845536496978864 / 281474976710656,
+  1343586715404684 / 281474976710656,
+  467545069553034 / 281474976710656,
+  3147412414597146 / 281474976710656,
+  588542590275279 / 281474976710656,
+  2414711980155937 / 281474976710656,
+  3160786196634320 / 281474976710656,
+  2913160272707662 / 281474976710656,
+  1345593243811632 / 281474976710656,
+  2392128750610084 / 281474976710656,
+  2580247768470170 / 281474976710656,
+  369490468517400 / 281474976710656,
+  4522961495221511 / 281474976710656,
+  2760666569820654 / 281474976710656,
+  2129508489612526 / 281474976710656,
+  3259054398250335 / 281474976710656,
+  2003000037150579 / 281474976710656,
+  1723846155985549 / 281474976710656,
+  2259796783648219 / 281474976710656,
+  4506915021110668 / 281474976710656,
+  1586133476030134 / 281474976710656,
+  3549389257883794 / 281474976710656,
+  3362563341442683 / 281474976710656]
+
+def tHi : List ℚ := [
+  212920828995730 / 281474976710656,
+  -913699047031697 / 281474976710656,
+  1029096263758868 / 281474976710656,
+  -901462935359957 / 281474976710656,
+  -98757377758932 / 281474976710656,
+  656025052434379 / 281474976710656,
+  1917025238518338 / 281474976710656,
+  -622834053066251 / 281474976710656,
+  797210608403444 / 281474976710656,
+  943004461087849 / 281474976710656,
+  -1848216122121234 / 281474976710656,
+  1896552008245338 / 281474976710656,
+  1027937955301292 / 281474976710656,
+  794789841235191 / 281474976710656,
+  1167927130479493 / 281474976710656,
+  1242997584282383 / 281474976710656,
+  -146972159939382 / 281474976710656,
+  -137106751745112 / 281474976710656,
+  2966960476265983 / 281474976710656,
+  -25885691010321 / 281474976710656,
+  2201625429084531 / 281474976710656,
+  2412102979451848 / 281474976710656,
+  -74252983642889 / 281474976710656,
+  1166824714482897 / 281474976710656,
+  1452096218012980 / 281474976710656,
+  1955733022193005 / 281474976710656,
+  1060961353595477 / 281474976710656,
+  3845536496978878 / 281474976710656,
+  1343586715404698 / 281474976710656,
+  467545069553048 / 281474976710656,
+  3147412414597160 / 281474976710656,
+  588542590275293 / 281474976710656,
+  2414711980155951 / 281474976710656,
+  3160786196634333 / 281474976710656,
+  2913160272707675 / 281474976710656,
+  1345593243811646 / 281474976710656,
+  2392128750610098 / 281474976710656,
+  2580247768470183 / 281474976710656,
+  369490468517413 / 281474976710656,
+  4522961495221524 / 281474976710656,
+  2760666569820668 / 281474976710656,
+  2129508489612540 / 281474976710656,
+  3259054398250348 / 281474976710656,
+  2003000037150593 / 281474976710656,
+  1723846155985563 / 281474976710656,
+  2259796783648233 / 281474976710656,
+  4506915021110682 / 281474976710656,
+  1586133476030147 / 281474976710656,
+  3549389257883807 / 281474976710656,
+  3362563341442697 / 281474976710656]
+
+def bat (s len : ℕ) : Bool :=
+  (List.range' s len).all fun i => tauF2 (k0 + i) (tJ.getD i 0) 20 (tLo.getD i 0) (tHi.getD i 0)
+
+set_option maxRecDepth 100000 in
+theorem bat_0 : bat 0 5 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem bat_5 : bat 5 5 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem bat_10 : bat 10 5 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem bat_15 : bat 15 5 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem bat_20 : bat 20 5 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem bat_25 : bat 25 5 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem bat_30 : bat 30 5 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem bat_35 : bat 35 5 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem bat_40 : bat 40 5 = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
+theorem bat_45 : bat 45 5 = true := by decide +kernel
+
+theorem ok {i : ℕ} (hi : i < 50) :
+    tauF2 (k0 + i) (tJ.getD i 0) 20 (tLo.getD i 0) (tHi.getD i 0) = true := by
+  have H : ∀ s len, bat s len = true → s ≤ i → i < s + len →
+      tauF2 (k0 + i) (tJ.getD i 0) 20 (tLo.getD i 0) (tHi.getD i 0) = true := by
+    intro s len h h1 h2
+    simp only [bat, List.all_eq_true] at h
+    exact h i (List.mem_range'_1.mpr ⟨h1, h2⟩)
+  by_cases h0 : i < 5
+  · exact H 0 5 bat_0 (by omega) (by omega)
+  by_cases h5 : i < 10
+  · exact H 5 5 bat_5 (by omega) (by omega)
+  by_cases h10 : i < 15
+  · exact H 10 5 bat_10 (by omega) (by omega)
+  by_cases h15 : i < 20
+  · exact H 15 5 bat_15 (by omega) (by omega)
+  by_cases h20 : i < 25
+  · exact H 20 5 bat_20 (by omega) (by omega)
+  by_cases h25 : i < 30
+  · exact H 25 5 bat_25 (by omega) (by omega)
+  by_cases h30 : i < 35
+  · exact H 30 5 bat_30 (by omega) (by omega)
+  by_cases h35 : i < 40
+  · exact H 35 5 bat_35 (by omega) (by omega)
+  by_cases h40 : i < 45
+  · exact H 40 5 bat_40 (by omega) (by omega)
+  exact H 45 5 bat_45 (by omega) (by omega)
+
+/-- **`τ_k` at `L = 13/8` for `k = 1701, …, 1750` and every prime cutoff `M ≥ 5`.** -/
+theorem tau_mem {M : ℕ} (hM : 5 ≤ M) {i : ℕ} (hi : i < 50) :
+    ((tLo.getD i 0 : ℚ) : ℝ) ≤ tau M (13 / 8) ((k0 + i : ℕ) : ℤ) ∧
+      tau M (13 / 8) ((k0 + i : ℕ) : ℤ) ≤ ((tHi.getD i 0 : ℚ) : ℝ) :=
+  tauF2_sound hM (ok hi)
+
+end AEGIS.CvSTau2L138K1701V1
+
+#print axioms AEGIS.CvSTau2L138K1701V1.tau_mem

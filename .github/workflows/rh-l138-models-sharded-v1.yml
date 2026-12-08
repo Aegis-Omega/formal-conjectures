@@ -5,12 +5,16 @@ name: RH L138 allowance models sharded kernel replay
 # base   : regenerate the candidate sources from the pinned #101 checkpoint and
 #          compile the 271-module dependency closure from source.
 # shard  : compile the ModelCheck modules, split over a matrix.
-# final  : compile the sums and CvSL138AllowanceModelsClosedV1, check axioms.
+# final  : compile the sums and the hand-written CvSL138AllowanceModelsClosedV2
+#          (fix/; replaces the generated V1, whose `simpa` steps hit the stack /
+#          recursion limit in run 1), check axioms.
 # CentreIntervals (13/8 window) stays OPEN regardless of the outcome.
 #
 # The repository only allows actions owned by Aegis-Omega, so this workflow
 # uses no `uses:` steps: checkout is plain git, and build outputs move between
-# jobs as assets of a per-run prerelease (tag l138-models-run-<run_id>).
+# jobs as release assets. Releases in this repository are immutable (no assets
+# can be added after publishing), so each job creates its own prerelease with
+# its asset attached at creation: l138-models-run-<run_id>-{base,shard-N,final}.
 
 on:
   push:
@@ -38,6 +42,7 @@ env:
   TAG: l138-models-run-${{ github.run_id }}
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
+  NOTES: Intermediate oleans and logs of run ${{ github.run_id }} at ${{ github.sha }}.
 
 jobs:
   base:
@@ -99,11 +104,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
-            --title "L138 models CI run ${GITHUB_RUN_ID} (build outputs, not a release)" \
-            --notes "Intermediate oleans and logs of ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} at ${GITHUB_SHA}."
           tar czf base.tar.gz base gen
-          gh release upload "$TAG" base.tar.gz
+          gh release create "$TAG-base" base.tar.gz --target "$GITHUB_SHA" --prerelease \
+            --title "L138 models CI run ${GITHUB_RUN_ID} base (build outputs, not a release)" \
+            --notes "$NOTES"
 
   shard:
     needs: base
@@ -139,7 +143,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release download "$TAG" -p base.tar.gz && tar xzf base.tar.gz
+          gh release download "$TAG-base" -p base.tar.gz && tar xzf base.tar.gz
           (cd gen && sha256sum -c --quiet "$GITHUB_WORKSPACE/$CK/generated.sha256")
           grep ModelCheck gen/replay-order.txt | awk -v k="$SHARDS" -v s="${{ matrix.shard }}" '(NR-1)%k==s' > shard-modules.txt
           wc -l shard-modules.txt
@@ -152,7 +156,10 @@ jobs:
         run: |
           set -euo pipefail
           tar czf "shard-${{ matrix.shard }}.tar.gz" out
-          gh release upload "$TAG" "shard-${{ matrix.shard }}.tar.gz" --clobber
+          gh release create "$TAG-shard-${{ matrix.shard }}" "shard-${{ matrix.shard }}.tar.gz" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "L138 models CI run ${GITHUB_RUN_ID} shard ${{ matrix.shard }} (build outputs, not a release)" \
+            --notes "$NOTES"
 
   final:
     needs: shard
@@ -184,10 +191,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release download "$TAG" -p base.tar.gz && tar xzf base.tar.gz
+          gh release download "$TAG-base" -p base.tar.gz && tar xzf base.tar.gz
           mkdir -p shards/olean shards/logs
           for s in $(seq 0 $((SHARDS - 1))); do
-            gh release download "$TAG" -p "shard-$s.tar.gz"
+            gh release download "$TAG-shard-$s" -p "shard-$s.tar.gz"
             mkdir -p "s$s" && tar xzf "shard-$s.tar.gz" -C "s$s"
             cp "s$s"/out/olean/* shards/olean/ && cp "s$s"/out/logs/* shards/logs/
           done
@@ -196,7 +203,10 @@ jobs:
             test -f "shards/olean/$m.olean" || { echo "missing $m"; exit 1; }
             tail -n 1 "shards/logs/$m.leanchecker.log" | grep -qx 'leanchecker exit=0'
           done
-          grep -v ModelCheck gen/replay-order.txt | grep -vx -e CvSL138ModelCacheV1 -e CvSL138ModelCacheDataV1 > final-modules.txt
+          grep -v ModelCheck gen/replay-order.txt | grep -vx -e CvSL138ModelCacheV1 -e CvSL138ModelCacheDataV1 \
+            -e CvSL138AllowanceModelsClosedV1 > final-modules.txt
+          cp "$CK/fix/CvSL138AllowanceModelsClosedV2.lean" gen/
+          echo CvSL138AllowanceModelsClosedV2 >> final-modules.txt
           export LEAN_PATH="$GITHUB_WORKSPACE/shards/olean:$GITHUB_WORKSPACE/base/olean:$(lake env printenv LEAN_PATH)"
           python3 -I "$CK/ci_build.py" gen final 3 final-modules.txt
 
@@ -207,11 +217,11 @@ jobs:
           python3 -I - <<'PY'
           import json, re
           from pathlib import Path
-          log = Path('final/logs/CvSL138AllowanceModelsClosedV1.lean.log').read_text()
+          log = Path('final/logs/CvSL138AllowanceModelsClosedV2.lean.log').read_text()
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
           res = {}
           for t in ('nearModelSum_eq', 'farModelSum_eq', 'allowance_ok'):
-              m = re.search(r"'AEGIS\.CvSL138ModelSumsV1\." + t + r"' depends on axioms: \[([^\]]*)\]", log)
+              m = re.search(r"'AEGIS\.CvSL138ModelSumsV2\." + t + r"' depends on axioms: \[([^\]]*)\]", log)
               if not m:
                   raise SystemExit('BLOCKED: no axiom report for ' + t)
               ax = {x.strip() for x in m.group(1).split(',') if x.strip()}
@@ -231,5 +241,8 @@ jobs:
         run: |
           set -euo pipefail
           tar czf final.tar.gz final
-          gh release upload "$TAG" final.tar.gz --clobber
-          test -f final/kernel-receipt.json && gh release upload "$TAG" final/kernel-receipt.json --clobber || true
+          files=(final.tar.gz)
+          if [ -f final/kernel-receipt.json ]; then files+=(final/kernel-receipt.json); fi
+          gh release create "$TAG-final" "${files[@]}" --target "$GITHUB_SHA" --prerelease \
+            --title "L138 models CI run ${GITHUB_RUN_ID} final (build outputs, not a release)" \
+            --notes "$NOTES"

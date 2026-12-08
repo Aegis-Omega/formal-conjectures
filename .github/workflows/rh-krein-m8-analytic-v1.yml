@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'research/rh/m8_kernel_v1/**'
+      - 'research/rh/finite_m8_v1/**'
+      - 'research/rh/krein_reflective_v1/**'
       - '.github/workflows/rh-krein-m8-analytic-v1.yml'
   workflow_dispatch:
 permissions:
@@ -17,19 +19,25 @@ env:
 jobs:
   m8-analytic:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 120
     steps:
-      - name: Checkout exact verifier
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - name: Checkout immutable PR51 source
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: e279d5765b2dc0cb8b4ec4f62b8db96b4dc69121
-          path: .baseline
-          persist-credentials: false
+      # The organization allows only its own actions, so check out with git directly.
+      - name: Checkout exact verifier and immutable PR51 source
+        shell: bash
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASELINE_SHA: e279d5765b2dc0cb8b4ec4f62b8db96b4dc69121
+        run: |
+          set -euo pipefail
+          fetch() {  # fetch <dir> <repo> <sha>
+            git init -q "$1"
+            git -C "$1" remote add origin "$GITHUB_SERVER_URL/$2.git"
+            git -C "$1" fetch -q --no-tags --depth=1 origin "$3"
+            git -C "$1" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$1" rev-parse HEAD)" = "$3"
+          }
+          fetch "$GITHUB_WORKSPACE" "$GITHUB_REPOSITORY" "$HEAD_SHA"
+          fetch .baseline "$GITHUB_REPOSITORY" "$BASELINE_SHA"
       - name: Test replay harness
         run: |
           set -euo pipefail
@@ -52,36 +60,87 @@ jobs:
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
           lean --version | tee evidence-m8-kernel/lean-version.txt
           git rev-parse HEAD > evidence-m8-kernel/verifier-head.txt
-      - name: Checkout exact AEGIS baseline
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: Aegis-Omega/AEGIS-OMEGA
-          ref: ${{ env.AEGIS_SHA }}
-          path: .aegis
-          persist-credentials: false
-      - name: Checkout exact external provider
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: nicholasbulka/li-criterion-rh-equivalence-lean
-          ref: ${{ env.LI_CRITERION_SHA }}
-          path: .li-provider
-          persist-credentials: false
-      - name: Restore pinned provider build
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: .li-provider/.lake/build
-          key: rh-li-provider-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ env.LI_CRITERION_SHA }}-${{ env.MATHLIB_SHA }}-${{ env.FACTORIZATION_SOURCE_BLOB }}
+      - name: Checkout exact AEGIS baseline and external provider
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch() {  # fetch <dir> <repo> <sha>
+            git init -q "$1"
+            git -C "$1" remote add origin "$GITHUB_SERVER_URL/$2.git"
+            git -C "$1" fetch -q --no-tags --depth=1 origin "$3"
+            git -C "$1" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$1" rev-parse HEAD)" = "$3"
+          }
+          fetch .aegis Aegis-Omega/AEGIS-OMEGA "$AEGIS_SHA"
+          fetch .li-provider nicholasbulka/li-criterion-rh-equivalence-lean "$LI_CRITERION_SHA"
       - name: Apply and build previously audited provider compatibility overlay
         run: python3 research/rh/m8_kernel_v1/replay.py provider
       - name: Fresh local closure and compact-support red-green replay
         run: python3 research/rh/m8_kernel_v1/replay.py upstream
       - name: New M8 producer and strict endpoint axiom audit
         run: python3 research/rh/m8_kernel_v1/bind_pr52.py
-      - name: Upload complete source and proof evidence
+      - name: Compile exact finite-window M8 candidate and audit all theorem axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=research/rh/finite_m8_v1/RHKreinM8FiniteWindowV1.lean
+          test -s "$src"
+          test -s .lake/build/lib/lean/AEGISOverlay/RHKreinCorrectionM8BoundV1.olean
+          mkdir -p evidence-m8-kernel/finite-window .lake/build/lib/lean
+          git rev-parse HEAD > evidence-m8-kernel/finite-window/head.txt
+          git hash-object "$src" > evidence-m8-kernel/finite-window/source-blob.txt
+          sha256sum "$src" > evidence-m8-kernel/finite-window/source-sha256.txt
+          cp "$src" RHKreinM8FiniteWindowV1.lean
+          lake env lean -o .lake/build/lib/lean/RHKreinM8FiniteWindowV1.olean \
+            RHKreinM8FiniteWindowV1.lean 2>&1 | tee evidence-m8-kernel/finite-window/compile.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            RHKreinM8FiniteWindowV1.lean evidence-m8-kernel/finite-window/compile.log \
+            | tee evidence-m8-kernel/finite-window/axiom-audit.log
+          test -s .lake/build/lib/lean/RHKreinM8FiniteWindowV1.olean
+          test "$(grep -c '^#print axioms ' "$src")" -eq 8
+      - name: Compile exact reflective cell primitives and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT=research/rh/krein_reflective_v1
+          mkdir -p evidence-m8-kernel/reflective
+          for entry in \
+            RHKreinTaylorModelV1:25596a69b7241f9a7a898f991927484e78f999ae \
+            RHKreinTrigTMV1:28320d2f759fa38ae832eaa6f59233301eaa2e75 \
+            RHKreinRotTMV1:c539324a89ebe42378bbc7839c46052cb9d4c418 \
+            RHKreinHatFastV1:b352f7873be6233cbfe8fef3da5981937c460070; do
+            m="${entry%%:*}"
+            blob="${entry#*:}"
+            src="$ROOT/$m.lean"
+            test "$(git hash-object "$src")" = "$blob"
+            cp "$src" "$m.lean"
+            lake env lean -o ".lake/build/lib/lean/$m.olean" "$m.lean" \
+              2>&1 | tee "evidence-m8-kernel/reflective/$m.log"
+            test -s ".lake/build/lib/lean/$m.olean"
+            if grep -Eq '(^|:[0-9]+:[0-9]+: )warning:' "evidence-m8-kernel/reflective/$m.log"; then
+              echo "Unexpected Lean warning in $m" >&2
+              exit 1
+            fi
+          done
+          cat > evidence-m8-kernel/reflective/axiom-probes.lean <<'LEAN'
+          import RHKreinHatFastV1
+          #print axioms AEGIS.RHKreinTaylorModelV1.Encl.trim
+          #print axioms AEGIS.RHKreinTrigTMV1.encl_sincAff
+          #print axioms AEGIS.RHKreinRotTMV1.phaseZ_encl
+          #print axioms AEGIS.RHKreinHatFastV1.col_encl
+          LEAN
+          lake env lean evidence-m8-kernel/reflective/axiom-probes.lean \
+            2>&1 | tee evidence-m8-kernel/reflective/axiom-probes.log
+          python3 scripts/verify_rh_overlay_axioms.py \
+            evidence-m8-kernel/reflective/axiom-probes.lean \
+            evidence-m8-kernel/reflective/axiom-probes.log
+          git rev-parse HEAD > evidence-m8-kernel/reflective/head.txt
+      - name: Print proof evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: rh-m8-analytic-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_id }}
-          path: evidence-m8-kernel/
-          if-no-files-found: error
-          retention-days: 30
+        shell: bash
+        run: |
+          find evidence-m8-kernel -type f -name '*.txt' -print -exec cat {} \; || true
+          for f in evidence-m8-kernel/finite-window/axiom-audit.log evidence-m8-kernel/reflective/axiom-probes.log; do
+            [ -f "$f" ] && { echo "== $f"; cat "$f"; }
+          done
+          true

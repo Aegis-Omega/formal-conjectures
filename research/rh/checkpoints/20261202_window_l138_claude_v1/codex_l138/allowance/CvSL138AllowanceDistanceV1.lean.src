@@ -1,0 +1,123 @@
+import CvSL138AllowanceUpperV1
+import CvSL138AllowanceHarmonicDataV1
+
+/-! A uniform harmonic bound for the uncompressed low rows. -/
+
+namespace AEGIS.CvSL138AllowanceDistanceV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceUpperV1
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+open AEGIS.CvSL138CentreEvalV1 (harmonicIv mem_harmonic)
+open AEGIS.CvSL138AllowanceHarmonicDataV1 (harmonicAt harmonicAt_eq)
+open AEGIS.CvSL138FrequencyBasisV1 (modes)
+
+local notation "P" => precision
+
+theorem harmonic720_upper :
+    (∑ j ∈ range 720, (1 : ℝ) / (j + 1)) ≤ 15 / 2 := by
+  have h : (15 : ℤ) * 2 ^ P ≥ 2 * (harmonicAt 720).hi := by
+    decide +kernel
+  have hR : (15 : ℝ) * 2 ^ P ≥ 2 * (harmonicAt 720).hi := by
+    exact_mod_cast h
+  have hu : upper P (harmonicAt 720) ≤ 15 / 2 := by
+    unfold upper
+    rw [div_le_iff₀ (two_pow_pos P)]
+    calc
+      _ = (1 / 2 : ℝ) * (2 * (harmonicAt 720).hi) := by ring
+      _ ≤ (1 / 2 : ℝ) * (15 * 2 ^ P) := mul_le_mul_of_nonneg_left hR (by positivity)
+      _ = _ := by ring
+  have hmem := (mem_harmonic 720).2
+  rw [show harmonicIv 720 = harmonicAt 720 from (harmonicAt_eq (by decide : 720 ≤ 1860)).symm] at hmem
+  refine le_trans ?_ (hmem.trans hu)
+  apply le_of_eq
+  change _ = (harmonic 720 : ℝ)
+  simp only [harmonic, Rat.cast_sum, Rat.cast_inv, Rat.cast_add, Rat.cast_natCast,
+    Rat.cast_one, one_div, Nat.cast_add, Nat.cast_one]
+
+private theorem oneSide (s : Finset ℤ) (d : ℤ → ℤ)
+    (hd : ∀ m ∈ s, 1 ≤ d m ∧ d m ≤ 720) (hinj : Set.InjOn d (s : Set ℤ)) :
+    (∑ m ∈ s, (1 : ℝ) / (d m : ℝ)) ≤ 15 / 2 := by
+  let f (m : ℤ) : ℕ := (d m).toNat - 1
+  have hf (m : ℤ) (hm : m ∈ s) : ((f m : ℕ) : ℤ) + 1 = d m := by
+    have h := hd m hm
+    dsimp [f]
+    omega
+  have himage : s.image f ⊆ range 720 := by
+    intro k hk
+    obtain ⟨m, hm, rfl⟩ := mem_image.mp hk
+    have ha := hf m hm
+    have hb := (hd m hm).2
+    simp only [mem_range]
+    omega
+  have hf_inj : (s : Set ℤ).InjOn f := by
+    intro n hn m hm he
+    have h₁ := hf n hn
+    have h₂ := hf m hm
+    exact hinj hn hm (by omega)
+  calc
+    _ = ∑ k ∈ s.image f, (1 : ℝ) / (k + 1) := by
+      rw [sum_image hf_inj]
+      refine sum_congr rfl fun n hn => ?_
+      have h : (f n : ℝ) + 1 = (d n : ℝ) := by exact_mod_cast hf n hn
+      rw [h]
+    _ ≤ ∑ k ∈ range 720, (1 : ℝ) / (k + 1) :=
+      sum_le_sum_of_subset_of_nonneg himage fun k _ _ => by positivity
+    _ ≤ _ := harmonic720_upper
+
+theorem lowDistSum_le (n : ℤ) (hn : n ∈ modes) :
+    (∑ m ∈ modes.erase n, (1 : ℝ) / ((n - m).natAbs : ℝ)) ≤ 15 := by
+  let left := modes.filter (· < n)
+  let right := modes.filter (n < ·)
+  have hd : Disjoint left right := by
+    refine disjoint_left.mpr fun m h₁ h₂ => ?_
+    have h₁ := (mem_filter.mp h₁).2
+    have h₂ := (mem_filter.mp h₂).2
+    omega
+  have hunion : modes.erase n = left ∪ right := by
+    ext m
+    constructor
+    · intro h
+      obtain ⟨hne, hm⟩ := mem_erase.mp h
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · exact mem_union.mpr (.inl (mem_filter.mpr ⟨hm, hlt⟩))
+      · exact mem_union.mpr (.inr (mem_filter.mpr ⟨hm, hgt⟩))
+    · intro h
+      rcases mem_union.mp h with hl | hr
+      · exact mem_erase.mpr ⟨(mem_filter.mp hl).2.ne, (mem_filter.mp hl).1⟩
+      · exact mem_erase.mpr ⟨(mem_filter.mp hr).2.ne', (mem_filter.mp hr).1⟩
+  have hnb : -360 ≤ n ∧ n ≤ 360 := by simpa only [modes, mem_Icc] using hn
+  have hl : (∑ m ∈ left, (1 : ℝ) / ((n - m).natAbs : ℝ)) ≤ 15 / 2 := by
+    refine le_trans (le_of_eq ?_) (oneSide left (fun m => n - m) ?_ ?_)
+    · refine sum_congr rfl fun m hm => ?_
+      have hm' := (mem_filter.mp hm).2
+      have he : (((n - m).natAbs : ℕ) : ℤ) = n - m := by omega
+      have he' : ((n - m).natAbs : ℝ) = ((n - m : ℤ) : ℝ) := by rw [← Int.cast_natCast, he]
+      rw [he']
+    · intro m hm
+      have h := mem_filter.mp hm
+      simp only [modes, mem_Icc] at h
+      omega
+    · intro a _ b _ h
+      dsimp at h
+      omega
+  have hr : (∑ m ∈ right, (1 : ℝ) / ((n - m).natAbs : ℝ)) ≤ 15 / 2 := by
+    refine le_trans (le_of_eq ?_) (oneSide right (fun m => m - n) ?_ ?_)
+    · refine sum_congr rfl fun m hm => ?_
+      have hm' := (mem_filter.mp hm).2
+      have he : (((n - m).natAbs : ℕ) : ℤ) = m - n := by omega
+      have he' : ((n - m).natAbs : ℝ) = ((m - n : ℤ) : ℝ) := by rw [← Int.cast_natCast, he]
+      rw [he']
+    · intro m hm
+      have h := mem_filter.mp hm
+      simp only [modes, mem_Icc] at h
+      omega
+    · intro a _ b _ h
+      dsimp at h
+      omega
+  rw [hunion, sum_union hd]
+  linarith only [hl, hr]
+
+end AEGIS.CvSL138AllowanceDistanceV1
+
+#print axioms AEGIS.CvSL138AllowanceDistanceV1.lowDistSum_le

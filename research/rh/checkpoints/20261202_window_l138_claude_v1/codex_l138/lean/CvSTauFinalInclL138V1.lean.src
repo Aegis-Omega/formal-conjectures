@@ -1,0 +1,82 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+import CvSTauV2InclL138V1
+import CvSOddSignedEnclosureV1
+
+/-!
+# The 1500 tau boxes for the length 13/8 window
+
+The lower endpoints are the v2 lower endpoints. The upper endpoints at
+1295 and 1304 are one unit wider at denominator `2^48`.
+-/
+
+namespace AEGIS.CvSTauFinalInclL138V1
+
+open AEGIS.CvSTau2L138AllV1 AEGIS.CvSTauV2InclL138V1 AEGIS.CvSRowTailV1
+open AEGIS.CvSTauPrimeL12V1 (tau_neg tau_zero)
+
+/-- Upper numerator for a positive tau index in the final table. -/
+def hi (k : ℕ) : ℤ :=
+  v2Hi k + if k = 1295 ∨ k = 1304 then 1 else 0
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+/-- Every positive kernel box used by the Gram matrix is inside the final table. -/
+theorem kernel_box_mem {k : ℕ} (h1 : 1 ≤ k) (h2 : k ≤ 1500) :
+    (v2Lo k : ℚ) / S48 ≤ tLoAll k ∧ tHiAll k ≤ (hi k : ℚ) / S48 := by
+  by_cases h1295 : k = 1295
+  · subst k
+    decide +kernel
+  by_cases h1304 : k = 1304
+  · subst k
+    decide +kernel
+  have hk := ok_all h1 h2
+  simp only [ok, Bool.or_eq_true, beq_iff_eq, h1295, h1304, false_or, incl,
+    Bool.and_eq_true, decide_eq_true_eq] at hk
+  simpa only [hi, h1295, h1304, or_self, if_false, add_zero] using hk
+
+/-- The actual tau value lies in the final table for each of its positive indices. -/
+theorem tau_mem {M : ℕ} (hM : 5 ≤ M) {k : ℕ} (h1 : 1 ≤ k) (h2 : k ≤ 1500) :
+    (((v2Lo k : ℚ) / S48 : ℚ) : ℝ) ≤ tau M (13 / 8) (k : ℤ) ∧
+      tau M (13 / 8) (k : ℤ) ≤ (((hi k : ℚ) / S48 : ℚ) : ℝ) := by
+  have hk := kernel_box_mem h1 h2
+  have hm := tau_mem_all hM h1 (by omega)
+  exact ⟨le_trans (by exact_mod_cast hk.1) hm.1, le_trans hm.2 (by exact_mod_cast hk.2)⟩
+
+/-- Lower endpoint at a signed row index, using oddness and the exact zero value. -/
+def signedLo (k : ℤ) : ℚ :=
+  if k < 0 then -((hi k.natAbs : ℚ) / S48)
+  else if k = 0 then 0 else (v2Lo k.natAbs : ℚ) / S48
+
+/-- Upper endpoint at a signed row index, using oddness and the exact zero value. -/
+def signedHi (k : ℤ) : ℚ :=
+  if k < 0 then -((v2Lo k.natAbs : ℚ) / S48)
+  else if k = 0 then 0 else (hi k.natAbs : ℚ) / S48
+
+/-- Every signed tau value used by the finite Gram matrix has the final enclosure. -/
+theorem signed_tau_mem {M : ℕ} (hM : 5 ≤ M) (k : ℤ) (hk : k.natAbs ≤ 1500) :
+    (signedLo k : ℝ) ≤ tau M (13 / 8) k ∧ tau M (13 / 8) k ≤ (signedHi k : ℝ) := by
+  have h := AEGIS.CvSOddSignedEnclosureV1.signed_rational_bounds (tau M (13 / 8))
+    (fun n => (v2Lo n : ℚ) / S48) (fun n => (hi n : ℚ) / S48)
+    1500 (tau_zero M (13 / 8)) (tau_neg M (13 / 8))
+    (fun n hn1 hn => tau_mem hM hn1 hn) k hk
+  simpa only [signedLo, signedHi] using h
+
+end AEGIS.CvSTauFinalInclL138V1
+
+#print axioms AEGIS.CvSTauFinalInclL138V1.kernel_box_mem
+#print axioms AEGIS.CvSTauFinalInclL138V1.tau_mem
+#print axioms AEGIS.CvSTauFinalInclL138V1.signed_tau_mem
