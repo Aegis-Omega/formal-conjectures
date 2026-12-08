@@ -2,16 +2,13 @@ name: RH Krein full kernel replay (2199 cells)
 # Rebuilds RHKreinAllCellsV1 from sources: resolved closure, 219 regenerated batches, cell 15,
 # then leanchecker and an axiom audit. Not RH. AUTHORITY_EFFECT = NONE.
 #
-# leanchecker is split: one --fresh replay of the whole environment does not fit a 300-minute
-# job. Each batch job replays the declarations of its 1/8 of the batches and of the core
-# modules (leanchecker without --fresh: imports come from their .olean files); the final
-# job replays the final assembly. Together every closure module is replayed exactly once.
-# Lean core, Mathlib and the Li provider are not replayed.
-#
-# The organization allows only its own actions, so no step calls an external action.
-# Every job checks out with git and rebuilds the core itself. Only the batch
-# .olean/.ilean/.stamp/.log files pass between jobs, as one commit per shard on a
-# temporary ref refs/ci/krein-replay/<run id>/<shard>. The cleanup job deletes those refs.
+# Shards replay their assigned project modules against identical import objects.
+# The final job verifies source/object/checker receipts across ALL shards before
+# installing the checked objects. It assembles only the final module and then
+# requires the separate full-environment --fresh replay to succeed.
+# No external actions. Temporary refs are scoped to run AND attempt; rerun all
+# jobs rather than reusing receipts from an older attempt.
+# Each module is transferred once from the shard that checked it.
 on:
   pull_request:
     paths:
@@ -80,24 +77,21 @@ jobs:
       - name: Build batch shard ${{ matrix.shard }}/${{ env.SHARDS }}
         shell: bash
         run: lake env python3 scripts/closure/build_closure.py build .closure/src -j 3 --select '^RHKreinCellBatch[0-9]{4}$' --shard ${{ matrix.shard }}/${{ env.SHARDS }}
-      - name: leanchecker on core shard ${{ matrix.shard }}/${{ env.SHARDS }}
+      - name: Replay assigned modules and bind exact source and import objects
         shell: bash
-        run: lake env python3 scripts/closure/build_closure.py check .closure/src -j 2 --select '^(?!RHKreinCellBatch[0-9]{4}$)(?!.*RHKreinAllCellsV1$)' --shard ${{ matrix.shard }}/${{ env.SHARDS }}
-      - name: leanchecker on batch shard ${{ matrix.shard }}/${{ env.SHARDS }}
-        shell: bash
-        run: lake env python3 scripts/closure/build_closure.py check .closure/src -j 2 --select '^RHKreinCellBatch[0-9]{4}$' --shard ${{ matrix.shard }}/${{ env.SHARDS }}
-      - name: Hand the shard to the final job on a temporary ref
+        run: |
+          set -euo pipefail
+          lake env python3 scripts/closure/krein_receipts.py produce .closure/src \
+            "$RUNNER_TEMP/shard" --shard '${{ matrix.shard }}/${{ env.SHARDS }}' -j 2
+      - name: Hand checked objects and receipt to the final job on a temporary ref
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          REF: refs/ci/krein-replay/${{ github.run_id }}/${{ matrix.shard }}
+          REF: refs/ci/krein-replay/${{ github.run_id }}/${{ github.run_attempt }}/${{ matrix.shard }}
         run: |
           set -euo pipefail
-          t="$RUNNER_TEMP/shard"; mkdir -p "$t"
-          shopt -s nullglob
-          files=(.closure/src/RHKreinCellBatch[0-9][0-9][0-9][0-9].*)
-          test "${#files[@]}" -gt 0
-          cp "${files[@]}" "$t"/
+          t="$RUNNER_TEMP/shard"
+          test -f "$t/receipt.json"
           git -C "$t" init -q
           git -C "$t" add -A
           git -C "$t" -c user.name=ci -c user.email=ci@invalid commit -qm "krein replay shard ${{ matrix.shard }}, run ${{ github.run_id }}"
@@ -106,7 +100,7 @@ jobs:
   final:
     needs: batches
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 360
     steps:
       - name: Checkout exact head, AEGIS-OMEGA and the pinned Li provider
         shell: bash
@@ -142,10 +136,7 @@ jobs:
       - name: Gate, regenerate sources, materialize closure
         shell: bash
         run: bash scripts/closure/krein_replay.sh prepare .aegis .closure
-      - name: Build core (everything except the 219 batches and the final assembly)
-        shell: bash
-        run: lake env python3 scripts/closure/build_closure.py build .closure/src -j 3 --select '^(?!RHKreinCellBatch[0-9]{4}$)(?!.*RHKreinAllCellsV1$)'
-      - name: Fetch the batch shards
+      - name: Fetch checked core and batch shards
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -156,11 +147,15 @@ jobs:
             d="$RUNNER_TEMP/shard-$i"
             git init -q "$d"
             git -C "$d" -c http.extraheader="$auth" fetch -q --depth=1 \
-              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/ci/krein-replay/$GITHUB_RUN_ID/$i"
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/ci/krein-replay/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT/$i"
             git -C "$d" checkout -q --detach FETCH_HEAD
-            cp "$d"/RHKreinCellBatch* .closure/src/
           done
-          test "$(ls .closure/src/RHKreinCellBatch[0-9][0-9][0-9][0-9].olean | wc -l)" -eq 219
+      - name: Verify all shard receipts and install only checked objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env python3 scripts/closure/krein_receipts.py install .closure/src \
+            "$RUNNER_TEMP" --shards "$SHARDS"
       - name: Build final assembly (every batch must already be fresh)
         shell: bash
         run: |
@@ -173,6 +168,14 @@ jobs:
       - name: leanchecker on the final assembly (the batch jobs replayed every other module)
         shell: bash
         run: lake env python3 scripts/closure/build_closure.py check .closure/src --select 'RHKreinAllCellsV1$'
+      - name: Full fresh kernel replay of the complete final environment (mandatory)
+        timeout-minutes: 330
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env python3 scripts/closure/build_closure.py check .closure/src \
+            research.rh.krein_reflective_v1.RHKreinAllCellsV1
+          echo FULL_FRESH_KERNEL_REPLAY_PASS
       - name: Print evidence
         if: always()
         shell: bash
@@ -190,7 +193,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in $(seq 0 $((SHARDS - 1))); do
-            if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/ci/krein-replay/$GITHUB_RUN_ID/$i" >/dev/null 2>&1; then
+            if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/ci/krein-replay/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT/$i" >/dev/null 2>&1; then
               echo "deleted shard $i"
             else
               echo "no ref for shard $i"
