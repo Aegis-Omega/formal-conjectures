@@ -71,3 +71,16 @@ done
 ```
 
 Next: bind PNT to sublinearity if a proved compatible source is available; formalize passage from dyadic L² energy to summability of |ψ(n)−n| n^(−σ−1) for σ>a−1/2, then analytic continuation / zero-free consequence only with a verified analytic bridge. The actual centered arithmetic estimate √V_X(Rψ)≪_ε X^(1+ε) is OPEN. These results do not establish it and do not prove RH.
+
+## Discrete absolute Mellin criterion (2026-12-08)
+
+`MbrCenteredMellin.lean`, parent `6349386d60f9daf504416bb358b843e2bfe37cff`. Define mellinTerm(f,σ,n)=|f(n)| n^(−σ−1) for n≥2 and zero otherwise. Given a>1/2 and dyadic E_X(f)≤B² X^(2a), Cauchy–Schwarz gives Σ_{X≤n<2X} mellinTerm≤B X^(a−σ−1/2) for σ+1≥0. For σ>a−1/2 the dyadic sums form a convergent geometric majorant. `sum_dyadic_blocks` gives the exact finite partition; `summable_mellinTerm_of_dyadic_energy` proves actual Summable. The composition `chebError_mellin_summable_of_centered_residual` gives the criterion for f=ψ−id under the same explicit sublinearity and centered residual bound as above.
+
+Git blob 74e14f2c7482073ae827f530d20bc717f80b88ae; .lean SHA256 2d007329d56a6b46675cb56b5d2e5e4f4ddea9cb735db746d839a1791a4c7767; .olean SHA256 239849dc0320e07f88c27b08a9beadc813823a08e100cef2d2ef1567e861815f; Lean log SHA256 c534432d23f386bbb410981eae0cdedbee048333e6405d6d50aa889daa3d6338; checker log SHA256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855. Session sbx_r0Kq1JoVgkaf3z4HfgL6AYsrAFfQ, cmd_e457159250734e29a03ec0d45273: LEAN_EXIT=0, CHECKER_EXIT=0. Four axiom reports exactly [propext, Classical.choice, Quot.sound]; no sorryAx. Source blob matched after chunked export.
+
+```sh
+lean --threads=1 --trust=0 -o MbrCenteredMellin.olean MbrCenteredMellin.lean
+leanchecker MbrCenteredMellin
+```
+
+OPEN: actual centered arithmetic bound for all ε>0 (a=1+ε<3/2), compatible PNT source binding, and analytic bridge from the discrete absolute Mellin convergence to holomorphic continuation of the logarithmic derivative with pole term removed. Do not infer a zero-free half-plane or RH before those obligations are proved. The Mellin criterion is conditional and no new arithmetic cancellation was established.
