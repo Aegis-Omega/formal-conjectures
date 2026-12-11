@@ -1,0 +1,10 @@
+X=2^12 D=X^.75  M=     2222  G_mu=0.2784  G_rand=0.2696  G_mu/log^2X=0.00402
+X=2^12 D=X^.9   M=   414640  G_mu=2.6218  G_rand=1.3468  G_mu/log^2X=0.03790
+X=2^14 D=X^.75  M=    15196  G_mu=0.4836  G_rand=0.5826  G_mu/log^2X=0.00514
+X=2^14 D=X^.9   M=  5513376  G_mu=3.8680  G_rand=3.2529  G_mu/log^2X=0.04107
+X=2^16 D=X^.75  M=    66522  G_mu=0.3569  G_rand=1.1309  G_mu/log^2X=0.00290
+X=2^16 D=X^.9   M= 37858582  G_mu=2.8396  G_rand=1.4769  G_mu/log^2X=0.02309
+X=2^18 D=X^.75  M=   245844  G_mu=0.5691  G_rand=0.3566  G_mu/log^2X=0.00366
+X=2^20 D=X^.75  M=   845324  G_mu=0.4630  G_rand=0.2324  G_mu/log^2X=0.00241
+X=2^22 D=X^.75  M=  2773832  G_mu=0.3702  G_rand=0.4095  G_mu/log^2X=0.00159
+# NOTE: X=2^18 with D=X^0.9 (~2.5e8 frequencies) was killed for memory; D=X^0.75 for 2^20, 2^22 appended from a separate run.

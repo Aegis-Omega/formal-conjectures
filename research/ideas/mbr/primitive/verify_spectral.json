@@ -1,0 +1,103 @@
+{
+  "exact_tests": [
+    {
+      "D": 4,
+      "H": 5,
+      "X": 32,
+      "frequencies": 18,
+      "exact_triangle": 0.25180555555555556,
+      "status": "PASS"
+    },
+    {
+      "D": 8,
+      "H": 11,
+      "X": 64,
+      "frequencies": 58,
+      "exact_triangle": 0.28669695614230245,
+      "status": "PASS"
+    },
+    {
+      "D": 16,
+      "H": 9,
+      "X": 128,
+      "frequencies": 90,
+      "exact_triangle": 0.48746872562937155,
+      "status": "PASS"
+    },
+    {
+      "D": 24,
+      "H": 13,
+      "X": 256,
+      "frequencies": 206,
+      "exact_triangle": 0.3499901591298506,
+      "status": "PASS"
+    },
+    {
+      "D": 32,
+      "H": 7,
+      "X": 512,
+      "frequencies": 150,
+      "exact_triangle": 0.2125422303038127,
+      "status": "PASS"
+    },
+    {
+      "D": 48,
+      "H": 7,
+      "X": 1024,
+      "frequencies": 224,
+      "exact_triangle": 0.1573202750911992,
+      "status": "PASS"
+    }
+  ],
+  "numerical_diagnostics": [
+    {
+      "X": 4096,
+      "D": 512,
+      "kind": "mu",
+      "frequencies": 2222,
+      "triangle_energy": 0.27835499217483506,
+      "final_balance": 2.6707919633319594e-14
+    },
+    {
+      "X": 4096,
+      "D": 512,
+      "kind": "random",
+      "frequencies": 2222,
+      "triangle_energy": 0.5823543553439162,
+      "final_balance": -6.724847560597414e-14
+    },
+    {
+      "X": 16384,
+      "D": 1448,
+      "kind": "mu",
+      "frequencies": 15196,
+      "triangle_energy": 0.48359927264322633,
+      "final_balance": -1.279081007776739e-13
+    },
+    {
+      "X": 16384,
+      "D": 1448,
+      "kind": "random",
+      "frequencies": 15196,
+      "triangle_energy": 0.4521387901260828,
+      "final_balance": -1.1573728087022062e-13
+    },
+    {
+      "X": 65536,
+      "D": 4096,
+      "kind": "mu",
+      "frequencies": 66522,
+      "triangle_energy": 0.356871640178325,
+      "final_balance": -3.0350721935690217e-13
+    },
+    {
+      "X": 65536,
+      "D": 4096,
+      "kind": "random",
+      "frequencies": 66522,
+      "triangle_energy": 0.5422885247441674,
+      "final_balance": -7.152611836147571e-14
+    }
+  ],
+  "scope": "finite identities only; no asymptotic or Lean certification"
+}
