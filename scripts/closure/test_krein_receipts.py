@@ -182,7 +182,7 @@ class ReceiptTests(unittest.TestCase):
         git('init','--bare','-q',remote)
         for i in range(8):
             src=self.incoming/f'shard-{i}'; dst=fetched/f'shard-{i}'; ref=f'refs/ci/krein-replay/123/1/{i}'
-            git('-C',src,'init','-q'); git('-C',src,'add','-A'); git('-C',src,'-c','user.name=ci','-c','user.email=ci@invalid','commit','-qm','receipt'); git('-C',src,'push','-q',remote,f'HEAD:{ref}')
+            git('-C',src,'init','-q'); git('-C',src,'add','-A'); git('-C',src,'-c','commit.gpgsign=false','-c','user.name=ci','-c','user.email=ci@invalid','commit','--allow-empty','-qm','receipt'); git('-C',src,'push','-q',remote,f'HEAD:{ref}')
             git('init','-q',dst); git('-C',dst,'fetch','-q',remote,ref); git('-C',dst,'checkout','-q','--detach','FETCH_HEAD')
         kr.install(self.root,fetched,self.graph,8,self.context,self.imports)
         self.assertEqual(len(list(self.root.rglob('*.olean'))),352)

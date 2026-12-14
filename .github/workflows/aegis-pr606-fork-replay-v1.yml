@@ -15,6 +15,9 @@ on:
       - 'FormalConjectures/Millennium/RiemannHypothesis.lean'
       - '.github/workflows/aegis-pr606-fork-replay-v1.yml'
   pull_request:
+    branches:
+      - 'proof/rh-606-port-v1'
+      - 'proof/rh-deepmind-target-direct-replay-v2'
     paths:
       - 'AegisRH/PR606/**'
       - 'scripts/rh_pr63_proved_window_prebuild.sh'

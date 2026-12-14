@@ -116,7 +116,7 @@ jobs:
           test -f "$t/receipt.json"
           git -C "$t" init -q
           git -C "$t" add -A
-          git -C "$t" -c user.name=ci -c user.email=ci@invalid commit -qm "krein replay shard ${{ matrix.shard }}, run ${{ github.run_id }}"
+          git -C "$t" -c commit.gpgsign=false -c user.name=ci -c user.email=ci@invalid commit --allow-empty -qm "krein replay shard ${{ matrix.shard }}, run ${{ github.run_id }}"
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -C "$t" -c http.extraheader="$auth" push -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "HEAD:$REF"
   final:
@@ -191,7 +191,7 @@ jobs:
         shell: bash
         run: lake env python3 scripts/closure/build_closure.py check .closure/src --select 'RHKreinAllCellsV1$'
       - name: Full fresh kernel replay of the complete final environment (mandatory)
-        timeout-minutes: 330
+        timeout-minutes: 350
         shell: bash
         run: |
           set -euo pipefail

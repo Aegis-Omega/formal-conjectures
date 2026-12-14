@@ -13,6 +13,8 @@ on:
       - 'FormalConjectures/Millennium/RiemannHypothesis.lean'
       - '.github/workflows/aegis-rh-deepmind-target-direct-v1.yml'
   pull_request:
+    branches:
+      - 'proof/rh-deepmind-target-direct-replay-v2'
     paths:
       - 'AegisRH/PR606/**'
       - 'FormalConjectures/Millennium/RiemannHypothesis.lean'
