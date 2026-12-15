@@ -121,6 +121,17 @@ class TargetGateTests(unittest.TestCase):
         self.assertEqual(direct_source_disposition(stub), "OFFICIAL_RH_PLACEHOLDER")
         self.assertEqual(direct_source_disposition(bridge + stub), "OFFICIAL_RH_PLACEHOLDER")
         self.assertEqual(direct_source_disposition(bridge), "OFFICIAL_RH_DECLARATION_MISSING")
+    def test_non_aegis_proof_does_not_need_the_bridge_import(self):
+        other = SOURCE.replace(
+            "  apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13",
+            "  exact OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis")
+        self.assertEqual(direct_source_disposition(other), "DIRECT_SOURCE_READY_FOR_COMPILATION")
+        self.assertEqual(direct_source_disposition("module\n" + other),
+                         "DIRECT_SOURCE_READY_FOR_COMPILATION")
+        opened = other.replace("namespace RiemannHypothesis\n", "open AEGIS\nnamespace RiemannHypothesis\n")
+        self.assertEqual(direct_source_disposition(opened), "DIRECT_BRIDGE_IMPORT_MISSING")
+        self.assertEqual(direct_source_disposition(other.replace("  exact OAI", "  sorry -- OAI")),
+                         "OFFICIAL_RH_PLACEHOLDER")
     def test_placeholder_in_rh_rejected(self):
         source = SOURCE.replace("  apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13", "  sorry")
         self.assertEqual(classify(source, "", 0)[0], "TARGET_SOURCE_INVALID")
