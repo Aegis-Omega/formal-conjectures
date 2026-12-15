@@ -404,6 +404,9 @@ jobs:
           OVERLAY="$GITHUB_WORKSPACE/AEGISOverlay"
           SRC="$GITHUB_WORKSPACE/AegisRH/PR606/Source"
           COMPAT="$GITHUB_WORKSPACE/AegisRH/PR606/Compat"
+          # This port exists only for the Lean v4.34.1 PR606 workflows. This
+          # replay is pinned to v4.33.1 and uses the Source version instead.
+          rm "$COMPAT/WeilXiLogDerivDecompositionV10.lean"
           L105SRC="$GITHUB_WORKSPACE/.lake/l105-source"
           WIN="$GITHUB_WORKSPACE/.aegis-window/sovereign-omega-v2/formal/bridges/lean"
           BASE="$GITHUB_WORKSPACE/.aegis-base/sovereign-omega-v2/formal/bridges/lean"

@@ -41,7 +41,6 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$FORMAL_CONJECTURES_SHA"
-          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
           grep -Fq "$MATHLIB_SHA" lake-manifest.json
           mkdir -p evidence
