@@ -346,9 +346,17 @@ jobs:
           p=root/'lakefile.lean'
           text=p.read_text()
           old=os.environ['LI_CRITERION_ORIGINAL_MATHLIB_SHA']
-          new=os.environ['MATHLIB_SHA']
-          assert old in text
-          p.write_text(text.replace(old,new))
+          old_requirement=(
+              'require mathlib from git\n'
+              '  "https://github.com/leanprover-community/mathlib4.git" @\n'
+              f'  "{old}"'
+          )
+          assert text.count(old_requirement)==1
+          p.write_text(text.replace(
+              old_requirement,
+              'require mathlib from "../.lake/packages/mathlib"',
+              1
+          ))
           fp=root/'Hadamard/General/Factorization.lean'
           text=fp.read_text()
           replacements=[
@@ -366,6 +374,9 @@ jobs:
           PY
           rm -f .li-provider/lake-manifest.json
           printf '%s\n' "$LEAN_TOOLCHAIN" > .li-provider/lean-toolchain
+          mkdir -p .li-provider/.lake
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" .li-provider/.lake/packages
+          test "$(git -C .li-provider/.lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
           (
             cd .li-provider
             export PATH="$HOME/.elan/bin:$PATH"

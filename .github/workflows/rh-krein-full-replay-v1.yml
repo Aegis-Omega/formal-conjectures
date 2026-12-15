@@ -19,6 +19,7 @@ on:
       - 'research/rh/m8_kernel_v1/**'
       - 'AEGISOverlay/RHKrein*.lean'
       - 'scripts/closure/**'
+      - '.github/workflows/rh-snowflake-log23-globalization-v1.yml'
       - '.github/workflows/rh-krein-full-replay-v1.yml'
   workflow_dispatch:
 permissions:
