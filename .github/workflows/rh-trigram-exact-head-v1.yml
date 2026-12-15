@@ -104,6 +104,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
           grep -Fq '0df444a360eaa60ab8c11dca51a86af692955474' lake-manifest.json
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
@@ -438,6 +439,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
           grep -Fq '0df444a360eaa60ab8c11dca51a86af692955474' lake-manifest.json
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
@@ -772,6 +774,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
           grep -Fq '0df444a360eaa60ab8c11dca51a86af692955474' lake-manifest.json
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
@@ -1106,6 +1109,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
           grep -Fq '0df444a360eaa60ab8c11dca51a86af692955474' lake-manifest.json
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
@@ -1440,6 +1444,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
           grep -Fq '0df444a360eaa60ab8c11dca51a86af692955474' lake-manifest.json
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
@@ -1775,6 +1780,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
           grep -Fq '0df444a360eaa60ab8c11dca51a86af692955474' lake-manifest.json
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
@@ -2110,6 +2116,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
           grep -Fq '0df444a360eaa60ab8c11dca51a86af692955474' lake-manifest.json
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
@@ -2445,6 +2452,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
           grep -Fq '0df444a360eaa60ab8c11dca51a86af692955474' lake-manifest.json
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz

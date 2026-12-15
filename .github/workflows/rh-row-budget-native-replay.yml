@@ -34,6 +34,7 @@ jobs:
           MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
         run: |
           set -euo pipefail
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
           grep -F "$MATHLIB_SHA" lake-manifest.json
           test "$(git hash-object research/rh/checkpoints/20261020_row_budget/CvSMidpointRadiusV1.lean)" = 37d6bb87580a2ae7ffde7a92dcaeda31b5546d98

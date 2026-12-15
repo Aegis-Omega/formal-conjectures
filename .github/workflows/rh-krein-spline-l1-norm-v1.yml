@@ -36,6 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
           test "$(git hash-object scripts/verify_rh_overlay_axioms.py)" = 77be75a3bb9f4e155e2b3ba71295d6a5f36ce907
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz

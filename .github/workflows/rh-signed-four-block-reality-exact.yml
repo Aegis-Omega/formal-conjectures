@@ -64,6 +64,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$MATHLIB_SHA"
           test "$(git -C .aegis rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(git -C .aegis rev-parse HEAD^)" = "$PARENT_SHA"
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
           test -f ".aegis/sovereign-omega-v2/formal/bridges/lean/$TARGET_MODULE.lean"
 

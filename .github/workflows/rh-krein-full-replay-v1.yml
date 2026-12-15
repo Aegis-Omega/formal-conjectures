@@ -82,11 +82,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # The replay is pinned to its own Lean/Mathlib, independent of the
-          # repository toolchain; lake update resolves Mathlib from the tag.
-          echo "$LEAN_TOOLCHAIN" > lean-toolchain
-          sed -i 's/^rev = "v4\.[0-9.]*"$/rev = "'"${LEAN_TOOLCHAIN##*:}"'"/' lakefile.toml
-          grep -Fqx "rev = \"${LEAN_TOOLCHAIN##*:}\"" lakefile.toml
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
+          test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
+          grep -Fq "$MATHLIB_SHA" lake-manifest.json
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
@@ -150,11 +148,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # The replay is pinned to its own Lean/Mathlib, independent of the
-          # repository toolchain; lake update resolves Mathlib from the tag.
-          echo "$LEAN_TOOLCHAIN" > lean-toolchain
-          sed -i 's/^rev = "v4\.[0-9.]*"$/rev = "'"${LEAN_TOOLCHAIN##*:}"'"/' lakefile.toml
-          grep -Fqx "rev = \"${LEAN_TOOLCHAIN##*:}\"" lakefile.toml
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
+          test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
+          grep -Fq "$MATHLIB_SHA" lake-manifest.json
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"

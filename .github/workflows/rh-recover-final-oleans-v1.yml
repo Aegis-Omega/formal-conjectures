@@ -86,6 +86,7 @@ jobs:
           test "$(gh api "repos/${{ github.repository }}/actions/runs/$SOURCE_RUN" --jq .head_sha)" = "$SOURCE_HEAD"
           test "$(gh api "repos/${{ github.repository }}/actions/runs/$SOURCE_RUN" --jq .conclusion)" = success
           test "$(gh api "repos/${{ github.repository }}/actions/runs/$SOURCE_RUN" --jq .path)" = .github/workflows/rh-consolidated-v1.yml
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
           grep -Fq "$MATHLIB_SHA" lake-manifest.json
           (cd .li && patch -p0 < ../research/rh/consolidated_v1/li-provider.patch)

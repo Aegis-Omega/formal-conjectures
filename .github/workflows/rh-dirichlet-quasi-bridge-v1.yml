@@ -30,6 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.33.1'
           grep -F 'rev = "v4.33.1"' lakefile.toml
           python3 - <<'PY'
