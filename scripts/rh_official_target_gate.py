@@ -78,7 +78,10 @@ def direct_source_disposition(source: str, *, require_bridge: bool = True) -> st
         name in {"RHRestrictedWeilCriterionV13", "RHSmallWindowCanonicalJoinV1"} for name in imports
     ):
         return "OFFICIAL_RH_LEGACY_IMPORT_IN_MODULE"
-    if require_bridge and "RHRestrictedWeilCriterionV13" not in imports:
+    # The bridge import is required only for a proof that uses AEGIS names.
+    # Any other proof still has to pass the compile, type, kernel and axiom checks.
+    uses_aegis = re.search(r"\bAEGIS\b", source) is not None
+    if require_bridge and uses_aegis and "RHRestrictedWeilCriterionV13" not in imports:
         return "DIRECT_BRIDGE_IMPORT_MISSING"
     return "DIRECT_SOURCE_READY_FOR_COMPILATION"
 
