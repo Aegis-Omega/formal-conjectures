@@ -284,6 +284,42 @@
     "research/rh/checkpoints/20261206_route_gap_checks_v1/RHCanonicalSmallWindowV1.lean"
    ],
    "note": "OPEN: no source or generator anywhere"
+  },
+  "CvSL138AllowanceRangeV1": {
+   "importers": [
+    "research/rh/l138_gram_v1/CvSL138CentreRangeV1.lean"
+   ],
+   "note": "not tracked as .lean; research/rh/l138_gram_v1/replay.py restores it as a digest-checked .olean from the release assets in release.sha256 (run 47645691140)"
+  },
+  "CvSL138AllowanceTailEvalV1": {
+   "importers": [
+    "research/rh/l138_gram_v1/CvSL138CentreFastV1.lean"
+   ],
+   "note": "not tracked as .lean; research/rh/l138_gram_v1/replay.py restores it as a digest-checked .olean from the release assets in release.sha256 (run 47645691140)"
+  },
+  "CvSL138CentreIntervalV1": {
+   "importers": [
+    "research/rh/l138_gram_v1/CvSL138CentreFastV1.lean"
+   ],
+   "note": "not tracked as .lean; research/rh/l138_gram_v1/replay.py restores it as a digest-checked .olean from the release assets in release.sha256 (run 47645691140)"
+  },
+  "CvSL138CentreReflectionV1": {
+   "importers": [
+    "research/rh/l138_gram_v1/CvSL138MirrorV1.lean"
+   ],
+   "note": "not tracked as .lean; research/rh/l138_gram_v1/replay.py restores it as a digest-checked .olean from the release assets in release.sha256 (run 47645691140)"
+  },
+  "CvSL138CentredTransferV1": {
+   "importers": [
+    "research/rh/l138_gram_v1/CvSL138CheckedPairV1.lean"
+   ],
+   "note": "not tracked as .lean; research/rh/l138_gram_v1/replay.py restores it as a digest-checked .olean from the release assets in release.sha256 (run 47645691140)"
+  },
+  "CvSL138ModelRowsV1": {
+   "importers": [
+    "research/rh/l138_gram_v1/CvSL138CentreFastV1.lean"
+   ],
+   "note": "not tracked as .lean; research/rh/l138_gram_v1/replay.py restores it as a digest-checked .olean from the release assets in release.sha256 (run 47645691140)"
   }
  }
 }
