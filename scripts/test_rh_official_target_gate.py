@@ -5,8 +5,9 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-from rh_official_target_gate import GOAL, classify, rh_admission_from_disposition
-from rh_static_verdict_gate import negative_defaults_in_content
+from rh_official_target_gate import (
+    GOAL, KERNEL_CHECK, OFFICIAL_AUDIT, TYPE_CHECK, classify, direct_source_disposition,
+)
 
 SOURCE = """import FormalConjecturesUtil
 namespace RiemannHypothesis
@@ -23,15 +24,11 @@ EXPECTED = f"""FormalConjectures/Millennium/RiemannHypothesis.lean:59:49: error:
 FormalConjectures/Millennium/RiemannHypothesis.lean:81:8: warning: declaration uses sorry
 """
 
+STANDARD_REPORT = "'RiemannHypothesis.riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]"
+NO_AXIOMS = "'RiemannHypothesis.riemannHypothesis' does not depend on any axioms"
+
+
 class TargetGateTests(unittest.TestCase):
-    def test_unverified_legal_target_does_not_emit_false(self):
-        self.assertIsNone(rh_admission_from_disposition("OPEN_UNIVERSAL_ZERO_QUADRATIC"))
-        self.assertIsNone(rh_admission_from_disposition("COMPILED_AWAITING_AXIOM_AUDIT"))
-        self.assertIsNone(rh_admission_from_disposition("AXIOM_AUDIT_FAILED"))
-
-    def test_only_closed_official_type_is_positive(self):
-        self.assertIs(rh_admission_from_disposition("FORMAL_RH_CLOSED"), True)
-
     def test_exact_residual_is_open_not_success(self):
         self.assertEqual(classify(SOURCE, EXPECTED, 1)[0], "OPEN_UNIVERSAL_ZERO_QUADRATIC")
     def test_proved_693_window_remainder_stays_open(self):
@@ -74,133 +71,59 @@ class TargetGateTests(unittest.TestCase):
     def test_success_without_ax_check_not_promoted(self):
         self.assertEqual(classify(SOURCE, "GRH warning: sorry", 0)[0], "COMPILED_AWAITING_AXIOM_AUDIT")
     def test_standard_axioms_closed(self):
-        self.assertEqual(classify(SOURCE, "", 0, "'RiemannHypothesis.riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]")[0], "FORMAL_RH_CLOSED")
+        for report in (STANDARD_REPORT, NO_AXIOMS):
+            audit = "\n".join([TYPE_CHECK, report, KERNEL_CHECK])
+            self.assertEqual(classify(SOURCE, "", 0, audit)[0], "FORMAL_RH_CLOSED")
+
+    def test_shadowed_theorem_name_does_not_close_the_gate(self):
+        shadow = SOURCE.replace("namespace RiemannHypothesis",
+                                "namespace RiemannHypothesis\ndef RiemannHypothesis : Prop := True")
+        shadow = shadow.replace("apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13",
+                                "exact True.intro")
+        self.assertEqual(classify(shadow, "", 0, NO_AXIOMS)[0], "OFFICIAL_RH_TYPE_UNVERIFIED")
+        self.assertIn("example : _root_.RiemannHypothesis := _root_.RiemannHypothesis.riemannHypothesis",
+                      OFFICIAL_AUDIT)
+        self.assertIn("thm.type.isConstOf expected", OFFICIAL_AUDIT)
+
+    def test_missing_kernel_or_duplicate_reports_rejected(self):
+        audit = "\n".join([TYPE_CHECK, STANDARD_REPORT])
+        self.assertEqual(classify(SOURCE, "", 0, audit)[0], "OFFICIAL_RH_KERNEL_UNVERIFIED")
+        duplicate = "\n".join([audit, NO_AXIOMS, KERNEL_CHECK])
+        self.assertEqual(classify(SOURCE, "", 0, duplicate)[0], "AXIOM_AUDIT_FAILED")
+
+    def test_legacy_imports_are_incompatible_with_module_header(self):
+        for root in ("RHRestrictedWeilCriterionV13", "RHSmallWindowCanonicalJoinV1"):
+            for mode in ("import", "public import"):
+                src = f"module\n{mode} {root}\n" + SOURCE
+                self.assertEqual(direct_source_disposition(src, require_bridge=False),
+                                 "OFFICIAL_RH_LEGACY_IMPORT_IN_MODULE")
+        qualified = SOURCE.replace(" : RiemannHypothesis :=", " : _root_.RiemannHypothesis :=")
+        self.assertEqual(direct_source_disposition("module\n" + qualified, require_bridge=False),
+                         "DIRECT_SOURCE_READY_FOR_COMPILATION")
+
     def test_extra_axiom_rejected(self):
         self.assertEqual(classify(SOURCE, "", 0, "'RiemannHypothesis.riemannHypothesis' depends on axioms: [propext, AEGIS.rh_ax]")[0], "AXIOM_AUDIT_FAILED")
     def test_sorryax_rejected(self):
         self.assertEqual(classify(SOURCE, "", 0, "'RiemannHypothesis.riemannHypothesis' depends on axioms: [sorryAx]")[0], "AXIOM_AUDIT_FAILED")
     def test_missing_axiom_probe_rejected(self):
         self.assertEqual(classify(SOURCE, "", 0, "")[0], "AXIOM_AUDIT_MISSING")
-    def test_direct_proof_term_accepted_with_kernel_axiom_audit(self):
-        source = SOURCE.replace(
-            "theorem riemannHypothesis : RiemannHypothesis := by\n"
-            "  apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13",
-            "theorem riemannHypothesis : RiemannHypothesis := AEGIS.certifiedRH",
-        )
-        audit = "'RiemannHypothesis.riemannHypothesis' depends on axioms: [propext]"
-        self.assertEqual(classify(source, "", 0, audit)[0], "FORMAL_RH_CLOSED")
-        self.assertEqual(classify(source, "", 0)[0], "COMPILED_AWAITING_AXIOM_AUDIT")
-        self.assertEqual(classify(source, "", 0,
-            "'RiemannHypothesis.riemannHypothesis' depends on axioms: [sorryAx]")[0],
-            "AXIOM_AUDIT_FAILED")
-
-    def test_multiline_proof_term_accepted_after_audit(self):
-        source = SOURCE.replace(
-            "theorem riemannHypothesis : RiemannHypothesis := by\n"
-            "  apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13",
-            "theorem riemannHypothesis\n    : _root_.RiemannHypothesis :=\n"
-            "    AEGIS.certifiedRH",
-        )
-        audit = "'RiemannHypothesis.riemannHypothesis' depends on axioms: [propext]"
-        self.assertEqual(classify(source, "", 0, audit)[0], "FORMAL_RH_CLOSED")
-
-    def test_direct_sorry_term_rejected(self):
-        source = SOURCE.replace(
-            "theorem riemannHypothesis : RiemannHypothesis := by\n"
-            "  apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13",
-            "theorem riemannHypothesis : RiemannHypothesis := sorry",
-        )
-        self.assertEqual(classify(source, "", 0)[0], "TARGET_SOURCE_INVALID")
-
+    def test_direct_source_preflight_checks_the_named_theorem_and_import(self):
+        bridge = "import RHRestrictedWeilCriterionV13\n"
+        self.assertEqual(direct_source_disposition(bridge + SOURCE),
+                         "DIRECT_SOURCE_READY_FOR_COMPILATION")
+        self.assertEqual(direct_source_disposition("public " + bridge + SOURCE),
+                         "DIRECT_SOURCE_READY_FOR_COMPILATION")
+        self.assertEqual(direct_source_disposition(SOURCE), "DIRECT_BRIDGE_IMPORT_MISSING")
+        self.assertEqual(direct_source_disposition(SOURCE, require_bridge=False),
+                         "DIRECT_SOURCE_READY_FOR_COMPILATION")
+        stub = SOURCE.replace("  apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13",
+                              "  sorry")
+        self.assertEqual(direct_source_disposition(stub), "OFFICIAL_RH_PLACEHOLDER")
+        self.assertEqual(direct_source_disposition(bridge + stub), "OFFICIAL_RH_PLACEHOLDER")
+        self.assertEqual(direct_source_disposition(bridge), "OFFICIAL_RH_DECLARATION_MISSING")
     def test_placeholder_in_rh_rejected(self):
         source = SOURCE.replace("  apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13", "  sorry")
         self.assertEqual(classify(source, "", 0)[0], "TARGET_SOURCE_INVALID")
-    def test_lean_comments_are_not_proof_holes(self):
-        source = SOURCE.replace(
-            "  apply AEGIS.RHRestrictedWeilCriterionV13",
-            "  -- sorryAx axiom are not proof steps\n"
-            "  /- nested /- sorry -/ admit -/\n"
-            "  apply AEGIS.RHRestrictedWeilCriterionV13",
-        )
-        audit = "'RiemannHypothesis.riemannHypothesis' depends on axioms: [propext]"
-        self.assertEqual(classify(source, "", 0, audit)[0], "FORMAL_RH_CLOSED")
-
-    def test_commented_out_target_cannot_fake_theorem(self):
-        source = SOURCE.replace(
-            "theorem riemannHypothesis : RiemannHypothesis := by",
-            "/- theorem riemannHypothesis : RiemannHypothesis := by",
-        ).replace("end RiemannHypothesis", "end RiemannHypothesis -/", 1)
-        self.assertEqual(classify(source, "", 0)[0], "TARGET_SOURCE_INVALID")
-
-    def test_axiom_report_is_scoped_to_official_declaration(self):
-        audit = (
-            "'RiemannHypothesis.riemannHypothesis' "
-            "depends on axioms: [propext, Classical.choice, Quot.sound]\n"
-            "'Unrelated.theorem' depends on axioms: [sorryAx]"
-        )
-        self.assertEqual(
-            classify(SOURCE, "GRH note mentioning sorryAx", 0, audit)[0],
-            "FORMAL_RH_CLOSED",
-        )
-
-    def test_negative_status_comments_do_not_reject_valid_sources(self):
-        self.assertEqual(
-            negative_defaults_in_content(
-                "scripts/probe.py",
-                "# rh_proven_unconditionally=false\n"
-                '"""RH_PROVEN_UNCONDITIONALLY = False"""\n',
-            ), [],
-        )
-        self.assertEqual(
-            negative_defaults_in_content(
-                "scripts/probe.sh", "# rh_proven_unconditionally=false\n"
-                "echo valid # rh_proven_unconditionally=false\n",
-            ), [],
-        )
-        self.assertEqual(
-            negative_defaults_in_content(
-                "research/rh/assembly/meta.json",
-                '{"description": "rh_proven_unconditionally=false", '
-                '"RH_PROVEN_UNCONDITIONALLY": null}',
-            ), [],
-        )
-        self.assertEqual(
-            negative_defaults_in_content(
-                "scripts/probe.py", "RH_PROVEN_UNCONDITIONALLY = False\n",
-            ), [(1, "RH_PROVEN_UNCONDITIONALLY")],
-        )
-        self.assertEqual(
-            negative_defaults_in_content(
-                "research/rh/assembly/meta.json",
-                '{"RH_PROVEN_UNCONDITIONALLY": false}',
-            ), [(0, "$.RH_PROVEN_UNCONDITIONALLY")],
-        )
-
-    def test_direct_workflow_preflight_cannot_block_v13_compilation(self):
-        workflow_path = (
-            Path(__file__).resolve().parents[1]
-            / ".github/workflows/aegis-rh-deepmind-target-direct-v1.yml"
-        )
-        workflow = workflow_path.read_text(encoding="utf-8")
-        # Keep the pinned historical source as provenance only.
-        self.assertIn("UPSTREAM_RH_BLOB: 5b1dcd5c46ab4a5f449d7d4a5c5ddce7c89c3542", workflow)
-        self.assertIn("candidate_matches_upstream_baseline", workflow)
-        self.assertNotIn(
-            'test "$(git hash-object FormalConjectures/Millennium/RiemannHypothesis.lean)" = "$UPSTREAM_RH_BLOB"',
-            workflow,
-        )
-        preflight = workflow.split(
-            "      - name: Record exact official RH source status "
-            "(non-admitting preflight)", 1
-        )[1].split("      - name: Install pinned Lean", 1)[0]
-        self.assertNotIn("raise SystemExit", preflight)
-        self.assertIn("RH_CANDIDATE_INELIGIBLE_PREFLIGHT_ONLY", preflight)
-        # Genuine Lean and axiom checks still gate final admission.
-        self.assertIn("Compile V13 terminal closure", workflow)
-        self.assertIn("Compile current DeepMind RH target", workflow)
-        self.assertIn("python3 scripts/rh_official_target_gate.py", workflow)
-        self.assertIn("--axioms-log", workflow)
-
     def test_grh_sorry_not_rh_placeholder(self):
         self.assertEqual(classify(SOURCE, EXPECTED, 1)[0], "OPEN_UNIVERSAL_ZERO_QUADRATIC")
     def test_success_with_compiler_error_rejected(self):

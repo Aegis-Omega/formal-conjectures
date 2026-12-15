@@ -36,7 +36,7 @@ AUTHORITY_EFFECT = NONE.
 -/
 
 open Set Complex MeasureTheory
-open scoped BigOperators
+open scoped BigOperators ComplexConjugate
 
 set_option autoImplicit false
 noncomputable section
@@ -85,26 +85,27 @@ theorem autocorrelation_translate_invariant_v11
           g.1 (Real.exp (-d) * y))) =
       (fun y : ℝ => (b : ℂ) * F (b * y)) := by
     funext y
-    dsimp [F, b]
-    rw [map_mul, Complex.conj_ofReal]
-    push_cast
-    rw [← mul_assoc]
-    have hcC :
-        (Real.exp (-d / 2) : ℂ) *
-          (Real.exp (-d / 2) : ℂ) =
-          (Real.exp (-d) : ℂ) := by
-      exact_mod_cast hc
-    rw [hcC]
-    congr 2
-    · congr 1
+    change
+      ((Real.exp (-d / 2) : ℂ) * g.1 (Real.exp (-d) * (x * y))) *
+          conj ((Real.exp (-d / 2) : ℂ) * g.1 (Real.exp (-d) * y)) =
+        (b : ℂ) * (g.1 (x * (b * y)) * conj (g.1 (b * y)))
+    have hxy : Real.exp (-d) * (x * y) = x * (b * y) := by
+      dsimp [b]
       ring
-    · rfl
+    have hcC : (Real.exp (-d / 2) : ℂ) * (Real.exp (-d / 2) : ℂ) = (b : ℂ) := by
+      exact_mod_cast hc
+    rw [map_mul, Complex.conj_ofReal, hxy, ← hcC]
+    change
+      ((Real.exp (-d / 2) : ℂ) * g.1 (x * (b * y))) *
+          ((Real.exp (-d / 2) : ℂ) * conj (g.1 (b * y))) =
+        ((Real.exp (-d / 2) : ℂ) * (Real.exp (-d / 2) : ℂ)) *
+          (g.1 (x * (b * y)) * conj (g.1 (b * y)))
+    ring
   rw [hpoint]
   have hsmul :
       (∫ y in Ioi (0 : ℝ), (b : ℂ) * F (b * y)) =
         b • (∫ y in Ioi (0 : ℝ), F (b * y)) := by
-    rw [← integral_const_mul]
-    simp [Complex.real_smul]
+    rw [integral_const_mul, Complex.real_smul]
   rw [hsmul]
   exact hchange
 
@@ -145,7 +146,6 @@ theorem mellin_twoPointPacket_v11
     mellin_scalePacket_v11, mellin_scalePacket_v11,
     mellin_scalePacket_v11]
   simp
-  ring
 
 /-- The two-point packet remains in the exact two-moment domain whenever
 both inputs do. -/
