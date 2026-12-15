@@ -143,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
             "target": THEOREM, "file": OFFICIAL,
             "source_sha256": hashlib.sha256(original).hexdigest(),
             "head_sha": os.environ.get("RH_EXACT_HEAD", "UNVERIFIED"),
-            "disposition": status, "rh_proven_unconditionally": False,
+            "disposition": status, "rh_proven_unconditionally": None,
         }
         args.receipt.parent.mkdir(parents=True, exist_ok=True)
         args.receipt.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
