@@ -1118,7 +1118,12 @@ jobs:
           ! grep -F 'error:' evidence-cofinal/assembly/graph-export.log
           python3 research/rh/assembly/export_evidence.py
           python3 research/rh/assembly/repository_census.py --self-test
+          # The v4.33.1 pin and the FC33 support sources change tracked files
+          # in this build tree. The census scans a clean checkout of exact HEAD.
+          census_root="$RUNNER_TEMP/census-exact-head"
+          git worktree add --detach "$census_root" HEAD
           python3 research/rh/assembly/repository_census.py \
+            --root "$census_root" \
             --proof-graph evidence-cofinal/assembly/RH_PROOF_GRAPH.json \
             --proof-terms evidence-cofinal/assembly/proof-terms.json \
             --environment-census evidence-cofinal/assembly/environment-rh-candidates.json \
