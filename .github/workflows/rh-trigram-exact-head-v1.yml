@@ -161,7 +161,11 @@ jobs:
           if pathlib.Path(generated).is_file(): tracked.append(generated)
           sources={p:pathlib.Path(p) for p in tracked if pathlib.Path(p).is_file()}
           by_stem={}
-          for p in sources.values(): by_stem.setdefault(p.stem,[]).append(p)
+          # AegisRH/PR606/Compat holds the Lean v4.34.1 ports used only by the
+          # PR606 v4.34.1 workflows; this replay is pinned to v4.33.1.
+          for p in sources.values():
+              if not p.as_posix().startswith('AegisRH/PR606/Compat/'):
+                  by_stem.setdefault(p.stem,[]).append(p)
           order=[]; visiting=set(); visited=set()
           def resolve(name):
               # Exact PR53/PR52 import adapter. Existing bind_pr52.py already
@@ -496,7 +500,11 @@ jobs:
           if pathlib.Path(generated).is_file(): tracked.append(generated)
           sources={p:pathlib.Path(p) for p in tracked if pathlib.Path(p).is_file()}
           by_stem={}
-          for p in sources.values(): by_stem.setdefault(p.stem,[]).append(p)
+          # AegisRH/PR606/Compat holds the Lean v4.34.1 ports used only by the
+          # PR606 v4.34.1 workflows; this replay is pinned to v4.33.1.
+          for p in sources.values():
+              if not p.as_posix().startswith('AegisRH/PR606/Compat/'):
+                  by_stem.setdefault(p.stem,[]).append(p)
           order=[]; visiting=set(); visited=set()
           def resolve(name):
               # Exact PR53/PR52 import adapter. Existing bind_pr52.py already
@@ -831,7 +839,11 @@ jobs:
           if pathlib.Path(generated).is_file(): tracked.append(generated)
           sources={p:pathlib.Path(p) for p in tracked if pathlib.Path(p).is_file()}
           by_stem={}
-          for p in sources.values(): by_stem.setdefault(p.stem,[]).append(p)
+          # AegisRH/PR606/Compat holds the Lean v4.34.1 ports used only by the
+          # PR606 v4.34.1 workflows; this replay is pinned to v4.33.1.
+          for p in sources.values():
+              if not p.as_posix().startswith('AegisRH/PR606/Compat/'):
+                  by_stem.setdefault(p.stem,[]).append(p)
           order=[]; visiting=set(); visited=set()
           def resolve(name):
               # Exact PR53/PR52 import adapter. Existing bind_pr52.py already
@@ -1166,7 +1178,11 @@ jobs:
           if pathlib.Path(generated).is_file(): tracked.append(generated)
           sources={p:pathlib.Path(p) for p in tracked if pathlib.Path(p).is_file()}
           by_stem={}
-          for p in sources.values(): by_stem.setdefault(p.stem,[]).append(p)
+          # AegisRH/PR606/Compat holds the Lean v4.34.1 ports used only by the
+          # PR606 v4.34.1 workflows; this replay is pinned to v4.33.1.
+          for p in sources.values():
+              if not p.as_posix().startswith('AegisRH/PR606/Compat/'):
+                  by_stem.setdefault(p.stem,[]).append(p)
           order=[]; visiting=set(); visited=set()
           def resolve(name):
               # Exact PR53/PR52 import adapter. Existing bind_pr52.py already
@@ -1501,7 +1517,11 @@ jobs:
           if pathlib.Path(generated).is_file(): tracked.append(generated)
           sources={p:pathlib.Path(p) for p in tracked if pathlib.Path(p).is_file()}
           by_stem={}
-          for p in sources.values(): by_stem.setdefault(p.stem,[]).append(p)
+          # AegisRH/PR606/Compat holds the Lean v4.34.1 ports used only by the
+          # PR606 v4.34.1 workflows; this replay is pinned to v4.33.1.
+          for p in sources.values():
+              if not p.as_posix().startswith('AegisRH/PR606/Compat/'):
+                  by_stem.setdefault(p.stem,[]).append(p)
           order=[]; visiting=set(); visited=set()
           def resolve(name):
               # Exact PR53/PR52 import adapter. Existing bind_pr52.py already
@@ -1837,7 +1857,11 @@ jobs:
           if pathlib.Path(generated).is_file(): tracked.append(generated)
           sources={p:pathlib.Path(p) for p in tracked if pathlib.Path(p).is_file()}
           by_stem={}
-          for p in sources.values(): by_stem.setdefault(p.stem,[]).append(p)
+          # AegisRH/PR606/Compat holds the Lean v4.34.1 ports used only by the
+          # PR606 v4.34.1 workflows; this replay is pinned to v4.33.1.
+          for p in sources.values():
+              if not p.as_posix().startswith('AegisRH/PR606/Compat/'):
+                  by_stem.setdefault(p.stem,[]).append(p)
           order=[]; visiting=set(); visited=set()
           def resolve(name):
               # Exact PR53/PR52 import adapter. Existing bind_pr52.py already
@@ -2173,7 +2197,11 @@ jobs:
           if pathlib.Path(generated).is_file(): tracked.append(generated)
           sources={p:pathlib.Path(p) for p in tracked if pathlib.Path(p).is_file()}
           by_stem={}
-          for p in sources.values(): by_stem.setdefault(p.stem,[]).append(p)
+          # AegisRH/PR606/Compat holds the Lean v4.34.1 ports used only by the
+          # PR606 v4.34.1 workflows; this replay is pinned to v4.33.1.
+          for p in sources.values():
+              if not p.as_posix().startswith('AegisRH/PR606/Compat/'):
+                  by_stem.setdefault(p.stem,[]).append(p)
           order=[]; visiting=set(); visited=set()
           def resolve(name):
               # Exact PR53/PR52 import adapter. Existing bind_pr52.py already
@@ -2509,7 +2537,11 @@ jobs:
           if pathlib.Path(generated).is_file(): tracked.append(generated)
           sources={p:pathlib.Path(p) for p in tracked if pathlib.Path(p).is_file()}
           by_stem={}
-          for p in sources.values(): by_stem.setdefault(p.stem,[]).append(p)
+          # AegisRH/PR606/Compat holds the Lean v4.34.1 ports used only by the
+          # PR606 v4.34.1 workflows; this replay is pinned to v4.33.1.
+          for p in sources.values():
+              if not p.as_posix().startswith('AegisRH/PR606/Compat/'):
+                  by_stem.setdefault(p.stem,[]).append(p)
           order=[]; visiting=set(); visited=set()
           def resolve(name):
               # Exact PR53/PR52 import adapter. Existing bind_pr52.py already
