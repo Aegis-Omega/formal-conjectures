@@ -1,8 +1,11 @@
 # The L = 21/20 Krein window
 
-Target: nonnegativity of the zeta zero quadratic on every moment-zero packet of logarithmic
-half-width `r` with `2r < 21/20`. It goes through `RHKreinZetaBridgeV1.certificate_zero_quadratic_nonneg`
-with `m = 0`.
+For moment-zero packets of logarithmic half-width `r` with `2r ≤ 21/20`,
+[`RHWindowL105ClosedV1`](RHWindowL105ClosedV1.lean) includes the endpoint.
+Use `window_le` for `L ≤ 21/40`. Its `rh_of_strict_windows` requires
+`∀ L : ℝ, 21 / 40 < L → WindowArithmeticNonpositiveV1 L`.
+The earlier `RHKreinZetaBridgeV1.certificate_zero_quadratic_nonneg` with
+`m = 0` covers the strict interior.
 
 The certificate is the SVD-regularized LP solution `krein_lp_L1.05_svd.json`: 399 hats at
 `u_k = 21/20 + (k+1)/50` and five `δ` terms. Its coefficients are taken as the exact dyadic values
@@ -40,11 +43,33 @@ are 4517 pieces, and every piece passes in the mirror. Each cell carries its own
 (36 or 16), its number of digamma terms N (16–256), and K₀.
 
 `tools/gen105.py` writes 116 batch modules with one `decide +kernel` per wide cell.
-`tools/genall105.py` writes `RHKreinL105AllV1`.
+The historical assembly remains pinned by `consolidated_v1/manifest.json`. The L105 workflow
+generates the shorter assembly at `signed/RHKreinL105AllV1.lean` and selects it before the
+historical source. From a clean working copy of this directory, follow the
+[L105 workflow](../../../.github/workflows/rh-krein-l105-coefficient-binding.yml)
+to regenerate the design and signed assembly in order.
+
+```sh
+python3 tools/sweep.py
+python3 tools/minN.py
+python3 tools/deg16.py
+python3 tools/gen105.py 200
+python3 tools/resplit.py --heavy-cells
+python3 tools/genall105.py --signed-tail
+```
+
+The first 75 batches cover the first 207 cells through `2351/10`. Batches 007 and 008
+import 12 and 5 smaller modules, respectively. Compile each child before its parent.
+The remaining 1537 cells are covered by `L105SignedTail.even_signed_tail`. It groups the
+five boundary terms by phase and saves `7400 t²` for the hat estimate. The old
+`tailCheck 120 256 (2351/10)` returns false. The bridge still consumes its original
+finite interval and the check at 3000. Generating the files alone does not prove the prefix.
 
 ## Build
 
-The bridge requires the PR #693 versions of `WeilFixedLineGammaXSpaceV10`,
+Use `scripts/rh_pr63_sources.py plan --critical-line` from the repository root.
+The workflow stages four `.lean.src` files from `research/rh/aegis_source_4f93fff/lean`
+together in `.lake/rh-critical-line`. These take precedence over the port versions of `WeilFixedLineGammaXSpaceV10`,
 `WeilFixedLineCompletedGammaV10`, `WeilFixedLineGammaFubiniV10` and
 `WeilFixedLineGammaAssemblyV10`. The `0 < c` hypothesis there replaces `1 < c`.
 
@@ -63,7 +88,36 @@ The bridge requires the PR #693 versions of `WeilFixedLineGammaXSpaceV10`,
   - `window_lt_21_40 : 0 ≤ L → L < 21/40 → WindowArithmeticNonpositiveV1 L`, with no hypotheses;
   - `rh_of_windows_from_21_40 : (∀ L ≥ 21/40, WindowArithmeticNonpositiveV1 L) → RiemannHypothesis`.
 
-## Status at this commit (2026-10-05)
+### Closed endpoint
+
+`RHKreinClosedV1` extends column cancellation to a displacement equal to
+the support width by continuity of the Fourier transform. Its hat pairing
+uses the open set where the smooth function is nonzero.
+
+Compile `RHKreinClosedV1` after `RHKreinCertificateV1`. Compile
+`RHWindowL105ClosedV1` after both `RHKreinClosedV1` and `RHWindowL105FinalV1`.
+The latter can use either the original assembly or the signed assembly.
+For moment-zero packets with `2*r ≤ 21/20`, the new integral identity is
+
+```text
+Re Q(g) = (1 / (2π)) ∫ Fcert(t) · Nr(g,t) / (t² + 1/4)² dt.
+```
+
+`window_le` proves the arithmetic sign for every `L ≤ 21/40`.
+`rh_of_strict_windows` still requires the signs at every larger width.
+
+### Strict arithmetic sign
+
+After `RHWindowL105ClosedV1` and the signed tail, compile
+[`RHPlancherelPacketV1`](../krein_ring_v1/RHPlancherelPacketV1.lean) and
+[`RHWindowL105CoerciveV1`](RHWindowL105CoerciveV1.lean), in that order.
+For both vanishing moments, `0 ≤ r` and `2*r ≤ 21/20`, the real part of
+the explicit arithmetic side is bounded above by
+`-c * ∫ u, ‖Gm g u‖²` with `c = 1/(100*(1+2*257^2200))`.
+Use `AEGIS.L105Filter.arithmetic_bound` or, when `g.1 ≠ 0`,
+`AEGIS.L105Filter.arithmetic_strict`. The support width is unchanged.
+
+## Historical full assembly (2026-10-05)
 
 - Kernel run complete: all 133 batch modules (116 batches; cells 12 and 13 split into 17
   sub-files by `tools/resplit.py`, every sub-cell re-checked in the exact mirror `tools/split.py`
@@ -74,4 +128,4 @@ The bridge requires the PR #693 versions of `WeilFixedLineGammaXSpaceV10`,
 - The batch modules are not committed. Regenerate them with `tools/gen105.py` and
   `tools/resplit.py` from `tools/design105F.json` (see Design).
 
-The windows `L ≥ 21/40` are not proved. Not RH. AUTHORITY_EFFECT = NONE.
+The closed assembly above covers equality. The strict larger-window hypothesis remains open.
