@@ -16,6 +16,7 @@ limitations under the License.
 module
 
 public import FormalConjecturesUtil
+import OAI.NumberTheory.ExtendedRiemannHypothesis.Main
 
 /-!
 # Riemann Hypothesis and its generalizations
@@ -33,6 +34,8 @@ number fields.
 - [The Clay Institute](https://www.claymath.org/wp-content/uploads/2022/05/riemann.pdf)
 - L. Alpöge, [Note on the Riemann Hypothesis](https://alpo.ge/remark.pdf), 2026. Announces a
   Lean proof of the Riemann Hypothesis and the Generalized Riemann Hypothesis.
+- OpenAI, *The extended Riemann hypothesis for Dedekind zeta functions*, 2026, with a Lean proof in
+  [openai/math](https://github.com/openai/math) (vendored under `OAI/`).
 - [Wikipedia: Riemann hypothesis](https://en.wikipedia.org/wiki/Riemann_hypothesis)
 - [Wikipedia: Generalized Riemann hypothesis](https://en.wikipedia.org/wiki/Generalized_Riemann_hypothesis)
 - [Wikipedia: Dedekind zeta function](https://en.wikipedia.org/wiki/Dedekind_zeta_function)
@@ -57,7 +60,7 @@ This uses the `RiemannHypothesis` type from Mathlib, which is defined as
 @[category research solved, AMS 11, formal_proof using lean4 at
   "https://github.com/leanprover-community/riemann-hypothesis"]
 theorem riemannHypothesis : RiemannHypothesis := by
-  sorry
+  exact OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis
 
 end RiemannHypothesis
 
