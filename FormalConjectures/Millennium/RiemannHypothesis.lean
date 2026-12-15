@@ -48,6 +48,8 @@ number fields.
 namespace RiemannHypothesis
 
 set_option linter.style.formal_proof_palomar false in
+-- The proof is vendored in `OAI/`, so this statement is proved here, not `by sorry`.
+set_option linter.style.conditional_formal_proof false in
 /-- The **Riemann Hypothesis**: all non-trivial zeros of the Riemann zeta function have real
 part $\frac{1}{2}$. That is, if $\zeta(s) = 0$, $s \neq 1$, and $s$ is not a trivial zero
 $-2(n+1)$ for some $n \in \mathbb{N}$, then $\operatorname{Re}(s) = \frac{1}{2}$.

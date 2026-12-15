@@ -51,6 +51,9 @@ warn.sorry = false
 [[lean_lib]]
 name = "OAI"
 globs = ["OAI.+"]
+[lean_lib.leanOptions]
+# The vendored files open Classical locally; keep them byte-close to upstream.
+weak.linter.style.openClassical = false
 
 [[lean_lib]]
 name = "FormalConjectures"
