@@ -1030,6 +1030,63 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Only this disposable v4.33.1 runner uses the pre-upgrade support sources.
+          # Never restore kernel objects or replace the AEGIS proof sources.
+          fc33=6a74b2ec93ffb200a8b7d6182b88064d1170dcd3
+          fc33_tree=62f61128d1d3a2b5a86351553fb2342aa38aa952
+          fc33_root=028ba0ae1b3ac520c3b09f7757d96620b41efe48
+          target=FormalConjectures/Millennium/RiemannHypothesis.lean
+          test "$LEAN_TOOLCHAIN" = leanprover/lean4:v4.33.1
+          test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
+          lean --version | grep -F 'version 4.33.1,'
+          test "$MATHLIB_SHA" = 0df444a360eaa60ab8c11dca51a86af692955474
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
+          git fetch --no-tags --depth=1 origin "$fc33"
+          test "$(git rev-parse "$fc33:FormalConjecturesForMathlib")" = "$fc33_tree"
+          test "$(git rev-parse "$fc33:FormalConjecturesForMathlib.lean")" = "$fc33_root"
+          # The utility library is identical apart from the preserved AEGIS bridge.
+          git diff --quiet "$fc33" HEAD -- FormalConjecturesUtil.lean FormalConjecturesUtil/ \
+            ':(exclude)FormalConjecturesUtil/FixedWindowLimitBridge.lean'
+          git diff --quiet HEAD -- "$target" FormalConjecturesUtil.lean FormalConjecturesUtil/
+          test -z "$(git status --porcelain --untracked-files=all -- FormalConjecturesForMathlib.lean FormalConjecturesForMathlib/)"
+          # Fail closed if the support package was already built before this step.
+          test -z "$(find .lake/build/lib/lean -type f \( \
+            -path '*/FormalConjecturesForMathlib/*' -o \
+            -name 'FormalConjecturesForMathlib.olean*' -o \
+            -name 'FormalConjecturesUtil.olean*' \) -print -quit)"
+          git restore --source="$fc33" --worktree -- FormalConjecturesForMathlib.lean FormalConjecturesForMathlib/
+          python3 - "$fc33" "$fc33_tree" "$target" <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          compat, tree, target = sys.argv[1:]
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          raw = git("ls-tree", "-rz", compat, "--", "FormalConjecturesForMathlib.lean", "FormalConjecturesForMathlib/")
+          expected = {}
+          for row in raw.split(b"\0"):
+              if not row:
+                  continue
+              meta, name = row.split(b"\t", 1)
+              mode, kind, blob = meta.decode().split()
+              assert mode in ("100644", "100755") and kind == "blob", row
+              expected[name.decode()] = blob
+          paths = [pathlib.Path("FormalConjecturesForMathlib.lean")] + [
+              p for p in pathlib.Path("FormalConjecturesForMathlib").rglob("*")
+              if p.is_file() or p.is_symlink()]
+          assert {p.as_posix() for p in paths} == set(expected), "FC33_SOURCE_SET_MISMATCH"
+          for p in paths:
+              assert not p.is_symlink(), p
+              assert git("hash-object", "--no-filters", str(p)).decode().strip() == expected[p.as_posix()], p
+          assert git("hash-object", "--no-filters", target) == git("rev-parse", "HEAD:" + target)
+          receipt = {"candidate_head": git("rev-parse", "HEAD").decode().strip(),
+                     "compat_source_commit": compat, "compat_source_tree": tree,
+                     "compat_source_blobs": expected, "lean_toolchain": os.environ["LEAN_TOOLCHAIN"],
+                     "mathlib_sha": os.environ["MATHLIB_SHA"],
+                     "official_target_blob": git("rev-parse", "HEAD:" + target).decode().strip(),
+                     "official_target_sha256": hashlib.sha256(pathlib.Path(target).read_bytes()).hexdigest(),
+                     "rh_admission": "NOT_EVALUATED", "authority_effect": "NONE"}
+          pathlib.Path("evidence-cofinal/fc33-source-compat.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+          print("FC33_SUPPORT_SOURCE_VERIFIED", compat, len(expected))
+          PY
           lake build FormalConjecturesUtil
           mkdir -p .lake/build/lib/lean/FormalConjectures/Millennium
           lake env lean \
