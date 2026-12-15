@@ -39,7 +39,7 @@ jobs:
           bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
           grep -F "$MATHLIB_SHA" lake-manifest.json
-          git diff --exit-code
+          git diff --exit-code -- . ':!lean-toolchain' ':!lakefile.toml' ':!lake-manifest.json'
           git diff --cached --exit-code
 
       - name: Install Lean and exact Mathlib cache
