@@ -24,6 +24,7 @@ on:
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'FormalConjectures/Millennium/RiemannHypothesis.lean'
+      - 'OAI/**'
       - '.github/workflows/aegis-pr606-fork-replay-v1.yml'
   pull_request:
     paths:
@@ -41,6 +42,7 @@ on:
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'FormalConjectures/Millennium/RiemannHypothesis.lean'
+      - 'OAI/**'
       - '.github/workflows/aegis-pr606-fork-replay-v1.yml'
   workflow_dispatch:
 
