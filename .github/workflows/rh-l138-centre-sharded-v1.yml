@@ -42,7 +42,28 @@ env:
   NOTES: Intermediate oleans and logs of run ${{ github.run_id }} at ${{ github.sha }}.
 
 jobs:
+  # If `$CK/reuse_run.txt` names an earlier run, base and shards are skipped and
+  # the final job reuses that run's base and shard prereleases. The final job
+  # regenerates every part module and requires it byte-identical to the reused
+  # `gen/` before compiling, so only the join module may differ.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      reuse: ${{ steps.r.outputs.reuse }}
+    steps:
+      - id: r
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q . && git fetch -q --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA" && git checkout -q FETCH_HEAD
+          reuse=""
+          if [ -f "$CK/reuse_run.txt" ]; then reuse=$(tr -dc '0-9' < "$CK/reuse_run.txt"); fi
+          echo "reuse=$reuse" >> "$GITHUB_OUTPUT"
+          echo "reuse=${reuse:-none}"
+
   base:
+    needs: plan
+    if: needs.plan.outputs.reuse == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -97,7 +118,8 @@ jobs:
             --notes "$NOTES"
 
   shard:
-    needs: base
+    needs: [plan, base]
+    if: needs.plan.outputs.reuse == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     strategy:
@@ -151,7 +173,13 @@ jobs:
             --notes "$NOTES"
 
   final:
-    needs: shard
+    needs: [plan, shard]
+    if: >-
+      always() && needs.plan.result == 'success' &&
+      (needs.shard.result == 'success' ||
+       (needs.plan.outputs.reuse != '' && needs.shard.result == 'skipped'))
+    env:
+      SRC: l138-centre-run-${{ needs.plan.outputs.reuse || github.run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -180,10 +208,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release download "$TAG-base" -p base.tar.gz && tar xzf base.tar.gz
+          gh release download "$SRC-base" -p base.tar.gz && tar xzf base.tar.gz
+          python3 -I "$CK/gen_centre.py" regen --target 700
+          cmp gen/parts.txt regen/parts.txt
+          for m in $(cat regen/parts.txt); do cmp "gen/$m.lean" "regen/$m.lean"; done
+          cp regen/CvSL138CentreIntervalsV1.lean gen/CvSL138CentreIntervalsV1.lean
           mkdir -p shards/olean shards/logs
           for s in $(seq 0 $((SHARDS - 1))); do
-            gh release download "$TAG-shard-$s" -p "shard-$s.tar.gz"
+            gh release download "$SRC-shard-$s" -p "shard-$s.tar.gz"
             mkdir -p "s$s" && tar xzf "shard-$s.tar.gz" -C "s$s"
             cp "s$s"/out/olean/* shards/olean/ && cp "s$s"/out/logs/* shards/logs/
           done

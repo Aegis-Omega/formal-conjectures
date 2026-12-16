@@ -39,6 +39,18 @@ def chain(names, f, start, lens):
     return expr
 
 
+def tree(items, f):
+    """Join adjacent ranges `(proof, start, length)` as a balanced tree, so the
+    term depth is logarithmic: a linear chain over all parts exceeded
+    `maxRecDepth` in CI run 49767942307."""
+    if len(items) == 1:
+        return items[0]
+    h = len(items) // 2
+    le, ls, ll = tree(items[:h], f)
+    re_, _, rl = tree(items[h:], f)
+    return (f"(joinRanges (f := {f}) (i := {ls}) (n := {ll}) (m := {rl}) {le} {re_})", ls, ll + rl)
+
+
 def part_module(k, a, b, chunk):
     out = [HEADER, "import CvSL138CentreUpperBaseV1", "",
            "set_option maxRecDepth 100000", "set_option maxHeartbeats 0", "",
@@ -70,7 +82,6 @@ def part_module(k, a, b, chunk):
 
 def final_module(parts):
     imports = "\n".join(f"import CvSL138CentreUpper{k:02d}V1" for k, _, _ in parts)
-    names = [f"part{k:02d}" for k, _, _ in parts]
     return f"""{HEADER}
 {imports}
 import CvSL138CentreJoinV1
@@ -80,8 +91,9 @@ import CvSL138CentreJoinV1
 namespace AEGIS.CvSL138CentreUpperV1
 open AEGIS.CvSL138CentreFastV1 AEGIS.CvSL138AllowanceRangeV1
 
+set_option maxRecDepth 100000 in
 theorem upper_all : checkRange (upperRow E) 0 {DIM} = true :=
-  {chain(names, '(upperRow E)', 0, [b - a for _, a, b in parts])}
+  {tree([(f"part{k:02d}", a, b - a) for k, a, b in parts], '(upperRow E)')[0]}
 
 theorem centreIntervals : AEGIS.CvSL138ChecksV1.CentreIntervals :=
   centreIntervals_of_upper upper_all
