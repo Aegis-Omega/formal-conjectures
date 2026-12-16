@@ -19,10 +19,14 @@ kernel run below.
 * `CvSL138CentreFastV1.centre_of_upper` and `CvSL138CentreRangeV1.upper_of_range`
   reduce `CentreIntervals` to `checkRange (upperRow E) 0 719 = true` for
   `E i j = (witness i).entries.getD j ⟨0,0⟩`.
-* `gen_centre.py` writes 129 modules `CvSL138CentreUpperNNV1`. Each chunk
-  theorem runs `decide +kernel` on at most 48 pairs, which keeps one
-  declaration under about 5 GB. A test with 360 pairs in one declaration
-  ran out of memory. Chunks join into rows and rows into ranges with `joinRanges`.
+* `gen_centre.py` writes 269 modules `CvSL138CentreUpperNNV1` (about 700
+  pairs each). Each chunk theorem runs `decide +kernel` on at most 48 pairs.
+  A test with 360 pairs in one declaration ran out of memory. Chunks join into
+  rows and rows into ranges with `joinRanges`.
+* Memory: one `lean` process starts at about 5.4 GB (witness tables) and grows
+  about 0.12 GB per chunk theorem; `leanchecker` peaks at about the same. A
+  first run with 1800-pair modules and two processes per runner lost runners
+  to memory, so shards (40) now build one module at a time.
 * `CvSL138CentreJoinV1` (built in the base job) proves
   `centreIntervals_of_upper` and `compressedGap_nonneg_of_upper`.
 * `CvSL138CentreIntervalsV1` (final job) proves `upper_all`, `centreIntervals`

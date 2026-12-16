@@ -35,7 +35,7 @@ env:
   CK: research/rh/checkpoints/20261216_l138_centre_ci_v1
   CODEX_CK: codex/research/rh/checkpoints/20261202_window_l138_claude_v1/codex_l138
   ASSET_RUN: '47645691140'
-  SHARDS: '24'
+  SHARDS: '40'
   TAG: l138-centre-run-${{ github.run_id }}
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
@@ -82,7 +82,7 @@ jobs:
           done < "$CK/release.sha256"
           (cd assets && sha256sum -c --quiet "$GITHUB_WORKSPACE/$CK/release.sha256")
           python3 -I "$CK/prepare_base.py" assets restored "$CODEX_CK" "$CK" bsrc base-modules.txt
-          python3 -I "$CK/gen_centre.py" gen --target 1800
+          python3 -I "$CK/gen_centre.py" gen --target 700
           export LEAN_PATH="$GITHUB_WORKSPACE/restored:$(lake env printenv LEAN_PATH)"
           python3 -I "$CK/ci_build.py" bsrc base 3 base-modules.txt
 
@@ -103,7 +103,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
     steps:
       - name: Checkout exact head (plain git)
         shell: bash
@@ -131,12 +131,12 @@ jobs:
         run: |
           set -euo pipefail
           gh release download "$TAG-base" -p base.tar.gz && tar xzf base.tar.gz
-          python3 -I "$CK/gen_centre.py" regen --target 1800
+          python3 -I "$CK/gen_centre.py" regen --target 700
           diff -r gen regen
           awk -v k="$SHARDS" -v s="${{ matrix.shard }}" '(NR-1)%k==s' gen/parts.txt > shard-modules.txt
           wc -l shard-modules.txt
           export LEAN_PATH="$GITHUB_WORKSPACE/base/olean:$GITHUB_WORKSPACE/restored:$(lake env printenv LEAN_PATH)"
-          python3 -I "$CK/ci_build.py" gen out 2 shard-modules.txt
+          python3 -I "$CK/ci_build.py" gen out 1 shard-modules.txt
 
       - name: Publish shard oleans
         if: always()

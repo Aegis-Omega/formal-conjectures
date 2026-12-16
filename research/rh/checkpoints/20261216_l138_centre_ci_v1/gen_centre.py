@@ -104,7 +104,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
     p.add_argument("--chunk", type=int, default=48)
-    p.add_argument("--target", type=int, default=1800, help="pairs per module")
+    p.add_argument("--target", type=int, default=700, help="pairs per module")
     p.add_argument("--rows", type=str, help="only rows a:b (local test)")
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
