@@ -28,10 +28,14 @@ limitations under the License.
 """
 
 
-def chain(names):
-    expr = names[0]
-    for n in names[1:]:
-        expr = f"(joinRanges {expr} {n})"
+def chain(names, f, start, lens):
+    """Join adjacent ranges. All implicit arguments of `joinRanges` are given
+    explicitly: letting the elaborator infer them from nested sums made one
+    row join take ~1100 s instead of ~3 s."""
+    expr, acc = names[0], lens[0]
+    for n, m in zip(names[1:], lens[1:]):
+        expr = f"(joinRanges (f := {f}) (i := {start}) (n := {acc}) (m := {m}) {expr} {n})"
+        acc += m
     return expr
 
 
@@ -42,21 +46,21 @@ def part_module(k, a, b, chunk):
            "open AEGIS.CvSL138CentreFastV1 AEGIS.CvSL138AllowanceRangeV1", ""]
     rows = []
     for i in range(a, b):
-        names = []
+        names, lens = [], []
         for s in range(i, DIM, chunk):
             n = min(chunk, DIM - s)
             name = f"c{i}_{s}"
             out.append(f"theorem {name} : checkRange (atPosition E {i}) {s} {n} = true := by")
             out.append("  decide +kernel")
             names.append(name)
-        out.append(f"theorem row{i} : upperRow E {i} = true := by")
-        out.append(f"  unfold upperRow")
-        out.append(f"  exact {chain(names)}")
+            lens.append(n)
+        out.append(f"theorem row{i} : upperRow E {i} = true :=")
+        out.append(f"  {chain(names, f'(atPosition E {i})', i, lens)}")
         out.append(f"theorem one{i} : checkRange (upperRow E) {i} 1 = true := single row{i}")
         out.append("")
         rows.append(f"one{i}")
     out.append(f"theorem part{k:02d} : checkRange (upperRow E) {a} {b - a} = true :=")
-    out.append(f"  {chain(rows)}")
+    out.append(f"  {chain(rows, '(upperRow E)', a, [1] * len(rows))}")
     out.append("")
     out.append("end AEGIS.CvSL138CentreUpperV1")
     out.append("")
@@ -77,7 +81,7 @@ namespace AEGIS.CvSL138CentreUpperV1
 open AEGIS.CvSL138CentreFastV1 AEGIS.CvSL138AllowanceRangeV1
 
 theorem upper_all : checkRange (upperRow E) 0 {DIM} = true :=
-  {chain(names)}
+  {chain(names, '(upperRow E)', 0, [b - a for _, a, b in parts])}
 
 theorem centreIntervals : AEGIS.CvSL138ChecksV1.CentreIntervals :=
   centreIntervals_of_upper upper_all
