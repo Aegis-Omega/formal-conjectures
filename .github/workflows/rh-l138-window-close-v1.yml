@@ -163,8 +163,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Run 49847730477 lost its runner after 107 min with 4 parallel jobs (memory starvation).
+          sudo fallocate -l 16G /mnt/l138.swap && sudo chmod 600 /mnt/l138.swap
+          sudo mkswap /mnt/l138.swap >/dev/null && sudo swapon /mnt/l138.swap && free -g
           export LEAN_PATH="$(paste -sd: prebuilt.txt):$PWD/.li-provider/.lake/build/lib/lean:$(lake env printenv LEAN_PATH)"
-          python3 -I "$CENTRE_CK/ci_build.py" close/src close/out 4 close/order.txt
+          python3 -I "$CENTRE_CK/ci_build.py" close/src close/out 2 close/order.txt
 
       - name: Check axioms and write receipt
         shell: bash
