@@ -67,4 +67,5 @@ jobs:
           #print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis
           EOF
           lake env lean --trust=0 Ax.lean | tee ax.out
-          test "$(grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]" ax.out)" = 2
+          # #print axioms may wrap one report over several lines; join before counting.
+          test "$(tr '\n' ' ' < ax.out | tr -s ' ' | grep -o "depends on axioms: \[propext, Classical.choice, Quot.sound\]" | wc -l)" = 2
