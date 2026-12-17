@@ -9,10 +9,14 @@ on:
     branches:
       - 'fix/rh-live-evidence-provenance-20261024'
     paths:
+      - 'scripts/ci/restore_rhc.py'
+      - 'scripts/ci/rhc-49568580989.json'
       - '.github/workflows/rh-recover-final-oleans-v1.yml'
   pull_request:
     types: [edited, synchronize]
     paths:
+      - 'scripts/ci/restore_rhc.py'
+      - 'scripts/ci/rhc-49568580989.json'
       - '.github/workflows/rh-recover-final-oleans-v1.yml'
   workflow_dispatch:
   workflow_call:
@@ -29,8 +33,8 @@ env:
   MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
   LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
   LI_PROVIDER_SHA: 35df682f3b709ffe5fbcfdd452dfa964bd622b87
-  SOURCE_HEAD: a12cef4e09cdeabae89946c1d4fc7f8a970cc6a2
-  SOURCE_RUN: '48012968762'
+  SOURCE_HEAD: 7d723d1a33165ed8e59cb805fa577d0da1d7b1f1
+  SOURCE_RUN: '49568580989'
   SOURCE_MANIFEST_BLOB: 13e600543b21cf95e4999babe5ed97e3462a31a2
   SOURCE_MANIFEST_SHA256: f38b5cab7e51f56eb9b02860588d25bffe9230be3e9e10c76bba40073859681c
   SOURCE_CONTEXT_SHA256: a1cdb92617daa2697b755c9b6fa16d5dccd9fbd9caf94fe91ed26ba74592db85
@@ -91,6 +95,11 @@ jobs:
           grep -Fq "$MATHLIB_SHA" lake-manifest.json
           (cd .li && patch -p0 < ../research/rh/consolidated_v1/li-provider.patch)
 
+      - name: Restore source-bound checkpoint before installing Lean
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/restore_rhc.py 314 "$RUNNER_TEMP/rhc"
+
       - name: Install pinned Lean and Mathlib cache
         shell: bash
         run: |
@@ -109,25 +118,6 @@ jobs:
           set -euo pipefail
           cat research/rh/consolidated_v1/sources.b64.[0-9] | base64 -d | xz -d | tar -x
           test "$(ls research/rh/consolidated_v1/src/RHKreinL105Batch[0-9]*.lean | wc -l)" = 133
-
-      - name: Recover historical native base .olean objects
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          repository: Aegis-Omega/formal-conjectures
-          run-id: ${{ env.SOURCE_RUN }}
-          github-token: ${{ github.token }}
-          name: rhc-base
-          path: ${{ runner.temp }}/rhc
-
-      - name: Recover historical native batch .olean objects
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          repository: Aegis-Omega/formal-conjectures
-          run-id: ${{ env.SOURCE_RUN }}
-          github-token: ${{ github.token }}
-          pattern: rhc-shard-*
-          merge-multiple: true
-          path: ${{ runner.temp }}/rhc
 
       - name: Verify 314 historical .oleans then kernel-compile the 3 final objects
         shell: bash

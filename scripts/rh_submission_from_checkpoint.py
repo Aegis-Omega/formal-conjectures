@@ -15,9 +15,9 @@ ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 OFFICIAL_MODULE = "FormalConjectures.Millennium.RiemannHypothesis"
 OFFICIAL_SOURCE = "FormalConjectures/Millennium/RiemannHypothesis.lean"
 DEEP_MIND_REPOSITORY = "google-deepmind/formal-conjectures"
-DEEP_MIND_BASELINE_COMMIT = "a7b87c8d0bb60e73782045d614d4a24907b87b8a"
-DEEP_MIND_TARGET_BLOB = "5b1dcd5c46ab4a5f449d7d4a5c5ddce7c89c3542"
-DEEP_MIND_PROOFS_POLICY_BLOB = "edf4eb1afdbf0182fd9ac603d0f23adf97003d4c"
+DEEP_MIND_BASELINE_COMMIT = "91804c04e56b45f7b1a8c398737b9df77a3118d8"
+DEEP_MIND_TARGET_BLOB = "d61564428c03040e5d0161bc03721333dabdea19"
+DEEP_MIND_PROOFS_POLICY_BLOB = "5db8f4d4032d0729961021f14b7d67edcd8ab5f1"
 CHECKPOINTS = {
     "pr91_headers_ancestor": "d6dc5256a0a73773438cad49da222ff239b3aaf6",
     "pr89_proof_ancestor": "5d7425dcc6f4137b2cf3f57bc953504135a388e6",
@@ -27,6 +27,24 @@ CHECKPOINTS = {
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_official_inputs(root: Path, head: str) -> None:
+    """Match both the recorded commit and unfiltered bytes to the reviewed upstream pair."""
+    for path, expected, label in (
+        (OFFICIAL_SOURCE, DEEP_MIND_TARGET_BLOB, "OFFICIAL_RH_TARGET_SOURCE"),
+        ("PROOFS.md", DEEP_MIND_PROOFS_POLICY_BLOB, "UPSTREAM_PROOFS_POLICY"),
+    ):
+        source = root / path
+        if not source.is_file() or source.is_symlink():
+            raise RuntimeError(f"{label}_MISSING")
+        committed = subprocess.run(
+            ["git", "rev-parse", "--verify", f"{head}:{path}"],
+            cwd=root, text=True, capture_output=True)
+        working = subprocess.check_output(
+            ["git", "hash-object", "--no-filters", "--", path], cwd=root, text=True).strip()
+        if committed.returncode or committed.stdout.strip() != expected or working != expected:
+            raise RuntimeError(f"{label}_DRIFT")
 
 
 def closed_candidates(rows: list[dict]) -> list[dict]:
@@ -113,13 +131,7 @@ def main() -> int:
     passport = json.loads((out / "RH_EVIDENCE_PASSPORT.json").read_text())
     if passport.get("exact_replay_sha") != head:
         raise RuntimeError("REPLAY_HEAD_DRIFT")
-    official_source = root / OFFICIAL_SOURCE
-    if not official_source.is_file():
-        raise RuntimeError("OFFICIAL_RH_TARGET_SOURCE_MISSING")
-    official_blob = subprocess.check_output(
-        ["git", "hash-object", OFFICIAL_SOURCE], cwd=root, text=True).strip()
-    if official_blob != DEEP_MIND_TARGET_BLOB:
-        raise RuntimeError("OFFICIAL_RH_TARGET_SOURCE_DRIFT")
+    verify_official_inputs(root, head)
     by_module = {row["module"]: row for row in manifest}
     # The canonical theorem is itself an admissible proof if the Lean kernel
     # verifies its body and axioms. Do not reject it merely by declaration name.
@@ -194,6 +206,9 @@ def main() -> int:
                 or "category research solved" not in patch
                 or "formal_proof using lean4 at" not in patch):
             raise RuntimeError("UPSTREAM_FORMAL_PROOF_PATCH_CONTRACT_FAILED")
+        # A historical template may no longer apply to the reviewed upstream theorem.
+        subprocess.run(["git", "apply", "--check", "-"], cwd=root, text=True,
+                       input=patch, check=True)
         (out / "upstream-formal-proof.patch").write_text(patch)
         break
 

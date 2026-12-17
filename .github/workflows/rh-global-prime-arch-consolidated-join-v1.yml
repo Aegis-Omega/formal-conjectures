@@ -6,6 +6,8 @@ name: RH global prime Arch consolidated join V1
 on:
   pull_request:
     paths:
+      - 'scripts/ci/restore_rhc.py'
+      - 'scripts/ci/rhc-49568580989.json'
       - 'AEGISOverlay/RHGlobalPrimeArchConsolidatedJoinV1.lean'
       - '.github/workflows/rh-global-prime-arch-consolidated-join-v1.yml'
       - 'AEGISOverlay/RHGlobalPrimeArchFrontierV1.lean'
@@ -20,8 +22,8 @@ env:
   LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
   MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
   LI_PROVIDER_SHA: 35df682f3b709ffe5fbcfdd452dfa964bd622b87
-  SOURCE_HEAD: a12cef4e09cdeabae89946c1d4fc7f8a970cc6a2
-  SOURCE_RUN: '48012968762'
+  SOURCE_HEAD: 7d723d1a33165ed8e59cb805fa577d0da1d7b1f1
+  SOURCE_RUN: '49568580989'
   SOURCE_MANIFEST_BLOB: 13e600543b21cf95e4999babe5ed97e3462a31a2
   SOURCE_MANIFEST_SHA256: f38b5cab7e51f56eb9b02860588d25bffe9230be3e9e10c76bba40073859681c
   SOURCE_CONTEXT_SHA256: a1cdb92617daa2697b755c9b6fa16d5dccd9fbd9caf94fe91ed26ba74592db85
@@ -71,6 +73,11 @@ jobs:
           test "$(git -C .li rev-parse HEAD)" = "$LI_PROVIDER_SHA"
           (cd .li && patch -p0 < ../research/rh/consolidated_v1/li-provider.patch)
 
+      - name: Restore source-bound checkpoint before installing Lean
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci/restore_rhc.py 317 "$RUNNER_TEMP/rhc"
+
       - name: Install pinned Lean and Mathlib cache
         shell: bash
         run: |
@@ -92,15 +99,6 @@ jobs:
           set -euo pipefail
           cat research/rh/consolidated_v1/sources.b64.[0-9] | base64 -d | xz -d | tar -x
           test "$(ls research/rh/consolidated_v1/src/RHKreinL105Batch[0-9]*.lean | wc -l)" = 133
-
-      - name: Recover compiled 317-module objects from exact successful run
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          run-id: ${{ env.SOURCE_RUN }}
-          github-token: ${{ github.token }}
-          pattern: rhc-*
-          merge-multiple: true
-          path: ${{ runner.temp }}/rhc
 
       - name: Verify 317 source hashes and native objects (fail closed)
         shell: bash
