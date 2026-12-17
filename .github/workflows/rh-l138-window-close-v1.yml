@@ -42,6 +42,10 @@ env:
   CENTRE_FINAL_RUN: '49840303685'
   MODELS_RUN: '47645691140'
   SHARDS: '40'
+  # Run 49913322162 built 356/503 modules (lean --trust=0 + leanchecker) before the 6 h job limit.
+  # Its published close/ is reused for modules whose sources are byte-identical and whose
+  # logs record both exits as 0; everything else is compiled here. Empty = build from scratch.
+  RESUME_RUN: '49913322162'
   TAG: l138-close-run-${{ github.run_id }}
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
@@ -159,6 +163,60 @@ jobs:
           mkdir -p close
           python3 -I "$CK/resolve_close.py" prebuilt.txt .codex .fcpin "$K" "$CK" close/src close/order.txt | tee close/resolve.log
 
+      - name: Reuse modules a previous run of this workflow already compiled and checked
+        if: env.RESUME_RUN != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release download "l138-close-run-$RESUME_RUN-final" -p close.tar.gz -O prev.tar.gz
+          mkdir prev && tar xzf prev.tar.gz -C prev && rm prev.tar.gz
+          python3 -I - <<'PY'
+          import os, shutil
+          from pathlib import Path
+          prev, cur = Path('prev/close'), Path('close')
+          order = (cur / 'order.txt').read_text().split()
+          assert (prev / 'order.txt').read_text().split() == order, 'module order changed'
+          (cur / 'out/olean').mkdir(parents=True, exist_ok=True)
+          (cur / 'out/logs').mkdir(parents=True, exist_ok=True)
+          reused = []
+          for m in order:
+              o, ll, cl = (prev / 'out/olean' / f'{m}.olean', prev / 'out/logs' / f'{m}.lean.log',
+                           prev / 'out/logs' / f'{m}.leanchecker.log')
+              if not (o.exists() and ll.exists() and cl.exists()):
+                  continue
+              if not ll.read_text().endswith('lean --trust=0 exit=0\n'):
+                  continue
+              if not cl.read_text().endswith('leanchecker exit=0\n'):
+                  continue
+              if (prev / 'src' / f'{m}.lean').read_bytes() != (cur / 'src' / f'{m}.lean').read_bytes():
+                  continue
+              shutil.copy2(o, cur / 'out/olean' / o.name)
+              shutil.copy2(ll, cur / 'out/logs' / ll.name)
+              shutil.copy2(cl, cur / 'out/logs' / cl.name)
+              reused.append(m)
+          # A module is only reusable if everything it imports from the list is reusable too.
+          src = {m: (cur / 'src' / f'{m}.lean').read_text() for m in order}
+          mods = set(order)
+          deps = {m: {w for l in src[m].splitlines() if l.startswith('import ') for w in l.split()[1:] if w in mods}
+                  for m in order}
+          ok, grew = set(), True
+          while grew:
+              grew = False
+              for m in reused:
+                  if m not in ok and deps[m] <= ok:
+                      ok.add(m)
+                      grew = True
+          for m in set(reused) - ok:
+              for f in (cur / 'out/olean' / f'{m}.olean', cur / 'out/logs' / f'{m}.lean.log',
+                        cur / 'out/logs' / f'{m}.leanchecker.log'):
+                  f.unlink()
+          rest = [m for m in order if m not in ok]
+          (cur / 'order.rest.txt').write_text('\n'.join(rest) + '\n')
+          (cur / 'resumed.txt').write_text(f"run {os.environ['RESUME_RUN']}\n" + '\n'.join(m for m in order if m in ok) + '\n')
+          print(f'reused {len(ok)}/{len(order)} from run {os.environ["RESUME_RUN"]}; compiling {len(rest)}', flush=True)
+          PY
+          rm -rf prev
+
       - name: Compile with lean --trust=0 and leanchecker
         shell: bash
         run: |
@@ -175,7 +233,8 @@ jobs:
              ps -o rss=,args= -C lean,leanchecker | awk '{printf "  rss=%dMB %s\n", $1/1024, $NF}' || true; done) &
           sudo systemd-run --scope --quiet -p MemoryMax=$((ram_mb - 2048))M -p MemorySwapMax=16G \
             sudo -u "$(id -un)" env PATH="$PATH" LEAN_PATH="$LEAN_PATH" HOME="$HOME" \
-            python3 -I "$CENTRE_CK/ci_build.py" close/src close/out 2 close/order.txt
+            python3 -I "$CENTRE_CK/ci_build.py" close/src close/out 2 \
+            "$( [ -f close/order.rest.txt ] && echo close/order.rest.txt || echo close/order.txt )"
 
       - name: Check axioms and write receipt
         shell: bash
@@ -202,6 +261,10 @@ jobs:
                      'window_13_16': sorted(x.strip() for x in m.group(1).split(',')),
                      'statement': '2r <= 13/8 -> 0 <= Re(sum over zeros) for moment-zero g',
                      'hLarge': 'OPEN', 'RH': 'OPEN'}
+          resumed = Path('close/resumed.txt')
+          if resumed.exists():
+              lines = resumed.read_text().split('\n')
+              receipt['reused_from_' + lines[0].replace(' ', '_')] = len([x for x in lines[1:] if x])
           Path('close/kernel-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
           print(json.dumps(receipt, indent=2))
           PY
