@@ -36,3 +36,23 @@ the workflow runs named above; they are bound by sha256, not rebuilt. The Li
 provider is built with `lake build` (not `--trust=0`).
 
 Scope: half-width ≤ 13/16 only. Windows above 13/16 (`hLarge`) are open. Not RH.
+
+## Result (run 49997652890, head `470ebf56`)
+
+**window_13_16 kernel-checked; hLarge/RH OPEN.**
+
+- Release `l138-close-run-49997652890-final`: `kernel-receipt.json` with
+  `lean_trust0: PASS`, `leanchecker: PASS`, `built_modules: 503`,
+  `axiom_reports: 928`, `nonstandard: 0`. Axioms of `window_13_16`:
+  [propext, Classical.choice, Quot.sound].
+- 503/503 `*.lean.log` end in `lean --trust=0 exit=0` and 503/503
+  `*.leanchecker.log` end in `leanchecker exit=0` (checked on the downloaded
+  `close.tar.gz`). `CvSWindowL138ClosedV1.olean` sha256 `9efb36ae…3a3952`.
+- Provenance: 380 modules reused from run 49978710522. The 118 CvSDiagL138D*
+  modules came from the 40 diagonal shards (34 shards compiled in run 49984563469
+  and republished, 6 compiled in this run). The 5 top modules were compiled in
+  this run's close job.
+- Known receipt defect: `diagonal_modules_from_shards_of_this_run: 152` also
+  counts the 34 "shard N compiled in run …" provenance lines in `diag_shards.txt`.
+  The real count is 118 (all listed in `diag_shards.txt`).
+- Scope: half-width ≤ 13/16 only; `hLarge` (windows above 13/16) and RH remain OPEN.
