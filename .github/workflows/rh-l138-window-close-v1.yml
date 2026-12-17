@@ -51,6 +51,10 @@ env:
   # are now built in DIAG_SHARDS parallel jobs, one module at a time, and the close job
   # assembles them. Its resume source is the -final release of RESUME_RUN.
   RESUME_RUN: '49978710522'
+  # Run 49984563469 checked 34 of the 40 shards (5 lost their runner, 1 hit a git error). A
+  # shard whose release in DIAG_REUSE_RUN has every module at lean --trust=0 exit=0 and
+  # leanchecker exit=0, with byte-equal sources, is republished instead of recompiled.
+  DIAG_REUSE_RUN: '49984563469'
   DIAG_SHARDS: '40'
   TAG: l138-close-run-${{ github.run_id }}
   GH_TOKEN: ${{ github.token }}
@@ -79,11 +83,10 @@ jobs:
 
       - uses: ./.github/actions/l138-close-setup
 
-      - name: Compile this shard's diagonal modules with lean --trust=0 and leanchecker
+      - name: Select this shard's diagonal modules
         shell: bash
         env:
           SHARD: ${{ matrix.shard }}
-          CI_BUILD_TIMEOUT: 19800s
         run: |
           set -euo pipefail
           python3 -I - <<'PY'
@@ -96,7 +99,48 @@ jobs:
           Path('close/diag.txt').write_text('\n'.join(mine) + '\n')
           print('shard', os.environ['SHARD'], mine, flush=True)
           PY
-          bash "$CK/build_scoped.sh" close/diag.txt 1
+
+      - name: Reuse this shard from DIAG_REUSE_RUN if it was fully checked there
+        id: reuse
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          if ! gh release download "l138-close-run-$DIAG_REUSE_RUN-diag-$SHARD" -p "diag-$SHARD.tar.gz" -O prev.tar.gz; then
+            echo "no shard $SHARD release in run $DIAG_REUSE_RUN"; exit 0
+          fi
+          mkdir prev && tar xzf prev.tar.gz -C prev
+          if python3 -I - <<'PY'
+          import shutil, sys
+          from pathlib import Path
+          part, cur = Path('prev/part'), Path('close')
+          mine = cur.joinpath('diag.txt').read_text().split()
+          ok = part.joinpath('diag.txt').is_file() and part.joinpath('diag.txt').read_text().split() == mine
+          for m in mine if ok else []:
+              ll, cl, o = part / 'out/logs' / f'{m}.lean.log', part / 'out/logs' / f'{m}.leanchecker.log', part / 'out/olean' / f'{m}.olean'
+              ok = ok and o.is_file() and ll.is_file() and cl.is_file() \
+                  and ll.read_text().endswith('lean --trust=0 exit=0\n') and cl.read_text().endswith('leanchecker exit=0\n') \
+                  and (part / 'src' / f'{m}.lean').read_bytes() == (cur / 'src' / f'{m}.lean').read_bytes()
+          if not ok:
+              print('shard release incomplete; recompiling'); sys.exit(1)
+          for m in mine:
+              for f in (part / 'out/olean' / f'{m}.olean', part / 'out/logs' / f'{m}.lean.log', part / 'out/logs' / f'{m}.leanchecker.log'):
+                  shutil.copy2(f, cur / 'out' / f.parent.name / f.name)
+          print('reused', mine, flush=True)
+          PY
+          then
+            cp prev/part/heartbeat.log close/heartbeat.log 2>/dev/null || true
+            echo "$DIAG_REUSE_RUN" > close/reused_from.txt
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compile this shard's diagonal modules with lean --trust=0 and leanchecker
+        if: steps.reuse.outputs.done != 'true'
+        shell: bash
+        env:
+          CI_BUILD_TIMEOUT: 19800s
+        run: bash "$CK/build_scoped.sh" close/diag.txt 1
 
       - name: Publish shard outputs
         if: always()
@@ -112,7 +156,7 @@ jobs:
               if [ -f "$f" ]; then cp "$f" "part/${f#close/}"; fi
             done
           done
-          cp close/diag.txt close/heartbeat.log part/ 2>/dev/null || true
+          cp close/diag.txt close/heartbeat.log close/reused_from.txt part/ 2>/dev/null || true
           tar czf "diag-$SHARD.tar.gz" part
           gh release create "$TAG-diag-$SHARD" "diag-$SHARD.tar.gz" --target "$GITHUB_SHA" --prerelease \
             --title "L138 window close CI run ${GITHUB_RUN_ID} diagonal shard $SHARD (build outputs, not a release)" \
@@ -150,7 +194,7 @@ jobs:
           cur = Path('close')
           rest = cur.joinpath('order.rest.txt').read_text().split()
           want = [m for m in rest if re.fullmatch(r'CvSDiagL138D\d+V1', m)]
-          got = []
+          got, reused = [], []
           for s in range(int(os.environ['DIAG_SHARDS'])):
               part = Path(f'd{s}/part')
               for m in part.joinpath('diag.txt').read_text().split():
@@ -161,10 +205,13 @@ jobs:
                   for f in (o, ll, cl):
                       shutil.copy2(f, cur / 'out' / f.parent.name / f.name)
                   got.append(m)
+              src = part / 'reused_from.txt'
+              if src.is_file():
+                  reused.append(f'shard {s} compiled in run {src.read_text().strip()}')
           assert sorted(got) == sorted(want), (len(got), len(want))
           left = [m for m in rest if m not in set(got)]
           cur.joinpath('order.final.txt').write_text('\n'.join(left) + '\n')
-          cur.joinpath('diag_shards.txt').write_text(f"run {os.environ['GITHUB_RUN_ID']}\n" + '\n'.join(got) + '\n')
+          cur.joinpath('diag_shards.txt').write_text(f"run {os.environ['GITHUB_RUN_ID']}\n" + ''.join(r + '\n' for r in reused) + '\n'.join(got) + '\n')
           print(f'diagonal modules from shards: {len(got)}; compiling {len(left)}: {left}', flush=True)
           PY
 
