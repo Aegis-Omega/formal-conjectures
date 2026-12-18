@@ -1,0 +1,34 @@
+import CvSL138MatrixWitnessV1
+import CvSL138CentredTransferV1
+import CvSL138AllowanceEvalV1
+
+/-! Apply the fixed L138 matrix witness and the perturbation checker to the compressed gap. -/
+
+namespace AEGIS.CvSL138ChecksV1
+
+open Finset
+open AEGIS.CvSL138IntegerCheckV1 AEGIS.CvSL138CentredMatrixV1
+open AEGIS.CvSL138GramFormV1 AEGIS.CvSL138CentredTransferV1 AEGIS.CvSL138AllowanceEvalV1
+open AEGIS.CvSL138BoxDataV1
+
+/-- Each exact coefficient lies in its corresponding interval in the checked matrix. -/
+def CentreIntervals : Prop :=
+  ∀ i j : Fin dim,
+    let e := (witness i).entries.getD j.val ⟨0, 0⟩
+    |lowerForm i j - (e.mid : ℝ) / 2 ^ matrixBits| ≤ (e.rad : ℝ) / 2 ^ matrixBits
+
+theorem compressedGap_nonneg_of_checks
+    (hCentre : CentreIntervals) (hAllowance : checkAllowance = true)
+    (E : ℤ → ℤ → ℝ) (τ : ℤ → ℝ)
+    (hE : ∀ (m : ℤ) (n : Band), m ∈ Icc (-1500 : ℤ) 1500 →
+      |E m n - entryMid m n| ≤ entryRadius m n)
+    (hτ : ∀ n : Band, |τ n - midpoint (tauBox n)| ≤ radius (tauBox n))
+    (z : Fin 719 → ℂ) : 0 ≤ form (compressedGap E τ) z := by
+  have hLower : 0 ≤ form lowerForm z := by
+    rw [form_conj_first]
+    exact matrix_nonneg lowerForm lowerForm_symm hCentre z
+  exact hLower.trans (lower_bound E τ hE hτ (allowance_of_check hAllowance) z)
+
+end AEGIS.CvSL138ChecksV1
+
+#print axioms AEGIS.CvSL138ChecksV1.compressedGap_nonneg_of_checks

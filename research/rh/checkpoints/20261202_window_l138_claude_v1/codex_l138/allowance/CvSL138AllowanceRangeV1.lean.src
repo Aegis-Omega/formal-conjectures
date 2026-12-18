@@ -1,0 +1,46 @@
+import CvSL138AllowanceUpperV1
+import CvSL138AllowanceHarmonicDataV1
+
+/-! A collection of adjacent small Boolean checks covers a contiguous range. -/
+
+namespace AEGIS.CvSL138AllowanceRangeV1
+
+def checkRange (f : ℕ → Bool) (start count : ℕ) : Bool := (List.range' start count).all f
+
+def checkRanges (f : ℕ → Bool) (start : ℕ) : List ℕ → Bool
+  | [] => true
+  | k :: ks => checkRange f start k && checkRanges f (start + k) ks
+
+theorem checkRanges_eq (f : ℕ → Bool) (start : ℕ) (sizes : List ℕ) :
+    checkRanges f start sizes = checkRange f start sizes.sum := by
+  induction sizes generalizing start with
+  | nil => simp [checkRanges, checkRange]
+  | cons k ks ih =>
+    rw [checkRanges, ih, List.sum_cons]
+    simp only [checkRange, ← List.all_append, List.range'_append_1]
+
+theorem range_sound {f : ℕ → Bool} {start count n : ℕ} (h : checkRange f start count = true)
+    (h₀ : start ≤ n) (h₁ : n < start + count) : f n = true := by
+  exact (List.all_eq_true.mp h) n (List.mem_range'_1.mpr ⟨h₀, h₁⟩)
+
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138FastBoxDataV1
+open AEGIS.CvSL138CentreEvalV1 (col0 col1)
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+
+local notation "S" => ((2 : ℤ) ^ precision)
+
+def widthOk (limit : ℤ) (b : ℤ × ℤ) : Bool :=
+  decide (0 ≤ b.2 - b.1 ∧ b.2 - b.1 ≤ limit)
+
+def tauWidthAt (n : ℕ) : Bool := widthOk 30 (tauAt n)
+def diagWidthAt (n : ℕ) : Bool := widthOk 18 (diagAt n)
+
+def smallWeights (i : ℕ) : Bool :=
+  if hi : i < 719 then
+    i == 359 || decide (25 * (col0 ⟨i, hi⟩).abs.hi ≤ S ∧ 100 * (col1 ⟨i, hi⟩).abs.hi ≤ 51 * S)
+  else false
+
+end AEGIS.CvSL138AllowanceRangeV1
+
+#print axioms AEGIS.CvSL138AllowanceRangeV1.checkRanges_eq
+#print axioms AEGIS.CvSL138AllowanceRangeV1.range_sound

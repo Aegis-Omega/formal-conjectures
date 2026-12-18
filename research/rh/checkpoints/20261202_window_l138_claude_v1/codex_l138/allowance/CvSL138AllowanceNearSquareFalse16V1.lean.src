@@ -1,0 +1,14 @@
+import CvSL138AllowanceNearSquaresV1
+open AEGIS.CvSL138AllowanceNearSquaresV1 AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138FixedPointV1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+namespace AEGIS.CvSL138AllowanceNearSumsV1
+
+theorem false_512 : sumBlock (onFin (nearSquare false)) 512 32 = ⟨124345555102969694716102362206642232411, 124345555102969694716102362206642232443⟩ := by decide +kernel
+theorem false_544 : sumBlock (onFin (nearSquare false)) 544 32 = ⟨88027708943754324554240086955041159819, 88027708943754324554240086955041159851⟩ := by decide +kernel
+theorem false_576 : sumBlock (onFin (nearSquare false)) 576 32 = ⟨65694077548783751422954612123899737250, 65694077548783751422954612123899737282⟩ := by decide +kernel
+theorem false_608 : sumBlock (onFin (nearSquare false)) 608 32 = ⟨50620292958122976368146231919169839017, 50620292958122976368146231919169839049⟩ := by decide +kernel
+theorem false_640 : sumBlock (onFin (nearSquare false)) 640 32 = ⟨40086649605286485971338043276673306801, 40086649605286485971338043276673306833⟩ := by decide +kernel
+theorem false_672 : sumBlock (onFin (nearSquare false)) 672 32 = ⟨32901209906588865883604744290784953132, 32901209906588865883604744290784953164⟩ := by decide +kernel
+theorem false_704 : sumBlock (onFin (nearSquare false)) 704 15 = ⟨13411008273039359532641889182157900010, 13411008273039359532641889182157900025⟩ := by decide +kernel
+end AEGIS.CvSL138AllowanceNearSumsV1

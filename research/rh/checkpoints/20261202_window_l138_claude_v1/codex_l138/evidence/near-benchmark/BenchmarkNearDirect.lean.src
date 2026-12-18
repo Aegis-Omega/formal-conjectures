@@ -1,0 +1,12 @@
+import CvSL138AllowanceNearReflectionDataV1
+
+open AEGIS.CvSL138AllowanceNearRadiusV1 AEGIS.CvSL138AllowanceRangeV1
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+theorem low_rows : checkRange (fastCheck true) 0 8 = true := by decide +kernel
+theorem high_rows : checkRange (fastCheck true) 713 8 = true := by decide +kernel
+
+#print axioms low_rows
+#print axioms high_rows
