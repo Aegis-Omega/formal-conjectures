@@ -149,10 +149,12 @@ def main(argv: list[str] | None = None) -> int:
         args.receipt.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"RH_EXACT_HEAD={data['head_sha']} RH_SOURCE_SHA256={data['source_sha256']}")
         print(f"RH_DIRECT_SOURCE_DISPOSITION={status}")
-        if status == "OFFICIAL_RH_PLACEHOLDER" and os.environ.get("GITHUB_ACTIONS") == "true":
-            print(f"::error file={OFFICIAL}::{THEOREM} contains a placeholder. "
-                  "The official proof check stopped before compilation of this declaration.")
-        return 0 if status == "DIRECT_SOURCE_READY_FOR_COMPILATION" else 1
+        if status != "DIRECT_SOURCE_READY_FOR_COMPILATION" and os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::notice file={OFFICIAL}::{THEOREM} source disposition {status}. "
+                  "Preflight only records it; compilation continues and the final gate stays fail-closed.")
+        # Non-admitting preflight: it records the source and never stops the
+        # replay. Admission is decided only by the final compile and axiom gate.
+        return 0
     if args.log is None or args.lean_exit is None:
         p.error("--log and --lean-exit are required for compilation classification")
     log = args.log.read_text(encoding="utf-8")

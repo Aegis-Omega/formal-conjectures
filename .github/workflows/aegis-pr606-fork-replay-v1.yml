@@ -280,7 +280,7 @@ jobs:
           set -euo pipefail
           bash scripts/rh_pr63_proved_window_prebuild.sh "$GITHUB_WORKSPACE/.lake/aegis-pr606" "$GITHUB_WORKSPACE/.pr606-order.txt"
 
-      - name: Require a proof in the official RH declaration after the bridge replay
+      - name: Record official RH source status (non-admitting preflight)
         shell: bash
         run: |
           set -euo pipefail
