@@ -1,0 +1,103 @@
+input 5a7848a518a305d0e8ee45fcdaed9e3468aef344c9d93717b32df032fbb271c8  AegisDiscreteV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisDiscreteV1.next.olean AegisDiscreteV1.lean
+'AegisOmega.Discrete.Lift.tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.correction_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+dc7fcf765e03530db6afffe82c844a16d37d09fb3cb87ee56e528393dbf5a2c2  AegisDiscreteV1.olean
+dc7fcf765e03530db6afffe82c844a16d37d09fb3cb87ee56e528393dbf5a2c2  AegisDiscreteV1.olean
+leanchecker -v AegisDiscreteV1
+replaying AegisDiscreteV1
+RC=0
+
+input fc64c8384a4c51f844b77ba8acea4c537ae53da792fc79a72f309731a876e8ae  AegisObstructionV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisObstructionV1.next.olean AegisObstructionV1.lean
+'AegisOmega.Discrete.Lift.flow_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.slope_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.node_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.meromorphic_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.numerator_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.numerator_meromorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.germ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.leading_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.no_zero_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.edge_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.negative_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.no_zero_of_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+180af5beaf3b0ba31b60b6054802e62d9ad31f1733576f9b4146cd2087c0195f  AegisObstructionV1.olean
+180af5beaf3b0ba31b60b6054802e62d9ad31f1733576f9b4146cd2087c0195f  AegisObstructionV1.olean
+leanchecker -v AegisObstructionV1
+replaying AegisObstructionV1
+RC=0
+
+input d95033c1cd574287f81222ab0a2df8a19896433b6498359f7a1574580a9e6337  AegisMeshV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisMeshV1.next.olean AegisMeshV1.lean
+'AegisOmega.Discrete.Lift.tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.cap_of_corners' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.zero_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.rh_of_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+848dd9e6cbc3d5c8e3e63bd612b9a59ab3c5047f362f297ea1bb2f5142659194  AegisMeshV1.olean
+848dd9e6cbc3d5c8e3e63bd612b9a59ab3c5047f362f297ea1bb2f5142659194  AegisMeshV1.olean
+leanchecker -v AegisMeshV1
+replaying AegisMeshV1
+RC=0
+
+input ae2c978e4891eff9d60304f1e9caeaaff92d7536ff96b9f28a151da0ea968f1e  AegisPriceV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisPriceV1.next.olean AegisPriceV1.lean
+'AegisOmega.Discrete.Lift.fourth_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.normalize_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.scale_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.secondary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.samples_of_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.rh_of_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+7e2b3a48c1b84e28c3d8669dad3b38fe4c410ea6583131ab3a36cacf02a24406  AegisPriceV1.olean
+7e2b3a48c1b84e28c3d8669dad3b38fe4c410ea6583131ab3a36cacf02a24406  AegisPriceV1.olean
+leanchecker -v AegisPriceV1
+replaying AegisPriceV1
+RC=0
+
+input 139246c92d7e13ef089c8bc6206b9444383f790960d14b1a187f9ecde7664b0f  AegisFrameV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisFrameV1.next.olean AegisFrameV1.lean
+'AegisOmega.Discrete.Lift.frame_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+468c93d1632939a4a82ff7cc52b205e04464135870397bb971acd7e4d547605e  AegisFrameV1.olean
+468c93d1632939a4a82ff7cc52b205e04464135870397bb971acd7e4d547605e  AegisFrameV1.olean
+leanchecker -v AegisFrameV1
+replaying AegisFrameV1
+RC=0
+
+input d008a0808bbce3b7e017bc1906bd7a5583b276461b52b58fddac442b7e902615  AegisPlacesV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisPlacesV1.next.olean AegisPlacesV1.lean
+'AegisOmega.Discrete.Lift.main_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.node_of_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.samples_of_nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+4d4e02cf2a4d95b1db5a6af8100767e623dbf0d63df125d5581588b1a588b19f  AegisPlacesV1.olean
+4d4e02cf2a4d95b1db5a6af8100767e623dbf0d63df125d5581588b1a588b19f  AegisPlacesV1.olean
+leanchecker -v AegisPlacesV1
+replaying AegisPlacesV1
+RC=0
+
+input ab763b224149ecfe371ff78ad36a8bd20122931bdd3c939ca5b4b823cbf609c6  AegisControlsV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisControlsV1.next.olean AegisControlsV1.lean
+'AegisOmega.Discrete.Lift.Controls.opposite_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+b78c0474a2d9b5e8af22deb957188abd5ee942f30c4738357d2415128835af4a  AegisControlsV1.olean
+b78c0474a2d9b5e8af22deb957188abd5ee942f30c4738357d2415128835af4a  AegisControlsV1.olean
+leanchecker -v AegisControlsV1
+replaying AegisControlsV1
+RC=0
+
+input 4533e7f09c44097e5fe0d184c0f99fd4420aa9451ca0bb82717c40c4d288a569  AegisPhaseV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisPhaseV1.next.olean AegisPhaseV1.lean
+'AegisOmega.Discrete.Lift.Controls.wrong_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+a6a0f39fd97718fc1f7641a03cbb60d77dcbfdb77f62a05b83f1c3a1e5389d9a  AegisPhaseV1.olean
+a6a0f39fd97718fc1f7641a03cbb60d77dcbfdb77f62a05b83f1c3a1e5389d9a  AegisPhaseV1.olean
+leanchecker -v AegisPhaseV1
+replaying AegisPhaseV1
+RC=0
+

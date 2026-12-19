@@ -1,0 +1,1446 @@
+--- a/Lib/Adelic/Adeles/AdditiveCharacter.lean
++++ b/Lib/Adelic/Adeles/AdditiveCharacter.lean
+@@ -382,7 +382,7 @@
+     · simp [σ, hv]
+     · have h_conj : v.embedding = ComplexEmbedding.conjugate (Φ v) := by
+         simpa [mk_Φ, hv] using embedding_mk_eq (Φ v)
+-      simp [σ, ite_eq_right hv, h_conj]
++      simp [σ, if_neg hv, h_conj]
+   exact ⟨e₀ ≪≫ₗ e₁ ≪≫ₗ e₂, h_e₂.comp (h_e₁.comp h_e₀), fun x ↦ funext fun v ↦ h_σ v x⟩
+ 
+ open scoped Classical in
+@@ -454,7 +454,7 @@
+     (hf_inj : Function.Injective f) (h_disc : DiscreteTopology f.range) (hC : IsCompact C) :
+     (f ⁻¹' C).Finite := by
+   -- `f` tends to infinity along the cofinite filter
+-  simpa using f.tendsto_coe_cofinite_of_isDiscrete hf_inj ⟨h_disc⟩ hC.compl_mem_cocompact
++  simpa using f.tendsto_coe_cofinite_of_discrete hf_inj ⟨h_disc⟩ hC.compl_mem_cocompact
+ 
+ omit [SecondCountableTopology B] [LocallyCompactSpace B] [(volume (α := B)).IsAddHaarMeasure] in
+ /-- Let `f : I →+ B` be an injective additive map whose image is a lattice of covolume one in `B`
+--- a/Lib/Adelic/Adeles/Basic.lean
++++ b/Lib/Adelic/Adeles/Basic.lean
+@@ -168,11 +168,11 @@
+   map_zero' := single_zero LocInt w
+   map_add' := single_add LocInt w
+ 
+-@[simp] lemma singleAdele_same (x : LocField w) : singleAdele w x w = x := dite_eq_left rfl
++@[simp] lemma singleAdele_same (x : LocField w) : singleAdele w x w = x := dif_pos rfl
+ 
+ @[simp]
+ lemma singleAdele_of_ne {v w : FinPlace E} (hv : v ≠ w) (x : LocField w) : singleAdele w x v = 0 :=
+-  dite_eq_right hv
++  dif_neg hv
+ 
+ variable (E) in
+ /-- The subring Ô of finite adeles of E that are integral at every finite place. -/
+@@ -298,7 +298,9 @@
+   refine ⟨w.asIdeal.ramificationIdx (𝓞 K), (w.asIdeal.ramificationIdx_pos (𝓞 K)).ne',
+     (denseRange_algebraMap K u).eq fun x : K ↦ ?_⟩
+   rw [locMap_algebraMap, v_algebraMap_eq_valuation, v_algebraMap_eq_valuation]
+-  exact (valuation_liesOver L u w x).symm
++  have e := (valuation_liesOver L u w x).symm
++  rw [Ideal.ramificationIdx'_eq_ramificationIdx _ _ u.ne_bot] at e
++  exact e
+ 
+ /-- The map of completions induced by a field homomorphism preserves and reflects integrality. -/
+ @[simp] lemma v_locMap_le_one_iff {u : FinPlace K} {w : FinPlace L} (hw : w.comap f = u)
+@@ -921,10 +923,10 @@
+ variable {S x w}
+ 
+ @[simp]
+-lemma idem_of_mem (hw : w ∈ S) : idem S w = 1 := ite_eq_left hw
+-
+-@[simp]
+-lemma idem_of_notMem (hw : w ∉ S) : idem S w = 0 := ite_eq_right hw
++lemma idem_of_mem (hw : w ∈ S) : idem S w = 1 := if_pos hw
++
++@[simp]
++lemma idem_of_notMem (hw : w ∉ S) : idem S w = 0 := if_neg hw
+ 
+ /-- The product `idem S * x` is an integral finite adele if and only if `x` is integral at every
+ place in `S`. -/
+--- a/Lib/Adelic/Adeles/IdeleModulus.lean
++++ b/Lib/Adelic/Adeles/IdeleModulus.lean
+@@ -179,7 +179,8 @@
+ /-- The norm of a nonzero `x` in `E_w` is `w.q ^ k`, where `w.q` is the order of the residue field
+ and `v x = exp k`. -/
+ lemma norm_locField_eq_q_zpow {x : LocField w} (hx : x ≠ 0) : ‖x‖ = w.q ^ (v x).log := by
+-  simp [FinitePlace.norm_def, WithZeroMulInt.toNNReal, hx]
++  rw [FinitePlace.norm_def, WithZeroMulInt.toNNReal_neg_apply _ (show v x ≠ 0 by simp [hx]), WithZero.toAdd_unzero_eq_log]
++  simp [FinPlace.q]
+ 
+ /-- A homomorphism `χ : E_wˣ → ℝ` that takes the value `w.q`, the order of the residue field, on
+ every uniformiser is the inverse of the normalised absolute value. -/
+@@ -189,7 +190,7 @@
+   -- With `π = uniformizer w` and `k = (v x).log`, both `π` and `x * π ^ k * π` are uniformisers, so
+   -- `χ` is `w.q` on both. Hence `χ x * w.q ^ k = 1`, and `‖x‖ = w.q ^ k`.
+   have h_prod : χ (x * uniformizer w ^ (v x.val).log * uniformizer w) = w.q :=
+-    hχ (by simp [WithZero.exp_neg, -inv_exp])
++    hχ (by simp [WithZero.exp_neg])
+   have h_mul : χ x * (w.q : ℝ) ^ (v x.val).log = 1 := by simpa [hχ (v_uniformizer w)] using h_prod
+   rw [norm_locField_eq_q_zpow x.ne_zero, eq_inv_of_mul_eq_one_left h_mul]
+ 
+--- a/Lib/Adelic/Adeles/SemilocalProducts.lean
++++ b/Lib/Adelic/Adeles/SemilocalProducts.lean
+@@ -137,7 +137,7 @@
+ 
+ @[simp]
+ lemma evalPlaces_adeleOfLocal (x : LocProd P) : evalPlaces P (adeleOfLocal P x) = x :=
+-  funext fun w ↦ dite_eq_left w.prop
++  funext fun w ↦ dif_pos w.prop
+ 
+ /-- Projecting to the places in `P` and extending by zero is multiplication by `idem P`, the adele
+ with component `1` on `P` and `0` elsewhere. -/
+@@ -185,7 +185,7 @@
+     (fun _ hx ↦ (mem_integralOff S).2 fun w _ ↦ mem_Ô.1 hx w) isOpen_Ô
+ 
+ lemma evalAt_adeleOfLocal_of_notMem {w : FinPlace E} (hw : w ∉ S) (x : LocProd S) :
+-    evalAt w (adeleOfLocal S x) = 0 := dite_eq_right hw
++    evalAt w (adeleOfLocal S x) = 0 := dif_neg hw
+ 
+ @[simp]
+ lemma adeleOfLocal_mem_integralOff (x : LocProd S) : adeleOfLocal S x ∈ integralOff S :=
+@@ -365,7 +365,7 @@
+       _ = ∏ w ∈ S ∪ hf_fin.toFinset, f w :=
+         (finprod_comp_equiv equivHeightOneSpectrum.symm).symm.trans
+           (finprod_eq_prod_of_mulSupport_toFinset_subset f hf_fin subset_union_right)
+-      _ ≤ ∏ w ∈ S, f w := prod_le_prod_of_subset_of_le_one₀ subset_union_left
++      _ ≤ ∏ w ∈ S, f w := prod_le_prod_of_subset_of_le_one subset_union_left
+         (fun w _ ↦ norm_nonneg _) fun w _ hw ↦ by simpa [f] using (mem_integralOff S).1 hy_int w hw
+   rw [Real.sqrt_le_left (by positivity)]
+   calc genIndex (ratToPlaces S y)
+--- a/Lib/Adelic/AutomorphicForms/HeckeEigenforms.lean
++++ b/Lib/Adelic/AutomorphicForms/HeckeEigenforms.lean
+@@ -230,9 +230,9 @@
+   -- The value is a sum over the classes `c` and the `γ` with `(r c)⁻¹ * e γ * r d ∈ K`. Only the
+   -- term `c = d`, `γ = 1` is there.
+   have h_off (c : DoubleCosets e.range K) (hc : c ≠ d) : transporter K e (r c) (r d) = ∅ := by
+-    rw [← card_eq_zero, card_transporter, ite_eq_right (by rwa [hr, hr])]
++    rw [← card_eq_zero, card_transporter, if_neg (by rwa [hr, hr])]
+   have h_diag : transporter K e (r d) (r d) = {1} := (eq_of_subset_of_card_le
+-    (by simp [mem_transporter]) (by rw [card_transporter, ite_eq_left rfl]; simp [h_free])).symm
++    (by simp [mem_transporter]) (by rw [card_transporter, if_pos rfl]; simp [h_free])).symm
+   simp only [Submodule.coe_sum, Finset.sum_apply, deltaForm_apply]
+   rw [Fintype.sum_eq_single d fun c hc ↦ by rw [h_off c hc, sum_empty], h_diag]
+   simp [← K.one_def]
+@@ -288,14 +288,14 @@
+   have h_value (y : G) :
+       L y ((deltaForm e ρ χ x v).val.val y) = #(transporter K e x y) • L x v := by
+     rw [deltaForm_apply, map_sum]
+-    exact sum_eq_card_nsmul fun γ hγ ↦ by rw [dite_eq_left (mem_transporter.1 hγ), h_term]
++    exact sum_eq_card_nsmul fun γ hγ ↦ by rw [dif_pos (mem_transporter.1 hγ), h_term]
+   -- Only the class of `x` counts, and `classSum` divides by the order of its `classAut`.
+   have h_class (c : DoubleCosets e.range K) : mk e.range K c.out = c := DoubleCoset.out_eq' ..
+   rw [classSum, finsum_eq_single _ (mk e.range K x)]
+-  · rw [h_value, card_transporter, ite_eq_left (h_class _).symm, ← card_classAut_out x,
++  · rw [h_value, card_transporter, if_pos (h_class _).symm, ← card_classAut_out x,
+       ← Nat.cast_smul_eq_nsmul ℚ, inv_smul_smul₀ (Nat.cast_ne_zero.2 Nat.card_pos.ne')]
+   · exact fun c hc ↦ by
+-      rw [h_value, card_transporter, ite_eq_right (by rwa [h_class, eq_comm]), zero_smul, smul_zero]
++      rw [h_value, card_transporter, if_neg (by rwa [h_class, eq_comm]), zero_smul, smul_zero]
+ 
+ /-! ### Dimension -/
+ 
+--- a/Lib/Adelic/AutomorphicForms/SmoothAlgebraicForms.lean
++++ b/Lib/Adelic/AutomorphicForms/SmoothAlgebraicForms.lean
+@@ -318,7 +318,7 @@
+     | succ p ih =>
+       have h_row : diagramWeight (fun _ ↦ N) κ (w, p) =
+           diagramWeight (fun _ ↦ N) κ (w, p + 1) + κ w (p + 1) := by
+-        rw [GL.diagramWeight_eq_succ_add, ite_eq_left hp]
++        rw [GL.diagramWeight_eq_succ_add, if_pos hp]
+       have h_param : hcParameter κ e N w p = hcParameter κ e N w (p + 1) + 2 * κ w (p + 1) + 2 := by
+         grind [hcParameter]
+       linarith [ih (Nat.lt_of_succ_lt hp), h_step p hp]
+--- a/Lib/Adelic/Hecke/Basic.lean
++++ b/Lib/Adelic/Hecke/Basic.lean
+@@ -108,7 +108,7 @@
+     ∃ (c : DoubleCoset.Quotient (e.range : Set G) (K : Set G)) (γ : Δ), ∃ k : K,
+       g = e γ * r c * k := by
+   -- `g` and the representative of its class lie in the same double coset
+-  obtain ⟨_, ⟨γ, rfl⟩, k, hk, hg⟩ := DoubleCoset.eq.1 (hr ⟦g⟧)
++  obtain ⟨_, ⟨γ, rfl⟩, k, hk, hg⟩ := (DoubleCoset.eq _ _ _ _).1 (hr ⟦g⟧)
+   exact ⟨⟦g⟧, γ, ⟨k, hk⟩, hg⟩
+ 
+ /-- Let e : Δ → G be a homomorphism and r a system of representatives of e(Δ)\G/K, and let Δ act
+@@ -122,7 +122,7 @@
+     c = d ∧ γ = 1 := by
+   -- `r c` lies in the double coset of `r d`, so `c = d`; then freeness gives `γ = 1`.
+   have h_same : mk e.range K (r d) = mk e.range K (r c) :=
+-    DoubleCoset.eq.2 ⟨e γ, ⟨γ, rfl⟩, _, inv_mem hγ, by group⟩
++    (DoubleCoset.eq _ _ _ _).2 ⟨e γ, ⟨γ, rfl⟩, _, inv_mem hγ, by group⟩
+   obtain rfl : c = d := by rw [← hr c, ← h_same, hr d]
+   exact ⟨rfl, h_free γ hγ⟩
+ 
+--- a/Lib/Adelic/Hecke/ClassSums.lean
++++ b/Lib/Adelic/Hecke/ClassSums.lean
+@@ -149,7 +149,7 @@
+ lemma card_classAut_out (g : G) :
+     Nat.card (classAut Γ K g) = Nat.card (classAut Γ K (DoubleCoset.mk Γ K g).out) := by
+   -- The representative is some `γ * g * k`, and conjugation by `γ` matches the two stabilisers.
+-  obtain ⟨γ, hγ, k, hk, h_out⟩ := mk_out_eq_mul Γ K g
++  obtain ⟨γ, k, hγ, hk, h_out⟩ := mk_out_eq_mul Γ K g
+   have h_mem (a : G) : a ∈ classAut Γ K g ↔ conj γ a ∈ classAut Γ K (mk Γ K g).out := by
+     have h_right : g⁻¹ * (a * (g * k)) ∈ K ↔ g⁻¹ * (a * g) ∈ K := by
+       simp [← mul_assoc, hk, mul_mem_cancel_right]
+@@ -179,7 +179,7 @@
+ representative of the double coset `Γ g K`. -/
+ lemma apply_doubleCoset_out (hl : Γ.FixesLeft f) (hK : K ≤ rightStabilizer f) (g : G) :
+     f (mk Γ K g).out = f g := by
+-  obtain ⟨γ, hγ, k, hk, h_out⟩ := mk_out_eq_mul Γ K g
++  obtain ⟨γ, k, hγ, hk, h_out⟩ := mk_out_eq_mul Γ K g
+   rw [h_out, hK hk, hl γ hγ]
+ 
+ /-! ### Finite sums over the classes -/
+@@ -296,14 +296,14 @@
+   -- Only the class of `x * a` contributes to this class sum, and its weight cancels.
+   have hF (x : G) : F x = classSum Γ K fun y ↦ (#(T K y (x * a)) : ℚ) • f y := by
+     rw [classSum, finsum_eq_single _ (mk Γ K (x * a))]
+-    · rw [card_T, out_eq', ite_eq_left rfl, inv_smul_smul₀
++    · rw [card_T, out_eq', if_pos rfl, inv_smul_smul₀
+         (Nat.cast_ne_zero.2 Nat.card_pos.ne'), hfF]
+     · exact fun c hc ↦ by simp [card_T, out_eq', hc]
+   -- Likewise at level `K'`, where `g` and the representative of its class have stabilisers of
+   -- the same order.
+   have h_point (g y : G) : classSum Γ K' (fun x ↦ (#(T K' g x) : ℚ) • f y) = f y := by
+     rw [classSum, finsum_eq_single _ (mk Γ K' g)]
+-    · rw [card_T, out_eq', ite_eq_left rfl, card_classAut_out g,
++    · rw [card_T, out_eq', if_pos rfl, card_classAut_out g,
+         inv_smul_smul₀ (Nat.cast_ne_zero.2 Nat.card_pos.ne')]
+     · exact fun c hc ↦ by simp [card_T, out_eq', hc.symm]
+   -- Insert `hF` and `h_split` and sum over the classes of `K'` first: each coset `q` gives `f y`.
+@@ -507,7 +507,7 @@
+     classSum Γ K (fun g : G ↦ ((if DoubleCoset.mk Γ K g = DoubleCoset.mk Γ K g₀ then
+       Nat.card (classAut Γ K g) else 0 : ℕ) : ℝ)) = 1 := by
+   rw [classSum, finsum_eq_single _ (DoubleCoset.mk Γ K g₀) fun c hc ↦ by simp [out_eq', hc],
+-    out_eq', ite_eq_left rfl, Rat.smul_def, Rat.cast_inv, Rat.cast_natCast,
++    out_eq', if_pos rfl, Rat.smul_def, Rat.cast_inv, Rat.cast_natCast,
+     inv_mul_cancel₀ (Nat.cast_ne_zero.2 Nat.card_pos.ne')]
+ 
+ open Classical in
+@@ -541,7 +541,7 @@
+       · simp
+     simp only [inner_eq, sum_ite_eq, mem_univ, ite_true, Pi.one_apply]
+   · -- If `y = γ • e` with `γ ∈ T d`, then `y ∈ S`, so every term vanishes.
+-    refine (sum_eq_zero fun d _ ↦ sum_eq_zero fun γ hγ ↦ ite_eq_right fun hyγ ↦ hy ?_).symm
++    refine (sum_eq_zero fun d _ ↦ sum_eq_zero fun γ hγ ↦ if_neg fun hyγ ↦ hy ?_).symm
+     obtain ⟨hγΓ, hγK⟩ := (mem_T _ γ).1 hγ
+     have h_fix : ι d.out • e = e := by simp [← mem_stabilizer_iff, he]
+     exact (mem_S y).2 ⟨⟨γ, hγΓ, hyγ.symm⟩, _, hγK, by rw [mul_smul, mul_smul, h_fix, hyγ]⟩
+@@ -634,7 +634,7 @@
+ /-- There is one double coset `{1} \ G / G`. -/
+ instance : Unique (DoubleCoset.Quotient ({1} : Set G) (Set.univ : Set G)) where
+   default := ⟦1⟧
+-  uniq q := q.out_eq.symm.trans ((eq (H := ⊥) (K := ⊤)).2 (by simp)).symm
++  uniq q := q.out_eq.symm.trans ((eq ⊥ ⊤ _ _).2 (by simp)).symm
+ 
+ variable [IsTopologicalGroup G] [IsSmoothRep ρ] [CompactSpace H]
+ 
+--- a/Lib/Adelic/Reduction/DefiniteClassSums.lean
++++ b/Lib/Adelic/Reduction/DefiniteClassSums.lean
+@@ -192,7 +192,7 @@
+     exact ⟨⟨γ * g, γ * g, hγg, rfl⟩, h_class.symm⟩
+   · -- The discrete closed group `Γf` meets the compact set `g K g⁻¹` in a finite set.
+     exact ((hK.isCompact.preimage_smul (toConjAct g⁻¹)).inter_left
+-      V.Γf.isClosed_of_discreteTopology).finite (IsDiscrete.mono ⟨mod_cast inferInstance⟩
++      (Subgroup.isClosed_of_discrete (H:=V.Γf))).finite (IsDiscrete.mono ⟨mod_cast inferInstance⟩
+         inf_le_left)
+ 
+ end New.Space
+--- a/Lib/Adelic/Reduction/MinkowskiTheorems.lean
++++ b/Lib/Adelic/Reduction/MinkowskiTheorems.lean
+@@ -543,7 +543,7 @@
+   -- Pass to coordinates in this basis: `Y` has the columns `y (e a)`, and `g = Y⁻¹ z`.
+   let e : n ≃ Fin (card n) := equivFin n
+   obtain ⟨Y, hY⟩ : IsUnit (of fun i a : n ↦ y (e a) i) :=
+-    linearIndependent_col_iff_isUnit.1 (hy_indep.comp e e.injective)
++    linearIndependent_cols_iff_isUnit.1 (hy_indep.comp e e.injective)
+   let g : GL n (𝔸 E) := (GeneralLinearGroup.map toAdele Y)⁻¹ * z
+   have h_map (c : n → E) : toAdele ∘ (Y.val *ᵥ c) = Y.val.map toAdele *ᵥ toAdele ∘ c :=
+     funext fun i ↦ RingHom.map_mulVec toAdele Y.val c i
+@@ -599,7 +599,7 @@
+     rw [zpow_sub_one₀ two_ne_zero] at h_lt
+     linarith
+   have h_det : det (of fun j ↦ v (e j)) ≠ 0 := ((isUnit_iff_isUnit_det _).1
+-    (linearIndependent_row_iff_isUnit.1 (h_indep.comp e e.injective))).ne_zero
++    (linearIndependent_rows_iff_isUnit.1 (h_indep.comp e e.injective))).ne_zero
+   refine ⟨of fun j ↦ v (e j), fun j ↦ clog 2 (len j), h_det, fun j ↦ h_mem (e j),
+     fun j ↦ mod_cast self_le_zpow_clog one_lt_two (len j), ?_⟩
+   set f : ℕ := numInfPlaces E
+--- a/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean
++++ b/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean
+@@ -146,7 +146,7 @@
+ 
+ lemma Gf.supportedOn_mono {T : Set (FinPlace E)} (hST : S ⊆ T) :
+     supportedOn n S ≤ supportedOn n T := by
+-  grind [mem_supportedOn, IsConcreteLE.le_iff]
++  grind [mem_supportedOn, SetLike.le_def]
+ 
+ /-- If `g` is supported on `S ∪ S̄` and `k` is trivial on `S`, one of them is `1` at each place. -/
+ lemma Gf.atPlace_eq_one_or (hg : g ∈ supportedOn n S) (hk : k ∈ trivialOn n S) :
+@@ -261,7 +261,7 @@
+ element with component `g` at `w` and `1` off `w, w̄`, is the subgroup `supportedOn n {w}` of
+ elements with component `1` at every place other than `w` and `w̄`. -/
+ lemma range_ofSplitPlace : (ofSplitPlace hw).range = supportedOn n ({w} : Set (FinPlace E)) := by
+-  refine le_antisymm (by aesop (add simp IsConcreteLE.le_iff)) fun k hk ↦ ⟨k.atPlace w, ?_⟩
++  refine le_antisymm (by aesop (add simp SetLike.le_def)) fun k hk ↦ ⟨k.atPlace w, ?_⟩
+   -- an element supported on `w` and its conjugate is determined by its component at `w`
+   exact eq_of_supportedOn (ofSplitPlace_mem_supportedOn hw (k.atPlace w)) hk (by simp)
+ 
+--- a/Lib/Adelic/Unitary/WeakApproximation.lean
++++ b/Lib/Adelic/Unitary/WeakApproximation.lean
+@@ -78,7 +78,7 @@
+ instance {E : Type*} [Field E] [CMType E] (W : Space E n 1) : DiscreteTopology W.Γf := by
+   -- The rational points are discrete in `G E 1`, so a compact set holds only finitely many.
+   have h_emb : Filter.Tendsto W.ratEmbed .cofinite (.cocompact (G E 1)) :=
+-    W.ratEmbed.tendsto_coe_cofinite_of_isDiscrete W.ratEmbed_injective ⟨W.discreteTopology_Gamma⟩
++    W.ratEmbed.tendsto_coe_cofinite_of_discrete W.ratEmbed_injective ⟨W.discreteTopology_Gamma⟩
+   -- All signs are `1`, so the infinite part of `G E 1` is compact and can be dropped.
+   have h_fin : Filter.Tendsto (fun γ : U W.J ↦ (W.ratEmbed γ).2) .cofinite
+     (.cocompact (Gf E n)) := by
+@@ -309,7 +309,7 @@
+   have h_rat : (1 + v p.1).det ≠ 0 := by rwa [← map_ne_zero φ, φ.map_det, map_add, map_one]
+   have h_map : (φ c)⁻¹ • cayleyTransform ((v p.1).map φ) =
+       (c.1⁻¹ • cayleyTransform (v p.1)).map φ := by simp [cayleyTransform_map, map_smul']
+-  simp only [Function.comp_apply, Ψ, v, h_map, cayleyMap, dite_eq_left h_rat, adeleMatrix_ratEmbed,
++  simp only [Function.comp_apply, Ψ, v, h_map, cayleyMap, dif_pos h_rat, adeleMatrix_ratEmbed,
+     Matrix.map_mul]
+   rfl
+ 
+--- a/Lib/Analytic/DirichletTheta.lean
++++ b/Lib/Analytic/DirichletTheta.lean
+@@ -327,7 +327,7 @@
+     have h_arg : ((ZMod.cast a + q * m : ℤ) : ℝ) * t = (m + a.val / q) * (q * t) := by
+       have hq : (q : ℝ) ≠ 0 := NeZero.ne _
+       simp [field]; ring
+-    rw [Function.comp_apply, ite_eq_left h_mod, h_mod, h_arg]
++    rw [Function.comp_apply, if_pos h_mod, h_mod, h_arg]
+   simpa using hasSum_sum fun (a : ZMod q) (_ : a ∈ Finset.univ) ↦ h_range a
+ 
+ /-- If `∑_n e^(2πi a n / q) w(n / (q t)) = i ^ j q t S a` for every class `a` modulo `q`, where `w`
+--- a/Lib/Analytic/EntireLFunction.lean
++++ b/Lib/Analytic/EntireLFunction.lean
+@@ -153,7 +153,7 @@
+   have hL_ne : χ.LFunction s ≠ 0 := χ.LFunction_ne_zero_of_one_le_re (.inr hs_ne) hs.le
+   rw [h_series, entireL, logDeriv_apply]
+   obtain rfl | hχ := eq_or_ne χ 1
+-  · rw [ite_eq_left rfl, ite_eq_left rfl, deriv_LFunctionTrivChar₁_apply_of_ne_one N hs_ne,
++  · rw [if_pos rfl, if_pos rfl, deriv_LFunctionTrivChar₁_apply_of_ne_one N hs_ne,
+       LFunctionTrivChar₁, Function.update_of_ne hs_ne, LFunctionTrivChar]
+     field_simp [sub_ne_zero.2 hs_ne]
+     ring
+--- a/Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean
++++ b/Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean
+@@ -249,9 +249,9 @@
+     have hz_one : z - 1 ≠ 0 := ne_zero_of_re_pos (by simpa using hz)
+     rw [regularL_eq χ hz, series_eq z hz, mul_div_cancel_left₀ _ (ne_zero_of_re_pos (by linarith))]
+     by_cases hχ : χ = 1
+-    · simp only [δ, ite_eq_left hχ]
++    · simp only [δ, if_pos hχ]
+       field
+-    · simp [δ, κ, ite_eq_right hχ, charMean_eq_zero χ hχ]
++    · simp [δ, κ, if_neg hχ, charMean_eq_zero χ hχ]
+   have identity : EqOn (regularL χ) (fun z ↦ κ + Φ z * (z - δ)) {z : ℂ | 0 < z.re} := by
+     have analytic {F : ℂ → ℂ} (hF : ∀ z : ℂ, 0 < z.re → DifferentiableAt ℂ F z) :
+         AnalyticOnNhd ℂ F {z : ℂ | 0 < z.re} :=
+--- a/Lib/Analytic/QuadraticTwist.lean
++++ b/Lib/Analytic/QuadraticTwist.lean
+@@ -812,7 +812,7 @@
+       IsBadPrime a (1 / 2 + 9 * δ) H d := by
+     obtain ⟨ξ, s, h_re, h_im, h_zero⟩ := h_all d hd_class
+     obtain ⟨h8, h_coprime⟩ := h_class d hd_class
+-    rw [entireL, ite_eq_right (quadTwist_ne_one ξ _ (by omega) h_coprime)] at h_zero
++    rw [entireL, if_neg (quadTwist_ne_one ξ _ (by omega) h_coprime)] at h_zero
+     exact ⟨hd_class, ξ, ⟨s, h_re, h_im, h_zero⟩⟩
+   let f (n : ℕ) : ℂ := if n.Prime ∧ n = a then 1 else 0
+   have h_count : (fun X ↦ ∑ n ∈ Icc 1 X, ‖f n‖) =O[atTop] fun X : ℕ ↦ (X : ℝ) ^ (1 - δ / 2) := by
+--- a/Lib/CM/ChowlaSelberg.lean
++++ b/Lib/CM/ChowlaSelberg.lean
+@@ -195,7 +195,7 @@
+   classical
+   -- Group the primes of `K` by the rational prime `p` below them and compare Euler factors.
+   have hs_re : 1 < (s : ℂ).re := by simpa
+-  rw [entireL, ite_eq_right (quadTwist_ne_one 1 d (by grind [PrimeSevenModEight]) (by simp)),
++  rw [entireL, if_neg (quadTwist_ne_one 1 d (by grind [PrimeSevenModEight]) (by simp)),
+     (quadTwist (N := 1) 1 d).LFunction_eq_LSeries hs_re]
+   let below (v : FinPlace (QuadField d)) : Subtype Nat.Prime :=
+     ⟨ringChar (ResField v), CharP.prime_ringChar (ResField v)⟩
+--- a/Lib/CM/ConjugateCurve.lean
++++ b/Lib/CM/ConjugateCurve.lean
+@@ -84,16 +84,16 @@
+     induction n generalizing a with
+     | zero => simp [translatedX]
+     | succ n ih =>
+-      have h_succ (f : ℂ⟦X⟧) : coeff (n + 1) f = coeff n (d⁄dX f) / (n + 1) :=
++      have h_succ (f : ℂ⟦X⟧) : coeff (n + 1) f = coeff n (PowerSeries.derivative _ f) / (n + 1) :=
+         eq_div_of_mul_eq (by norm_cast) (coeff_derivative f n).symm
+       have h_wp {e : ℕ} (B : CMLattice e) (ι : ℂ →+* ℂ) :
+-          d⁄dX (a * taylorVia ι B.translatedX) = 2 * a * taylorVia ι B.translatedY +
+-            (d⁄dX a + a * PowerSeries.C (ι B.a₁)) * taylorVia ι B.translatedX := by
++          PowerSeries.derivative _ (a * taylorVia ι B.translatedX) = 2 * a * taylorVia ι B.translatedY +
++            (PowerSeries.derivative _ a + a * PowerSeries.C (ι B.a₁)) * taylorVia ι B.translatedX := by
+         simp only [Derivation.leibniz, derivative_taylorVia_translatedX, smul_eq_mul]
+         ring
+       have h_y {e : ℕ} (B : CMLattice e) (ι : ℂ →+* ℂ) :
+-          d⁄dX (a * taylorVia ι B.translatedY) = a + 3 * a * taylorVia ι B.translatedX ^ 2 +
+-            (d⁄dX a - a * PowerSeries.C (ι B.a₁)) * taylorVia ι B.translatedY := by
++          PowerSeries.derivative _ (a * taylorVia ι B.translatedY) = a + 3 * a * taylorVia ι B.translatedX ^ 2 +
++            (PowerSeries.derivative _ a - a * PowerSeries.C (ι B.a₁)) * taylorVia ι B.translatedY := by
+         simp only [Derivation.leibniz, derivative_taylorVia_translatedY, smul_eq_mul]
+         ring
+       -- The induction hypothesis, used once for each factor, also covers `x²`.
+--- a/Lib/CM/FormalGroup/IntegralParameter.lean
++++ b/Lib/CM/FormalGroup/IntegralParameter.lean
+@@ -67,7 +67,7 @@
+     constantCoeff (seriesToCp g) = (constantCoeff g : valRingCp p) := rfl
+ 
+ lemma derivative_seriesToCp (g : (valRingCp p)⟦X⟧) :
+-    d⁄dX (seriesToCp g) = seriesToCp (d⁄dX g) :=
++    PowerSeries.derivative _ (seriesToCp g) = seriesToCp (PowerSeries.derivative _ g) :=
+   (map_pderiv (valRingCp p).subtype () g).symm
+ 
+ /-- The series `T = X + ⋯` generates the subring `A` of `ℂ_[p]⟦X⟧`: `A = 𝔬[[T]]` consists exactly
+@@ -331,13 +331,13 @@
+ power series in this `y` with coefficients in the ring of integers `𝔬` of `ℂ_[p]`. This ring is
+ stable under the derivative `d/dz`. -/
+ lemma derivative_mem_integralSeriesRing {f : ℂ_[p]⟦X⟧} (hf : f ∈ C.integralSeriesRing) :
+-    d⁄dX f ∈ C.integralSeriesRing := by
++    PowerSeries.derivative _ f ∈ C.integralSeriesRing := by
+   obtain ⟨g, rfl⟩ := C.mem_integralSeriesRing.1 hf
+   have hy := C.isSeriesGenerator_translatedY (p := p)
+   -- Chain rule: `(g ∘ y)' = (g' ∘ y) y'` with `g'` integral and `y' = 1 + 3 x² - a₁ y`.
+   rw [derivative_subst (.of_constantCoeff_zero' hy.constantCoeff_eq_zero), derivative_seriesToCp,
+     derivative_taylorVia_translatedY, ← smul_eq_C_mul]
+-  refine mul_mem (C.mem_integralSeriesRing.2 ⟨d⁄dX g, rfl⟩) (sub_mem ?_ ?_)
++  refine mul_mem (C.mem_integralSeriesRing.2 ⟨PowerSeries.derivative _ g, rfl⟩) (sub_mem ?_ ?_)
+   · exact add_mem (one_mem _)
+       (mul_mem (ofNat_mem _ 3) (pow_mem C.taylorVia_translatedX_mem_integralSeriesRing 2))
+   · exact hy.smul_mem C.norm_a₁_le_one hy.generator_mem
+@@ -414,7 +414,7 @@
+ lemma congruencePart_subst {m : ℕ} {T : ℂ_[p]⟦X⟧} [NeZero m] (hT₀ : constantCoeff T = 0)
+     (hT : congruencePart m 1 T = T) (r : ℕ) (g : ℂ_[p]⟦X⟧) :
+     congruencePart m r (subst T g) = subst T (congruencePart m r g) := by
+-  obtain ⟨ζ : ℂ_[p], hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot ℂ_[p] m
++  obtain ⟨ζ : ℂ_[p], hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot ℂ_[p] m
+   have hT_subst : HasSubst T := .of_constantCoeff_zero' hT₀
+   have h_rescale (i : ℕ) : rescale (ζ ^ i) T = ζ ^ i • T := by
+     have h_root : (ζ ^ i) ^ m = 1 := by rw [pow_right_comm, hζ.pow_eq_one, one_pow]
+@@ -529,7 +529,7 @@
+   -- The coefficient of `E` in degree `1 + i m`, `i ≥ 2`, is `bᵢ (-b₁) ^ (-i) π ^ (i - 2)`.
+   let E : (valRingCp p)⟦X⟧ := mk fun n : ℕ ↦ if 1 + m < n then
+     coeff n g * (-b₁⁻¹) ^ ((n - 1) / m) * π ^ ((n - 1) / m - 2) else 0
+-  refine ⟨E, X_pow_dvd_iff.2 fun n hn ↦ by rw [coeff_mk, ite_eq_right (by omega)], ext fun n ↦ ?_⟩
++  refine ⟨E, X_pow_dvd_iff.2 fun n hn ↦ by rw [coeff_mk, if_neg (by omega)], ext fun n ↦ ?_⟩
+   -- In degree `n` the identity is an equation in `ℂ_[p]` between elements of `𝔬`.
+   suffices h_coeff : ϖ ^ n * coeff n g = ϖ * π * ((if n = 1 then 1 else 0) -
+       (if n = 1 + m then 1 else 0) + (π * coeff n E : valRingCp p)) by
+@@ -632,7 +632,7 @@
+   split_ifs with hn
+   · obtain ⟨j, rfl⟩ := hn
+     simp [Nat.pow_right_inj hq, Nat.lt_pow_self hq]
+-  · exact sum_eq_zero fun l _ ↦ ite_eq_right fun hl ↦ hn ⟨l, hl⟩
++  · exact sum_eq_zero fun l _ ↦ if_neg fun hl ↦ hn ⟨l, hl⟩
+ 
+ open scoped Classical in
+ /-- If `π` is a non-unit that divides `p`, `q = p ^ e` with `e ≠ 0`, `S(0) = 0` and
+--- a/Lib/CM/GoodReduction.lean
++++ b/Lib/CM/GoodReduction.lean
+@@ -242,7 +242,7 @@
+     C.latticeModule.span_eq.symm.trans (span_span_of_tower ..)
+   have h_coe : (((betaK d).1 : QuadField d) : ℂ) = quadGen d := rfl
+   rw [h_span, ← hω₂]
+-  simp [scaledIdeal, map_span, span_mul_span, h_coe]
++  simp [scaledIdeal, map_span, span_mul_span, Set.image_insert_eq, Set.image_singleton, h_coe]
+ 
+ /-- For a nonzero fractional ideal `𝔠` and a CM datum with lattice `Λ`, some multiple `u 𝔠 Λ`,
+ `u` in `ℂˣ`, is the lattice of a CM datum. -/
+@@ -798,7 +798,7 @@
+   have h_prod : ∏ 𝒞, ‖ι ((D 𝒞).scaledDisc (D 𝒞).t)‖₊ = 1 := by
+     simp [← nnnorm_prod, ← map_prod, prod_scaledDisc_t hD]
+   have h_unit : ‖ι ((D 𝒞₀).scaledDisc (D 𝒞₀).t)‖₊ = 1 :=
+-    (prod_eq_one_iff_of_le_one fun 𝒞 _ ↦ h_le 𝒞).1 h_prod 𝒞₀ (mem_univ _)
++    (Finset.prod_eq_one_iff_of_le_one' fun 𝒞 _ ↦ h_le 𝒞).1 h_prod 𝒞₀ (mem_univ _)
+   simpa [scaledDisc_t, ← coe_nnnorm, map_ofNat] using h_unit
+ 
+ end CMLattice
+--- a/Lib/CM/Sigma/Basic.lean
++++ b/Lib/CM/Sigma/Basic.lean
+@@ -254,12 +254,12 @@
+ 
+ lemma _root_.PeriodPair.weierstrassPMulSq_of_mem {z : ℂ} (hz : z ∈ L.lattice) :
+     L.weierstrassPMulSq f z = deriv f z ^ 2 :=
+-  ite_eq_left hz
++  if_pos hz
+ 
+ /-- Off the lattice the value of `℘ f²` is the product of `℘` and `f²`. -/
+ lemma _root_.PeriodPair.weierstrassPMulSq_of_notMem {z : ℂ} (hz : z ∉ L.lattice) :
+     L.weierstrassPMulSq f z = ℘[L] z * f z ^ 2 :=
+-  ite_eq_right hz
++  if_neg hz
+ 
+ /-- For an entire function `f` vanishing at every point of the period lattice of `L`, the function
+ `L.weierstrassPMulSq f` is entire. This function equals `℘ f²` off the lattice and takes the value
+@@ -416,7 +416,7 @@
+   have functional_eq : f (l / 2) = sigmaSign L l *
+       exp (L.hermitianForm l (-(l / 2)) + L.hermitianForm l l / 2) * f (-(l / 2)) := by
+     simpa [neg_add_eq_sub, sub_half, -hermitianForm_apply] using hf.2 l l_mem (-(l / 2))
+-  rw [exponent_eq, exp_zero, sigmaSign, ite_eq_right half_notMem] at functional_eq
++  rw [exponent_eq, exp_zero, sigmaSign, if_neg half_notMem] at functional_eq
+   simpa using functional_eq
+ 
+ /-- A theta function `f ≠ 0` for `L.hermitianForm` and the multiplier `sigmaSign L` is not even. -/
+--- a/Lib/CM/Sigma/ThetaSections.lean
++++ b/Lib/CM/Sigma/ThetaSections.lean
+@@ -458,7 +458,7 @@
+     have h_conj : (1 - a) * C.t ∈ C.Λ := by
+       simpa only [← h_diff] using sub_mem (sub_mem hx (h_mul hx)) (nsmul_mem hz (d / 8).succ)
+     grind [conj_quadGen, quadGen_mul_t_notMem]
+-  rw [multiplier_eq_neg_sigmaSign _ (h_mul hz), sigmaSign, ite_eq_right h_notMem, neg_neg]
++  rw [multiplier_eq_neg_sigmaSign _ (h_mul hz), sigmaSign, if_neg h_notMem, neg_neg]
+ 
+ /-- Let d be a prime ≡ 7 mod 8, ω = (1 + √−d)/2 and t the point of order two of C. If `z` is `ω` or
+ `ω̄` and `2 x ∈ Λ`, then `z x` or `z (x - t)` lies in `Λ`. -/
+@@ -471,7 +471,7 @@
+   let e (l : ℂ) : ℂ := C.hermitianForm.riemannPhase l C.t
+   have e_eq (y : ℂ) (hy : y + y ∈ C.Λ) (hzy : z * y ∉ C.Λ) : e (z * (y + y)) = -1 := by
+     have hχ : C.multiplier (z * (y + y)) = 1 := C.multiplier_quadGen_mul hz_quadGen hy
+-    rw [multiplier, sigmaSign, ite_eq_right (by grind)] at hχ
++    rw [multiplier, sigmaSign, if_neg (by grind)] at hχ
+     linear_combination -hχ
+   have hxt : x - C.t + (x - C.t) ∈ C.Λ := by
+     simpa only [sub_add_sub_comm] using sub_mem hx C.two_t_mem
+@@ -704,10 +704,10 @@
+     · have h_slope {F : ℂ → ℂ} (hF : F z = 0) : dslope F z w = F w / (w - z) := by
+         rw [dslope_of_ne _ hwz, slope_def_field, hF, sub_zero]
+       have hgw : g w ≠ 0 := fun h ↦ hw (by rw [h_slope hz, h, zero_div])
+-      rw [ite_eq_right hgw, Pi.div_apply, h_slope hz, h_slope (h_zero z hz),
++      rw [if_neg hgw, Pi.div_apply, h_slope hz, h_slope (h_zero z hz),
+         div_div_div_cancel_right₀ (sub_ne_zero.2 hwz)]
+   · refine ((hf z).div (hg z) hz).congr_of_eventuallyEq ?_
+-    filter_upwards [(hg z).continuousAt.eventually_ne hz] with w hw using ite_eq_right hw
++    filter_upwards [(hg z).continuousAt.eventually_ne hz] with w hw using if_neg hw
+ 
+ /-- Let g be a section of degree m of C of the form g(z) = (T_uθ)(az), where a ≠ 0, T_u =
+ `D.twistedTranslate 1 u`, and θ belongs to an arbitrary CM datum D, not necessarily C. A section f
+@@ -736,10 +736,10 @@
+       rw [pow_add, mul_assoc, mul_div_mul_left _ _ hj_ne, mul_div_assoc]
+     have h_iff : g (z + l) = 0 ↔ g z = 0 := by rw [g_add l hl, ← hj, mul_eq_zero_iff_left hj_ne]
+     by_cases hz : g z = 0
+-    · simp only [c, ite_eq_left hz, ite_eq_left (h_iff.2 hz),
++    · simp only [c, if_pos hz, if_pos (h_iff.2 hz),
+         C.deriv_add_of_mem_sections hf hl (h_zero z hz), C.deriv_add_of_mem_sections hg hl hz,
+           ← hj, h_div]
+-    · simp only [c, ite_eq_right hz, ite_eq_right (mt h_iff.1 hz), f_add l hl, g_add l hl,
++    · simp only [c, if_neg hz, if_neg (mt h_iff.1 hz), f_add l hl, g_add l hl,
+         ← hj, h_div]
+   · -- At a zero of `g` both sides vanish by `h_zero`; elsewhere the quotient is `f z / g z`.
+     grind [Pi.mul_apply]
+@@ -880,7 +880,7 @@
+ /-- The formal derivative of the Taylor series of `f` at `0`, moved to `K` along `ι`, is the Taylor
+ series of the derivative of `f`. -/
+ lemma derivative_taylorVia [CharZero K]
+-    (f : ℂ → ℂ) : d⁄dX (taylorVia ι f) = taylorVia ι (deriv f) :=
++    (f : ℂ → ℂ) : PowerSeries.derivative _ (taylorVia ι f) = taylorVia ι (deriv f) :=
+   PowerSeries.ext fun n ↦ by simp [coeff_derivative, iteratedDeriv_succ', Nat.factorial, field]
+ 
+ /-- Functions that agree off `t + Λ` agree near `0`, so they have the same Taylor series at `0`. -/
+@@ -916,7 +916,7 @@
+ `ι`, satisfy `x' = 2 y + a₁ x`. -/
+ @[simp]
+ lemma derivative_taylorVia_translatedX :
+-    d⁄dX (taylorVia ι C.translatedX) =
++    PowerSeries.derivative _ (taylorVia ι C.translatedX) =
+       2 * taylorVia ι C.translatedY + PowerSeries.C (ι C.a₁) * taylorVia ι C.translatedX := by
+   simp (disch := fun_prop) [funext C.deriv_translatedX, taylorVia, derivative_taylorVia, map_ofNat]
+ 
+@@ -924,7 +924,7 @@
+ `ι`, satisfy `y' = 1 + 3 x² - a₁ y`. -/
+ @[simp]
+ lemma derivative_taylorVia_translatedY :
+-    d⁄dX (taylorVia ι C.translatedY) =
++    PowerSeries.derivative _ (taylorVia ι C.translatedY) =
+       1 + 3 * taylorVia ι C.translatedX ^ 2 -
+         PowerSeries.C (ι C.a₁) * taylorVia ι C.translatedY := by
+   have h_taylor : taylorAtZero (deriv C.translatedY) =
+--- a/Lib/ClassField/Global/CMSplittingCharacters.lean
++++ b/Lib/ClassField/Global/CMSplittingCharacters.lean
+@@ -374,7 +374,7 @@
+   have ht_star_idele : star (finIdeleIncl t) = finIdeleIncl t :=
+     Units.ext (Prod.ext (star_one _) ht_star)
+   suffices h_not : ¬ IsRealTimesNorm E (finIdeleIncl t) by
+-    refine ⟨t, ht_star_idele, fun u hu ↦ ?_, by rw [quadraticIdeleChar, ite_eq_right h_not]⟩
++    refine ⟨t, ht_star_idele, fun u hu ↦ ?_, by rw [quadraticIdeleChar, if_neg h_not]⟩
+     have h_below : u.below K ≠ w.below K := by
+       intro h_eq
+       obtain ⟨σ, rfl⟩ : ∃ σ : Gal(E/K), w.comap (σ : E →+* E) = u := exists_gal_comap_eq h_eq.symm
+@@ -533,7 +533,7 @@
+     _ = (b * a).map (toAdele (E := E)) * (ρ * ζ * star (ρ * ζ)) := by
+       rw [h_r]
+       apply Units.ext
+-      simp only [y, Units.val_mul, Units.coe_map, MonoidHom.coe_ofClass, Units.coe_star, map_mul,
++      simp only [y, Units.val_mul, Units.coe_map, Units.coe_star, map_mul,
+         star_mul']
+       ring
+ 
+@@ -551,7 +551,7 @@
+   · simp [quadraticIdeleChar, h_mem, upsilon_eq_one_of_isRealTimesNorm h_mem]
+   · have h_ne : (υ.val x : ℂ) ≠ 1 := fun h_one ↦
+       h_mem (isRealTimesNorm_of_upsilon_eq_one hx (Circle.ext (h_one.trans Circle.coe_one.symm)))
+-    rw [quadraticIdeleChar, ite_eq_right h_mem]
++    rw [quadraticIdeleChar, if_neg h_mem]
+     exact (mul_self_eq_one_iff.mp h_sq).resolve_left h_ne
+ 
+ /-- Let `E` be a CM field with a CM type, and let `υ` be a splitting character of `E`. That is, `υ`
+--- a/Lib/ClassField/HeckeL/ContinuationAtOne.lean
++++ b/Lib/ClassField/HeckeL/ContinuationAtOne.lean
+@@ -67,7 +67,7 @@
+     (x : (LocField w)ˣ) :
+     ψ (locIdele w x) = ψ (locIdele w (uniformizer w)) ^ (-(v x.val).log) := by
+   have h_unit : v (x * uniformizer w ^ (v x.val).log).val = 1 := by
+-    simp [-WithZero.inv_exp, WithZero.exp_neg]
++    simp [WithZero.exp_neg]
+   simpa [← div_eq_one] using hψ (x * uniformizer w ^ (v x.val).log) h_unit
+ 
+ /-- For a Haar measure `μ` and an open set `V` containing `1`, the volume of `Ô^× ∩ V` is nonzero.
+@@ -408,7 +408,7 @@
+   · -- `w.embedding` is `Φ w` or its conjugate, since `Φ w` induces the place `w`.
+     have h_conj : w.embedding = ComplexEmbedding.conjugate (Φ w) := by
+       simpa [mk_Φ, h_eq] using embedding_mk_eq (Φ w)
+-    simp only [p, ite_eq_right h_eq]
++    simp only [p, if_neg h_eq]
+     simp [h_coord, h_conj]
+ 
+ open Units in
+--- a/Lib/ClassField/HeckeL/EulerProduct.lean
++++ b/Lib/ClassField/HeckeL/EulerProduct.lean
+@@ -425,7 +425,7 @@
+           simp only [t, map_mul, Nat.cast_mul, natCast_mul_natCast_cpow]
+           ring
+         have h_cons_zero : sieved (cons v T hv) (v.asIdeal * I) = 0 :=
+-          ite_eq_right fun h ↦ h v (mem_cons_self v T) (dvd_mul_right v.asIdeal I)
++          if_neg fun h ↦ h v (mem_cons_self v T) (dvd_mul_right v.asIdeal I)
+         have h_iff : (∀ w ∈ T, ¬w.asIdeal ∣ v.asIdeal * I) ↔ ∀ w ∈ T, ¬w.asIdeal ∣ I := by
+           refine forall₂_congr fun w hw ↦ ?_
+           simp [(prime w).dvd_mul, prime_dvd_prime_iff_eq (prime w) (prime v),
+--- a/Lib/ClassField/HeckeL/IdelicThetaSum.lean
++++ b/Lib/ClassField/HeckeL/IdelicThetaSum.lean
+@@ -276,7 +276,7 @@
+     exact ⟨⟨_, .mk0 y hy_ne_zero, rfl⟩, rfl⟩
+   -- Only finitely many points of the discrete `j.range` lie in the compact support of `f`.
+   have h_fin_supp : Function.HasFiniteSupport fun y : j.range ↦ f y :=
+-    tendsto_coe_cofinite_of_isDiscrete _ ⟨h_disc⟩ <|
++    tendsto_coe_cofinite_of_discrete _ ⟨h_disc⟩ <|
+       Filter.mem_cocompact'.mpr ⟨_, hasCompactSupport_adelicTent_mul ρ d (b * γ), subset_closure⟩
+   rw [(summable_of_hasFiniteSupport h_fin_supp).hasSum_iff]
+   calc ∑' y : j.range, f y
+--- a/Lib/ClassField/Local/ArtinMap.lean
++++ b/Lib/ClassField/Local/ArtinMap.lean
+@@ -366,7 +366,7 @@
+     (mulLeft (𝔸f k) (locIdele w y).val).baseChange V
+   have one_tmul_surj : Function.Surjective (TensorProduct.mk (𝔸f k) V (𝔸f K) 1) :=
+     TensorProduct.mk_surjective (R := 𝔸f k) (S := V) (M := 𝔸f K) fun x ↦
+-      ⟨singleAdele u x, dite_eq_left rfl⟩
++      ⟨singleAdele u x, dif_pos rfl⟩
+   have fixes_ker : ∀ x ∈ π.ker, M x = x := by
+     refine one_tmul_surj.forall.mpr fun z hz ↦ ?_
+     -- `z` has component `0` at `w`, and `locIdele w y` has component `1` at the other places
+--- a/Lib/ClassField/Places/DecompositionCompletion.lean
++++ b/Lib/ClassField/Places/DecompositionCompletion.lean
+@@ -152,7 +152,7 @@
+   have h_disconnected : TotallyDisconnectedSpace Γ := hj.toHomeomorph.symm.totallyDisconnectedSpace
+   have h_galois : IsGaloisGroup Γ (fixedFieldOf j.range) (PadicAlgCl p) :=
+     .of_mulEquiv (j.ofInjective hj.injective) fun g x ↦ rfl
+-  exact { h_compact, hj.isTopologicalGroup, h_disconnected, h_galois, h_range with
++  exact { h_compact, hj.isInducing.topologicalGroup j, h_disconnected, h_galois, h_range with
+     mem_decompGroup g := isLocalGalois_padic.mem_decompGroup (j g)
+     isOpen_stabilizer x := (isLocalGalois_padic.isOpen_stabilizer x).preimage hj.continuous }
+ 
+@@ -785,7 +785,7 @@
+     simp [h_ord_L, h.ordRat_ofBase, hπ]
+   have h_log :
+       -((w.valuation L (algebraMap K L π)).log : ℚ) = w.asIdeal.ramificationIdx (𝓞 K) := by
+-    simp [← v.valuation_liesOver L, hπ]
++    simp [← v.valuation_liesOver L, hπ, Ideal.ramificationIdx'_eq_ramificationIdx _ _ v.ne_bot]
+   obtain rfl : e = w.asIdeal.ramificationIdx (𝓞 K) := by
+     exact_mod_cast h_ord_π_L.symm.trans (hπL.trans h_log)
+   -- If `U` contains inertia, so does `V`, and then `e = 1`.
+--- a/Lib/ClassField/Places/Ideles.lean
++++ b/Lib/ClassField/Places/Ideles.lean
+@@ -226,7 +226,6 @@
+ 
+ variable {K : Type*} [Field K] [NumberField K] {R S : Set (FinPlace K)}
+ 
+-attribute [-simp] WithZero.inv_exp
+ attribute [local simp] WithZero.exp_neg
+ 
+ /-- Two nonzero fractional ideals with the same exponent at every prime are equal. -/
+--- a/Lib/ClassField/Places/ProfiniteGalois.lean
++++ b/Lib/ClassField/Places/ProfiniteGalois.lean
+@@ -183,7 +183,7 @@
+     φ.range = fixingSubgroup Γ (Set.range (algebraMap L Ω)) := by
+   refine le_antisymm ?_ fun g hg ↦ ?_
+   · -- The image of `φ` fixes `L`, since `Γ'` does.
+-    simp [IsConcreteLE.le_iff, mem_fixingSubgroup_iff, hφ]
++    simp [SetLike.le_def, _root_.mem_fixingSubgroup_iff, hφ]
+   -- An element `g` fixing `L` acts on `Ω` as some `g' : Γ'`.
+   have h_agree_L (y : L) : algebraMap L Ω y = g • algebraMap L Ω y :=
+     ((mem_fixingSubgroup_iff Γ).mp hg _ ⟨y, rfl⟩).symm
+--- a/Lib/ClassField/Places/TameInertia.lean
++++ b/Lib/ClassField/Places/TameInertia.lean
+@@ -433,7 +433,7 @@
+     (continuous_val.comp (continuous_cyclotomicChar p)).isClosedMap _ hS
+   refine (Metric.mem_of_closed' h_closed).mpr fun ε hε ↦ ?_
+   obtain ⟨k, hk⟩ : ∃ k : ℕ, (p : ℝ) ^ (-(k : ℤ)) < ε := exists_pow_neg_lt p hε
+-  obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot (PadicAlgCl p) (p ^ (k + 1))
++  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot (PadicAlgCl p) (p ^ (k + 1))
+   obtain ⟨g, hg, hgζ⟩ : ∃ g ∈ S, g ζ = ζ ^ a := h_pow k ζ hζ
+   -- As `g ζ = ζ ^ a`, the character of `g` is `a` modulo `p ^ (k + 1)`, hence modulo `p ^ k`.
+   refine ⟨_, ⟨g, hg, rfl⟩, hk.trans_le' ?_⟩
+--- a/Lib/Cohomology/Etale/BijectiveComparisons.lean
++++ b/Lib/Cohomology/Etale/BijectiveComparisons.lean
+@@ -785,22 +785,22 @@
+       exact h_fibre_tx.precomp_of_bijective _
+         (h_pasted.isoIsPullback_hom_fst _ _ isPullback_fibreProd)
+         fun B ↦ (Iso.app _ B).toEquiv.bijective
+-    let repr (x : E.Elements) : C ⥤ Type 1 := reprBy x.obj
+-    let fib (x : E.Elements) : C' ⥤ Type 1 := fibreProd v (whiskerLeft _ (pointMap x.val))
+-    let q : sigma repr ⟶ E := desc fun x ↦ pointMap x.val
+-    let q' : sigma fib ⟶ E' := desc fun x ↦ fst v (whiskerLeft _ (pointMap x.val))
+-    have hq : IsPointwiseSurjective q := fun A y ↦ ⟨⟨⟨y⟩, ⟨𝟙 A⟩⟩, E.map_id_apply A y⟩
++    let repr (x : E.Elements) : C ⥤ Type 1 := reprBy x.fst
++    let fib (x : E.Elements) : C' ⥤ Type 1 := fibreProd v (whiskerLeft _ (pointMap x.snd))
++    let q : sigma repr ⟶ E := desc fun x ↦ pointMap x.snd
++    let q' : sigma fib ⟶ E' := desc fun x ↦ fst v (whiskerLeft _ (pointMap x.snd))
++    have hq : IsPointwiseSurjective q := fun A y ↦ ⟨⟨⟨A, y⟩, ⟨𝟙 A⟩⟩, E.map_id_apply A y⟩
+     -- a point `y` of `E'` is hit by the point `(y, 𝟙)` of the fibre of `v` over `v y`
+     have hq' : IsPointwiseSurjective q' := fun B y ↦
+-      ⟨⟨⟨v B y⟩, (y, ⟨𝟙 _⟩), (E.map_id_apply ..).symm⟩, rfl⟩
++      ⟨⟨⟨_, v B y⟩, (y, ⟨𝟙 _⟩), (E.map_id_apply ..).symm⟩, rfl⟩
+     -- On the disjoint unions the comparison is the product of the bijections `h_fib`
+     -- (`sigma_bijective`: cohomology turns disjoint unions into products).
+     let v₁ : sigma fib ⟶ c.functor ⋙ sigma repr :=
+-      desc fun x ↦ snd v (whiskerLeft _ (pointMap x.val)) ≫ whiskerLeft _ (ι repr x)
++      desc fun x ↦ snd v (whiskerLeft _ (pointMap x.snd)) ≫ whiskerLeft _ (ι repr x)
+     have hv₁ : c.IsBijective (freeAbMap v₁) := by
+       intro n
+       refine (bijective_iff_of_comm_sq (fun z ↦ funext fun x ↦ (map_pull_eq_pull_map ?_ n z).symm)
+-        (sigma_bijective ..) (sigma_bijective ..)).mpr (.piMap fun x ↦ h_fib x.obj x.val n)
++        (sigma_bijective ..) (sigma_bijective ..)).mpr (.piMap fun x ↦ h_fib x.fst x.snd n)
+       -- on the summand `x`, the map `v₁` is the second projection of the fibre over `x`
+       exact freeAb.hom_ext fun _ _ ↦ rfl
+     have h_sq : q' ≫ v = v₁ ≫ whiskerLeft _ q := by
+--- a/Lib/Cyclotomic/Voronoi.lean
++++ b/Lib/Cyclotomic/Voronoi.lean
+@@ -52,7 +52,7 @@
+   have h_rec : (i + 1 : ℚ) * _root_.bernoulli i =
+       -∑ k ∈ range i, ((i + 1).choose k : ℚ) * _root_.bernoulli k := by
+     have h_sum := _root_.sum_bernoulli (i + 1)
+-    rw [ite_eq_right (by omega), sum_range_succ, choose_succ_self_right, cast_succ] at h_sum
++    rw [if_neg (by omega), sum_range_succ, choose_succ_self_right, cast_succ] at h_sum
+     linear_combination h_sum
+   refine ⟨-∑ k ∈ range i, (i ! / (k + 1)! : ℕ) * (i + 1).choose k * c k, ?_⟩
+   rw [factorial_succ, Nat.cast_mul, cast_succ, mul_comm (i + 1 : ℚ), mul_assoc, h_rec, mul_neg,
+@@ -247,7 +247,7 @@
+ `β a = (e + 2)! N ^ (e + 1) B_{e+1}(a / N)`. Then
+ `(e + 2)! (e + 1) N c ^ e ∑ ⌊c a / (N m)⌋ a ^ e χ(a) ≡ (c ^ (e + 1) - 1) ∑ χ(a) β a` modulo `m`,
+ the first sum over `0 ≤ a < N m` and the second over `0 ≤ a < N`. -/
+-theorem voronoi_congruence_bernoulli {O : Type*} [CommRing O] [HasUniqueDiv O]
++theorem voronoi_congruence_bernoulli {O : Type*} [CommRing O] [IsAddTorsionFree O]
+     (χ : DirichletCharacter O N) {m c : ℕ} [NeZero m] (hcm : m.Coprime c) (hcN : c ≡ 1 [MOD N])
+     (β : ℕ → ℤ) (hβ : ∀ a : ℕ,
+       (β a : ℚ) = (e + 2)! * N ^ (e + 1) * (Polynomial.bernoulli (e + 1)).eval ((a : ℚ) / N)) :
+--- a/Lib/DiscreteSeries/FlenstedJensen/CasimirEigenfunction.lean
++++ b/Lib/DiscreteSeries/FlenstedJensen/CasimirEigenfunction.lean
+@@ -513,7 +513,7 @@
+     (ha : a ∈ blockDiagAlg ε) (ha_acc : (a⁻¹ * g).IsAccretive) :
+     l.splitCoeff g = l.flenstedJensen a (a⁻¹ * g) := by
+   have h_mem : g ∈ splittable ε := ⟨a, ha, ha_acc⟩
+-  rw [HCParam.splitCoeff, dite_eq_left h_mem]
++  rw [HCParam.splitCoeff, dif_pos h_mem]
+   obtain ⟨hb, hb_acc⟩ := h_mem.choose_spec
+   exact flenstedJensen_eq_of_accretive hl ha ha_acc hb hb_acc
+ 
+--- a/Lib/DiscreteSeries/FlenstedJensen/FlagDensities.lean
++++ b/Lib/DiscreteSeries/FlenstedJensen/FlagDensities.lean
+@@ -209,13 +209,13 @@
+     have h_dist : |o q.1 - o q.2| ≤ |o i - o j| := Prod.Lex.monotone_fst _ _ hq
+     rw [T_apply, skewCoords_signMatrix_mul_lowerLiePart_apply ho]
+     rcases lt_trichotomy (o i) (o j) with h_lt | h_eq | h_gt
+-    · rw [ite_eq_right h_lt.not_gt, ite_eq_left h_lt, ite_eq_left h_lt, Z_apply q j i (by grind),
++    · rw [if_neg h_lt.not_gt, if_pos h_lt, if_pos h_lt, Z_apply q j i (by grind),
+         re_ofReal_mul, im_ofReal_mul,
+         ← im_sub_re_skewOfReal_swap_div (Matrix.single q.1 q.2 1) (ne_of_apply_ne o h_lt.ne)]
+       ring
+     · obtain rfl : i = j := ho h_eq
+       simp [Z_apply q i i (by simpa using h_dist), Y, im_skewOfReal_diag, x, mul_assoc]
+-    · rw [ite_eq_left h_gt, ite_eq_right h_gt.not_gt, Z_apply q i j (by grind), re_ofReal_mul,
++    · rw [if_pos h_gt, if_neg h_gt.not_gt, Z_apply q i j (by grind), re_ofReal_mul,
+         im_ofReal_mul, ← re_add_im_skewOfReal_div (Matrix.single q.1 q.2 1)
+           (ne_of_apply_ne o h_gt.ne')]
+       ring
+--- a/Lib/DiscreteSeries/FlenstedJensen/PsiKTypes.lean
++++ b/Lib/DiscreteSeries/FlenstedJensen/PsiKTypes.lean
+@@ -490,6 +490,6 @@
+     ∫ k : maxCompactU ε, conj (weightMinors ν k) * l.dsCoeff ↑(x * k * b) ∂haarK ε = 0 := by
+   -- `ν ≠ Λ`, since `0` lies in the cone.
+   rw [integral_conj_weightMinors_mul_dsCoeff_eq_mul_ite hg x b hν fun _ ↦ h_cone,
+-    ite_eq_right fun h_eq ↦ h_cone (by simp [h_eq, HCParam.rootCone]), mul_zero]
++    if_neg fun h_eq ↦ h_cone (by simp [h_eq, HCParam.rootCone]), mul_zero]
+ 
+ end KTypeProjection
+--- a/Lib/DiscreteSeries/Haar/GramPolar.lean
++++ b/Lib/DiscreteSeries/Haar/GramPolar.lean
+@@ -333,7 +333,7 @@
+     gramCoords J ⁻¹' V =ᵐ[volume]
+       (fun p : Matrix ι ι ℝ × Matrix ι ι ℝ ↦ (cayleyChart J p.2 : Matrix ι ι ℂ) * σ p.1) ''
+         (V ×ˢ {y : Matrix ι ι ℝ | (cayleyDenom J y).det ≠ 0}) := by
+-  refine eventuallyEqSet_iff.2 ?_
++  refine eventuallyEq_set.2 ?_
+   filter_upwards [hσ.ae_isUnit_add] with Y h_unit
+   refine ⟨fun hY ↦ ?_, ?_⟩
+   · obtain ⟨γ, hγ⟩ := hσ.exists_mul_eq hY
+--- a/Lib/DiscreteSeries/Theta/FockDualPair.lean
++++ b/Lib/DiscreteSeries/Theta/FockDualPair.lean
+@@ -255,7 +255,7 @@
+   have h_unit (p q : R) :
+       T.oscRowsUnit p q = sign p q • rowSum p q + (if p = q then (T.rowShift : ℂ) else 0) • 1 := by
+     simp [oscRowsUnit, sign, rowSum, Int.cast_smul_eq_zsmul]
+-  have h_sign_self (p : R) : sign p p = 1 := ite_eq_left rfl
++  have h_sign_self (p : R) : sign p p = 1 := if_pos rfl
+   have h_sign (p q r : R) : sign p q * sign q r = sign p r :=
+     ite_units_eq_mul_ite_units_eq T.globalSign (ε p) (ε q) (ε r)
+   have h_central : T.oscRowsUnit a b * T.oscRowsUnit c d - T.oscRowsUnit c d * T.oscRowsUnit a b =
+--- a/Lib/GLn/SchurModule/Basic.lean
++++ b/Lib/GLn/SchurModule/Basic.lean
+@@ -304,7 +304,7 @@
+ /-- For the pairing `jet R f F = f(∂) F (0)` of a polynomial with a power series, multiplication of
+ `f` by `X i` is adjoint to the derivative of `F` in `X i`. -/
+ @[local simp↓]
+-lemma jet_mul_X : jet R (f * X i) F = jet R f (F.pderiv i) := by
++lemma jet_mul_X : jet R (f * X i) F = jet R f (MvPowerSeries.pderiv R i F) := by
+   -- The monomials of `f * X i` are those of `f` shifted by `X i`; compare term by term.
+   rw [jet_eq_sum, jet_eq_sum, support_mul_X, sum_map]
+   refine sum_congr rfl fun x _ ↦ ?_
+@@ -515,7 +515,7 @@
+     -- Expand `linSubst B (monomial α 1)` in the monomials of degree `a`, then apply `linSubst A`.
+     show (linSubst (A * B) (monomial α.1 1)).coeff β.1 = _
+     rw [linSubst_mul, ← sum_monomials_eq_of_isHomogeneous (α.isHomogeneous_linSubst B)]
+-    simp [mul_comm, Matrix.mul_apply]
++    simp [coeff_sum, mul_comm, Matrix.mul_apply]
+ 
+ /-- For a family `β` of degree-`a` exponent vectors indexed by `S`, the single exponent vector on
+ the variables `(b, s)` whose value is `β_s(b)`. -/
+@@ -605,7 +605,7 @@
+     ext s t
+     simp [Y, B, hI, sum_ite, filter_ge_eq_Iic, Nat.range_succ_eq_Iic, ← Fin.map_valEmbedding_Iic,
+       borelMul, Matrix.mul_apply]
+-  have hB_upper : B.IsUpperTriangular := fun s t h_lt ↦ ite_eq_right h_lt.not_ge
++  have hB_upper : B.IsUpperTriangular := fun s t h_lt ↦ if_neg h_lt.not_ge
+   have hB_det : B.det = ∏ i ∈ range h, b (τ, i, i) := by
+     rw [det_of_isUpperTriangular hB_upper, prod_range]
+     simp [B]
+--- a/Lib/GLn/SchurModule/GramMatrix.lean
++++ b/Lib/GLn/SchurModule/GramMatrix.lean
+@@ -256,7 +256,7 @@
+     (hκ : ∀ (τ : Φ) (h : ℕ), 1 < h → h < N τ → κ τ h = 0) :
+     hookNumber κ N = (∏ τ : Φ, (κ τ 1)! : ℕ) := by
+   rw [hookNumber, highestPoly, prod_tableauPoly_one_row hN hκ, fockPairing_monomial,
+-    prod_firstColumnExponent _ _ fun _ ↦ by simp, coeff_monomial, ite_eq_left rfl]
++    prod_firstColumnExponent _ _ fun _ ↦ by simp, coeff_monomial, if_pos rfl]
+   simp only [mul_one, cast_prod]
+   refine prod_congr rfl fun τ _ ↦ ?_
+   rw [Fintype.prod_eq_single (Fin.castLE (hN τ).le 0) fun b hb ↦ by simp [hb.symm]]
+@@ -298,7 +298,7 @@
+       c i = ξ i * (∏ τ : Φ, multinomial univ (α i τ) : ℕ) := by
+     let d : R := ∏ τ : Φ, ∏ b : n τ, ((α i τ b)! : R)
+     have h_value : (toPoly n κ ξ).coeff (firstColumnExponent (α i)) = c i := by
+-      simp [h_expand, firstColumnExponent_injective.eq_iff, h_inj.eq_iff]
++      simp [h_expand, firstColumnExponent_injective.eq_iff, coeff_sum, h_inj.eq_iff]
+     have h_factorial : (∏ τ : Φ, (κ τ 1)!) =
+         (∏ τ : Φ, ∏ b : n τ, (α i τ b)!) * ∏ τ : Φ, multinomial univ (α i τ) := by
+       simp only [← prod_mul_distrib, multinomial_spec, h_sum]
+@@ -349,7 +349,7 @@
+     | smul a f _ hf => simpa [mul_div_assoc, Subring.smul_def] using A.mul_mem a.prop hf
+   have h_value : (∑ j : WeylIndexFamily n κ, ξ j • multinomialMonomial R (α j)).coeff
+       (firstColumnExponent (α i)) = ξ i * w := by
+-    simp [multinomialMonomial, firstColumnExponent_injective.eq_iff, h_inj.eq_iff, w]
++    simp [multinomialMonomial, firstColumnExponent_injective.eq_iff, coeff_sum, h_inj.eq_iff, w]
+   simpa only [h_value, mul_div_cancel_right₀ _ hw_ne] using h_coeff h_mem
+ 
+ end New
+--- a/Lib/GLn/SchurModule/MinorBasis.lean
++++ b/Lib/GLn/SchurModule/MinorBasis.lean
+@@ -497,7 +497,7 @@
+             δ) := by
+       rw [AlgHom.comp_apply, MvPolynomial.aevalTower_apply, eval₂_eq]
+       -- Flags as in `h_weight`; `-map_aeval` keeps `θ` applied to the coefficients.
+-      simp [prod_mul_distrib, -pow_ite, prod_pow_eq_pow_sum, -map_aeval, ↓if_mem_support,
++      simp [coeff_sum, prod_mul_distrib, -pow_ite, prod_pow_eq_pow_sum, -map_aeval, ↓if_mem_support,
+         algHom, single_apply, mul_pow, ← map_pow, mul_assoc, ← pow_mul, ← map_prod, -C_pow]
+     rw [h_expand, Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff, Finset.sum_eq_single γ]
+     · simp [P, δ, hθ, X_pow_eq_monomial, Polynomial.coeff_mul_X_pow']
+@@ -546,7 +546,7 @@
+     -- `u j` is the sum of the `X i * C (β (c x, i, j))` over `i ≤ j`.
+     have h_term (i : ℕ) :
+         HasLeadingTerm (X i * C (β (c x, i, j))) (single i 1) (β (c x, i, j)) := by
+-      rw [X, C_apply, monomial_mul_monomial, add_zero, one_mul]
++      rw [X, C_apply, MvPolynomial.monomial_mul, add_zero, one_mul]
+       exact of_monomial
+     have h_lt : ∀ i ∈ range (j + 1), i ≠ j → single i 1 ≺[columnOrder] single j 1 := by
+       grind [columnOrder_lt_of_eq_above j]
+@@ -658,8 +658,8 @@
+     coeff_eq_zero_of_lt ((h_lead i).degree_le.trans_lt hδ)
+   refine ⟨?_, ?_⟩
+   · -- No exponent above `γ` occurs in any `p i`, hence none in the combination.
+-    simp +contextual [Finsupp.sum, degree_le_iff, not_imp_comm, h_above]
+-  · simp [Finsupp.sum, fun i ↦ (h_lead i).coeff_eq]
++    simp +contextual [coeff_sum, Finsupp.sum, degree_le_iff, not_imp_comm, h_above]
++  · simp [coeff_sum, Finsupp.sum, fun i ↦ (h_lead i).coeff_eq]
+ 
+ /-- Polynomials `p γ i` with leading terms `q γ i` times the monomial of exponent `γ` in the row
+ `y` (`HasLeadingTerm`), for distinct exponents `γ` from a finite set `Γ`, are linearly independent
+--- a/Lib/GLn/SchurModule/SchurMatrix.lean
++++ b/Lib/GLn/SchurModule/SchurMatrix.lean
+@@ -970,7 +970,7 @@
+       rw [h_sum]
+     have h_ne : ∀ i, (φ i : σ →₀ ℕ) ≠ d := fun i h_eq ↦ h_miss ⟨i, Subtype.ext h_eq⟩
+     -- With the coefficients computed, `h_coeff` reads `0 = 1`.
+-    simp [hφ, rename_bind₁, h_ne] at h_coeff
++    simp [hφ, coeff_sum, rename_bind₁, h_ne] at h_coeff
+   have h_bij : Function.Bijective φ := ⟨h_inj, h_surj⟩
+   refine ⟨.ofBijective φ h_bij, ?_⟩
+   intro c z i j
+--- a/Lib/GLn/SchurModule/SchurNorm.lean
++++ b/Lib/GLn/SchurModule/SchurNorm.lean
+@@ -132,7 +132,7 @@
+   · -- Two different increasing sequences have different ranges, so that minor has a zero line.
+     obtain ⟨τ, h, j, h_ne⟩ : ∃ τ h j, T τ h j ≠ T' τ h j := by simpa [funext_iff] using h_eq
+     have h_range : Set.range (T τ h j).1 ≠ Set.range (T' τ h j).1 :=
+-      mt ((T τ h j).2.range_inj_of_wellFoundedLT (T' τ h j).2).1 (Subtype.coe_ne_coe.2 h_ne)
++      mt ((T τ h j).2.range_inj (T' τ h j).2).1 (Subtype.coe_ne_coe.2 h_ne)
+     refine prod_eq_zero (mem_univ τ) (prod_eq_zero (mem_univ h) (prod_eq_zero (mem_univ j) ?_))
+     simp only [Ne, Set.Subset.antisymm_iff, not_and_or, Set.range_subset_iff, not_forall] at h_range
+     obtain ⟨s, hs⟩ | ⟨t, ht⟩ := h_range
+@@ -262,7 +262,7 @@
+   have h_le : c * N ≤
+       ∏ τ : Φ, ∏ i ∈ range (rankAt n τ), ρ τ i ^ diagramWeight (rankAt n') κ (τ, i) := by
+     rw [prod_pow_diagramWeight_eq hF]
+-    exact mul_le_mul' (prod_le_prod fun τ _ ↦ pow_le_pow_left' (h_prod τ univ subset_rfl) _) le_rfl
++    exact mul_le_mul' (prod_le_prod' fun τ _ ↦ pow_le_pow_left' (h_prod τ univ subset_rfl) _) le_rfl
+   calc weylNormSq (schur κ z *ᵥ ξ)
+     _ ≤ c * (N * weylNormSq ξ) := mod_cast h_bound
+     _ ≤ _ := by
+--- a/Lib/General/Algebra/AdicCompletion.lean
++++ b/Lib/General/Algebra/AdicCompletion.lean
+@@ -468,7 +468,7 @@
+     (h_one : Submodule.comap β (Ideal.span {a, t} • ⊤) ≤ Ideal.span {a, t} • ⊤)
+     (h_div : ∀ y w : M, a • w = t • y → t = 0 ∨ ∃ c : M, a • c = y) (n : ℕ) :
+     Submodule.comap β (Ideal.span {t ^ n, a} • ⊤) ≤ Ideal.span {t ^ n, a} • ⊤ := by
+-  simp only [IsConcreteLE.le_iff, Submodule.mem_comap, mem_span_pair_smul_top] at h_one ⊢
++  simp only [SetLike.le_def, Submodule.mem_comap, mem_span_pair_smul_top] at h_one ⊢
+   induction n with
+   | zero => exact fun x _ ↦ ⟨x, 0, by simp⟩
+   | succ n ih =>
+--- a/Lib/General/Algebra/FittingIdealsAndLengths.lean
++++ b/Lib/General/Algebra/FittingIdealsAndLengths.lean
+@@ -431,7 +431,7 @@
+       ∃ (a : Fin (m + 1) → ℤ_[p]) (j : Fin (m + 1)), a j = 1 ∧ ∑ i : Fin (m + 1), a i • x i ∈ L') :
+     relLength L L' ≤ ↑(t * m) := by
+   induction t generalizing L' with
+-  | zero => simpa [IsConcreteLE.le_iff] using h_kill
++  | zero => simpa [SetLike.le_def] using h_kill
+   | succ t ih =>
+     -- Filter by `T = {x ∈ L | p • x ∈ L'}`. The hypotheses hold for `T` in place of `L'` with the
+     -- exponent `t`: for the relation among the `x j` apply `h_rel` to the `p • x j`.
+--- a/Lib/General/Algebra/IntegralPowerSeries.lean
++++ b/Lib/General/Algebra/IntegralPowerSeries.lean
+@@ -75,7 +75,7 @@
+     exact ⟨fun d ↦ ⟨f d, h_mem d⟩, rfl⟩
+ 
+ lemma map_pderiv (Ψ : R →+* S) (i : σ) (f : MvPowerSeries σ R) :
+-    MvPowerSeries.map Ψ (pderiv i f) = pderiv i (MvPowerSeries.map Ψ f) := by
++    MvPowerSeries.map Ψ (pderiv _ i f) = pderiv _ i (MvPowerSeries.map Ψ f) := by
+   ext
+   simp [coeff_pderiv]
+ 
+@@ -103,7 +103,7 @@
+ lemma New.continuous_pderiv_of_continuousMul {σ R : Type*} [CommRing R] [TopologicalSpace R]
+     [ContinuousMul R] (i : σ) : Continuous (pderiv (R := R) i) := by
+   refine continuous_pi fun d ↦ ?_
+-  change Continuous fun F : MvPowerSeries σ R ↦ coeff d (pderiv i F)
++  change Continuous fun F : MvPowerSeries σ R ↦ coeff d (pderiv _ i F)
+   simp only [coeff_pderiv]
+   exact (continuous_coeff R _).mul continuous_const
+ 
+@@ -113,7 +113,7 @@
+ @[simp]
+ lemma New.pderiv_subst {a : ι → MvPowerSeries κ R} (ha : HasSubst a) (k : κ)
+     (F : MvPowerSeries ι R) :
+-    pderiv k (subst a F) = ∑ i : ι, (pderiv i F).subst a * pderiv k (a i) := by
++    pderiv _ k (subst a F) = ∑ i : ι, (pderiv _ i F).subst a * pderiv _ k (a i) := by
+   classical
+   -- With the discrete topology on `R` both sides are continuous in `F` and polynomials are dense,
+   -- so it suffices to prove the chain rule for polynomials.
+@@ -153,8 +153,8 @@
+   | mul_X P k hP =>
+     intro F
+     -- A factor `X k` acts on the series as `∂_k`, and the chain rule moves the derivative inside.
+-    have h_chain : pderiv k (subst (fun i : ι ↦ linearSeries (M i)) F) =
+-        ∑ i : ι, M i k • subst (fun i : ι ↦ linearSeries (M i)) (pderiv i F) := by
++    have h_chain : pderiv _ k (subst (fun i : ι ↦ linearSeries (M i)) F) =
++        ∑ i : ι, M i k • subst (fun i : ι ↦ linearSeries (M i)) (pderiv _ i F) := by
+       rw [pderiv_subst hM]
+       simp [linearSeries, pderiv_X, Pi.single_apply]
+     have h_lin : linSubst M (P * .X k) = ∑ i : ι, M i k • (linSubst M P * .X i) := by
+@@ -237,7 +237,7 @@
+   have digit_le : ∀ d ∈ p.digits n, d ≤ p - 1 :=
+     fun d hd ↦ le_sub_one_of_lt (digits_lt_base hp1 hd)
+   have sum_le : (p.digits n).sum ≤ K * (p - 1) :=
+-    calc (p.digits n).sum ≤ (p.digits n).length * (p - 1) := sum_le_length_nsmul _ _ digit_le
++    calc (p.digits n).sum ≤ (p.digits n).length * (p - 1) := List.sum_le_card_nsmul _ _ digit_le
+       _ ≤ K * (p - 1) := Nat.mul_le_mul_right _ ((digits_length_le_iff hp1 n).2 hn)
+   have lower : n ≤ (p - 1) * (padicValNat p n ! + K) := by grind
+   have upper : (p - 1) * padicValNat p n ! ≤ n := by omega
+--- a/Lib/General/Geometry/EtaleCharts.lean
++++ b/Lib/General/Geometry/EtaleCharts.lean
+@@ -245,7 +245,7 @@
+   have h_top : I.map φ.hom = ⊤ := (hI B φ).1 hx
+   have h_not_le : ¬I ≤ ker φ.hom := by
+     simpa using (map_eq_top_iff_forall_isField I φ).1 h_top B (𝟙 B) hB
+-  obtain ⟨f, hf, hf_ne⟩ : ∃ f ∈ I, φ f ≠ 0 := IsConcreteLE.not_le_iff_exists.1 h_not_le
++  obtain ⟨f, hf, hf_ne⟩ : ∃ f ∈ I, φ f ≠ 0 := SetLike.not_le_iff_exists.1 h_not_le
+   -- Where `f` is a unit, so is the ideal generated by the image of `I`.
+   refine ⟨f, hf_ne, fun B' ψ hψ ↦ (hI B' ψ).2 ?_⟩
+   exact eq_top_of_isUnit_mem _ (mem_map_of_mem _ hf) hψ
+--- a/Lib/General/Geometry/LineBundles.lean
++++ b/Lib/General/Geometry/LineBundles.lean
+@@ -365,9 +365,9 @@
+ 
+ /-- At a point `t` that lands in `U`, the function of a section `s` is evaluation of `s` at `t`. -/
+ lemma ofSection_eq (h : LandsIn t U) (s : Γ(X, U)) : ofSection s A t = evalSection t h s :=
+-  dite_eq_left h
+-
+-lemma ofSection_eq_zero (h : ¬LandsIn t U) (s : Γ(X, U)) : ofSection s A t = 0 := dite_eq_right h
++  dif_pos h
++
++lemma ofSection_eq_zero (h : ¬LandsIn t U) (s : Γ(X, U)) : ofSection s A t = 0 := dif_neg h
+ 
+ /-- Let `W ≤ p ⁻¹ᵁ U`, let `s` be a section over `U`, and let the point `x` land in `W`. The value
+ at `x` of the pull-back of `s` along `p`, restricted to `W`, is the value of `s` at `x ≫ p`. -/
+--- a/Lib/General/Geometry/PointsOfProperSchemes.lean
++++ b/Lib/General/Geometry/PointsOfProperSchemes.lean
+@@ -212,7 +212,7 @@
+     -- `exists_ideal_le_ker_iff_factors` cuts that locus out by an ideal `I`.
+     obtain ⟨I, -, hI⟩ := exists_ideal_le_ker_iff_factors (diag X) (lift x y)
+     refine ⟨I, fun B f ↦ ULift.up_inj.trans ?_⟩
+-    simp [hI, prod.hom_ext_iff]
++    simp [hI, prod.hom_ext_iff, prod.lift_fst, prod.lift_snd]
+   · -- A geometric point `z` whose ring map on `R` lands in the valuation ring `O` extends to
+     -- an `O`-point by the valuative criterion, and `O`-points factor through the atlas `a`,
+     -- as a valuation ring is a comparable ring.
+--- a/Lib/General/Geometry/ProjectiveSpace.lean
++++ b/Lib/General/Geometry/ProjectiveSpace.lean
+@@ -205,7 +205,7 @@
+ lemma _root_.New.ProjSpace.isLinearSystem_hyperplaneBundle :
+     (hyperplaneBundle ι).IsLinearSystem where
+   isRegularOn_transition i j := isRegularOn_ofSection (coordSection i j)
+-  transition_eq_zero j t ht := dite_eq_right ht
++  transition_eq_zero j t ht := dif_neg ht
+   isHomogeneousCoords_transition {A i t} ht := by
+     refine .intro (fun j ↦ landsIn_chart_iff_isUnit ht) fun j k h_unit ↦ ?_
+     -- On both charts, `transition j k = transition i k / transition i j` is the cocycle condition.
+--- a/Lib/General/Groups/ProfiniteCharacters.lean
++++ b/Lib/General/Groups/ProfiniteCharacters.lean
+@@ -309,7 +309,7 @@
+ instance : NonarchimedeanGroup G where
+   -- The clopen neighbourhoods of `1` form a basis, and each of them contains an open subgroup.
+   is_nonarchimedean U hU := by
+-    obtain ⟨W, ⟨h_clopen, h_one⟩, hWU⟩ := (nhds_basis_isClopen (1 : G)).mem_iff.1 hU
++    obtain ⟨W, ⟨h_one, h_clopen⟩, hWU⟩ := (nhds_basis_clopen (1 : G)).mem_iff.1 hU
+     obtain ⟨V, hVW⟩ := IsTopologicalGroup.exist_openSubgroup_sub_clopen_nhds_of_one h_clopen h_one
+     exact ⟨V, hVW.trans hWU⟩
+ 
+--- a/Lib/General/LinearAlgebra/Eigenvalues.lean
++++ b/Lib/General/LinearAlgebra/Eigenvalues.lean
+@@ -328,7 +328,7 @@
+     (exists_eigenvector_of_commute L hG_maps hL_comm hτ).imp fun _ hχ ↦ hχ.left
+   obtain ⟨z, hz, hτ_ne⟩ :
+       ∃ z ∈ ⨅ a : κ, maxGenEigenspace ((L a).restrict (hG_maps a)) (χ a), τ z ≠ 0 :=
+-    IsConcreteLE.not_le_iff_exists.1 h_not_le
++    SetLike.not_le_iff_exists.1 h_not_le
+   refine ⟨χ, z, hτ_ne, fun a ↦ ?_⟩
+   have h_mem : (z : R) ∈ maxGenEigenspace (L a) (χ a) :=
+     (genEigenspace_restrict (L a) S ⊤ (χ a) (hG_maps a)).le ((mem_iInf _).1 hz a)
+@@ -751,7 +751,7 @@
+     simpa [hasEigenvalue_iff_isRoot_charpoly] using hg i
+   choose v hv using fun i : n ↦ (h_eig i).exists_hasEigenvector
+   have h_unit : IsUnit (of v)ᵀ :=
+-    linearIndependent_col_iff_isUnit.1 (eigenvectors_linearIndependent' _ x x.injective v hv)
++    linearIndependent_cols_iff_isUnit.1 (eigenvectors_linearIndependent' _ x x.injective v hv)
+   have h_conj : (of v)ᵀ * diagonal x = g * (of v)ᵀ := by
+     ext i j
+     have h_col : (g *ᵥ v j) i = (x j • v j) i := congrFun (hv j).apply_eq_smul i
+--- a/Lib/General/LinearAlgebra/HermitianMatrices.lean
++++ b/Lib/General/LinearAlgebra/HermitianMatrices.lean
+@@ -89,7 +89,7 @@
+     obtain ⟨h_re, h_im⟩ := Complex.pos_iff.1 (hd_pos a)
+     simp [r, Complex.ext_iff, ← h_im, field, Real.sq_sqrt h_re.le]
+   refine ⟨(Lᴴ * diagonal r).submatrix Fin.revPerm Fin.revPerm, fun a b hab ↦ ?_, ?_⟩
+-  · have hL_lower : L b.rev a.rev = 0 := LDL.isLowerTriangular_lowerInv hH (Fin.rev_lt_rev.2 hab)
++  · have hL_lower : L b.rev a.rev = 0 := LDL.lowerInv_triangular hH (Fin.rev_lt_rev.2 hab)
+     simp [mul_diagonal, hL_lower]
+   · have h_rev : (Lᴴ * diagonal r)ᴴ * H * (Lᴴ * diagonal r) = 1 :=
+       calc
+--- a/Lib/General/LinearAlgebra/IntegralLattices.lean
++++ b/Lib/General/LinearAlgebra/IntegralLattices.lean
+@@ -729,12 +729,12 @@
+ matrix over `A`. -/
+ lemma liftIntegralFn_map_subtype {B : Type*} (π : R → B) [Fintype m] (f : Matrix m n B → ℂ)
+     (M₀ : Matrix m n R) : liftIntegralFn π f (M₀.map R.subtype) = f (M₀.map π) :=
+-  dite_eq_left fun i j ↦ (M₀ i j).property
++  dif_pos fun i j ↦ (M₀ i j).property
+ 
+ /-- The lift of `f` along `π` vanishes at a matrix with an entry outside `R`. -/
+ lemma liftIntegralFn_of_not_isIntMatrix {B : Type*} (π : R → B) [Fintype m]
+     (f : Matrix m n B → ℂ) (hM : ¬IsIntMatrix R M) : liftIntegralFn π f M = 0 :=
+-  dite_eq_right hM
++  dif_neg hM
+ 
+ /-- If `R` is open in `A`, then `Rⁿ` is open in `Aⁿ` for the product topology. -/
+ lemma isOpen_intVectors [TopologicalSpace A] (hR : IsOpen (R : Set A)) :
+--- a/Lib/General/LinearAlgebra/PartnerAlgebra.lean
++++ b/Lib/General/LinearAlgebra/PartnerAlgebra.lean
+@@ -250,14 +250,14 @@
+ the image of `M` under `π`. -/
+ lemma liftIntegralFn_map_coe (π : O →+* R) (f : Matrix l m R → ℂ) (M : Matrix l m O) :
+     liftIntegralFn π f (M.map (↑)) = f (M.map π) :=
+-  dite_eq_left fun i j ↦ (M i j).property
++  dif_pos fun i j ↦ (M i j).property
+ 
+ /-- If the lift `liftIntegralFn π f` does not vanish at `S`, then `S` comes from a matrix `M` over
+ the subring `O`, and `f` does not vanish at the image of `M` under `π`. -/
+ lemma exists_map_coe_eq_of_liftIntegralFn_ne_zero {π : O →+* R} {f : Matrix l m R → ℂ}
+     {S : Matrix l m F} (hS : liftIntegralFn π f S ≠ 0) :
+     ∃ M : Matrix l m O, M.map (↑) = S ∧ f (M.map π) ≠ 0 := by
+-  have hS_int : ∀ (i : l) (j : m), S i j ∈ O := by_contra fun h_not ↦ hS (dite_eq_right h_not)
++  have hS_int : ∀ (i : l) (j : m), S i j ∈ O := by_contra fun h_not ↦ hS (dif_neg h_not)
+   exact ⟨of fun i j ↦ ⟨S i j, hS_int i j⟩, rfl, by rwa [← liftIntegralFn_map_coe π f]⟩
+ 
+ /-- Let `π : O → R` be a surjective local homomorphism from a subring `O` of `F`. If the image under
+--- a/Lib/General/Measure/HaarModulus.lean
++++ b/Lib/General/Measure/HaarModulus.lean
+@@ -62,7 +62,7 @@
+   -- take a basis chosen from `s`, reindexed by `n`, as the columns
+   let b : Basis n K (n → K) :=
+     (ofSpan h_span).reindex (indexEquiv (ofSpan h_span) (Pi.basisFun K n))
+-  have h_unit : IsUnit (Matrix.of b)ᵀ := linearIndependent_col_iff_isUnit.1 b.linearIndependent
++  have h_unit : IsUnit (Matrix.of b)ᵀ := linearIndependent_cols_iff_isUnit.1 b.linearIndependent
+   exact ⟨h_unit.unit, fun i ↦ ofSpan_subset h_span (by simp [b])⟩
+ 
+ end NonUnitalUnits
+--- a/Lib/General/NumberTheory/ImaginaryQuadraticField.lean
++++ b/Lib/General/NumberTheory/ImaginaryQuadraticField.lean
+@@ -369,7 +369,7 @@
+   calc
+     chiK d 2 = legendreSym d 2 := by simpa using chiK_eq_legendreSym d 2
+     _ = χ₈ d := at_two (by omega)
+-    _ = 1 := by rw [χ₈_nat_eq_if_mod_eight, ite_eq_right (by omega), ite_eq_left (.inr h_mod)]
++    _ = 1 := by rw [χ₈_nat_eq_if_mod_eight, if_neg (by omega), if_pos (.inr h_mod)]
+ 
+ /-- For a prime `d ≡ 7 mod 8`, an odd prime `p` and a square root `x` of `-d` in a ring `R` of
+ characteristic `p`, `x ^ (p - 1)` is the image in `R` of the Legendre symbol `(p / d)`. -/
+--- a/Lib/LocalGL/Iwahori/ParahoricStructure.lean
++++ b/Lib/LocalGL/Iwahori/ParahoricStructure.lean
+@@ -365,7 +365,7 @@
+         have h_row (l : n) : (e * m) a l = m a l := by simp [he_mul]
+         simp only [h_eq, Function.update_self, h_row]
+         refine ⟨h_pivot, hj, fun r hr ↦ ?_⟩
+-        rw [he_mul, ite_eq_left hr, div_mul_cancel₀ _ h_pivot, sub_self]
++        rw [he_mul, if_pos hr, div_mul_cancel₀ _ h_pivot, sub_self]
+       · -- a row `i` of `s` lies below `a`, so it and its pivot are unchanged
+         have h_a_lt : a < i := ha i hi_s
+         have h_row (l : n) : (e * m) i l = m i l := by simp [he_mul, lt_asymm h_a_lt]
+--- a/Lib/PadicComparison/Descent/TestCategory.lean
++++ b/Lib/PadicComparison/Descent/TestCategory.lean
+@@ -197,6 +197,7 @@
+         rfl
+   map_smul' t x := by
+     induction x with
++    | zero => simp
+     | add x y hx hy => simp_all
+     | tmul m x =>
+       -- By `push_comp`, as `tensorWith.mk T (t • m) Φ` is `tensorWith.mk T m Φ` followed by `t`.
+@@ -598,6 +599,7 @@
+     (h_tmul : ∀ (m : M) (x : L), f (m ⊗ₜ x) = g (m ⊗ₜ x)) : f = g := by
+   refine DFunLike.ext f g fun y ↦ ?_
+   induction y with
++  | zero => simp
+   | tmul m x => exact h_tmul m x
+   | add y z hy hz => rw [map_add, map_add, hy, hz]
+ 
+--- a/Lib/PadicHodge/Crystalline/Basic.lean
++++ b/Lib/PadicHodge/Crystalline/Basic.lean
+@@ -371,6 +371,7 @@
+     baseChangePairing b (map ψ f x) (map ψ f' y) = map ψ f'' (baseChangePairing b x y) := by
+   -- Both sides are additive in `x` and in `y`; on pure tensors this is `h_equiv` and `hψ_mul`.
+   induction x with
++  | zero => simp
+   | add x₁ x₂ hx₁ hx₂ => simp only [map_add, LinearMap.add_apply, hx₁, hx₂]
+   | tmul a t =>
+     induction y with
+--- a/Lib/PadicHodge/PeriodRings/AxTheorem.lean
++++ b/Lib/PadicHodge/PeriodRings/AxTheorem.lean
+@@ -244,7 +244,7 @@
+ instance : ContinuousSMul (Gp p) ℂ_[p] := by
+   -- each `g` is an isometry, and `g ↦ g • x` is locally constant for `x` in the dense subset `ℚ̄_p`
+   refine ⟨continuous_prod_of_dense_continuous_lipschitzWith' _ 1 denseRange_coe
+-    (fun g ↦ (isometry_smul _ g).lipschitzWith) ?_⟩
++    (fun g ↦ (isometry_smul _ g).lipschitz) ?_⟩
+   rintro _ ⟨x, rfl⟩
+   have h_cont : Continuous fun g : Gp p ↦ ((g x : PadicAlgCl p) : ℂ_[p]) :=
+     ((isLocallyConstant_smul x).comp coe').continuous
+--- a/Lib/Shimura/ComplexTheta/DimensionFormula.lean
++++ b/Lib/Shimura/ComplexTheta/DimensionFormula.lean
+@@ -105,7 +105,7 @@
+   -- `exp (-‖l‖)` decays faster than the power `‖l‖ ^ (-rank L - 1)`, which is summable over `L`.
+   have norm_tendsto : Filter.Tendsto (fun l : L ↦ ‖(l : V)‖) Filter.cofinite Filter.atTop :=
+     tendsto_norm_cocompact_atTop.comp
+-      (L.toAddSubgroup.tendsto_coe_cofinite_of_isDiscrete
++      (L.toAddSubgroup.tendsto_coe_cofinite_of_discrete
+         ⟨inferInstanceAs (DiscreteTopology L)⟩)
+   have h_isBigO : (fun l : L ↦ Real.exp (-1 * ‖(l : V)‖)) =O[Filter.cofinite]
+       fun l : L ↦ ‖(l : V)‖ ^ (-(Module.finrank ℤ L : ℝ) - 1) :=
+--- a/Lib/Speed.lean
++++ b/Lib/Speed.lean
+@@ -20,7 +20,7 @@
+   LeftPreLieAlgebra.toModule LieAlgebra.toModule LieRing.toAddCommGroup
+   Action.FintypeCat.instMulActionObjFiniteOf NonarchimedeanRing.toIsTopologicalRing
+   NonarchimedeanAddGroup.toIsTopologicalAddGroup LieRinehartAlgebra.toIsScalarTower
+-  GroupConeClass.toSubmonoidClass IsAffineAddMonoid.toHasUniqueDiv IsAffineAddMonoid.toIsAddFG
++  GroupConeClass.toSubmonoidClass
+   instNontrivialOfCharZero MeasureTheory.instSFiniteOfCountable
+   CategoryTheory.Limits.instHasProductsOfShapeOfHasCountableProductsOfCountable
+   CategoryTheory.Limits.instHasCoproductsOfShapeOfHasCountableCoproductsOfCountable
+--- a/Lib/Weil/Construction/CanonicalTheta.lean
++++ b/Lib/Weil/Construction/CanonicalTheta.lean
+@@ -117,8 +117,8 @@
+   let g₀ : G E s := h_exists.choose
+   have h_def (f' : 𝒮 V) : V.θ f' = exists_isThetaFunctional_signedSpace.choose (V.ω g₀ f') := by
+     -- `erw`, `rfl`: `rawTheta` is stated on `Model (adelicHeisenberg E s)`, which `𝒮 V` unfolds to,
+-    -- so plain `rw` and `simp` find no type-correct motive for `dite_eq_left`
+-    erw [theta_eq_rawTheta, rawTheta, dite_eq_left h_exists]
++    -- so plain `rw` and `simp` find no type-correct motive for `dif_pos`
++    erw [theta_eq_rawTheta, rawTheta, dif_pos h_exists]
+     rfl
+   -- These vectors are the columns of `V.x * (g * g₀).adeleMatrix * V.x⁻¹`.
+   have h_rat (i : n) :
+--- a/Lib/Weil/Construction/FiniteMultiplier.lean
++++ b/Lib/Weil/Construction/FiniteMultiplier.lean
+@@ -111,7 +111,9 @@
+     simpa only [fibre, fibre_sum] using isIntegral (.orderOf (F y)) (h_order y).orderOf_pos
+   -- A rational algebraic integer is an integer.
+   obtain ⟨k, hk⟩ : ∃ k : ℤ, k = r ^ b • z :=
+-    (integral.zsmul _).mem_range_ratCast_iff.1 ⟨_, rational.symm⟩
++    by
++      obtain ⟨k, hk⟩ := (integral.zsmul (r ^ b)).exists_int_iff_exists_rat.1 ⟨_, rational⟩
++      exact ⟨k, hk.symm⟩
+   have four_dvd : r ^ a + r ^ b = -4 * k := by
+     apply Int.cast_injective (α := ℂ)
+     push_cast [← hk] at rational ⊢
+@@ -256,9 +258,9 @@
+   if x ∈ stdLattice E ι then selfDualAddChar E (traceOneAdele * half * star x ⬝ᵥ x) else 0
+ 
+ lemma finVac_of_mem {x : ι → 𝔸f E} (hx : x ∈ stdLattice E ι) : finVac x = semichar x :=
+-  ite_eq_left hx
+-
+-lemma finVac_of_notMem {x : ι → 𝔸f E} (hx : x ∉ stdLattice E ι) : finVac x = 0 := ite_eq_right hx
++  if_pos hx
++
++lemma finVac_of_notMem {x : ι → 𝔸f E} (hx : x ∉ stdLattice E ι) : finVac x = 0 := if_neg hx
+ 
+ variable (E ι)
+ 
+--- a/Lib/Weil/Construction/HeisenbergModel.lean
++++ b/Lib/Weil/Construction/HeisenbergModel.lean
+@@ -407,7 +407,7 @@
+     norm_map y := (ρ y).norm_map
+     cont := by
+       -- each `ρ y` is an isometry, so continuity in `y` for each fixed `v` suffices
+-      refine continuous_prod_of_continuous_lipschitzWith' _ _ (fun y ↦ (ρ y).lipschitzWith) fun v ↦
++      refine continuous_prod_of_continuous_lipschitzWith' _ _ (fun y ↦ (ρ y).lipschitz) fun v ↦
+         continuous_iff_continuousAt.2 fun a ↦ tendsto_iff_norm_sub_tendsto_zero.2 ?_
+       have h_int (w : he.Model) : Integrable (‖w ·‖) μ := w.2.1.norm
+       -- Scheffé's trick: this integrand is dominated by `‖ρ a v x‖` and continuous in `t`; its
+--- a/Lib/Weil/Construction/VacuumProjections.lean
++++ b/Lib/Weil/Construction/VacuumProjections.lean
+@@ -452,7 +452,7 @@
+   -- The unit vectors `u = ϱ_f(y) vac` and `vac` have inner product `1`, so they are equal.
+   set u : 𝒮 V := V.finHeisenbergOp y V.vacElem with hu
+   have h_left : V.dataInner u V.vacElem = 1 := by
+-    rw [hu, V.dataInner_finHeisenbergOp_vacElem_vacElem, ite_eq_left hy]
++    rw [hu, V.dataInner_finHeisenbergOp_vacElem_vacElem, if_pos hy]
+   have h_conj : starRingEnd ℂ (V.dataInner u V.vacElem) = V.dataInner V.vacElem u :=
+     conj_modelInner u V.vacElem
+   have h_right : V.dataInner V.vacElem u = 1 := by rw [← h_conj, h_left, map_one]
+@@ -530,7 +530,7 @@
+         V.finHeisenbergOp (z - y') V.vacElem := by
+     rw [V.finHeisenbergOp_finHeisenbergOp, neg_add_eq_sub]
+   have h_zero : V.dataInner (V.finHeisenbergOp (y - y') V.vacElem) V.vacElem = 0 := by
+-    rw [V.dataInner_finHeisenbergOp_vacElem_vacElem, ite_eq_right h_sub]
++    rw [V.dataInner_finHeisenbergOp_vacElem_vacElem, if_neg h_sub]
+   rw [← V.dataInner_finHeisenbergOp (-y'), h_shift, h_shift, sub_self,
+     finHeisenbergOp_vacElem (zero_mem _)]
+   simp [h_zero]
+--- a/Lib/Weil/DualPair/Defs.lean
++++ b/Lib/Weil/DualPair/Defs.lean
+@@ -451,7 +451,7 @@
+       rw [h_eq]
+       exact add_mem (mul_mem 𝔪.generator_mem (mem_integralBox.1 h_mem i))
+         (mul_mem (idem_mem_Ô _) (x₀ i).property)
+-    rw [liftFn_apply, dite_eq_right hx, cosetIndicator, boxIndicator_apply, ite_eq_right h_not_mem]
++    rw [liftFn_apply, dif_neg hx, cosetIndicator, boxIndicator_apply, if_neg h_not_mem]
+ 
+ /-- Translating a function modulo `𝔪` by the class of an integral vector `z` translates its lift
+ by `z`. -/
+@@ -639,8 +639,8 @@
+       have h_arg : 𝔪.generator⁻¹.val * ↑(∑ i : n, (⟨idem 𝔪.places * x i, hx i⟩ * u i : Ô E)) =
+           (𝔪.generator⁻¹.val • (↑) ∘ u : n → 𝔸f E) ⬝ᵥ idem 𝔪.places • x := by
+         simp [dotProduct, mul_sum, mul_assoc, mul_comm, mul_left_comm]
+-      rw [liftFn_apply, dite_eq_left hx, h_dot, primAddChar_reduction, h_arg, boxIndicator_apply,
+-        ite_eq_left (mem_integralBox.2 hx), mul_one]
++      rw [liftFn_apply, dif_pos hx, h_dot, primAddChar_reduction, h_arg, boxIndicator_apply,
++        if_pos (mem_integralBox.2 hx), mul_one]
+     · simp [liftFn_apply, hx, mem_integralBox]
+   -- a translation above the conjugate places multiplies the box function by the character
+   rw [h_lift, star_smul, 𝔪.rho_star_idem_smul_projOn V, star_star]
+--- a/Lib/Weil/Unramified/HeckeGL.lean
++++ b/Lib/Weil/Unramified/HeckeGL.lean
+@@ -83,7 +83,7 @@
+   {g' : GL n (LocField w)} {m : Type*} {ϖ : (LocField w)ˣ} {z : Matrix m n (LocField w)}
+   (U : Submodule (ResField w) (n → ResField w))
+ 
+-attribute [-simp] WithZero.inv_exp
++
+ attribute [local simp] WithZero.exp_neg
+ 
+ /-- A matrix g lies in `New.localCongruence` n w m exactly when it lies in GL_n(O_w) and every
+@@ -174,7 +174,7 @@
+   (z.map residueOrZero).mulVecLin.ker
+ 
+ lemma residueOrZero_coe (y : LocInt w) : residueOrZero y.val = residue (LocInt w) y :=
+-  dite_eq_left y.prop
++  dif_pos y.prop
+ 
+ /-- `New.residueOrZero` x vanishes exactly when x is not a unit of the local integers, that is
+ when v x ≠ 1. -/
+--- a/New/Derivatives/Field/ChosenPlaces.lean
++++ b/New/Derivatives/Field/ChosenPlaces.lean
+@@ -159,14 +159,14 @@
+ /-- At a chosen place, ω_w = `D.chiMLocal w` is the q₂-th power of the fixed character of order
+ q₂². -/
+ lemma chiMLocal_of_isChosen (hw : D.IsChosen w) :
+-    D.chiMLocal w = D.chiMLocalRoot hw ^ P.q₂ D.towerExp := dite_eq_left hw
++    D.chiMLocal w = D.chiMLocalRoot hw ^ P.q₂ D.towerExp := dif_pos hw
+ 
+ lemma orderOf_chiMLocal (hw : D.IsChosen w) : orderOf (D.chiMLocal w) = P.q₂ D.towerExp := by
+   rw [D.chiMLocal_of_isChosen hw, orderOf_pow' _ (NeZero.ne _), D.orderOf_chiMLocalRoot hw, sq,
+     Nat.gcd_mul_left_left, Nat.mul_div_cancel _ (NeZero.pos _)]
+ 
+ @[simp]
+-lemma chiMLocal_eq_one_of_not_isChosen (hw : ¬D.IsChosen w) : D.chiMLocal w = 1 := dite_eq_right hw
++lemma chiMLocal_eq_one_of_not_isChosen (hw : ¬D.IsChosen w) : D.chiMLocal w = 1 := dif_neg hw
+ 
+ /-- Let w be a finite place of E and ω_w = `D.chiMLocal w` the character of its residue field that
+ is the q₂-th power of a fixed character of order q₂² if w divides `D.piM`, and trivial otherwise.
+--- a/New/Derivatives/Field/WeilData.lean
++++ b/New/Derivatives/Field/WeilData.lean
+@@ -139,9 +139,9 @@
+   have place_cases (v : P.Φ s) : place v = v • w ∨ place v = star (v • w) := ite_eq_or_eq _ _ _
+   have place_mem (v : P.Φ s) : a ∈ (place v).asIdeal ∧ (p : 𝓞 (P.E s)) ∈ (place v).asIdeal := by
+     by_cases ha_mem : a ∈ (v • w).asIdeal
+-    · rw [show place v = v • w from ite_eq_left ha_mem]
++    · rw [show place v = v • w from if_pos ha_mem]
+       exact ⟨ha_mem, p_mem v⟩
+-    · rw [show place v = star (v • w) from ite_eq_right ha_mem, star_iff, mem_star_place,
++    · rw [show place v = star (v • w) from if_neg ha_mem, star_iff, mem_star_place,
+         star_natCast]
+       exact ⟨ha_mem, p_mem v⟩
+   refine ⟨.ofBijective (fun v ↦ ⟨place v, place_mem v⟩) ⟨fun u v huv ↦ ?_, fun w' ↦ ?_⟩⟩
+@@ -160,8 +160,8 @@
+     obtain ⟨w', ha_mem, hp_mem⟩ := w'
+     obtain ⟨v, rfl | rfl⟩ : ∃ v : P.Φ s, v • w = w' ∨ star (v • w) = w' :=
+       exists_smul_eq_or_star hw hp_mem
+-    · exact ⟨v, Subtype.ext (ite_eq_left ha_mem)⟩
+-    · exact ⟨v, Subtype.ext (ite_eq_right ((star_iff v).1 ha_mem))⟩
++    · exact ⟨v, Subtype.ext (if_pos ha_mem)⟩
++    · exact ⟨v, Subtype.ext (if_neg ((star_iff v).1 ha_mem))⟩
+ 
+ end SplitPrimes
+ 
+--- a/New/Derivatives/Vacuum/IntegralVacuum.lean
++++ b/New/Derivatives/Vacuum/IntegralVacuum.lean
+@@ -370,7 +370,7 @@
+ lemma norm_intVacuum_le_one {x : n → 𝔸f (P.E s)} {p : ℕ} [Fact p.Prime] [PadicPlace p] :
+     ‖ιₚ (intVacuum V (finVec x))‖ ≤ 1 := by
+   rw [intVacuum_finVec_eq_prod, map_prod, norm_prod]
+-  exact Finset.prod_le_one₀ (by simp) fun _ _ ↦ (P.isVacuumScale_vacuumScale s).norm_le_one p _
++  exact Finset.prod_le_one (by simp) fun _ _ ↦ (P.isVacuumScale_vacuumScale s).norm_le_one p _
+ 
+ /-- The conjugates over `K` of the values of the integral vacuum of rank `n` have modulus at most
+ `exp (C q₁² n)`, with the constant `C = vacuumBoundConst` of the case of rank one. -/
+--- a/New/Derivatives/Vacuum/TightFrames.lean
++++ b/New/Derivatives/Vacuum/TightFrames.lean
+@@ -766,7 +766,7 @@
+       C.twistedTranslate (m i.1) (resolutionShift b w γ i) (C.monomialSection (x i)) 0 := by
+     rw [← theta_rho, ← hγ, hF.theta_translate γ]
+   rw [h_value, map_prod, norm_prod]
+-  refine prod_le_one₀ (by simp) fun i _ ↦ ?_
++  refine prod_le_one (by simp) fun i _ ↦ ?_
+   -- The shift is a torsion point: `L * finiteImage γ` is integral for some `L ≠ 0`, so `N * L`
+   -- times the shift is a period.
+   obtain ⟨L, hL, hLγ⟩ : ∃ L : ℕ, L ≠ 0 ∧ ∀ k : n, L * finiteImage γ k ∈ Ô (P.E s) :=
+--- a/New/Reduction/Data/Existence.lean
++++ b/New/Reduction/Data/Existence.lean
+@@ -882,7 +882,7 @@
+       placeClass_eq_neg_one := h_class_T, towerDeg_le := by grw [h_card, hL.1]
+       sparse := h_sparse
+       levelPrime_prime i := (hg i).prime, levelPrime_modEq_one i := (hg i).modEq_one
+-      levelPrime_injective := Matrix.injective_pair_iff_ne.2 h_ne
++      levelPrime_injective := _root_.injective_pair_iff_ne.2 h_ne
+       levelPrime_mem i := by simpa only [hb_eq] using (hg i).mem_Icc
+       α_mul_star := h_norm
+       N_prime := hN, N_modEq_one := hN_mod, log_N_mem := hN_log, β_mul_star := hβ }⟩
+--- a/New/Reduction/Data/FieldsAndPlaces.lean
++++ b/New/Reduction/Data/FieldsAndPlaces.lean
+@@ -253,7 +253,7 @@
+ lemma algHom_eq_of_mk_eq {φ ψ : P.E s →ₐ[P.K] ℂ}
+     (h_mk : InfinitePlace.mk φ.toRingHom = InfinitePlace.mk ψ.toRingHom) : φ = ψ := by
+   obtain h_eq | h_conj := mk_eq_iff.1 h_mk
+-  · exact AlgHom.toRingHom_injective h_eq
++  · exact AlgHom.ext fun x ↦ RingHom.congr_fun h_eq x
+   · -- Restricted to `K`, this says that the embedding of the imaginary field `K` is real.
+     have h_real : ComplexEmbedding.IsReal (algebraMap P.K ℂ) := RingHom.ext fun x ↦ by
+       simpa using RingHom.congr_fun h_conj (algebraMap P.K (P.E s) x)
+--- a/New/Reduction/Data/Magnitudes.lean
++++ b/New/Reduction/Data/Magnitudes.lean
+@@ -219,7 +219,7 @@
+     simpa using NeZero.one_le (n := A)
+   · refine D.hasLogUpper_iff.2 ?_
+     have h_le : (A : ℝ) + 1 ≤ exp A := add_one_le_exp A
+-    rw [abs_of_nonneg A.cast_nonneg, ite_eq_left rfl]
++    rw [abs_of_nonneg A.cast_nonneg, if_pos rfl]
+     linarith
+ 
+ /-- A numeral `A ≥ 2` lies between `exp 0` and `exp A`. -/
+--- a/New/Reduction/Zeros/PrimeError.lean
++++ b/New/Reduction/Zeros/PrimeError.lean
+@@ -280,7 +280,7 @@
+       LSeriesHasSum (a ψ) s ((if ψ = 1 then 1 else 0) / (s - 1) + D ψ) := by
+     convert (LSeriesHasSum_mul_vonMangoldt ψ hs).sub
+       (LSeriesHasSum_mul_vonMangoldt (quadTwist ψ d) hs)
+-    rw [ite_eq_right (quadTwist_ne_one ψ d hd h_cop)]
++    rw [if_neg (quadTwist_ne_one ψ d hd h_cop)]
+     ring
+   have h_total : LSeriesHasSum (∑ ψ : DirichletCharacter ℂ q, a ψ) s (1 / (s - 1) + ∑ ψ, D ψ) := by
+     simpa [sum_add_distrib, ite_div] using LSeriesHasSum.sum (S := univ) fun ψ _ ↦ h_series ψ

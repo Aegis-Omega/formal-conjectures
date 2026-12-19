@@ -1,0 +1,47 @@
+5eb571890252418b62d4006868ab4e759fe9cb9b79162657fd4df8db01585d69  Trace.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true --run Trace.lean negative
+ROOT AegisOmega.Discrete.Lift.rh_of_sparse OWNER AegisPriceV1
+uncaught exception: TYPE_REJECTED: expected bare Mathlib RiemannHypothesis
+RC=1
+input 71371eadf1c47216415d570cbf8b00508458c9e34ce2666dc82e3a28ac521898  PriceObligation.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true PriceObligation.lean
+New.eventually_exists_data (P : New.Parameters) {ε : ℝ} (hε : 0 < ε) (hε_lt : ε < 1 / 100) :
+  ∀ᶠ (x : ℕ) in Filter.atTop,
+    ∃ D,
+      D.natX = x ∧
+        D.natX₁ = ⌊Real.exp (↑x ^ (ε / 6))⌋₊ ∧
+          IsLeast {b | D.q₁ * D.natX₁ ∣ b ∧ Real.exp (↑x ^ ε) < ↑b} D.natB ∧
+            IsLeast {n | (∃ j, n = 2 ^ j) ∧ √↑x ≤ ↑n} D.m ∧
+              IsLeast {n | (∃ j, n = 3 ^ j) ∧ ↑x ^ 5 ≤ ↑n} D.r ∧
+                ↑x ^ (ε / 6) - 1 ≤ D.logX₁ ∧ D.logB ∈ Set.Icc (↑x ^ ε) (↑x ^ ε + 1)
+New.Data.totalRemainder_eq {P : New.Parameters} (D : New.Data P) :
+  D.totalRemainder =
+    ↑D.a *
+      (↑D.bPlaces.card * (New.primeRemainder P.d P.q₀ D.x - New.primeRemainder P.d P.q₀ D.x₁) +
+        ↑D.aPlaces.card * New.primeRemainder P.d 1 D.x₁)
+AegisOmega.Discrete.Lift.samples_of_nodes
+  (h :
+    ∀ {P : New.Parameters} (D : New.Data P) (r : ℕ),
+      D.natX = r ^ 4 + 1 → ↑D.m * D.totalRemainder ≤ 45 * (D.errorUnit * D.logB)) :
+  SparsePrice
+AegisOmega.Discrete.Lift.frame_cost.{u_1, u_2, u_3} {V : Type u_1} {W : Type u_2} {I : Type u_3} [AddCommGroup V]
+  [AddCommGroup W] [Module ℂ V] [Module ℂ W] [FiniteDimensional ℂ W] (f : I → V →ₗ[ℂ] W) (t : Finset I) {s : Set V}
+  (hs : Submodule.span ℂ s = ⊤) {m R A L U r τ : ℝ} (hτ : 0 < τ) (hf : τ ≤ ↑(Module.finrank ℂ ↥(⨆ i ∈ t, (f i).range)))
+  (hU : 0 ≤ U) (hL : 40 ≤ L) (hc : 44 * (U * L) ≤ A)
+  (hi : r ≤ 5 * ↑(Module.finrank ℂ W) * Real.log (1 + 2 * Real.exp L ^ 2))
+  (hvol :
+    ∀ {n : ℕ} {u : Fin n → W},
+      LinearIndependent ℂ u →
+        τ ≤ ↑n →
+          (∀ (j : Fin n), ∃ i ∈ t, ∃ v ∈ s, (f i) v = u j) →
+            ↑(Module.finrank ℂ W) * (A - 3 * (U * L)) ≤ ↑n * (A - m * R + U * L) + 2 * (r * (2 * U))) :
+  have n := ↑(Module.finrank ℂ ↥(⨆ i ∈ t, (f i).range));
+  have N := ↑(Module.finrank ℂ W);
+  n * (m * R) + (N - n) * (A + U * L) ≤ N * charge U L ∧ m * R ≤ charge U L ∧ m * R ≤ 45 * (U * L)
+AegisOmega.Discrete.Lift.rh_of_sparse (h : SparsePrice) : RiemannHypothesis
+def RiemannHypothesis : Prop :=
+∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2
+PriceObligation.lean:9:38: error: unsolved goals
+⊢ ∀ {P : New.Parameters} (D : New.Data P) (r : ℕ),
+    D.natX = r ^ 4 + 1 → ↑D.m * D.totalRemainder ≤ 45 * (D.errorUnit * D.logB)
+RC=1

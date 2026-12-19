@@ -1,0 +1,52 @@
+{
+ "archive": "https://codeload.github.com/lsernau/grh-lean/tar.gz/72fead102f663d5c7a407964a13dc0cf9d977207",
+ "base": "29d66c658a085b48c63eff21f489d12b32efb1f9",
+ "dependency_flags": [
+  "lean",
+  "--trust=0",
+  "-j1",
+  "--tstack=400000",
+  "-DautoImplicit=false",
+  "-DrelaxedAutoImplicit=false",
+  "-DmaxSynthPendingDepth=3",
+  "-DmaxHeartbeats=4000000",
+  "-Dpp.unicode.fun=true"
+ ],
+ "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+ "packages": {
+  "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f",
+  "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+  "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+  "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+  "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+  "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+  "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957"
+ },
+ "proof": [
+  "AegisDiscreteV1",
+  "AegisObstructionV1",
+  "AegisMeshV1",
+  "AegisPriceV1",
+  "AegisFrameV1",
+  "AegisPlacesV1"
+ ],
+ "roots": [
+  "Lib.Analytic.QuadraticTwist",
+  "New.Reduction.Zeros.PrimeNumberTheorem",
+  "New.Reduction.PrimeSums",
+  "New.Reduction.Data.Existence"
+ ],
+ "sha256": "55b10ac94709eb3e00a3841b6c4e46c0ba6eefca9bda1f8f815f3b9630cfc3cd",
+ "target": {
+  "blob": "3c92195fce20df7fda41cfd823b3266f83cf3070",
+  "file": "Mathlib/NumberTheory/LSeries/RiemannZeta.lean",
+  "owner": "Mathlib.NumberTheory.LSeries.RiemannZeta",
+  "sha256": "db9f37f08bcce379c502549f604c0e98bf4a39b3a3440606861bbac847f2a1a9"
+ },
+ "tests": [
+  "AegisControlsV1",
+  "AegisPhaseV1"
+ ]
+}
