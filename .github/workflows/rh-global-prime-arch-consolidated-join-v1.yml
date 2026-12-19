@@ -76,7 +76,12 @@ jobs:
       - name: Restore source-bound checkpoint before installing Lean
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/ci/restore_rhc.py 317 "$RUNNER_TEMP/rhc"
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The checkpoint context is bound to the v4.33.1 pins, so pin first.
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
+          python3 scripts/ci/restore_rhc.py 317 "$RUNNER_TEMP/rhc"
 
       - name: Install pinned Lean and Mathlib cache
         shell: bash
