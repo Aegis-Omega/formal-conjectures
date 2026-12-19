@@ -1,0 +1,113 @@
+[diag] Diagnostics
+  [reduction] unfolded reducible declarations (max: 44, num: 1):
+    [reduction] Band ↦ 44
+  use `set_option diagnostics.threshold <num>` to control threshold for reporting counters
+resolved frequency bounds
+resolved low-form entry radii
+[simp] Diagnostics
+  [simp] tried theorems (max: 56, num: 1):
+    [simp] mul_comm ↦ 56, succeeded: 7
+  use `set_option diagnostics.threshold <num>` to control threshold for reporting counters
+[simp] Diagnostics
+  [simp] tried theorems (max: 32, num: 1):
+    [simp] mul_comm ↦ 32, succeeded: 5
+  use `set_option diagnostics.threshold <num>` to control threshold for reporting counters
+resolved near and far row radii
+resolved finite row norm bounds
+resolved allowance rearrangement
+smoke/CvSL138CentredTransferDiag.lean:130:45: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+[diag] Diagnostics
+  [reduction] unfolded declarations (max: 2479, num: 23):
+    [reduction] Nat.rec ↦ 2479
+    [reduction] List.range.loop ↦ 2477
+    [reduction] univ ↦ 418
+    [reduction] Fintype.elems ↦ 418
+    [reduction] LE.le ↦ 265
+    [reduction] Multiset.map ↦ 159
+    [reduction] Mul.mul ↦ 110
+    [reduction] HMul.hMul ↦ 108
+    [reduction] Quot.lift ↦ 90
+    [reduction] Add.add ↦ 81
+    [reduction] HAdd.hAdd ↦ 81
+    [reduction] Multiset.ofList ↦ 79
+    [reduction] CoeOTC.coe ↦ 66
+    [reduction] OfNat.ofNat ↦ 65
+    [reduction] HSub.hSub ↦ 44
+    [reduction] Sub.sub ↦ 44
+    [reduction] CoeHTC.coe ↦ 33
+    [reduction] CoeHTCT.coe ↦ 33
+    [reduction] CoeOut.coe ↦ 33
+    [reduction] CoeT.coe ↦ 33
+    [reduction] Zero.zero ↦ 31
+    [reduction] Neg.neg ↦ 26
+    [reduction] Multiset.cons ↦ 21
+  [reduction] unfolded reducible declarations (max: 2479, num: 13):
+    [reduction] Nat.casesOn ↦ 2479
+    [reduction] Subtype.val ↦ 2108
+    [reduction] Band ↦ 924
+    [reduction] outParam ↦ 623
+    [reduction] inferInstance ↦ 439
+    [reduction] val ↦ 356
+    [reduction] Quot.liftOn ↦ 207
+    [reduction] Far ↦ 84
+    [reduction] Function.swap ↦ 60
+    [reduction] AddLeftMono ↦ 55
+    [reduction] semiOutParam ↦ 53
+    [reduction] List.casesOn ↦ 25
+    [reduction] Int.casesOn ↦ 24
+  [type_class] used instances (max: 117, num: 19):
+    [type_class] Pi.instFintype ↦ 117
+    [type_class] Lean.Grind.CommRing.OfCommSemiring.instOfNatQ ↦ 70
+    [type_class] instCoeOTC ↦ 52
+    [type_class] instHAdd ↦ 31
+    [type_class] instCoeT ↦ 27
+    [type_class] instCoeHTC ↦ 26
+    [type_class] instCoeHTCOfCoeOTC ↦ 26
+    [type_class] instCoeHTCT ↦ 26
+    [type_class] instCoeHTCTOfCoeHTC ↦ 26
+    [type_class] instCoeOTCOfCoeOut ↦ 26
+    [type_class] instCoeOTCOfCoeTC ↦ 26
+    [type_class] instCoeTC ↦ 26
+    [type_class] instCoeTCOfCoe ↦ 26
+    [type_class] instCoeTCOfCoe_1 ↦ 26
+    [type_class] instCoeTOfCoeDep ↦ 26
+    [type_class] instCoeTOfCoeHTCT ↦ 26
+    [type_class] subtypeCoe ↦ 26
+    [type_class] OrderDual.instPow_1 ↦ 25
+    [type_class] instHPow ↦ 21
+  [def_eq] heuristic for solving `f a =?= f b` (max: 132, num: 9):
+    [def_eq] instHAdd ↦ 132
+    [def_eq] instHMul ↦ 121
+    [def_eq] LE.le ↦ 75
+    [def_eq] Quot.liftOn ↦ 28
+    [def_eq] Finset.sum ↦ 23
+    [def_eq] univ ↦ 21
+    [def_eq] val ↦ 21
+    [def_eq] Fintype.elems ↦ 21
+    [def_eq] Multiset.map ↦ 21
+  [kernel] unfolded declarations (max: 79, num: 20):
+    [kernel] Int.casesOn ↦ 79
+    [kernel] Int.rec ↦ 69
+    [kernel] List.rec ↦ 50
+    [kernel] Add.add ↦ 43
+    [kernel] HAdd.hAdd ↦ 43
+    [kernel] HSub.hSub ↦ 42
+    [kernel] Sub.sub ↦ 42
+    [kernel] OfNat.ofNat ↦ 39
+    [kernel] List.casesOn ↦ 36
+    [kernel] Int.neg.match_1 ↦ 31
+    [kernel] Nat.casesOn ↦ 29
+    [kernel] Option.rec ↦ 29
+    [kernel] Int.negOfNat.match_1 ↦ 28
+    [kernel] List.brecOn ↦ 26
+    [kernel] Int.neg ↦ 25
+    [kernel] Neg.neg ↦ 25
+    [kernel] Option.casesOn ↦ 25
+    [kernel] Int.add.match_1 ↦ 24
+    [kernel] Int.add ↦ 21
+    [kernel] List.brecOn.go ↦ 21
+  use `set_option diagnostics.threshold <num>` to control threshold for reporting counters
+'AEGIS.CvSL138CentredTransferV1.lower_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+lean --trust=0 exit=1

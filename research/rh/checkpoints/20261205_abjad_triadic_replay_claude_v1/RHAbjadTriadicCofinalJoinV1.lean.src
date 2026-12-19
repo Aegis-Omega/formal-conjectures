@@ -1,0 +1,147 @@
+import RHAbjadIndependentTriadicV1
+import RHCofinalSchurAdapterV1
+
+/-!
+Assembly: the independent triadic Abjad sign theorem feeds the existing
+`PacketSchurFamily` / cofinal Schur consumer for the SAME packet.
+Scope: packets that are sums of any number `n+1` of moment-zero atoms of
+half-width `r ≤ 1/256`, `2r ≤ 1/(2·3^(4n))`, centred on consecutive points of
+the lattice `4·log 3·ℤ` (uses the uncapped `independent_triadic_coercive`). No universal producer is asserted; RH is NOT claimed.
+-/
+
+open Filter Topology
+open scoped BigOperators
+
+set_option autoImplicit false
+noncomputable section
+
+namespace AEGIS.RHAbjadTriadicCofinalJoinV1
+
+open AEGIS.WeilMixedAlgebraV2 AEGIS.WeilDisjointEnergyV2 AEGIS.RHGramExpansionV13
+open AEGIS.RHFeshbachWeilClosureV2 AEGIS.RHActualMixedDefectV1
+open AEGIS.RHPrimeThreeWindowV1 AEGIS.RHDyadicDiagonalV13
+
+/-- Actual Weil sign of the triadic packet (re-export, strict reserve). -/
+theorem triadic_packet_sign
+    {n : ℕ} (gs : Fin (n+1) → WeilCompactSmoothGV1)
+    (center : Fin (n+1) → ℝ) (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
+    (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
+    (hm : ∀ i, WeilMomentConditionsV1 (gs i))
+    (hw : ∀ i, HalfWidthAt (gs i) r (center i))
+    (hgap : ∀ i j, i < j → center j-center i = ((4*Nat.dist i j:ℕ):ℝ)*Real.log 3) :
+    0 ≤ -(B (packetSum (fun _ => (1:ℂ)) gs) (packetSum (fun _ => (1:ℂ)) gs)).re := by
+  have h := AEGIS.RHAbjadIndependentTriadicV1.independent_triadic_coercive
+    gs center r hr hrFine hscale hm hw hgap
+  have hE : 0 ≤ ∑ i, energy (gs i).1 :=
+    Finset.sum_nonneg (fun i _ => energy_nonnegative _)
+  nlinarith
+
+/-- The triadic packet carries a genuine `PacketSchurFamily` reproducing its
+own canonical zero quadratic. -/
+def triadic_packet_schur_family
+    {n : ℕ} (gs : Fin (n+1) → WeilCompactSmoothGV1)
+    (center : Fin (n+1) → ℝ) (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
+    (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
+    (hm : ∀ i, WeilMomentConditionsV1 (gs i))
+    (hw : ∀ i, HalfWidthAt (gs i) r (center i))
+    (hgap : ∀ i j, i < j → center j-center i = ((4*Nat.dist i j:ℕ):ℝ)*Real.log 3) :
+    PacketSchurFamily (packetSum (fun _ => (1:ℂ)) gs) := by
+  let g := packetSum (fun _ => (1:ℂ)) gs
+  have hmg : WeilMomentConditionsV1 g := nine_moment_packetSum n _ gs hm
+  let A : ℝ := -(B g g).re
+  let E : ℝ := energy g.1
+  have hE : 0 ≤ E := energy_nonnegative g.1
+  have hA : 0 ≤ A := triadic_packet_sign gs center r hr hrFine hscale hm hw hgap
+  have hrepr : A = (∑' rho : RiemannNontrivialZeroIndexV2,
+      WeilZeroIndexSummandV1 (WeilAutocorrelationV1 g) rho).re := by
+    have h :=
+      AEGIS.WeilAutocorrelationExplicitFormulaV10.autocorrelation_explicit_formula_v10
+        g hmg
+    change B g g = -(∑' rho : RiemannNontrivialZeroIndexV2,
+      WeilZeroIndexSummandV1 (WeilAutocorrelationV1 g) rho) at h
+    have hre := congrArg Complex.re h
+    simp only [Complex.neg_re] at hre
+    dsimp [A]
+    linarith
+  refine {
+    N := fun j => j
+    a := fun _ => A
+    re_b := fun _ => 0
+    q := fun _ => 0
+    nv := fun _ => Real.sqrt E
+    nw := fun _ => 0
+    β := fun _ => 0
+    c := fun _ => 1
+    μ := fun _ => 0
+    normSq := fun _ => E
+    normUpper := E
+    cofinal := tendsto_id
+    reproducesZeroQuadratic := ?_
+    eventuallyBounded := Eventually.of_forall (fun _ => le_rfl)
+    shiftNonnegative := fun _ => le_rfl
+    tailNonnegative := fun _ => le_rfl
+    tailCoercivity := ?_
+    crossBound := ?_
+    betaNonnegative := fun _ => le_rfl
+    shiftBelowGap := ?_
+    schurLower := ?_
+  }
+  · simp [hrepr, g]
+  · intro j
+    norm_num
+  · intro j
+    norm_num
+  · intro j
+    norm_num
+  · intro j
+    have he : 0 ≤ FormalConjecturesUtil.FixedWindowLimitBridge.invFourthError 0 j := by
+      unfold FormalConjecturesUtil.FixedWindowLimitBridge.invFourthError
+      positivity
+    have hlower :
+        -(FormalConjecturesUtil.FixedWindowLimitBridge.invFourthError 0 j) * E ≤ A :=
+      (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr he) hE).trans hA
+    simpa using hlower
+
+/-- Cofinal lower certificate for the triadic packet, through the existing
+`cofinal_certificate_of_packet_schur` consumer. -/
+theorem triadic_packet_cofinal_certificate
+    {n : ℕ} (gs : Fin (n+1) → WeilCompactSmoothGV1)
+    (center : Fin (n+1) → ℝ) (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
+    (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
+    (hm : ∀ i, WeilMomentConditionsV1 (gs i))
+    (hw : ∀ i, HalfWidthAt (gs i) r (center i))
+    (hgap : ∀ i j, i < j → center j-center i = ((4*Nat.dist i j:ℕ):ℝ)*Real.log 3) :
+    ∃ (N : ℕ → ℕ) (q normSq : ℕ → ℝ) (limit : ℝ),
+      Tendsto N atTop atTop ∧
+      Tendsto q atTop
+        (𝓝 ((∑' rho : RiemannNontrivialZeroIndexV2,
+          WeilZeroIndexSummandV1
+            (WeilAutocorrelationV1 (packetSum (fun _ => (1:ℂ)) gs)) rho).re)) ∧
+      Tendsto normSq atTop (𝓝 limit) ∧
+      (∀ j : ℕ,
+        -(FormalConjecturesUtil.FixedWindowLimitBridge.invFourthError 0 (N j)) *
+          normSq j ≤ q j) :=
+  AEGIS.RHCofinalSchurAdapterV1.cofinal_certificate_of_packet_schur _
+    (triadic_packet_schur_family gs center r hr hrFine hscale hm hw hgap)
+    (energy (packetSum (fun _ => (1:ℂ)) gs).1) tendsto_const_nhds
+
+/-- Canonical zero quadratic of the triadic packet is nonnegative. -/
+theorem triadic_packet_zero_quadratic_nonnegative
+    {n : ℕ} (gs : Fin (n+1) → WeilCompactSmoothGV1)
+    (center : Fin (n+1) → ℝ) (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
+    (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
+    (hm : ∀ i, WeilMomentConditionsV1 (gs i))
+    (hw : ∀ i, HalfWidthAt (gs i) r (center i))
+    (hgap : ∀ i j, i < j → center j-center i = ((4*Nat.dist i j:ℕ):ℝ)*Real.log 3) :
+    0 ≤ (∑' rho : RiemannNontrivialZeroIndexV2,
+      WeilZeroIndexSummandV1
+        (WeilAutocorrelationV1 (packetSum (fun _ => (1:ℂ)) gs)) rho).re :=
+  packet_zero_quadratic_nonnegative _
+    (triadic_packet_schur_family gs center r hr hrFine hscale hm hw hgap)
+
+end AEGIS.RHAbjadTriadicCofinalJoinV1
+
+#print axioms AEGIS.RHAbjadTriadicCofinalJoinV1.triadic_packet_sign
+#print axioms AEGIS.RHAbjadTriadicCofinalJoinV1.triadic_packet_schur_family
+#print axioms AEGIS.RHAbjadTriadicCofinalJoinV1.triadic_packet_cofinal_certificate
+#print axioms AEGIS.RHAbjadTriadicCofinalJoinV1.triadic_packet_zero_quadratic_nonnegative

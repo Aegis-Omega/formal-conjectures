@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from rh_official_target_gate import (
-    GOAL, KERNEL_CHECK, OFFICIAL_AUDIT, TYPE_CHECK, classify, direct_source_disposition,
+    GOAL, KERNEL_CHECK, OFFICIAL, OFFICIAL_AUDIT, TYPE_CHECK, classify, direct_source_disposition, main,
 )
 
 SOURCE = """import FormalConjecturesUtil
@@ -121,6 +121,22 @@ class TargetGateTests(unittest.TestCase):
         self.assertEqual(direct_source_disposition(stub), "OFFICIAL_RH_PLACEHOLDER")
         self.assertEqual(direct_source_disposition(bridge + stub), "OFFICIAL_RH_PLACEHOLDER")
         self.assertEqual(direct_source_disposition(bridge), "OFFICIAL_RH_DECLARATION_MISSING")
+    def test_preflight_records_placeholder_without_stopping_replay(self):
+        import json, tempfile
+        stub = SOURCE.replace("  apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13",
+                              "  sorry")
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / OFFICIAL
+            src.parent.mkdir(parents=True)
+            src.write_text(stub, encoding="utf-8")
+            receipt = Path(tmp) / "preflight.json"
+            for flag in ("--direct-source-preflight", "--source-preflight"):
+                self.assertEqual(main([flag, "--source", str(src), "--receipt", str(receipt)]), 0)
+                data = json.loads(receipt.read_text())
+                self.assertEqual(data["disposition"], "OFFICIAL_RH_PLACEHOLDER")
+                self.assertIsNone(data["rh_proven_unconditionally"])
+        # The final gate still rejects the same source.
+        self.assertEqual(classify(stub, "", 0)[0], "TARGET_SOURCE_INVALID")
     def test_placeholder_in_rh_rejected(self):
         source = SOURCE.replace("  apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13", "  sorry")
         self.assertEqual(classify(source, "", 0)[0], "TARGET_SOURCE_INVALID")

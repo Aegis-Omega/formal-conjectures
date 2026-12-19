@@ -1,0 +1,87 @@
+import CvSL138AllowanceTailBoundV1
+import CvSL138AllowanceTailSumsV1
+import CvSL138AllowanceRemainingV1
+
+/-! The tail perturbation maximum is attained at mode 277, at index 635. -/
+
+namespace AEGIS.CvSL138AllowanceTailMaxV1
+
+open Finset
+open AEGIS.CvSL138AllowanceTailBoundV1 AEGIS.CvSL138AllowanceTailSumsV1
+open AEGIS.CvSL138AllowanceTailRowDataV1 (exactRows)
+open AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138AllowanceUpperV1 AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138AllowanceFarMaxV1 (sup_eq_at)
+open AEGIS.CvSL138AllowanceRemainingV1 (allowance_ok_of_remaining)
+open AEGIS.CvSL138AllowancePartsV1 (nearModelSum nearErrorSum farModelSum)
+open AEGIS.CvSL138AllowanceNumeralsV1 (values)
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+open AEGIS.CvSL138CentreEvalV1 (normNearIv nearDenomIv farBaseIv)
+
+set_option maxRecDepth 12000
+
+private theorem other_tail_hi (i : Fin 719) (hi : i ≠ 635) :
+    (Iv.sum univ (tailErrorIv i)).hi ≤ (Iv.sum univ (tailErrorIv 635)).lo := by
+  by_cases h83 : i = 83
+  · subst i
+    rw [row83, row635]
+    decide
+  by_cases h179 : i = 179
+  · subst i
+    rw [row179, row635]
+    decide
+  by_cases h287 : i = 287
+  · subst i
+    rw [row287, row635]
+    decide
+  by_cases h431 : i = 431
+  · subst i
+    rw [row431, row635]
+    decide
+  by_cases h539 : i = 539
+  · subst i
+    rw [row539, row635]
+    decide
+  have hv {k : Fin 719} (h : i ≠ k) : i.val ≠ k.val := fun he => h (Fin.ext he)
+  have hskip : exactRows.contains i.val = false := by
+    simp only [exactRows, List.contains_cons, List.contains_nil, Bool.or_false, Bool.or_eq_false_iff,
+      beq_eq_false_iff_ne]
+    exact ⟨hv h83, hv h179, hv h287, hv h431, hv h539, hv hi⟩
+  have h := tail_other_row i hskip
+  have hr' : (738 : ℝ) / 10 ^ 15 ≤ ((Iv.sum univ (tailErrorIv 635)).lo : ℝ) / 2 ^ precision := by
+    rw [row635]
+    norm_num [precision]
+  exact_mod_cast (div_le_div_iff_of_pos_right (two_pow_pos precision)).mp (h.trans hr')
+
+private theorem tail_ordered (i : Fin 719) :
+    (Iv.sum univ (tailErrorIv i)).lo ≤ (Iv.sum univ (tailErrorIv i)).hi := by
+  apply ordered_of_mem precision (x := ∑ j, AEGIS.CvSL138CentredMatrixV1.tailError i j)
+  exact Iv.mem_sum precision univ _ _ fun j _ => mem_tailError i j
+
+theorem tailRows_eq : maxRowIv tailErrorIv = values.tailRows := by
+  trans Iv.sum univ (tailErrorIv 635)
+  · unfold maxRowIv
+    refine sup_eq_at (fun i => Iv.sum univ (tailErrorIv i)) 635 ?_ ?_
+    · intro i
+      by_cases h : i = 635
+      · subst i
+        exact le_rfl
+      · exact (tail_ordered i).trans (other_tail_hi i h)
+    · intro i
+      by_cases h : i = 635
+      · subst i
+        exact le_rfl
+      · exact (other_tail_hi i h).trans (tail_ordered 635)
+  · rw [row635]
+    rfl
+
+theorem allowance_ok_of_sums
+    (hNearModel : nearModelSum normNearIv nearDenomIv = values.nearModelSquares)
+    (hNearError : nearErrorSum = values.nearErrorSquares)
+    (hFarModel : farModelSum farBaseIv = values.farModelSquares) :
+    checkAllowance = true :=
+  allowance_ok_of_remaining hNearModel hNearError hFarModel tailRows_eq
+
+end AEGIS.CvSL138AllowanceTailMaxV1
+
+#print axioms AEGIS.CvSL138AllowanceTailMaxV1.tailRows_eq
+#print axioms AEGIS.CvSL138AllowanceTailMaxV1.allowance_ok_of_sums

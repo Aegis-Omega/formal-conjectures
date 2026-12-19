@@ -1,0 +1,208 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+import CvSRowTailV1
+import CvSRingBridgeV1
+import Mathlib.Tactic
+
+/-!
+# A shifted CvS matrix on the same local Fourier interval
+
+The symbol is ScertM M t * cos(t*d).  The two prime nodes move by d;
+clipping occurs only AFTER this shift.  No identification of d with a
+Fourier index and no uniform-in-d bound are asserted.
+-/
+
+open MeasureTheory Complex Set Filter
+open scoped BigOperators FourierTransform ComplexConjugate
+set_option autoImplicit false
+noncomputable section
+
+namespace AEGIS.CvSShiftedTauV1
+
+open AEGIS.CvSArchSourceV1 AEGIS.CvSDigammaSeriesV1
+open AEGIS.CvSPrimeBlockV1 AEGIS.CvSMassV1 AEGIS.CvSQuadV1
+open AEGIS.CvSLowBlockMatrixV1 AEGIS.CvSRowTailV1 AEGIS.CvSRingBridgeV1
+open AEGIS.RHKreinZetaBridgeV1 AEGIS.RHKreinZetaBridgeV3
+
+/-- The actual fixed-window block pairing, with a real translation phase. -/
+theorem shifted_cos_pairing {L : ℝ} (hL : 0 < L) (n m : ℤ) (a d : ℝ) :
+    (∫ t : ℝ, Real.cos (t * d) * (Real.cos (t * a) * cosB L n m t)) =
+      Real.pi / 2 * (blockFn L n m (min |a - d| L) +
+        blockFn L n m (min |a + d| L)) := by
+  have hfun : (fun t : ℝ => Real.cos (t*d) * (Real.cos (t*a) * cosB L n m t)) =
+      fun t => (1/2 : ℝ) * (Real.cos (t*(a-d)) * cosB L n m t +
+        Real.cos (t*(a+d)) * cosB L n m t) := by
+    funext t
+    rw [show t*(a-d) = t*a-t*d by ring,
+      show t*(a+d) = t*a+t*d by ring, Real.cos_sub, Real.cos_add]
+    ring
+  rw [hfun, integral_const_mul,
+    integral_add (cos_cosB_integrable hL n m (a-d))
+      (cos_cosB_integrable hL n m (a+d)),
+    cos_cosB hL n m (a-d), cos_cosB hL n m (a+d)]
+  ring
+
+/-- Far shifts retain the difference node, not the original clipped node. -/
+theorem shifted_cos_pairing_far {L : ℝ} (hL : 0 < L) (n m : ℤ)
+    {a d : ℝ} (ha : 0 ≤ a) (hd : L ≤ d) :
+    (∫ t : ℝ, Real.cos (t*d) * (Real.cos (t*a) * cosB L n m t)) =
+      Real.pi / 2 * blockFn L n m (min |a-d| L) := by
+  have hp : L ≤ |a+d| := (by linarith : L ≤ a+d).trans (le_abs_self _)
+  rw [shifted_cos_pairing hL, min_eq_right hp, blockFn_at_L hL, add_zero]
+
+/-- Even the diagonal is blind if the OLD prime node is outside the window. -/
+theorem old_node_blind {L : ℝ} (hL : 0 < L) (n m : ℤ) {a : ℝ}
+    (ha : L ≤ |a|) : blockFn L n m (min |a| L) = 0 := by
+  rw [min_eq_right ha, blockFn_at_L hL]
+
+/-- A prime at a positive log displacement has a nonzero shifted diagonal.
+This is a pointwise obstruction to reusing the old block for that node. -/
+theorem shifted_node_center {L : ℝ} (hL : 0 < L) (n : ℤ)
+    {a : ℝ} (ha : L ≤ a) :
+    (∫ t : ℝ, Real.cos (t*a) * (Real.cos (t*a) * cosB L n n t)) =
+      Real.pi * L := by
+  rw [shifted_cos_pairing_far hL n n (hL.le.trans ha) ha,
+    sub_self, abs_zero, min_eq_left hL.le]
+  simp [blockFn] <;> ring
+
+/-- Multiplication by the bounded translation phase preserves integrability. -/
+theorem integrable_twist {f : ℝ → ℝ} (hf : Integrable f) (d : ℝ) :
+    Integrable (fun t => Real.cos (t*d) * f t) :=
+  hf.bdd_mul (c := 1) (by fun_prop : Continuous fun t : ℝ =>
+    Real.cos (t*d)).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun t => by
+      rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one _)
+
+def shiftedSymbol (M : ℕ) (d t : ℝ) : ℝ := Real.cos (t*d) * ScertM M t
+
+def shiftedEntry (M : ℕ) (L d : ℝ) (n m : ℤ) : ℝ :=
+  (1 / (2 * Real.pi)) * ∫ t, shiftedSymbol M d t * cosB L n m t
+
+def nodeMinus (L d : ℝ) (j : ℕ) : ℝ :=
+  min |Real.log ((j+1 : ℕ) : ℝ) - d| L
+
+def nodePlus (L d : ℝ) (j : ℕ) : ℝ :=
+  min |Real.log ((j+1 : ℕ) : ℝ) + d| L
+
+def shiftedArch (L d : ℝ) (n : ℤ) : ℝ :=
+  ∫ t, Real.cos (t*d) * (hplus t * sourceS L t n)
+
+def shiftedPrimeSine (M : ℕ) (L d : ℝ) (n : ℤ) : ℝ :=
+  ∑ j ∈ Finset.range M, ppw j *
+    (Real.sin (2 * Real.pi * n * nodeMinus L d j / L) +
+      Real.sin (2 * Real.pi * n * nodePlus L d j / L))
+
+/-- The shifted tau contains the genuine moved prime nodes and twisted arch term. -/
+def shiftedTau (M : ℕ) (L d : ℝ) (n : ℤ) : ℝ :=
+  shiftedArch L d n + Real.pi / 2 * shiftedPrimeSine M L d n
+
+theorem shiftedSymbol_cosB_integrable {L : ℝ} (hL : 0 < L)
+    (M : ℕ) (d : ℝ) (n m : ℤ) :
+    Integrable (fun t => shiftedSymbol M d t * cosB L n m t) := by
+  have hh := integrable_twist (qsym_cosB_integrable hL M ppw n m) d
+  refine hh.congr (Filter.Eventually.of_forall fun t => ?_)
+  simp only [shiftedSymbol, scertM_eq_qsym, mul_assoc]
+
+/-- The full shifted entry, including the two prime nodes and the arch term. -/
+theorem shiftedEntry_explicit {L : ℝ} (hL : 0 < L) (M : ℕ) (d : ℝ) (n m : ℤ) :
+    shiftedEntry M L d n m = (1/(2*Real.pi)) *
+      ((∫ t, Real.cos (t*d) * (hplus t * cosB L n m t)) -
+        Real.pi/2 * ∑ j ∈ Finset.range M, ppw j *
+          (blockFn L n m (nodeMinus L d j) + blockFn L n m (nodePlus L d j))) := by
+  have hfun : (fun t => shiftedSymbol M d t * cosB L n m t) =
+      fun t => Real.cos (t*d) * (hplus t * cosB L n m t) -
+        ∑ j ∈ Finset.range M, ppw j * (Real.cos (t*d) *
+          (Real.cos (t * Real.log ((j+1 : ℕ) : ℝ)) * cosB L n m t)) := by
+    funext t
+    simp only [shiftedSymbol, scertM_eq_qsym, qsym, sub_mul, mul_sub,
+      Finset.sum_mul, Finset.mul_sum, mul_assoc]
+    congr 1
+    refine Finset.sum_congr rfl fun j _ => ?_
+    ring
+  have hint : ∀ j : ℕ, Integrable (fun t : ℝ => ppw j *
+      (Real.cos (t*d) * (Real.cos (t * Real.log ((j+1 : ℕ) : ℝ)) * cosB L n m t))) :=
+    fun j => (integrable_twist (cos_cosB_integrable hL n m _) d).const_mul _
+  have hsum : (∑ j ∈ Finset.range M, ∫ t, ppw j * (Real.cos (t*d) *
+      (Real.cos (t * Real.log ((j+1 : ℕ) : ℝ)) * cosB L n m t))) =
+      Real.pi/2 * ∑ j ∈ Finset.range M, ppw j *
+        (blockFn L n m (nodeMinus L d j) + blockFn L n m (nodePlus L d j)) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [integral_const_mul, shifted_cos_pairing hL]
+    unfold nodeMinus nodePlus
+    ring
+  unfold shiftedEntry
+  rw [hfun, integral_sub (integrable_twist (hplus_cosB_integrable hL n m) d)
+      (integrable_finsetSum _ fun j _ => hint j),
+      integral_finsetSum _ (fun j _ => hint j), hsum]
+
+/-- The divided-difference identity survives a genuine log translation.
+There is no assumption of a uniform bound on shiftedTau. -/
+theorem shiftedEntry_off {L : ℝ} (hL : 0 < L) (M : ℕ) (d : ℝ)
+    {n m : ℤ} (hnm : n ≠ m) :
+    shiftedEntry M L d n m = L / (2 * Real.pi ^ 2) *
+      ((shiftedTau M L d n - shiftedTau M L d m) / (n - m)) := by
+  have hnm' : ((n : ℝ) - m) ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hnm)
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  have hA : (∫ t, Real.cos (t*d) * (hplus t * cosB L n m t)) =
+      L/(Real.pi*(n-m)) * (shiftedArch L d n - shiftedArch L d m) := by
+    simp_rw [cosB_off hL hnm, show ∀ t : ℝ,
+      Real.cos (t*d) * (hplus t * (L/(Real.pi*(n-m)) *
+        (sourceS L t n - sourceS L t m))) =
+      L/(Real.pi*(n-m)) * (Real.cos (t*d) * (hplus t * sourceS L t n) -
+        Real.cos (t*d) * (hplus t * sourceS L t m)) from fun t => by ring]
+    rw [integral_const_mul, integral_sub
+      (integrable_twist (hplus_mul_sourceS_integrable hL n) d)
+      (integrable_twist (hplus_mul_sourceS_integrable hL m) d)] <;> rfl
+  have hP : (∑ j ∈ Finset.range M, ppw j *
+        (blockFn L n m (nodeMinus L d j) + blockFn L n m (nodePlus L d j))) =
+      L/(Real.pi*(n-m)) * (shiftedPrimeSine M L d m - shiftedPrimeSine M L d n) := by
+    unfold shiftedPrimeSine
+    rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    simp only [blockFn, if_neg hnm]
+    field_simp [hpi, hnm'] <;> ring
+  rw [shiftedEntry_explicit hL, hA, hP]
+  simp only [shiftedTau]
+  field_simp [hpi, hnm'] <;> ring
+
+/-- At d=0 this is exactly the existing CvS entry, not a new proxy. -/
+theorem shiftedEntry_zero {L : ℝ} (hL : 0 < L) (M : ℕ) (n m : ℤ) :
+    shiftedEntry M L 0 n m = cvsEntry M L n m := by
+  unfold shiftedEntry shiftedSymbol
+  simp only [mul_zero, Real.cos_zero, one_mul, scertM_eq_qsym]
+  rw [qsym_cosB_integral hL] <;> rfl
+
+/-- The exact finite quadratic form for the translated symbol, on the SAME interval. -/
+theorem shifted_quad_trigPoly {L : ℝ} (hL : 0 < L) (F : Finset ℤ)
+    (v : ℤ → ℂ) (M : ℕ) (d : ℝ) :
+    ((((1 / (4 * Real.pi)) * ∫ t, shiftedSymbol M d t *
+        (Complex.normSq (𝓕 (trigPoly L F v) (t / (2 * Real.pi))) +
+         Complex.normSq (𝓕 (trigPoly L F v) (-t / (2 * Real.pi))))) : ℝ) : ℂ) =
+      ∑ n ∈ F, ∑ m ∈ F, v n * conj (v m) * (shiftedEntry M L d n m : ℂ) := by
+  exact quad_trigPoly hL F v (shiftedSymbol M d)
+    (shiftedSymbol_cosB_integrable hL M d)
+
+end AEGIS.CvSShiftedTauV1
+
+#print axioms AEGIS.CvSShiftedTauV1.shifted_cos_pairing
+#print axioms AEGIS.CvSShiftedTauV1.shifted_cos_pairing_far
+#print axioms AEGIS.CvSShiftedTauV1.old_node_blind
+#print axioms AEGIS.CvSShiftedTauV1.shifted_node_center
+#print axioms AEGIS.CvSShiftedTauV1.shiftedEntry_explicit
+#print axioms AEGIS.CvSShiftedTauV1.shiftedEntry_off
+#print axioms AEGIS.CvSShiftedTauV1.shiftedEntry_zero
+#print axioms AEGIS.CvSShiftedTauV1.shifted_quad_trigPoly

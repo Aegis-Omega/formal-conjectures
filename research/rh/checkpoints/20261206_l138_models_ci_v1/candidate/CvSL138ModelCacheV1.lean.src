@@ -1,0 +1,58 @@
+import CvSL138CentreReflectionV1
+import CvSL138AllowanceNearClosedV1
+import CvSL138AllowanceNearDenomV1
+import CvSL138AllowanceRangeV1
+
+/-! Candidate: reusable exact half-band caches. No change to the fixed-point evaluator. -/
+namespace AEGIS.CvSL138ModelCacheV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138CentredMatrixV1 (Band)
+open AEGIS.CvSL138FrequencyBasisV1 (modes)
+open AEGIS.CvSL138AllowanceBlocksV1 (bandIndex)
+open AEGIS.CvSL138AllowanceRangeV1
+open AEGIS.CvSL138CentreReflectionV1 (reflect)
+
+set_option maxRecDepth 12000
+
+def halfBand (k : Fin 361) : Band := bandIndex ⟨k.val, by have := k.isLt; omega⟩
+
+def halfCheck (data : Nat → Iv) (f : Band → Iv) (k : Nat) : Bool :=
+  if h : k < 361 then decide (data k = f (halfBand ⟨k, h⟩)) else false
+
+def cached (odd : Bool) (data : Nat → Iv) (n : Band) : Iv :=
+  if n.val ≤ 0 then data (n.val + 360).toNat
+  else if odd then (data (-n.val + 360).toNat).neg else data (-n.val + 360).toNat
+
+private theorem half_checked {data : Nat → Iv} {f : Band → Iv}
+    (h : checkRange (halfCheck data f) 0 361 = true) (k : Nat) (hk : k < 361) :
+    data k = f (halfBand ⟨k, hk⟩) := by
+  have H := range_sound h (Nat.zero_le k) hk
+  rw [halfCheck, dif_pos hk] at H
+  exact of_decide_eq_true H
+
+/-- The checked 361 entries suffice, with odd caches reflected by exact interval negation. -/
+theorem cached_eq (odd : Bool) (data : Nat → Iv) (f : Band → Iv)
+    (h : checkRange (halfCheck data f) 0 361 = true)
+    (hR : ∀ n, f (reflect n) = if odd then (f n).neg else f n) (n : Band) :
+    cached odd data n = f n := by
+  have hn : -360 ≤ n.val ∧ n.val ≤ 360 := by
+    simpa only [modes, mem_Icc] using n.property
+  by_cases hlow : n.val ≤ 0
+  · have hk : (n.val + 360).toNat < 361 := by omega
+    have he : halfBand ⟨(n.val + 360).toNat, hk⟩ = n := by
+      apply Subtype.ext
+      change (((n.val + 360).toNat : Nat) : Int) - 360 = n.val
+      omega
+    rw [cached, if_pos hlow, half_checked h _ hk, he]
+  · have hk : (-n.val + 360).toNat < 361 := by omega
+    have he : reflect (halfBand ⟨(-n.val + 360).toNat, hk⟩) = n := by
+      apply Subtype.ext
+      change -((((-n.val + 360).toNat : Nat) : Int) - 360) = n.val
+      omega
+    rw [cached, if_neg hlow, half_checked h _ hk, ← hR, he]
+
+end AEGIS.CvSL138ModelCacheV1
+
+#print axioms AEGIS.CvSL138ModelCacheV1.cached_eq

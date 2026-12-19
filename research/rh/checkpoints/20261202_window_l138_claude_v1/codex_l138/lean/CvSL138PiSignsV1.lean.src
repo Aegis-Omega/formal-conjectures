@@ -1,0 +1,19 @@
+import CvSL138PiNumeratorsV1
+
+open Finset
+
+namespace AEGIS.CvSL138PiBoundsV1
+
+def sinePartial (x : ℚ) (n : ℕ) : ℚ :=
+  x - x ^ 3 / 6 +
+    ∑ i ∈ range n, (-1 : ℚ) ^ i * x ^ (2 * (i + 2) + 1) / (Nat.factorial (2 * (i + 2) + 1) : ℚ)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem pi_rational_signs :
+    0 < sinePartial piLo 40 ∧ sinePartial piHi 41 < 0 := by
+  decide +kernel
+
+end AEGIS.CvSL138PiBoundsV1
+
+#print axioms AEGIS.CvSL138PiBoundsV1.pi_rational_signs

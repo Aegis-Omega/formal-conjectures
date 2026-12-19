@@ -1,0 +1,100 @@
+import CvSL138AllowanceEvalV1
+import Mathlib.Algebra.BigOperators.Fin
+
+/-! Split the fixed-point sums in the L138 perturbation calculation into bounded checks. -/
+
+namespace AEGIS.CvSL138AllowanceBlocksV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1
+
+def sumBlock (f : ℕ → Iv) (start size : ℕ) : Iv :=
+  Iv.sum (range size) fun i => f (start + i)
+
+theorem sumBlock_append (f : ℕ → Iv) (start m n : ℕ) :
+    sumBlock f start (m + n) = (sumBlock f start m).add (sumBlock f (start + m) n) := by
+  simp only [sumBlock, Iv.sum, Iv.add, sum_range_add, Nat.add_assoc]
+
+def sumBlocks (f : ℕ → Iv) (start : ℕ) : List ℕ → Iv
+  | [] => ⟨0, 0⟩
+  | k :: ks => (sumBlock f start k).add (sumBlocks f (start + k) ks)
+
+theorem sumBlocks_eq_sumBlock (f : ℕ → Iv) (start : ℕ) (sizes : List ℕ) :
+    sumBlocks f start sizes = sumBlock f start sizes.sum := by
+  induction sizes generalizing start with
+  | nil => simp [sumBlocks, sumBlock, Iv.sum]
+  | cons k ks ih =>
+    rw [sumBlocks, ih, List.sum_cons, sumBlock_append]
+
+def onFin {n : ℕ} (f : Fin n → Iv) (k : ℕ) : Iv :=
+  if h : k < n then f ⟨k, h⟩ else ⟨0, 0⟩
+
+theorem sumBlock_all {n : ℕ} (f : Fin n → Iv) :
+    sumBlock (onFin f) 0 n = Iv.sum univ f := by
+  simp only [sumBlock, Iv.sum, Nat.zero_add, ← Fin.sum_univ_eq_sum_range, onFin, Fin.isLt, dite_true]
+
+theorem sumBlocks_all {n : ℕ} (f : Fin n → Iv) (sizes : List ℕ) (hs : sizes.sum = n) :
+    sumBlocks (onFin f) 0 sizes = Iv.sum univ f := by
+  rw [sumBlocks_eq_sumBlock, hs, sumBlock_all]
+
+open AEGIS.CvSL138CentredMatrixV1 (Band Far)
+open AEGIS.CvSL138FrequencyBasisV1 (modes)
+
+private theorem bandBounds (n : Band) : -360 ≤ n.val ∧ n.val ≤ 360 := by
+  simpa only [modes, mem_Icc] using n.property
+
+def bandIndex : Fin 721 ≃ Band where
+  toFun i := ⟨(i.val : ℤ) - 360, by
+    simp only [modes, mem_Icc]
+    have := i.isLt
+    omega⟩
+  invFun n := ⟨(n.val + 360).toNat, by have := bandBounds n; omega⟩
+  left_inv i := by
+    apply Fin.ext
+    change (((i.val : ℤ) - 360) + 360).toNat = i.val
+    omega
+  right_inv n := by
+    apply Subtype.ext
+    change (((n.val + 360).toNat : ℕ) : ℤ) - 360 = n.val
+    have := bandBounds n
+    omega
+
+private theorem farBounds (m : Far) :
+    (-1500 ≤ m.val ∧ m.val ≤ -361) ∨ (361 ≤ m.val ∧ m.val ≤ 1500) := by
+  have h := m.property
+  simp only [modes, mem_sdiff, mem_Icc] at h
+  omega
+
+def farIndex : Fin 2280 ≃ Far where
+  toFun i := ⟨if i.val < 1140 then (i.val : ℤ) - 1500 else (i.val : ℤ) - 779, by
+    simp only [modes, mem_sdiff, mem_Icc]
+    have := i.isLt
+    split_ifs <;> omega⟩
+  invFun m := ⟨(if m.val < -360 then m.val + 1500 else m.val + 779).toNat, by
+    have := farBounds m
+    split_ifs <;> omega⟩
+  left_inv i := by
+    apply Fin.ext
+    change (if (if i.val < 1140 then (i.val : ℤ) - 1500 else (i.val : ℤ) - 779) < -360
+      then (if i.val < 1140 then (i.val : ℤ) - 1500 else (i.val : ℤ) - 779) + 1500
+      else (if i.val < 1140 then (i.val : ℤ) - 1500 else (i.val : ℤ) - 779) + 779).toNat = i.val
+    split_ifs <;> omega
+  right_inv m := by
+    apply Subtype.ext
+    let i := (if m.val < -360 then m.val + 1500 else m.val + 779).toNat
+    change (if i < 1140 then (i : ℤ) - 1500 else (i : ℤ) - 779) = m.val
+    have := farBounds m
+    dsimp only [i]
+    split_ifs <;> omega
+
+theorem sum_index {ι : Type*} [Fintype ι] {n : ℕ} (e : Fin n ≃ ι) (f : ι → Iv) :
+    Iv.sum univ (fun j => f (e j)) = Iv.sum univ f := by
+  unfold Iv.sum
+  congr 1
+  · exact e.sum_comp (fun j => (f j).lo)
+  · exact e.sum_comp (fun j => (f j).hi)
+
+end AEGIS.CvSL138AllowanceBlocksV1
+
+#print axioms AEGIS.CvSL138AllowanceBlocksV1.sumBlocks_all
+#print axioms AEGIS.CvSL138AllowanceBlocksV1.sum_index

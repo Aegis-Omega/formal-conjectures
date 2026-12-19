@@ -1,0 +1,28 @@
+import CvSL138AllowanceNearSoundV1
+import CvSL138AllowanceNearSumsV1
+import CvSL138AllowanceTailMaxV1
+
+/-! Reduce the allowance check to the two model traces once the near tables validate. -/
+
+namespace AEGIS.CvSL138AllowanceNearTotalV1
+
+open AEGIS.CvSL138AllowanceNearSoundV1 AEGIS.CvSL138AllowanceNearSumsV1
+open AEGIS.CvSL138AllowancePartsV1 AEGIS.CvSL138AllowanceEvalV1
+open AEGIS.CvSL138AllowanceNumeralsV1 (values)
+open AEGIS.CvSL138AllowanceTailMaxV1 (allowance_ok_of_sums)
+open AEGIS.CvSL138CentreEvalV1 (normNearIv nearDenomIv farBaseIv)
+
+theorem nearErrorSum_of_tables (h : TablesOK) : nearErrorSum = values.nearErrorSquares := by
+  rw [nearErrorSum_eq_cached h, sum_true, sum_false]
+  decide +kernel
+
+theorem allowance_ok_of_models_of_tables (h : TablesOK)
+    (hNearModel : nearModelSum normNearIv nearDenomIv = values.nearModelSquares)
+    (hFarModel : farModelSum farBaseIv = values.farModelSquares) :
+    checkAllowance = true :=
+  allowance_ok_of_sums hNearModel (nearErrorSum_of_tables h) hFarModel
+
+end AEGIS.CvSL138AllowanceNearTotalV1
+
+#print axioms AEGIS.CvSL138AllowanceNearTotalV1.nearErrorSum_of_tables
+#print axioms AEGIS.CvSL138AllowanceNearTotalV1.allowance_ok_of_models_of_tables

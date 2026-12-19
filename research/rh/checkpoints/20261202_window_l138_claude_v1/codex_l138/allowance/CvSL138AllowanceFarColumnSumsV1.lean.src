@@ -1,0 +1,52 @@
+import CvSL138AllowanceFarColumnBlock00V1
+import CvSL138AllowanceFarColumnBlock01V1
+import CvSL138AllowanceFarColumnBlock02V1
+import CvSL138AllowanceFarColumnBlock03V1
+import CvSL138AllowanceFarColumnBlock04V1
+import CvSL138AllowanceFarColumnBlock05V1
+import CvSL138AllowanceFarColumnBlock06V1
+import CvSL138AllowanceFarColumnBlock07V1
+import CvSL138AllowanceFarColumnBlock08V1
+import CvSL138AllowanceFarColumnBlock09V1
+import CvSL138AllowanceFarColumnBlock10V1
+import CvSL138AllowanceFarColumnBlock11V1
+import CvSL138AllowanceFarColumnBlock12V1
+import CvSL138AllowanceFarColumnBlock13V1
+import CvSL138AllowanceFarColumnBlock14V1
+import CvSL138AllowanceFarColumnBlock15V1
+import CvSL138AllowanceFarColumnBlock16V1
+import CvSL138AllowanceFarColumnBlock17V1
+import CvSL138AllowanceFarColumnBlock18V1
+import CvSL138AllowanceFarColumnBlock19V1
+import CvSL138AllowanceFarColumnBlock20V1
+import CvSL138AllowanceFarColumnBlock21V1
+import CvSL138AllowanceFarColumnBlock22V1
+import CvSL138AllowanceFarColumnBlock23V1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+open AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138AllowanceEvalV1
+namespace AEGIS.CvSL138AllowanceFarColumnSumsV1
+
+theorem column0 : Iv.sum Finset.univ (fun m => farErrorIv m 0) = ⟨12289583649764735224190115132154508984096493274733579156, 12289583649764735224190115132154508984096493274733600465⟩ := by
+  rw [← sum_index farIndex (fun m => farErrorIv m 0)]
+  rw [← sumBlocks_all (fun j => farErrorIv (farIndex j) 0) [48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 24] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block0_0, block0_48, block0_96, block0_144, block0_192, block0_240, block0_288, block0_336, block0_384, block0_432, block0_480, block0_528, block0_576, block0_624, block0_672, block0_720, block0_768, block0_816, block0_864, block0_912, block0_960, block0_1008, block0_1056, block0_1104, block0_1152, block0_1200, block0_1248, block0_1296, block0_1344, block0_1392, block0_1440, block0_1488, block0_1536, block0_1584, block0_1632, block0_1680, block0_1728, block0_1776, block0_1824, block0_1872, block0_1920, block0_1968, block0_2016, block0_2064, block0_2112, block0_2160, block0_2208, block0_2256]
+  decide +kernel
+
+theorem column359 : Iv.sum Finset.univ (fun m => farErrorIv m 359) = ⟨8245555267977216516710772079766364627545678501464272602, 8245555267977216516710772079766364627545678501464313400⟩ := by
+  rw [← sum_index farIndex (fun m => farErrorIv m 359)]
+  rw [← sumBlocks_all (fun j => farErrorIv (farIndex j) 359) [48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 24] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block359_0, block359_48, block359_96, block359_144, block359_192, block359_240, block359_288, block359_336, block359_384, block359_432, block359_480, block359_528, block359_576, block359_624, block359_672, block359_720, block359_768, block359_816, block359_864, block359_912, block359_960, block359_1008, block359_1056, block359_1104, block359_1152, block359_1200, block359_1248, block359_1296, block359_1344, block359_1392, block359_1440, block359_1488, block359_1536, block359_1584, block359_1632, block359_1680, block359_1728, block359_1776, block359_1824, block359_1872, block359_1920, block359_1968, block359_2016, block359_2064, block359_2112, block359_2160, block359_2208, block359_2256]
+  decide +kernel
+
+theorem column718 : Iv.sum Finset.univ (fun m => farErrorIv m 718) = ⟨12289583123250677832400407260441228510218116560460883214, 12289583123250677832400407260441228510218116560460904523⟩ := by
+  rw [← sum_index farIndex (fun m => farErrorIv m 718)]
+  rw [← sumBlocks_all (fun j => farErrorIv (farIndex j) 718) [48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 24] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block718_0, block718_48, block718_96, block718_144, block718_192, block718_240, block718_288, block718_336, block718_384, block718_432, block718_480, block718_528, block718_576, block718_624, block718_672, block718_720, block718_768, block718_816, block718_864, block718_912, block718_960, block718_1008, block718_1056, block718_1104, block718_1152, block718_1200, block718_1248, block718_1296, block718_1344, block718_1392, block718_1440, block718_1488, block718_1536, block718_1584, block718_1632, block718_1680, block718_1728, block718_1776, block718_1824, block718_1872, block718_1920, block718_1968, block718_2016, block718_2064, block718_2112, block718_2160, block718_2208, block718_2256]
+  decide +kernel
+
+end AEGIS.CvSL138AllowanceFarColumnSumsV1
+#print axioms AEGIS.CvSL138AllowanceFarColumnSumsV1.column0
+#print axioms AEGIS.CvSL138AllowanceFarColumnSumsV1.column359
+#print axioms AEGIS.CvSL138AllowanceFarColumnSumsV1.column718

@@ -1,5 +1,8 @@
-import json
-B=json.load(open('/home/user/mathlib4-433/tree_cell2/batches.json'))
+import sys
+from pathlib import Path
+# Batch layout is the one genbatch2.py emits: cells 15..2198 in slices of 10.
+B=[(f"RHKreinCellBatch{s:04d}", s, min(10, 2199-s)) for s in range(15, 2199, 10)]
+out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / 'RHKreinAllCellsV1.lean'
 n=len(B)
 imports="\n".join(f"import {nm}" for nm,s,m in B)
 cases="\n".join(
@@ -115,5 +118,5 @@ end AEGIS.RHKreinAllCellsV1
 #print axioms AEGIS.RHKreinAllCellsV1.allCellsAnalyticSound
 #print axioms AEGIS.RHKreinAllCellsV1.zero_quadratic_margin_two_fifths
 """
-open('/home/user/mathlib4-433/tree_cell2/RHKreinAllCellsV1.lean','w').write(txt)
+out.write_text(txt, encoding='utf-8')
 print('written', n)
