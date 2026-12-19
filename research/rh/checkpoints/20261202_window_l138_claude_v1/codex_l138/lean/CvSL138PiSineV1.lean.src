@@ -1,0 +1,91 @@
+import CvSL138PiSignsV1
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+open Finset
+open scoped BigOperators
+
+namespace AEGIS.CvSL138PiBoundsV1
+
+private noncomputable def term (x : ℝ) (k : ℕ) : ℝ :=
+  x ^ (2 * (k + 2) + 1) / (Nat.factorial (2 * (k + 2) + 1) : ℝ)
+
+private theorem term_anti {x : ℝ} (hx : 0 ≤ x) (h4 : x ≤ 4) : Antitone (term x) := by
+  refine antitone_nat_of_succ_le fun k => ?_
+  let n := 2 * (k + 2) + 1
+  have h₁ : 2 * (k + 1 + 2) + 1 = n + 1 + 1 := by dsimp [n]; omega
+  have hn : 5 ≤ n := by dsimp [n]; omega
+  have hna : (5 : ℝ) ≤ n := by exact_mod_cast hn
+  have hden : (0 : ℝ) < ((n.factorial : ℕ) : ℝ) := by
+    exact_mod_cast Nat.factorial_pos n
+  have hsq : x ^ 2 ≤ ((n : ℝ) + 1) * ((n : ℝ) + 1 + 1) := by
+    nlinarith [mul_nonneg hx (sub_nonneg.mpr h4), mul_nonneg (sub_nonneg.mpr hna)
+      (show 0 ≤ (n : ℝ) + 8 by linarith)]
+  change x ^ (2 * (k + 1 + 2) + 1) / _ ≤ x ^ n / _
+  rw [h₁, Nat.factorial_succ, Nat.factorial_succ, show n + 1 + 1 = n + 2 by omega,
+    pow_add]
+  push_cast
+  apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+  calc
+    _ = x ^ n * (n.factorial : ℝ) * x ^ 2 := by ring
+    _ ≤ x ^ n * (n.factorial : ℝ) * (((n : ℝ) + 1) * ((n : ℝ) + 1 + 1)) :=
+      mul_le_mul_of_nonneg_left hsq (mul_nonneg (pow_nonneg hx _) hden.le)
+    _ = _ := by ring
+
+private theorem tail_hasSum (x : ℝ) :
+    HasSum (fun n : ℕ => (-1 : ℝ) ^ n * term x n) (Real.sin x - (x - x ^ 3 / 6)) := by
+  let f (n : ℕ) := (-1 : ℝ) ^ n * x ^ (2 * n + 1) / (Nat.factorial (2 * n + 1) : ℝ)
+  have h : HasSum f (Real.sin x) := Real.hasSum_sin x
+  have hshift := (hasSum_nat_add_iff' 2).mpr h
+  have hfirst : ∑ i ∈ range 2, f i = x - x ^ 3 / 6 := by
+    rw [sum_range_succ, sum_range_one]
+    norm_num [f, Nat.factorial]
+    ring
+  rw [hfirst] at hshift
+  have he : (fun n : ℕ => (-1 : ℝ) ^ n * term x n) = fun n => f (n + 2) := by
+    funext n
+    simp only [f, term, pow_add (-1 : ℝ) n 2]
+    ring
+  rw [he]
+  exact hshift
+
+private theorem partial_cast (x : ℚ) (n : ℕ) :
+    (sinePartial x n : ℝ) =
+      (x : ℝ) - (x : ℝ) ^ 3 / 6 + ∑ i ∈ range n, (-1 : ℝ) ^ i * term (x : ℝ) i := by
+  unfold sinePartial term
+  push_cast
+  congr 1
+  exact sum_congr rfl fun _ _ => mul_div_assoc _ _ _
+
+theorem pi_mem : (piLo : ℝ) ≤ Real.pi ∧ Real.pi ≤ (piHi : ℝ) := by
+  have hxL : (0 : ℝ) ≤ (piLo : ℝ) := by norm_num [piLo]
+  have hxU : (piLo : ℝ) < 4 := by norm_num [piLo]
+  have hyL : (0 : ℝ) < (piHi : ℝ) := by norm_num [piHi]
+  have hyU : (piHi : ℝ) ≤ 4 := by norm_num [piHi]
+  have e := (term_anti hxL hxU.le).alternating_series_le_tendsto
+    (tail_hasSum (piLo : ℝ)).tendsto_sum_nat 20
+  have f := (term_anti hyL.le hyU).tendsto_le_alternating_series
+    (tail_hasSum (piHi : ℝ)).tendsto_sum_nat 20
+  have h₀ : (0 : ℝ) < (sinePartial piLo 40 : ℝ) := by exact_mod_cast pi_rational_signs.1
+  have h₁ : (sinePartial piHi 41 : ℝ) < 0 := by exact_mod_cast pi_rational_signs.2
+  rw [partial_cast] at h₀ h₁
+  have sinL : 0 < Real.sin (piLo : ℝ) := by linarith only [e, h₀]
+  have sinU : Real.sin (piHi : ℝ) < 0 := by linarith only [f, h₁]
+  constructor
+  · by_contra! h
+    have hp : 0 < (piLo : ℝ) - Real.pi := sub_pos.mpr h
+    have hb : (piLo : ℝ) - Real.pi < Real.pi := by linarith [Real.two_le_pi]
+    have hs := Real.sin_pos_of_pos_of_lt_pi hp hb
+    rw [Real.sin_sub_pi] at hs
+    linarith
+  · by_contra! h
+    linarith only [sinU, Real.sin_pos_of_pos_of_lt_pi hyL h]
+
+end AEGIS.CvSL138PiBoundsV1
+
+#print axioms AEGIS.CvSL138PiBoundsV1.pi_mem

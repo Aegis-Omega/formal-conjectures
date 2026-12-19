@@ -1,0 +1,83 @@
+name: rh-native-price-check-v1
+on:
+  push:
+    paths: ['.github/workflows/rh-native-price-check-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  UP_REPO: https://github.com/lsernau/grh-lean
+  UP_SHA: 72fead102f663d5c7a407964a13dc0cf9d977207
+  SRC: research/ideas/aegis-native-price/src
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout this branch (plain git)
+        run: |
+          git init -q fc && cd fc
+          git fetch -q --depth=1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+      - name: Fetch pinned upstream source
+        run: |
+          git init -q up && cd up
+          git fetch -q --depth=1 "$UP_REPO" "$UP_SHA" && git checkout -q FETCH_HEAD
+          git rev-parse HEAD | tee ../upstream_head.txt
+          test "$(cat ../upstream_head.txt)" = "$UP_SHA"
+          cat grh/lean-toolchain
+      - name: Install elan
+        run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Add the checked modules as one library
+        run: |
+          cd up/grh
+          cp ../../fc/$SRC/*.lean src/
+          (cd ../../fc/$SRC && sha256sum *.lean) | tee ../../sources.sha256
+          cat >> lakefile.toml <<'TOML'
+
+          [[lean_lib]]
+          name = "AegisNative"
+          roots = ["AegisDiscreteV1", "AegisObstructionV1", "AegisMeshV1", "AegisPriceV1", "AegisFrameV1", "AegisNodeSamplesV1", "AegisPlacesV1", "AegisNodeExistenceV1", "AegisGeometryV1", "AegisRiemannV1"]
+          TOML
+          tail -5 lakefile.toml
+      - name: Mathlib cache
+        run: cd up/grh && lake exe cache get
+      - name: Build
+        run: |
+          cd up/grh
+          set -o pipefail
+          lake build AegisNative 2>&1 | tee ../../build.log | tail -200
+      - name: Kernel check, statement and axioms
+        if: always()
+        run: |
+          cd up/grh
+          set -o pipefail
+          cat > /tmp/Ax.lean <<'LEAN'
+          import AegisRiemannV1
+          #print RiemannHypothesis
+          example : RiemannHypothesis := AegisOmega.riemannHypothesis
+          #check @AegisOmega.Discrete.Lift.price_of_logB
+          #print axioms AegisOmega.Discrete.Lift.price_of_logB
+          #print axioms AegisOmega.riemannHypothesis
+          LEAN
+          lake env lean --trust=0 /tmp/Ax.lean 2>&1 | tee ../../ax.out
+          test "$(tr '\n' ' ' < ../../ax.out | tr -s ' ' | grep -o "depends on axioms: \[propext, Classical.choice, Quot.sound\]" | wc -l)" = 2
+          ! grep -q "sorryAx" ../../ax.out
+          for m in AegisDiscreteV1 AegisObstructionV1 AegisMeshV1 AegisPriceV1 AegisFrameV1 AegisNodeSamplesV1 AegisPlacesV1 AegisNodeExistenceV1 AegisGeometryV1 AegisRiemannV1; do
+            lake env leanchecker "$m" > /tmp/lc.$m 2>&1 && echo "PASS $m" || { echo "FAIL $m"; tail -20 /tmp/lc.$m; }
+          done | tee ../../leanchecker.txt
+          ! grep -q FAIL ../../leanchecker.txt
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-price-check
+          path: |
+            build.log
+            ax.out
+            leanchecker.txt
+            sources.sha256
+            upstream_head.txt

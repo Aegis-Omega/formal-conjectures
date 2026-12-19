@@ -1,0 +1,71 @@
+name: RH OAI independent kernel check (PR 106 head)
+# Independent re-check of the vendored openai/math proof used by PR 106
+# (branch claude/rh-official-openai-proof, commit OAI_SHA). Builds the closure of
+# FormalConjectures.Millennium.RiemannHypothesis on Lean 4.34.1 / Mathlib v4.34.1,
+# then runs leanchecker on every OAI module and on the official RH module, and
+# prints the axioms of the official theorem. Mathlib itself is trusted from its
+# pinned cache (no --fresh). Read-only with respect to PR 106.
+on:
+  push:
+    paths:
+      - '.github/workflows/rh-oai-independent-check-v1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OAI_SHA: bf4e0a5d2989e7a934acd538ac63953e76551b5d
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout PR 106 head (plain git)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q . && git fetch -q --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$OAI_SHA"
+          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$OAI_SHA"
+          cat lean-toolchain
+      - name: Install Lean and Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+      - name: Build the official RH module and its closure
+        shell: bash
+        run: lake build FormalConjectures.Millennium.RiemannHypothesis 2>&1 | tail -5
+      - name: leanchecker on every OAI module and the official RH module
+        shell: bash
+        run: |
+          set -euo pipefail
+          mods=$(find OAI -name '*.lean' | sed 's/\.lean$//; s#/#.#g' | sort)
+          n=0; fail=0
+          for m in $mods FormalConjectures.Millennium.RiemannHypothesis; do
+            f=".lake/build/lib/lean/$(echo "$m" | tr . /).olean"
+            [ -f "$f" ] || { echo "NOT BUILT $m"; continue; }
+            if lake env leanchecker "$m" >/dev/null 2>chk.err; then n=$((n+1)); else fail=$((fail+1)); echo "FAIL $m"; cat chk.err; fi
+          done
+          echo "leanchecker PASS=$n FAIL=$fail"
+          test "$fail" = 0
+      - name: Axioms of the official theorem
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > Ax.lean <<'EOF'
+          import FormalConjectures.Millennium.RiemannHypothesis
+          #check @RiemannHypothesis
+          #print RiemannHypothesis
+          #print axioms RiemannHypothesis.riemannHypothesis
+          #print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis
+          EOF
+          lake env lean --trust=0 Ax.lean | tee ax.out
+          # #print axioms may wrap one report over several lines; join before counting.
+          test "$(tr '\n' ' ' < ax.out | tr -s ' ' | grep -o "depends on axioms: \[propext, Classical.choice, Quot.sound\]" | wc -l)" = 2
