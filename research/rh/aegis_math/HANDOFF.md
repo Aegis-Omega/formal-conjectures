@@ -104,6 +104,12 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
 
 * Q10 (2026-12-20): `RHImpliesFinalSignResidualV1` (same branch/directory as Q9) proves `RiemannHypothesis → FinalSignResidualV1`. Under RH, `1 - conj ρ = ρ`, and the V11 Mellin factorization makes each summand `mult·normSq ≥ 0`. Checked with local `--trust=0`, standard axioms. This is the easy Weil direction only. Unconditional positivity and the converse `FinalSignResidualV1 → RH` stay open.
 
+* Q11 (2026-12-20, Weil criterion converse): AEGIS-OMEGA `claude/prime-only-rh-derivation-b8tazu` @ `8f703c78ec991123507d2cd25a5ac814bbbb0da0`, directory `research/rh/astra/weil_converse/`.
+  * `riemannHypothesis_of_final_sign_residual_v1 : FinalSignResidualV1 → RiemannHypothesis`, combined with Q10 into `final_sign_residual_iff_riemannHypothesis_v1 : FinalSignResidualV1 ↔ RiemannHypothesis`, where `RiemannHypothesis` is Mathlib's. `#print axioms` gives [propext, Classical.choice, Quot.sound].
+  * Proof: functional equation, then the rightmost zero at its height; strip-seed test with a₀ ≠ 0; under FinalSign the kernel Laplace transform is holomorphic on Re>0 and equals the resolvent on Re>1/2; uniform separation of the other zeros from the segment [λ₀, λ₀+2]; identity theorem on a convex strip; x·L(λ₀+x)→0 against a₀ ≠ 0.
+  * Inputs: 8 #606 modules (`589adf04`). 2 are unchanged; 6 are ported to Lean 4.33.1 with proof-only diffs in `patches/`, plus a Countable instance and one statement typo fixed (a missing integrand variable). Remaining dependencies are fin78 (c85a58ca-equivalent) and the Li provider `35df682f`. A clean rebuild of all 13 modules gives 13/13 and no sorryAx (`SHA256SUMS`).
+  * Classification: lean_kernel (local `--trust=0`, not a hosted exact-head job) for the equivalence only. RH is NOT proved; the open item is still unconditional `FinalSignResidualV1`.
+
 ## 6. Standing constraints
 
 Reply in BHS, briefly. No sorry, axioms, fake modules or duplicates; change existing proofs only
