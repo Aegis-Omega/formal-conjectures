@@ -1,0 +1,89 @@
+import Lean4Lean.Replay
+
+/-! Check the changed part against the retained subset of the previous
+verified reference. Stock Lean4Lean, not a second fresh build of the base. -/
+
+open Lean
+
+private def reject {α} (s : String) : IO α := throw <| IO.userError s
+
+private def standardAxioms : List Name := [`propext, `Classical.choice, `Quot.sound]
+
+private def blocked : List Name :=
+  [`sorryAx, `Lean.ofReduceBool, `Lean.ofReduceNat, `Lean.trustCompiler, `OAI,
+   `AegisOmega.seven_sixths_riemannHypothesis, `AegisOmega.quadratic_riemannHypothesis, `AegisOmega.riemannHypothesis]
+
+/-- For the generated constructors and recursors, use Lean4Lean's own comparison
+(which identifies alpha-equivalent expressions). Compare every source body,
+including opaque and theorem bodies, by exact expression equality. -/
+private def matchesInput (x y : ConstantInfo) : Bool :=
+  x.name == y.name && x.levelParams == y.levelParams && x.type == y.type &&
+    match x, y with
+    | .axiomInfo a, .axiomInfo b => a == b && a.type.equal b.type
+    | .defnInfo a, .defnInfo b => a == b && a.type.equal b.type && a.value.equal b.value
+    | .thmInfo a, .thmInfo b => a == b && a.type.equal b.type && a.value.equal b.value
+    | .opaqueInfo a, .opaqueInfo b => a == b && a.type.equal b.type && a.value.equal b.value
+    | .inductInfo a, .inductInfo b =>
+        a.numParams == b.numParams && a.numIndices == b.numIndices &&
+        a.all == b.all && a.ctors == b.ctors && a.numNested == b.numNested &&
+        a.isRec == b.isRec && a.isUnsafe == b.isUnsafe && a.isReflexive == b.isReflexive
+    | .ctorInfo a, .ctorInfo b => a == b
+    | .recInfo a, .recInfo b => a == b
+    | .quotInfo a, .quotInfo b => a.kind.ctorIdx == b.kind.ctorIdx
+    | _, _ => false
+
+private def inspectGoal (root target : Name) (get : Name → Option ConstantInfo) :
+    IO TheoremVal := do
+  let some (.thmInfo th) := get root | reject s!"not a theorem: {root}"
+  unless th.levelParams.isEmpty && th.type.equal (mkConst target) do
+    reject s!"unexpected theorem type: {root}"
+  let some (.defnInfo pred) := get target | reject s!"not a definition: {target}"
+  unless pred.levelParams.isEmpty && pred.type.equal (.sort .zero) do
+    reject s!"expected a closed proposition: {target}"
+  return th
+
+
+unsafe def main (args : List String) : IO Unit := do
+  let [base,delta] := args | reject "give previous and current export directories"
+  let path := System.FilePath.mk delta
+  let module := `AegisSplitDelta
+  let root := `AegisOmega.split_riemannHypothesis
+  let target := `RiemannHypothesis
+  searchPathRef.set [path,System.FilePath.mk base]
+  let (d,_) ← readModuleData (path / (module.toString ++ ".olean"))
+  let expected : Array Import := (Array.range 32).map fun i =>
+    { module := (if [24,26,27,28,29,30,31].contains i then s!"SixthCommon{i}" else s!"AegisRHPiece{i}").toName }
+  unless d.imports == expected && !d.isModule && d.entries.isEmpty && d.extraConstNames.isEmpty &&
+    d.constNames == d.constants.map (·.name) && d.constants.size == 346 do reject "unexpected module"
+  let (_, s) ← (importModulesCore d.imports).run
+  let start ← match Kernel.Environment.finalizeImport s d.imports module 0 with
+    | .ok env => pure env
+    | .error e => reject (← (e.toMessageData {}).toString)
+  let mut ax := 0
+  let mut common := 0
+  for (n, c) in start.constants do
+    common := common + 1
+    if blocked.any (·.isPrefixOf n) || c.isUnsafe || c.isPartial then reject s!"bad base {n}"
+    if c matches .axiomInfo _ then
+      unless standardAxioms.contains n do reject s!"unexpected axiom {n}"
+      ax := ax + 1
+  unless common == 218163 && ax == 3 && start.header.trustLevel == 0 &&
+    (start.find? `AegisOmega.riemannHypothesis).isNone do reject s!"bad base {common}/{ax}"
+  let mut ns : Std.HashMap Name ConstantInfo := {}
+  for c in d.constants do
+    if ns.contains c.name || (start.find? c.name).isSome || c.isUnsafe || c.isPartial ||
+      blocked.any (·.isPrefixOf c.name) then reject s!"invalid {c.name}"
+    if c matches .axiomInfo _ then reject s!"new axiom {c.name}"
+    ns := ns.insert c.name c
+  let init ← inspectGoal root target (fun n => ns[n]? <|> start.find? n)
+  IO.println s!"BASE imported={common} old_terminal=false axioms={ax} trust=0"
+  IO.println s!"DELTA count={ns.size} partial=0 unsafe=0 overlaps=0 axioms=0"
+  (← IO.getStdout).flush
+  let (n, result) ← Lean4Lean.Replay.replay {newConstants := ns, checkQuot := true} start
+  unless n == 340 do reject s!"wrong number of additions: {n}"
+  for c in d.constants do
+    let some other := result.find? c.name | reject s!"missing {c.name}"
+    unless matchesInput c other do reject s!"mismatch {c.name}"
+  let verified ← inspectGoal root target result.find?
+  unless init.value.equal verified.value do reject "changed theorem"
+  IO.println s!"ACCEPTED delta=346 additions={n} matches=346 checker=Lean4Lean theorem={root} type={target} exact_body=true"
