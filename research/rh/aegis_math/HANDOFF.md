@@ -123,6 +123,19 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * Correction to Q8: the Q8 `Bind.lean` used `value?` without `allowOpaque`, so its `ROOT_AXIOMS`/`ROOT_CONE 4962` only covered the statement. Q8's conclusion still holds because the whole Q8 environment contained only the 3 standard axioms and the fresh leanchecker passed.
   * Not covered: the 796 objects are not rebuilt from source here (provenance only, since the kernel re-checked them); there is no independent mathematical review of the Alpöge inputs (`lsernau/grh-lean@72fead10`) or the AEGIS steps; and the in-progress `seven_sixths` variant (Drive `AEGIS-2012-Delta14.tar.xz`, 3 changed external objects FirstFactors/GluingMaps/LiftVolumeHeight, no sources yet) is not checked.
   * Classification: lean_kernel for this declaration from this local replay. Evidence kinds are not promoted; review items as above.
+* Q14 (2026-12-20, AEGIS2012 `seven_sixths` route, local replay in this session): formal-conjectures `aegis/mbr-vrdp-pr102` @ `20ecb85c400f0467e19be1fdb261925180771b9f`, `research/ideas/mbr/AEGIS2012/dense/`, declaration `AegisOmega.seven_sixths_riemannHypothesis : _root_.RiemannHypothesis` (signed cost `275 f a (log b)^{7/6}`).
+  * Inputs: sources assembled by the pinned `dense/replay.py` (default mode; `PORT.patch`/`LOCAL.patch` applied), "SOURCES_OK 796 + 29 + 3"; `dense/SHA256SUMS` OK. 782 unchanged external objects reused from the Q13 `obj.796` set; the 14 external modules listed in `dense/OBJECTS.tsv` were rebuilt from source.
+  * Build: 46/46 (14 external + 32 AEGIS) compiled with `lean --trust=0` and the recorded flags; all 46 objects byte-identical to the `object` column of `dense/OBJECTS.tsv` (3 externals actually changed: FirstFactors `5d65c62f`, GluingMaps `ebcaf869`, LiftVolumeHeight `2a123d0c`; root `AegisSixthRiemannV1` `bc1f7fe4`).
+  * Audit (`BindQ` adapted): Mathlib cone 52533, 0 differences; root `thm` of type exactly `RiemannHypothesis`; root cone 218424 (= package); axioms [Quot.sound, Classical.choice, propext].
+  * Kernel: `leanchecker -v --fresh AegisSixthRiemannV1` RC=0 in 3369 s, empty stderr.
+  * Classification: lean_kernel for this declaration from this local replay. Not promoted.
+* Q15 (2026-12-20, AEGIS2012 `split` route, local replay in this session): formal-conjectures `aegis/mbr-vrdp-pr102` @ `8db0e4268ab2edd998ae19913cd6e8ed160664e6`, `research/ideas/mbr/AEGIS2012/split/proof/AegisSplitRiemannV1.lean`, declaration `AegisOmega.split_riemannHypothesis : _root_.RiemannHypothesis` (`rh_of_samples split_samples`; one-sided bound `x R_{d,q}(x) <= sqrt x exp(21 sqrt(log x log log x))` for large x).
+  * Inputs: 18 sources (7 carried, 11 new, per `split/OBJECTS.tsv`) taken from the commit, all source sha256 match; the 36 overlapping `.lean` files in Drive `AEGIS-Split-izvor.zip` (sha `37e8f2c6…`, `CONTENTS.sha256` OK) are byte-identical. Base = the Q14 environment.
+  * Build: 18/18 with `lean --trust=0` and recorded flags (cwd = source dir, relative paths; absolute paths change the embedded module name and give different but valid objects); all 18 objects byte-identical to `split/OBJECTS.tsv`.
+  * Audit: Mathlib cone 52533, 0 differences; root `thm` of type exactly `RiemannHypothesis`; root cone 218465 (= package); axioms [Quot.sound, Classical.choice, propext].
+  * Kernel: `leanchecker -v --fresh AegisSplitRiemannV1` RC=0 in 3256 s, empty stderr. This is the separate full `--fresh` that the package (`POCNI-OVDJE.md`) lists as NOT_RUN.
+  * Not covered (Q14, Q15): the 782 reused external objects are not rebuilt from source (the fresh kernel pass re-checks them); no independent mathematical review; the method relies substantially on Alpöge (`lsernau/grh-lean@72fead10`), so independent authorship is not claimed.
+  * Classification: lean_kernel for this declaration from this local replay. Evidence kinds are not promoted.
 
 ## 6. Standing constraints
 
