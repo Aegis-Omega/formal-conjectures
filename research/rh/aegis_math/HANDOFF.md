@@ -96,6 +96,12 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * Dependency scope: owners table has no `New.grh` / `New.zeta_zeros_on_line` (upstream `lsernau/grh-lean@72fead10` final theorems not reachable); AEGIS final step `AegisRiemannV1` + Aegis{Discrete,Obstruction,Mesh,Price,Frame,Places,Comparison}V1 consumes Alpöge's `New.Data` machinery (geometric/analytic inputs). Not independent of that upstream; attribution in archive licences.
   * Classification: lean_kernel for `AegisOmega.riemannHypothesis : RiemannHypothesis` from this replayed binary slice. Remaining review items: human mathematical review of the Alpöge inputs and the AEGIS fourth-power arithmetic step (`AEGIS-aritmetika.pdf`), and a from-source rebuild (796 inputs + 337 ported sources) to bind the slice to source bytes.
 
+* Q9 (2026-12-20 Astra route C × V10 explicit-formula join, local `lean --trust=0`): AEGIS-OMEGA branch `claude/prime-only-rh-derivation-b8tazu` @ `4b4a401f4cdbbe3653776bdf0e4e4a309a914b41`, `research/rh/astra/route_c/`.
+  * `ZeroShellSubquadraticSummabilityV1` (sha256 `b25d0acc…026f`): with ε=1/2, the Li provider `35df682f` gives an `(n+1)^{3/2}` shell count; together with cubic Mellin decay this gives `Summable (ZeroHeightShellMassV1 g.1)` for every `WeilCompactSmoothGV1`.
+  * `AstraRouteCExplicitFormulaJoinV1` (sha256 `200726e5…6b7e`) imports route C and `WeilAutocorrelationExplicitFormulaV10`. Its theorems are `HasSum` / height-limit forms of `weil_compact_smooth_explicit_formula_v1` and of `autocorrelation_explicit_formula_v10` (moment-zero autocorrelation). All 4 print axioms [propext, Classical.choice, Quot.sound]. The V10 oleans come from the fin78 closure (c85a58ca-equivalent sources); the fork job (run `37099975406`, job `111137438792`, head `4153c57a`) shows both V10 modules compiling from source, but its first failure is `WeilMomentZeroDetectionV10`.
+  * Overlap: `ZeroCountingMellinSummabilityV1.weil_compact_smooth_zero_summable_v1`, already in the tree and used by V10, proves the same summability via inverse-square summability. Route C is a second, independent proof.
+  * Classification: lean_kernel (local, not a hosted exact-head job) for these statements only. RH is NOT proved; the open input is positivity, `FinalSignResidualV1` ⇔ `∀ g, WeilMomentConditionsV1 g → 0 ≤ Re ∑' ρ, …`.
+
 ## 6. Standing constraints
 
 Reply in BHS, briefly. No sorry, axioms, fake modules or duplicates; change existing proofs only
