@@ -110,6 +110,11 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * Inputs: 8 #606 modules (`589adf04`). 2 are unchanged; 6 are ported to Lean 4.33.1 with proof-only diffs in `patches/`, plus a Countable instance and one statement typo fixed (a missing integrand variable). Remaining dependencies are fin78 (c85a58ca-equivalent) and the Li provider `35df682f`. A clean rebuild of all 13 modules gives 13/13 and no sorryAx (`SHA256SUMS`).
   * Classification: lean_kernel (local `--trust=0`, not a hosted exact-head job) for the equivalence only. RH is NOT proved; the open item is still unconditional `FinalSignResidualV1`.
 
+* Q12 (2026-12-20, hosted exact-head replay of Q11): AEGIS-OMEGA workflow `.github/workflows/rh-weil-converse-exact-head.yml`, run `50626215230` (job `156214619790`) at head `795f6de67a79573fe245ef3187ee376029f40e02`, conclusion success.
+  * Builds Lean 4.33.1, Mathlib `0df444a3` and the Li provider `35df682f` (rebound as in the fork replay). It then compiles the full 83-module import closure from source with `lean --trust=0`: `route_c/` 3, `weil_converse/` 10, and `weil_converse/deps/` 70. The deps are verbatim from release `l138-close-run-49978710522-final` `close.tar.gz` (sha256 `8d31d3db…da5e`), hashed in `DEPS.sha256`. Result `DONE 83 FAIL 0`; the job also fails on any `declaration uses 'sorry'`.
+  * Axiom audit: `final_sign_residual_iff_riemannHypothesis_v1` and `riemannHypothesis_of_final_sign_residual_v1` both give [propext, Classical.choice, Quot.sound]; `#print RiemannHypothesis` is Mathlib's definition. The first run `50625660147` failed only in the workflow's own hash-check step, before any Lean step.
+  * Classification: lean_kernel (hosted exact-head) for `FinalSignResidualV1 ↔ RiemannHypothesis`. This replays the equivalence only; unconditional `FinalSignResidualV1` stays open on this route.
+
 ## 6. Standing constraints
 
 Reply in BHS, briefly. No sorry, axioms, fake modules or duplicates; change existing proofs only
