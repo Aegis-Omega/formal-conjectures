@@ -1,0 +1,157 @@
+{
+ "negative_control": {
+  "broken_at": "ROOT",
+  "is_valid": false,
+  "sequence": 4
+ },
+ "origin": "Aegis-Omega/AEGIS-OMEGA verifiable/chain.py",
+ "records": [
+  {
+   "output": {
+    "base": "29d66c658a085b48c63eff21f489d12b32efb1f9",
+    "chain_base": "71fb72159d26f7e2709baea738a3ae2d6ea798d9",
+    "chain_sha256": "014d7d165080f33b5ccb503ea138c0dc7c1215422ac5063a987af3068f9158ac",
+    "checkpoint": "903e23052777e9f8f4e20dd4a5945e78e3dcee95",
+    "files": {
+     "AEGIS1912/PINS.json": "a3fc3abd5571465aadb896a90afde3c3a11bfc1f946c984da4b965ba16c57d74",
+     "AEGIS1912/PORTS.sha256.tsv": "928f324ea5addd6d8d0c8ec0bedf26345dac5e8539cd3d5823f429463c13b6ac",
+     "AEGIS1912/port.patch": "2bd9aa8a10551ebdd71e1be4194848d3eb001a698c8a600ba809291a91c7d2a8",
+     "AEGIS1912/restore.py": "e5f0a0b9728434ebcdcb6c6c6efc0368bf7ae099ee571179163388c766a10e0b"
+    },
+    "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+    "module_hash": "907130188d8e625144d28d29d9eea2d744f770e6405b1ee7c4fd5420806288a8"
+   },
+   "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "sequence": 0,
+   "stage": "BASE",
+   "stage_hash": "ed6a2d7d19e2d1d78555af85c1b44eba61f55d6d174278d6bc83e5ce2a081982"
+  },
+  {
+   "output": {
+    "files": {
+     "AEGIS1912/MODULES.tsv": "2db17252c1ac633b3fc6067b965f3fe93d79c1075c958a718d6effa24f39c882",
+     "AEGIS1912/upstream/ATTRIBUTION.md": "b282f31534ec2ca1c500b4a87ba50282e442c49298e5fec97e444348d3f58d13"
+    },
+    "input_count": 796
+   },
+   "previous_hash": "ed6a2d7d19e2d1d78555af85c1b44eba61f55d6d174278d6bc83e5ce2a081982",
+   "sequence": 1,
+   "stage": "INPUTS",
+   "stage_hash": "49012dd7021af3b5375875d949367846c1c8418a81af6494b5d158e21a9f2a59"
+  },
+  {
+   "output": {
+    "files": {
+     "AegisComparisonV1.lean": "e55ee735f097ed6c9e46f3b0ee07719df57002644549f3085477c1361047a7e0",
+     "AegisDiscreteV1.lean": "5a7848a518a305d0e8ee45fcdaed9e3468aef344c9d93717b32df032fbb271c8",
+     "AegisFrameV1.lean": "139246c92d7e13ef089c8bc6206b9444383f790960d14b1a187f9ecde7664b0f",
+     "AegisMeshV1.lean": "d95033c1cd574287f81222ab0a2df8a19896433b6498359f7a1574580a9e6337",
+     "AegisObstructionV1.lean": "fc64c8384a4c51f844b77ba8acea4c537ae53da792fc79a72f309731a876e8ae",
+     "AegisPlacesV1.lean": "d008a0808bbce3b7e017bc1906bd7a5583b276461b52b58fddac442b7e902615",
+     "AegisPriceV1.lean": "ae2c978e4891eff9d60304f1e9caeaaff92d7536ff96b9f28a151da0ea968f1e"
+    }
+   },
+   "previous_hash": "49012dd7021af3b5375875d949367846c1c8418a81af6494b5d158e21a9f2a59",
+   "sequence": 2,
+   "stage": "PRICE",
+   "stage_hash": "b6edf7aa4c60d0d09564060f1d4c441645c041ee0ee8decdcb33fd5c2bfc35c2"
+  },
+  {
+   "output": {
+    "files": {
+     "AEGIS1912/NEGATIVE.log": "702cd4b17e69bc56fa8a96aaada1dd64bd2a5e48e6083fb07d8fd30a05f3cd10",
+     "AEGIS1912/tests/AegisControlsV1.lean": "ab763b224149ecfe371ff78ad36a8bd20122931bdd3c939ca5b4b823cbf609c6",
+     "AEGIS1912/tests/AegisPhaseV1.lean": "4533e7f09c44097e5fe0d184c0f99fd4420aa9451ca0bb82717c40c4d288a569",
+     "AEGIS1912/tests/Bind.lean": "b5c6cf7a4ec877f5c52f6acdf787c44a1289bca75203f7d7db476814135f505d",
+     "AEGIS1912/tests/Pieces.lean.in": "26111c928e12d258b6ff060e00365d0cd88ea40c8d594b39a05171f44a39e327",
+     "AEGIS1912/tests/PriceObligation.lean.in": "71371eadf1c47216415d570cbf8b00508458c9e34ce2666dc82e3a28ac521898",
+     "AEGIS1912/tests/Trace.lean": "631ff9ddde9ef36aff593df2e270bd77275acc810dad00de892bc1410fe5ef3b",
+     "AEGIS1912/tests/Types.lean": "4eaed8d9b5004612ea5daddd1a21f476fd4c3048728261d3fd74b1218a1da26e",
+     "AEGIS1912/tests/trace.sh": "8d2dbfea18fd7db5b7e5a07a9a499a465d1825aacefd949101d45596dda01c8c"
+    }
+   },
+   "previous_hash": "b6edf7aa4c60d0d09564060f1d4c441645c041ee0ee8decdcb33fd5c2bfc35c2",
+   "sequence": 3,
+   "stage": "CONTROLS",
+   "stage_hash": "9abd02b95d89ffb9653dcade589d88425518558b824f3c756051c8dbf5299dd8"
+  },
+  {
+   "output": {
+    "files": {
+     "AEGIS1912/CHECKED.log": "81211a3e79cb5ee2701b473d89d91cde1786f7278f6d03b10050e9c943de149c",
+     "AegisRiemannV1.lean": "85ce14f0a6db08215d938130d5662e3d677424e322e23a508637a712cf59463d"
+    },
+    "name": "AegisOmega.riemannHypothesis",
+    "statement": "_root_.RiemannHypothesis"
+   },
+   "previous_hash": "9abd02b95d89ffb9653dcade589d88425518558b824f3c756051c8dbf5299dd8",
+   "sequence": 4,
+   "stage": "ROOT",
+   "stage_hash": "a018efd8f1e2b7ab8bbb1653d60a393f997504255ae8864ba861a2c0e60de693"
+  },
+  {
+   "output": {
+    "files": {
+     "AEGIS1912/extensions/AegisCharactersV1.lean": "69265c7bf213dd03ae381feeb797fbf3e93f7937335c93487c56c84054938ca4",
+     "AEGIS1912/extensions/AegisChordV1.lean": "93fbd14b86fb6b5a2717cd1544b6651bb8249ce905743429832ccbc6dba2e2a9",
+     "AEGIS1912/extensions/AegisDenseComparisonV1.lean": "4fc503c45a310caba93726b0ff1c424bc98f534804c83e5218a908868b91f785",
+     "AEGIS1912/extensions/AegisDensityV1.lean": "901ab0b3a2bd84ea44d56b128d13ebc3542caeb6496db7b81c579fc9c0c323f8",
+     "AEGIS1912/extensions/AegisExplicitLossV1.lean": "5474b4c30379c4f22db20203683e5b122acf3b33a4d91ba2bff5f80e27dba134",
+     "AEGIS1912/extensions/AegisPrimitiveV1.lean": "e57715d40b3f08ab883c1b984223b95e9d69fdb764c4d208fc42597ff65af88c",
+     "AEGIS1912/extensions/AegisRealV1.lean": "ef8a83d0e4127e83b3f976457775b5c68a7ca226bbf45bb8e2113949cfb096db",
+     "AEGIS1912/extensions/AegisScaleDataV1.lean": "cfa44ee4addec8b9fc8327f00880f7d241c2d4a36f8aed56b4a443caabbcfbda",
+     "AEGIS1912/extensions/AegisScalePriceV1.lean": "81c9d2c32a890ba1234bee950117c1e1bd3988dcf62162582069ea1ab79ab878",
+     "AEGIS1912/extensions/AegisScaleV1.lean": "629e6961f5a573a79f7c5cdd9844a9cb45661ab0038c62d219f7c1c0bfd160a1",
+     "AEGIS1912/extensions/AegisUniformTailV1.lean": "1e961b6b3f2a33b2fa924c934a877cbd879af19d2092e64bfe012c8478599067",
+     "AEGIS1912/extensions/AegisWidePrimesV1.lean": "0125c0e53e3a51d297b81862c8c0cabc96d3ea939973ad61bb7d3a9c029de6dd",
+     "AEGIS1912/extensions/AegisWindowPriceV1.lean": "4f008c1c9e1bfd653d3c905d1e3ff08f3f8ce75ad77881839dfe937ab6a77ef0"
+    }
+   },
+   "previous_hash": "a018efd8f1e2b7ab8bbb1653d60a393f997504255ae8864ba861a2c0e60de693",
+   "sequence": 5,
+   "stage": "EXTENSIONS",
+   "stage_hash": "600093fc737be5ffe03d667e2691e3f6e91c821dacec097d9b5678549ad0080e"
+  },
+  {
+   "output": {
+    "files": {
+     "AEGIS1912/KERNEL.log": "9dc430534c0435678689be16c264d272550eb0f4880ed4444c2d80186dadab55",
+     "AEGIS1912/Types.log": "0811b547c06e752f8fc4a56ab895ce0ea1cfa346b212dc47c36f21deb3de46b1",
+     "AEGIS1912/audit/AegisRelativeCostV1.check.log": "388d4044e900a051ca3701de8ab6d95c4f4508b2b3414526518c95a9aeae836b",
+     "AEGIS1912/audit/AegisRelativeCostV1.lean.in": "af7e5eb8a4ad5d7a89b3ba6dc522ffd140cda3ea1f50002ed42d112ddaf7e84d",
+     "AEGIS1912/audit/AegisRelativeCostV1.log": "d3fd3337e13abeb65e2d16e77708f7beaab16fdffb0862b3b4804644e67cad2e",
+     "AEGIS1912/audit/Dual.lean.in": "085cffc989cc77e74e35f40fb442bb21ef0ee29418256ac0462ca952bf812da8",
+     "AEGIS1912/audit/Dual.log": "be1576b95664ca11ce19aea7b336f7f044fda393fbd9ca3de7512f7bdd5d7344",
+     "AEGIS1912/audit/ExternalBind.lean.in": "003a861f679ec0589ce1b56c1b96100b23f114b874bc59c68771ab523bc17be2",
+     "AEGIS1912/audit/ExternalBind.log": "072c19db2bbb36ab1052717233dc8b4de2622188971877c691f2f7663b255b73",
+     "AEGIS1912/audit/ExternalTypes.lean.in": "8e0984d19428783ddddeb21cafed4058ec60bd10327ca2e775d94c23b6e79237",
+     "AEGIS1912/audit/ExternalTypes.log": "5b721ab37a15254d5f75a7d6bfe26cb36851b33777263cca735b936014ddf07b",
+     "AEGIS1912/audit/INTERFACE.tsv": "a54aa31b2a24bd03f2433fda38b99b917970e1186fa045a45b96882256e3293d",
+     "AEGIS1912/audit/README.md": "42a57421e9b5f377da16431c8669855c653b54ac727660b28f4e2bd9aa94e705",
+     "AEGIS1912/audit/SCOPE.log": "a05527837f7deb66ee0b8b6e7b49dd5e101714515c43ef5e804ccfd01c87ce0c",
+     "AEGIS1912/audit/SECOND.log": "214b891eeda200ffb533cb0c4b8ec7f89734e1b556b1a74b1a5ba77b7659422f",
+     "AEGIS1912/audit/Scope.lean.in": "c22654a920ea7408bb4d4dc9b69177b2701f94536ac4066e837018b4929bb19d",
+     "AEGIS1912/audit/Scope.log": "d62f72991d21f4ddd9d6f1a743ece927185389c19e88209f1994417eca4e8936",
+     "AEGIS1912/audit/owner-first.log": "1dce651bf7dfacf32777f16b151e515c467d26077d3db2787bca33e8ce5949a3",
+     "AEGIS1912/audit/path-root.log": "d413c7f78f6fc9314c3f69624137772f207ba6ea2e77d4e1c8b7f9dc1028c8cc",
+     "AEGIS1912/audit/path.log": "3a7500f047767a6482b297219479c7a5accd4990694cbedb45957985b02aa111",
+     "AEGIS1912/audit/primitive.log": "58b4dc643ba7a8793013022bac72dc27b60dd227532336cd48e973ed0fcc1caa",
+     "AEGIS1912/audit/primitive_check.py": "ae8aaab807ef67761aeaf953f048cd6c62001a0f8a4f7bf8e5a9727b1fcc22b5",
+     "AEGIS1912/audit/proof_path.py": "6a896d0db6cad62752946913ea26bbf0c9ce7fa076a37e8fc86b0c30423ed60b",
+     "AEGIS1912/audit/scope.py": "29bb101bdd24cf18decbb800dbcc61884eb62f9cbd0b57aa3434dc6fdcfba146",
+     "AEGIS1912/audit/second-reserve.log": "5e341566d364c4ecd422991eac7943f61a54e36d852222c01fc944038299b6f2",
+     "AEGIS1912/audit/source-negtest-final.log": "797e5ff7c4b4d5305b42c3a5132eaea0ea48294cbe351e10f60862fa8c354f2a"
+    }
+   },
+   "previous_hash": "600093fc737be5ffe03d667e2691e3f6e91c821dacec097d9b5678549ad0080e",
+   "sequence": 6,
+   "stage": "CHECK",
+   "stage_hash": "3e34639339bce357d7deb7ac9d5df036a936d5ae59cee3b2781cd13784df4f26"
+  }
+ ],
+ "status": {
+  "broken_at": null,
+  "is_valid": true,
+  "terminal_hash": "3e34639339bce357d7deb7ac9d5df036a936d5ae59cee3b2781cd13784df4f26"
+ }
+}

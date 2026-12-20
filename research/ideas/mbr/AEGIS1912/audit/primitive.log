@@ -1,0 +1,14 @@
+REFERENCE 5b1dcd5c46ab4a5f449d7d4a5c5ddce7c89c3542 SOURCE e57715d40b3f08ab883c1b984223b95e9d69fdb764c4d208fc42597ff65af88c
+MATCHED 74 77
+MATCHED 83 86
+DRIVER c49d7993a857bc23728dfdef8142191c2825a174572b9a1baf90658fce2a0706 lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true --run Primitive.lean characters
+ROOT AegisOmega.Primitive.generalized_riemann_hypothesis OWNER AegisPrimitiveV1
+CLOSURE 218393
+GEOMETRY New.Data.enough_forms OWNER New.Reduction.ShortAndEnough
+GEOMETRY New.Data.span_short_integralRamified_eq_top OWNER New.Reduction.ShortAndEnough
+GEOMETRY New.Data.indexLe_normalizedPoincare OWNER New.Reduction.ShortAndEnough
+GEOMETRY New.Data.integral_forms_long OWNER New.Determinant.Twist.LongForms
+PRIMITIVE_CHECK local_rh_theorem_absent=true rh_definition_not_reached=true
+AXIOMS [propext, Classical.choice, Quot.sound]
+IMPORTED_MODULES 11314
+RC=0

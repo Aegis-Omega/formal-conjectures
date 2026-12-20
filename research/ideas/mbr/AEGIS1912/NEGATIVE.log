@@ -1,4 +1,4 @@
-5eb571890252418b62d4006868ab4e759fe9cb9b79162657fd4df8db01585d69  Trace.lean
+631ff9ddde9ef36aff593df2e270bd77275acc810dad00de892bc1410fe5ef3b  Trace.lean
 lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true --run Trace.lean negative
 ROOT AegisOmega.Discrete.Lift.rh_of_sparse OWNER AegisPriceV1
 uncaught exception: TYPE_REJECTED: expected bare Mathlib RiemannHypothesis

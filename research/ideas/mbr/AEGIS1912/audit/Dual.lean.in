@@ -1,0 +1,35 @@
+import Lean.Replay
+import Lean.Util.FoldConsts
+
+/-!
+# Compare equational theorems materialized by separate imports
+Inspect both definitions as raw kernel terms, without merging their environments.
+-/
+open Lean
+
+private def find (p : String) (n : Name) : IO (Option TheoremVal) := do
+  let (data,_) ← readModuleData p
+  if data.imports.any fun i => i.module.toString.startsWith "Aegis" then
+    unless p.endsWith "AegisPlacesV1.olean" do
+      throw <| IO.userError s!"AEGIS import in {p}"
+  match data.constants.find? (·.name == n) with
+  | some (.thmInfo a) => return some a
+  | some _ => throw <| IO.userError s!"not a theorem in {p}"
+  | none => return none
+
+unsafe def main (args : List String) : IO Unit := do
+  let n := `New.Data.errorUnit.eq_1
+  let wrap :: rest := args | throw <| IO.userError "local .olean, then external .olean(s)"
+  let some theoremA ← find wrap n | throw <| IO.userError "local theorem absent"
+  let mut found := 0
+  for file in rest do
+    if let some theoremB ← find file n then
+      let sameType := theoremA.type.equal theoremB.type
+      let sameBody := theoremA.value.equal theoremB.value
+      IO.println s!"SOURCE {file} equal_type={sameType} equal_body={sameBody}"
+      unless sameType && sameBody && theoremA == theoremB do
+        throw <| IO.userError "different declarations"
+      found := found + 1
+  IO.println s!"EQUATION {n} copies_on_other_side={found}"
+  IO.println s!"BODY_CONSTANTS {theoremA.value.getUsedConstants.toList}"
+  unless found > 0 do throw <| IO.userError "unaccounted dependency"

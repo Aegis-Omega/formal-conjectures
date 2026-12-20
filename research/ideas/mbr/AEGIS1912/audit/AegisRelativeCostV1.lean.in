@@ -1,0 +1,77 @@
+import AegisComparisonV1
+
+/-!
+# Size of the fourth-power budget compared to the fifth-power allowance
+
+The denominator matches the right side of New.Data.star_inequality in
+Levent Alpöge's proof (Anthropic readable edition), without importing it.
+The comparison uses the positive part of the signed cost and the very
+same datum that pays for the one-sided prime sample in AegisPlacesV1.
+-/
+
+namespace AegisOmega.Discrete.Lift
+
+open New New.Data Real Filter
+noncomputable section
+set_option maxHeartbeats 1200000
+set_option maxSynthPendingDepth 3
+set_option synthInstance.maxHeartbeats 200000
+
+def relativeCost {P : Parameters} (D : Data P) : ℝ :=
+  max (D.m * D.totalRemainder) 0 / (D.f * D.a * D.logB ^ 5)
+
+/-- The fourth-power allowance is strictly smaller for every admissible
+datum. This compares upper bounds, even when the actual cost is negative. -/
+theorem strict_gain {P : Parameters} (D : Data P) :
+    0 ≤ relativeCost D ∧ relativeCost D ≤ 45 / D.logB ∧
+    45 * (D.errorUnit * D.logB) < D.f * D.a * D.logB ^ 5 := by
+  have hl : 45 < D.logB := D.lt_of_hasLogBound
+  have hL : 0 < D.logB := by linarith
+  have hU : 0 < D.errorUnit := HasLogBound.pos D
+  have h : D.f * D.a * D.logB ^ 5 = (D.errorUnit * D.logB) * D.logB := by
+    unfold errorUnit
+    ring
+  have hr : max (D.m * D.totalRemainder) 0 ≤ 45 * (D.errorUnit * D.logB) :=
+    max_le (fourth_power_cost D) (by positivity)
+  unfold relativeCost
+  rw [h]
+  refine ⟨div_nonneg (le_max_right _ _) (by positivity), ?_, ?_⟩
+  · apply (div_le_div_iff₀ (by positivity) hL).mpr
+    rw [← mul_assoc]
+    exact mul_le_mul_of_nonneg_right hr hL.le
+  · exact (mul_comm _ _).trans_lt (mul_lt_mul_of_pos_left hl (mul_pos hU hL))
+
+/-- The same comparison holds at arbitrary large integer inputs with a
+polynomial saving on the scale of the *allowance*. The signal is unchanged. -/
+theorem paid_gain (P : Parameters) {ε : ℝ} (hε : 0 < ε) (hε' : ε < 1 / 100) :
+    ∀ᶠ x : ℕ in atTop, ∃ D : Data P, D.natX = x ∧
+      Paid P.d P.q₀ ε (x : ℝ) ∧
+      0 ≤ relativeCost D ∧ relativeCost D ≤ 45 / (x : ℝ) ^ ε := by
+  filter_upwards [eventually_exists_data P hε hε', eventually_gt_atTop 0] with x hx hpos
+  obtain ⟨D, hx, _, _, _, _, hy, hl⟩ := hx
+  have hxx : D.x = (x : ℝ) := D.exp_logX.trans (congrArg Nat.cast hx)
+  have hh := node_of_balance (ε:=ε) D (hxx.symm ▸ hy) (hxx.symm ▸ hl.2)
+    (fourth_power_cost D)
+  rw [hxx] at hh
+  obtain ⟨ha, hb, _⟩ := strict_gain D
+  exact ⟨D, hx, hh, ha, hb.trans (div_le_div_of_nonneg_left (by norm_num)
+    (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hpos) _) hl.1)⟩
+
+/-- Arbitrarily small relative cost on all sufficiently large integers.
+The constant and threshold can depend on the fixed parameters and ε. -/
+theorem arbitrarily_small_gain (P : Parameters) {ε δ : ℝ} (hε : 0 < ε)
+    (hε' : ε < 1 / 100) (hδ : 0 < δ) :
+    ∀ᶠ x : ℕ in atTop, ∃ D : Data P, D.natX = x ∧
+      Paid P.d P.q₀ ε (x : ℝ) ∧ relativeCost D ∈ Set.Ico 0 δ := by
+  have lim : Tendsto (fun x : ℕ => 45 / (x : ℝ) ^ ε) atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop ((tendsto_rpow_atTop hε).comp tendsto_natCast_atTop_atTop)
+  filter_upwards [paid_gain P hε hε', lim.eventually (gt_mem_nhds hδ)] with x hx hy
+  obtain ⟨D, he, hp, ha, hb⟩ := hx
+  exact ⟨D, he, hp, ha, hb.trans_lt hy⟩
+
+#print axioms strict_gain
+#print axioms paid_gain
+#print axioms arbitrarily_small_gain
+
+end
+end AegisOmega.Discrete.Lift

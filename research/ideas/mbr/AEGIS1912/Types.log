@@ -1,0 +1,1214 @@
+4eaed8d9b5004612ea5daddd1a21f476fd4c3048728261d3fd74b1218a1da26e  Types.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true Types.lean
+def RiemannHypothesis : Prop :=
+∀ (s : ℂ),
+  Eq.{1} (riemannZeta s) 0 →
+    (¬∃ n, Eq.{1} s (HMul.hMul.{0, 0, 0} (-2) (HAdd.hAdd.{0, 0, 0} (↑n) 1))) → Ne.{1} s 1 → Eq.{1} s.re (1 / 2)
+def AegisOmega.Discrete.pref : (ℕ → ℝ) → ℕ → ℝ :=
+fun f n => ∑ i ∈ Finset.Ioc.{0} 0 n, f i
+AegisOmega.Discrete.prefix_zero : ∀ (f : ℕ → ℝ), Eq.{1} (AegisOmega.Discrete.pref f 0) 0
+AegisOmega.Discrete.prefix_succ : ∀ (f : ℕ → ℝ) (n : ℕ),
+  Eq.{1} (AegisOmega.Discrete.pref f (HAdd.hAdd.{0, 0, 0} n 1))
+    (HAdd.hAdd.{0, 0, 0} (AegisOmega.Discrete.pref f n) (f (HAdd.hAdd.{0, 0, 0} n 1)))
+@AegisOmega.Discrete.prefix_sub : ∀ {d n : ℕ},
+  LE.le.{0} d n →
+    ∀ (f : ℕ → ℝ),
+      Eq.{1} (HSub.hSub.{0, 0, 0} (AegisOmega.Discrete.pref f n) (AegisOmega.Discrete.pref f d))
+        (∑ i ∈ Finset.Ioc.{0} d n, f i)
+@AegisOmega.Discrete.cpow_short : ∀ {a x σ M : ℝ} {z : ℂ},
+  LE.le.{0} 1 a →
+    LE.le.{0} a x →
+      LE.le.{0} x (HAdd.hAdd.{0, 0, 0} a 1) →
+        LT.lt.{0} 0 σ →
+          LE.le.{0} σ z.re →
+            LE.le.{0} (Norm.norm.{0} z) M →
+              LE.le.{0}
+                (Norm.norm.{0}
+                  (HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑x) (Neg.neg.{0} z))
+                    (HPow.hPow.{0, 0, 0} (↑a) (Neg.neg.{0} z))))
+                (HMul.hMul.{0, 0, 0} M (HPow.hPow.{0, 0, 0} a (HSub.hSub.{0, 0, 0} (Neg.neg.{0} σ) 1)))
+def AegisOmega.Discrete.remTerm : ℕ → ℂ → ℂ :=
+fun n z =>
+  HSub.hSub.{0, 0, 0}
+    (HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑n) (Neg.neg.{0} z))
+      (HPow.hPow.{0, 0, 0} (↑(HAdd.hAdd.{0, 0, 0} n 1)) (Neg.neg.{0} z)))
+    (HMul.hMul.{0, 0, 0} z (HPow.hPow.{0, 0, 0} (↑n) (Neg.neg.{0} (HAdd.hAdd.{0, 0, 0} z 1))))
+@AegisOmega.Discrete.rem_bound : ∀ {n : ℕ},
+  LT.lt.{0} 0 n →
+    ∀ {σ M : ℝ} {z : ℂ},
+      LT.lt.{0} 0 σ →
+        LE.le.{0} σ z.re →
+          LE.le.{0} (Norm.norm.{0} z) M →
+            LE.le.{0} (Norm.norm.{0} (AegisOmega.Discrete.remTerm n z))
+              (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} M (HAdd.hAdd.{0, 0, 0} M 1))
+                (HPow.hPow.{0, 0, 0} (↑n) (HSub.hSub.{0, 0, 0} (Neg.neg.{0} σ) 2)))
+@AegisOmega.Discrete.rem_diff : ∀ {n : ℕ}, LT.lt.{0} 0 n → Differentiable.{0, 0, 0} ℂ (AegisOmega.Discrete.remTerm n)
+def AegisOmega.Discrete.embed : (ℕ → ℝ) → ℕ → ℂ :=
+fun a n => ↑(a n)
+def AegisOmega.Discrete.Moderate : ℕ → (ℕ → ℝ) → Prop :=
+fun l a =>
+  ∃ C,
+    LE.le.{0} 0 C ∧
+      ∀ (n : ℕ),
+        LT.lt.{0} 0 n →
+          LE.le.{0} (abs.{0} (a n))
+            (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} (↑n) (HAdd.hAdd.{0, 0, 0} (↑l) (1 / 4))))
+@AegisOmega.Discrete.Moderate.next : ∀ {l : ℕ} {a : ℕ → ℝ},
+  AegisOmega.Discrete.Moderate l a → AegisOmega.Discrete.Moderate (HAdd.hAdd.{0, 0, 0} l 1) (AegisOmega.Discrete.pref a)
+@AegisOmega.Discrete.Moderate.abscissa : ∀ {l : ℕ} {a : ℕ → ℝ},
+  AegisOmega.Discrete.Moderate l a →
+    LE.le.{0} (LSeries.abscissaOfAbsConv (AegisOmega.Discrete.embed a))
+      ↑(HAdd.hAdd.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (↑l) (1 / 4)) 1)
+@AegisOmega.Discrete.Moderate.sum : ∀ {l : ℕ} {a : ℕ → ℝ},
+  AegisOmega.Discrete.Moderate l a →
+    ∀ {s : ℂ},
+      LT.lt.{0} (HAdd.hAdd.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (↑l) (1 / 4)) 1) s.re →
+        LSeriesSummable (AegisOmega.Discrete.embed a) s
+def AegisOmega.Discrete.etaDomain : Set.{0} ℂ :=
+Set.ofPred.{0} fun z => LT.lt.{0} (1 / 2) z.re
+AegisOmega.Discrete.eta_open : IsOpen.{0} AegisOmega.Discrete.etaDomain
+def AegisOmega.Discrete.piece : ℕ → (ℕ → ℝ) → ℕ → ℂ → ℂ :=
+fun l a n s =>
+  ite.{1} (Eq.{1} n 0) 0
+    (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.embed a n) (AegisOmega.Discrete.remTerm n (HAdd.hAdd.{0, 0, 0} s ↑l)))
+def AegisOmega.Discrete.remainder : ℕ → (ℕ → ℝ) → ℂ → ℂ :=
+fun l a s => ∑' (n : ℕ), AegisOmega.Discrete.piece l a n s
+AegisOmega.Discrete.piece_diff : ∀ (l : ℕ) (a : ℕ → ℝ) (n : ℕ),
+  Differentiable.{0, 0, 0} ℂ (AegisOmega.Discrete.piece l a n)
+@AegisOmega.Discrete.piece_bound : ∀ {l : ℕ} {a : ℕ → ℝ},
+  AegisOmega.Discrete.Moderate (HAdd.hAdd.{0, 0, 0} l 1) a →
+    ∀ {M : ℝ},
+      LE.le.{0} 0 M →
+        ∃ u,
+          Summable.{0, 0} u ∧
+            ∀ (n : ℕ) (s : ℂ),
+              Membership.mem.{0, 0} AegisOmega.Discrete.etaDomain s →
+                LE.le.{0} (Norm.norm.{0} s) M → LE.le.{0} (Norm.norm.{0} (AegisOmega.Discrete.piece l a n s)) (u n)
+@AegisOmega.Discrete.remainder_diff : ∀ {l : ℕ} {a : ℕ → ℝ},
+  AegisOmega.Discrete.Moderate (HAdd.hAdd.{0, 0, 0} l 1) a →
+    DifferentiableOn.{0, 0, 0} ℂ (AegisOmega.Discrete.remainder l a) AegisOmega.Discrete.etaDomain
+@AegisOmega.Discrete.piece_sum : ∀ {l : ℕ} {a : ℕ → ℝ},
+  AegisOmega.Discrete.Moderate (HAdd.hAdd.{0, 0, 0} l 1) a →
+    ∀ {z : ℂ},
+      Membership.mem.{0, 0} AegisOmega.Discrete.etaDomain z → Summable.{0, 0} fun n => AegisOmega.Discrete.piece l a n z
+@AegisOmega.Discrete.step : ∀ {a : ℕ → ℝ} {l : ℕ},
+  AegisOmega.Discrete.Moderate l a →
+    Eq.{1} (a 0) 0 →
+      ∀ {s : ℂ},
+        LT.lt.{0} 4 s.re →
+          Eq.{1} (LSeries (AegisOmega.Discrete.embed a) (HAdd.hAdd.{0, 0, 0} s ↑l))
+            (HAdd.hAdd.{0, 0, 0}
+              (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} s ↑l)
+                (LSeries (AegisOmega.Discrete.embed (AegisOmega.Discrete.pref a))
+                  (HAdd.hAdd.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} s ↑l) 1)))
+              (AegisOmega.Discrete.remainder l (AegisOmega.Discrete.pref a) s))
+def AegisOmega.Discrete.Lift.harmonicMass : (ℕ → ℝ) → ℕ → ℝ :=
+fun a => AegisOmega.Discrete.pref fun n => HDiv.hDiv.{0, 0, 0} (a n) ↑n
+def AegisOmega.Discrete.Lift.slope : (ℕ → ℝ) → ℝ → ℕ → ℝ :=
+fun a c n => ite.{1} (Eq.{1} n 0) 0 (HSub.hSub.{0, 0, 0} (AegisOmega.Discrete.Lift.harmonicMass a n) c)
+def AegisOmega.Discrete.Lift.area : (ℕ → ℝ) → ℝ → ℕ → ℝ :=
+fun a c => AegisOmega.Discrete.pref (AegisOmega.Discrete.Lift.slope a c)
+AegisOmega.Discrete.Lift.slope_zero : ∀ (a : ℕ → ℝ) (c : ℝ), Eq.{1} (AegisOmega.Discrete.Lift.slope a c 0) 0
+AegisOmega.Discrete.Lift.area_formula : ∀ (a : ℕ → ℝ) (c : ℝ) (n : ℕ),
+  Eq.{1} (AegisOmega.Discrete.Lift.area a c n)
+    (HSub.hSub.{0, 0, 0}
+      (HSub.hSub.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (↑n) 1) (AegisOmega.Discrete.Lift.harmonicMass a n))
+        (AegisOmega.Discrete.pref a n))
+      (HMul.hMul.{0, 0, 0} (↑n) c))
+AegisOmega.Discrete.Lift.mass_area : ∀ (a : ℕ → ℝ) (c : ℝ) {n : ℕ},
+  Ne.{1} n 0 →
+    Eq.{1} (AegisOmega.Discrete.pref a n)
+      (HSub.hSub.{0, 0, 0}
+        (HAdd.hAdd.{0, 0, 0}
+          (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} (↑n) (AegisOmega.Discrete.Lift.slope a c n))
+            (AegisOmega.Discrete.Lift.slope a c n))
+          c)
+        (AegisOmega.Discrete.Lift.area a c n))
+@AegisOmega.Discrete.Lift.sum_mass : ∀ {a : ℕ → ℝ} {c : ℝ},
+  AegisOmega.Discrete.Moderate 0 (AegisOmega.Discrete.Lift.slope a c) →
+    ∀ {s : ℂ},
+      LT.lt.{0} 4 s.re →
+        Eq.{1} (LSeries (AegisOmega.Discrete.embed (AegisOmega.Discrete.pref a)) (HAdd.hAdd.{0, 0, 0} s 1))
+          (HSub.hSub.{0, 0, 0}
+            (HAdd.hAdd.{0, 0, 0}
+              (HAdd.hAdd.{0, 0, 0} (LSeries (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.slope a c)) s)
+                (LSeries (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.slope a c)) (HAdd.hAdd.{0, 0, 0} s 1)))
+              (HMul.hMul.{0, 0, 0} (↑c) (LSeries (fun x => 1) (HAdd.hAdd.{0, 0, 0} s 1))))
+            (LSeries (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.area a c)) (HAdd.hAdd.{0, 0, 0} s 1)))
+def AegisOmega.Discrete.Lift.correction : (ℕ → ℝ) → ℝ → ℂ → ℂ :=
+fun a c s =>
+  HAdd.hAdd.{0, 0, 0}
+    (HMul.hMul.{0, 0, 0} s
+      (HAdd.hAdd.{0, 0, 0}
+        (HAdd.hAdd.{0, 0, 0} (AegisOmega.Discrete.remainder 0 (AegisOmega.Discrete.Lift.area a c) s)
+          (LSeries (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.slope a c)) (HAdd.hAdd.{0, 0, 0} s 1)))
+        (HMul.hMul.{0, 0, 0} (↑c) (LSeries (fun x => 1) (HAdd.hAdd.{0, 0, 0} s 1)))))
+    (AegisOmega.Discrete.remainder 0 (AegisOmega.Discrete.pref a) s)
+@AegisOmega.Discrete.Lift.tilt : ∀ {a : ℕ → ℝ} {c : ℝ},
+  AegisOmega.Discrete.Moderate 0 a →
+    Eq.{1} (a 0) 0 →
+      AegisOmega.Discrete.Moderate 0 (AegisOmega.Discrete.Lift.slope a c) →
+        ∀ {s : ℂ},
+          LT.lt.{0} 4 s.re →
+            Eq.{1} (LSeries (AegisOmega.Discrete.embed a) s)
+              (HAdd.hAdd.{0, 0, 0}
+                (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} s (HSub.hSub.{0, 0, 0} s 1))
+                  (LSeries (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.area a c)) (HAdd.hAdd.{0, 0, 0} s 1)))
+                (AegisOmega.Discrete.Lift.correction a c s))
+@AegisOmega.Discrete.Lift.correction_diff : ∀ {a : ℕ → ℝ} {c : ℝ},
+  AegisOmega.Discrete.Moderate 0 a →
+    AegisOmega.Discrete.Moderate 0 (AegisOmega.Discrete.Lift.slope a c) →
+      DifferentiableOn.{0, 0, 0} ℂ (AegisOmega.Discrete.Lift.correction a c) AegisOmega.Discrete.etaDomain
+def AegisOmega.Discrete.Lift.endpoint : ℝ → ℕ → ℂ :=
+fun c n => ite.{1} (Eq.{1} n 0) (↑c) (HDiv.hDiv.{0, 0, 0} ↑c ↑n)
+AegisOmega.Discrete.Lift.corrected_piece : ∀ (a : ℕ → ℝ) (c : ℝ) (n : ℕ),
+  Eq.{1}
+    (HAdd.hAdd.{0, 0, 0}
+      (HAdd.hAdd.{0, 0, 0}
+        (HAdd.hAdd.{0, 0, 0} (AegisOmega.Discrete.piece 0 (AegisOmega.Discrete.Lift.area a c) n 1)
+          (LSeries.term (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.slope a c)) (HAdd.hAdd.{0, 0, 0} 1 1) n))
+        (HMul.hMul.{0, 0, 0} (↑c) (LSeries.term (fun x => 1) (HAdd.hAdd.{0, 0, 0} 1 1) n)))
+      (AegisOmega.Discrete.piece 0 (AegisOmega.Discrete.pref a) n 1))
+    (HSub.hSub.{0, 0, 0} (AegisOmega.Discrete.Lift.endpoint c n)
+      (AegisOmega.Discrete.Lift.endpoint c (HAdd.hAdd.{0, 0, 0} n 1)))
+@AegisOmega.Discrete.Lift.correction_one : ∀ {a : ℕ → ℝ} {c : ℝ},
+  AegisOmega.Discrete.Moderate 0 a →
+    AegisOmega.Discrete.Moderate 0 (AegisOmega.Discrete.Lift.slope a c) →
+      Eq.{1} (AegisOmega.Discrete.Lift.correction a c 1) ↑c
+@AegisOmega.Discrete.landau : ∀ {g : ℕ → ℂ},
+  LE.le.{0} 0 g →
+    ∀ {a : ℝ},
+      Eq.{1} (LSeries.abscissaOfAbsConv g) ↑a →
+        ∀ {H : ℂ → ℂ},
+          AnalyticAt.{0, 0, 0} ℂ H ↑a →
+            (∀ᶠ (z : ℂ) in nhds.{0} ↑a, LT.lt.{0} a z.re → Eq.{1} (H z) (LSeries g z)) → False
+@AegisOmega.Discrete.shifted : ∀ {l : ℕ} {f : ℕ → ℂ} {c : ℝ},
+  LE.le.{0} (LSeries.abscissaOfAbsConv f) ↑(HAdd.hAdd.{0, 0, 0} c ↑l) →
+    DifferentiableOn.{0, 0, 0} ℂ (fun s => LSeries f (HAdd.hAdd.{0, 0, 0} s ↑l))
+      (Set.ofPred.{0} fun s => LT.lt.{0} c s.re)
+def AegisOmega.Discrete.Lift.density : ℕ → ℝ :=
+fun q => Inv.inv.{0} ↑q.totient
+AegisOmega.Discrete.Lift.density_pos : ∀ (q : ℕ) [NeZero.{0} q], LT.lt.{0} 0 (AegisOmega.Discrete.Lift.density q)
+def AegisOmega.Discrete.Lift.flow : (d : ℕ) → [Fact (Nat.Prime d)] → ℕ → ℕ → ℝ :=
+fun d [Fact (Nat.Prime d)] q n =>
+  ite.{1} (Eq.{1} n 0) 0 (HSub.hSub.{0, 0, 0} (New.lambdaKResidueClass d q n) (AegisOmega.Discrete.Lift.density q))
+def AegisOmega.Discrete.Lift.offset : (d : ℕ) → [Fact (Nat.Prime d)] → (q : ℕ) → [NeZero.{0} q] → ℝ :=
+fun d [Fact (Nat.Prime d)] q [NeZero.{0} q] =>
+  HAdd.hAdd.{0, 0, 0} (New.logDerivMean d q 1).re
+    (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.density q) (HSub.hSub.{0, 0, 0} 1 Real.eulerMascheroniConstant))
+def AegisOmega.Discrete.Lift.volume : (d : ℕ) → [Fact (Nat.Prime d)] → (q : ℕ) → [NeZero.{0} q] → ℕ → ℝ :=
+fun d [Fact (Nat.Prime d)] q [NeZero.{0} q] =>
+  AegisOmega.Discrete.Lift.area (AegisOmega.Discrete.Lift.flow d q) (AegisOmega.Discrete.Lift.offset d q)
+AegisOmega.Discrete.Lift.flow_zero : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ),
+  Eq.{1} (AegisOmega.Discrete.Lift.flow d q 0) 0
+AegisOmega.Discrete.Lift.inv_sum : ∀ (n : ℕ), Eq.{1} (∑ i ∈ Finset.Ioc.{0} 0 n, Inv.inv.{0} ↑i) ↑(harmonic n)
+AegisOmega.Discrete.Lift.harmonic_shift : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q n : ℕ),
+  Eq.{1} (AegisOmega.Discrete.Lift.harmonicMass (AegisOmega.Discrete.Lift.flow d q) n)
+    (HSub.hSub.{0, 0, 0} (AegisOmega.Discrete.Lift.harmonicMass (New.lambdaKResidueClass d q) n)
+      (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.density q) ↑(harmonic n)))
+@AegisOmega.Discrete.Lift.small_log : ∀ {f : ℕ → ℝ} {A B : ℝ},
+  LE.le.{0} 0 A →
+    LE.le.{0} 0 B →
+      (∀ (n : ℕ),
+          LT.lt.{0} 0 n → LE.le.{0} (abs.{0} (f n)) (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} A (Real.log ↑n)) B)) →
+        AegisOmega.Discrete.Moderate 0 f
+AegisOmega.Discrete.Lift.flow_small : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [NeZero.{0} q],
+  AegisOmega.Discrete.Moderate 0 (AegisOmega.Discrete.Lift.flow d q)
+AegisOmega.Discrete.Lift.slope_small : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [NeZero.{0} q] (c : ℝ),
+  AegisOmega.Discrete.Moderate 0 (AegisOmega.Discrete.Lift.slope (AegisOmega.Discrete.Lift.flow d q) c)
+AegisOmega.Discrete.Lift.prime_node : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [inst_1 : NeZero.{0} q] (n : ℕ),
+  Eq.{1} (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (↑n) 1) (New.primeRemainder d q (HAdd.hAdd.{0, 0, 0} (↑n) 1)))
+    (HSub.hSub.{0, 0, 0}
+      (HSub.hSub.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (↑n) 1)
+          (AegisOmega.Discrete.Lift.harmonicMass (New.lambdaKResidueClass d q) n))
+        (AegisOmega.Discrete.pref (New.lambdaKResidueClass d q) n))
+      (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (↑n) 1)
+        (HAdd.hAdd.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.density q) (Real.log (HAdd.hAdd.{0, 0, 0} (↑n) 1)))
+          (New.logDerivMean d q 1).re)))
+AegisOmega.Discrete.Lift.pref_flow : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q n : ℕ),
+  Eq.{1} (AegisOmega.Discrete.pref (AegisOmega.Discrete.Lift.flow d q) n)
+    (HSub.hSub.{0, 0, 0} (AegisOmega.Discrete.pref (New.lambdaKResidueClass d q) n)
+      (HMul.hMul.{0, 0, 0} (↑n) (AegisOmega.Discrete.Lift.density q)))
+def AegisOmega.Discrete.Lift.centre : (d : ℕ) → [Fact (Nat.Prime d)] → (q : ℕ) → [NeZero.{0} q] → ℝ :=
+fun d [Fact (Nat.Prime d)] q [NeZero.{0} q] =>
+  HSub.hSub.{0, 0, 0} (New.logDerivMean d q 1).re
+    (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.density q) Real.eulerMascheroniConstant)
+AegisOmega.Discrete.Lift.normalize : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [inst_1 : NeZero.{0} q] (n : ℕ),
+  Eq.{1}
+    (HSub.hSub.{0, 0, 0} (AegisOmega.Discrete.Lift.volume d q n)
+      (HAdd.hAdd.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (↑n) 1) (New.primeRemainder d q (HAdd.hAdd.{0, 0, 0} (↑n) 1)))
+        (AegisOmega.Discrete.Lift.centre d q)))
+    (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.density q)
+      (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (↑n) 1)
+        (HSub.hSub.{0, 0, 0} Real.eulerMascheroniConstant (Real.eulerMascheroniSeq n))))
+AegisOmega.Discrete.Lift.node_interval : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [inst_1 : NeZero.{0} q] (n : ℕ),
+  Membership.mem.{0, 0} (Set.Ioo.{0} 0 (AegisOmega.Discrete.Lift.density q))
+    (HSub.hSub.{0, 0, 0} (AegisOmega.Discrete.Lift.volume d q n)
+      (HAdd.hAdd.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (↑n) 1) (New.primeRemainder d q (HAdd.hAdd.{0, 0, 0} (↑n) 1)))
+        (AegisOmega.Discrete.Lift.centre d q)))
+@AegisOmega.Discrete.Lift.meromorphic_path : ∀ {U : Set.{0} ℂ},
+  IsPreconnected.{0} U →
+    ∀ {f g : ℂ → ℂ},
+      MeromorphicOn.{0, 0} f U →
+        MeromorphicOn.{0, 0} g U →
+          ∀ {z : ℂ},
+            Membership.mem.{0, 0} U z →
+              Filter.EventuallyEq.{0, 0} (nhds.{0} z) f g →
+                ∀ {w : ℂ},
+                  Membership.mem.{0, 0} U w →
+                    Filter.EventuallyEq.{0, 0} (nhdsWithin.{0} w (Compl.compl.{0} (Singleton.singleton.{0, 0} w))) f g
+def AegisOmega.Discrete.Lift.residual : (d : ℕ) → [Fact (Nat.Prime d)] → (q : ℕ) → [NeZero.{0} q] → ℂ → ℂ :=
+fun d [Fact (Nat.Prime d)] q [NeZero.{0} q] s =>
+  HSub.hSub.{0, 0, 0}
+    (HMul.hMul.{0, 0, 0} (↑(AegisOmega.Discrete.Lift.density q)) (HSub.hSub.{0, 0, 0} 1 (riemannZeta₀ s)))
+    (AegisOmega.Discrete.Lift.correction (AegisOmega.Discrete.Lift.flow d q) (AegisOmega.Discrete.Lift.offset d q) s)
+def AegisOmega.Discrete.Lift.numerator : (d : ℕ) → [Fact (Nat.Prime d)] → (q : ℕ) → [NeZero.{0} q] → ℂ → ℂ :=
+fun d [Fact (Nat.Prime d)] q [NeZero.{0} q] s =>
+  HAdd.hAdd.{0, 0, 0} (New.logDerivMean d q s) (AegisOmega.Discrete.Lift.residual d q s)
+AegisOmega.Discrete.Lift.residual_analytic : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [inst_1 : NeZero.{0} q]
+  {s : ℂ}, LT.lt.{0} (1 / 2) s.re → AnalyticAt.{0, 0, 0} ℂ (AegisOmega.Discrete.Lift.residual d q) s
+AegisOmega.Discrete.Lift.numerator_one : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [inst_1 : NeZero.{0} q],
+  Ne.{1} d 2 → q.Coprime d → Eq.{1} (AegisOmega.Discrete.Lift.numerator d q 1) 0
+AegisOmega.Discrete.Lift.numerator_meromorphic : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [inst_1 : NeZero.{0} q]
+  {s : ℂ}, LT.lt.{0} (1 / 2) s.re → MeromorphicAt.{0, 0} (AegisOmega.Discrete.Lift.numerator d q) s
+AegisOmega.Discrete.Lift.translate : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [inst_1 : NeZero.{0} q],
+  Ne.{1} d 2 →
+    q.Coprime d →
+      ∀ {s : ℂ},
+        LT.lt.{0} 4 s.re →
+          Eq.{1} (AegisOmega.Discrete.Lift.numerator d q s)
+            (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} s (HSub.hSub.{0, 0, 0} s 1))
+              (LSeries (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.volume d q)) (HAdd.hAdd.{0, 0, 0} s 1)))
+def AegisOmega.Discrete.Lift.output : (ℕ → ℂ) → (ℕ → ℂ) → ℂ → ℂ :=
+fun f g z =>
+  HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} z (HSub.hSub.{0, 0, 0} z 1))
+    (HSub.hSub.{0, 0, 0} (LSeries f (HAdd.hAdd.{0, 0, 0} z 1)) (LSeries g (HAdd.hAdd.{0, 0, 0} z 1)))
+@AegisOmega.Discrete.Lift.analytic_output : ∀ {f g : ℕ → ℂ} {c : ℝ},
+  LE.le.{0} (LSeries.abscissaOfAbsConv f) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+    LE.le.{0} (LSeries.abscissaOfAbsConv g) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+      ∀ {s : ℂ}, LT.lt.{0} c s.re → AnalyticAt.{0, 0, 0} ℂ (AegisOmega.Discrete.Lift.output f g) s
+AegisOmega.Discrete.Lift.germ : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [inst_1 : NeZero.{0} q] {f g : ℕ → ℂ}
+  {c : ℝ},
+  Ne.{1} d 2 →
+    q.Coprime d →
+      Eq.{1} (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.volume d q)) (HSub.hSub.{0, 0, 0} f g) →
+        LE.le.{0} (1 / 2) c →
+          LE.le.{0} (LSeries.abscissaOfAbsConv f) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+            LE.le.{0} (LSeries.abscissaOfAbsConv g) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+              ∀ {s : ℂ},
+                LT.lt.{0} c s.re →
+                  Filter.EventuallyEq.{0, 0} (nhdsWithin.{0} s (Compl.compl.{0} (Singleton.singleton.{0, 0} s)))
+                    (AegisOmega.Discrete.Lift.numerator d q) (AegisOmega.Discrete.Lift.output f g)
+def AegisOmega.Discrete.Lift.twistFree : (d : ℕ) → [Fact (Nat.Prime d)] → (q : ℕ) → [NeZero.{0} q] → ℂ → Prop :=
+fun d [Fact (Nat.Prime d)] q [NeZero.{0} q] s =>
+  ∀ (ψ : DirichletCharacter.{0} ℂ q), Ne.{1} (New.entireL (New.quadTwist ψ d) s) 0
+def AegisOmega.Discrete.Lift.countZeros : (q : ℕ) → [NeZero.{0} q] → ℂ → ℕ :=
+fun q [NeZero.{0} q] s => ∑ ψ, analyticOrderNatAt.{0, 0} (New.entireL ψ) s
+def AegisOmega.Discrete.Lift.leading : (q : ℕ) → [NeZero.{0} q] → ℂ → ℝ :=
+fun q [NeZero.{0} q] s => Neg.neg.{0} (HDiv.hDiv.{0, 0, 0} ↑(AegisOmega.Discrete.Lift.countZeros q s) ↑q.totient)
+AegisOmega.Discrete.Lift.leading_term : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [inst_1 : NeZero.{0} q] {s : ℂ},
+  LT.lt.{0} (1 / 2) s.re →
+    AegisOmega.Discrete.Lift.twistFree d q s →
+      Filter.Tendsto.{0, 0}
+        (fun z => HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} z s) (AegisOmega.Discrete.Lift.numerator d q z))
+        (nhdsWithin.{0} s (Compl.compl.{0} (Singleton.singleton.{0, 0} s)))
+        (nhds.{0} ↑(AegisOmega.Discrete.Lift.leading q s))
+AegisOmega.Discrete.Lift.zero_count : ∀ (q : ℕ) [inst : NeZero.{0} q] {s : ℂ},
+  LE.le.{0} 0 (AegisOmega.Discrete.Lift.leading q s) → ∀ (ψ : DirichletCharacter.{0} ℂ q), Ne.{1} (New.entireL ψ s) 0
+AegisOmega.Discrete.Lift.numerator_regular : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [inst_1 : NeZero.{0} q]
+  {s : ℂ},
+  LT.lt.{0} (1 / 2) s.re →
+    AegisOmega.Discrete.Lift.twistFree d q s →
+      LE.le.{0} 0 (AegisOmega.Discrete.Lift.leading q s) →
+        AnalyticAt.{0, 0, 0} ℂ (AegisOmega.Discrete.Lift.numerator d q) s
+@AegisOmega.Discrete.Lift.no_zero_inside : ∀ {d : ℕ} [inst : Fact (Nat.Prime d)] {q : ℕ} [inst_1 : NeZero.{0} q] {c : ℝ}
+  {f g : ℕ → ℂ},
+  Ne.{1} d 2 →
+    q.Coprime d →
+      Eq.{1} (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.volume d q)) (HSub.hSub.{0, 0, 0} f g) →
+        LE.le.{0} (1 / 2) c →
+          LE.le.{0} (LSeries.abscissaOfAbsConv f) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+            LE.le.{0} (LSeries.abscissaOfAbsConv g) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+              ∀ {s : ℂ},
+                LT.lt.{0} c s.re →
+                  AegisOmega.Discrete.Lift.twistFree d q s →
+                    ∀ (ψ : DirichletCharacter.{0} ℂ q), Ne.{1} (New.entireL ψ s) 0
+@AegisOmega.Discrete.Lift.interior_value : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] {c : ℝ}
+  {f g : ℕ → ℂ},
+  Ne.{1} d 2 →
+    q.Coprime d →
+      Eq.{1} (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.volume d q)) (HSub.hSub.{0, 0, 0} f g) →
+        LE.le.{0} (1 / 2) c →
+          LE.le.{0} (LSeries.abscissaOfAbsConv f) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+            LE.le.{0} (LSeries.abscissaOfAbsConv g) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+              ∀ {s : ℂ},
+                LT.lt.{0} c s.re →
+                  AnalyticAt.{0, 0, 0} ℂ (AegisOmega.Discrete.Lift.numerator d q) s →
+                    Eq.{1} (AegisOmega.Discrete.Lift.numerator d q s) (AegisOmega.Discrete.Lift.output f g s)
+AegisOmega.Discrete.Lift.from_right : ∀ (x : ℝ),
+  Filter.Tendsto.{0, 0} (fun t => ↑t) (nhdsWithin.{0} x (Set.Ioi.{0} x))
+    (nhdsWithin.{0} (↑x) (Compl.compl.{0} (Singleton.singleton.{0, 0} ↑x)))
+@AegisOmega.Discrete.Lift.positives : ∀ {f : ℕ → ℂ} {x : ℝ},
+  LT.lt.{0} (LSeries.abscissaOfAbsConv f) ↑(HAdd.hAdd.{0, 0, 0} x 1) →
+    AnalyticAt.{0, 0, 0} ℂ (fun s => LSeries f (HAdd.hAdd.{0, 0, 0} s 1)) ↑x
+@AegisOmega.Discrete.Lift.edge_regular : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] {c : ℝ}
+  {f g : ℕ → ℂ},
+  Ne.{1} d 2 →
+    q.Coprime d →
+      Eq.{1} (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.volume d q)) (HSub.hSub.{0, 0, 0} f g) →
+        LE.le.{0} 0 g →
+          LT.lt.{0} (1 / 2) c →
+            LT.lt.{0} (LSeries.abscissaOfAbsConv f) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+              LE.le.{0} (LSeries.abscissaOfAbsConv g) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+                AegisOmega.Discrete.Lift.twistFree d q ↑c →
+                  AnalyticAt.{0, 0, 0} ℂ (AegisOmega.Discrete.Lift.numerator d q) ↑c
+@AegisOmega.Discrete.Lift.left_forbidden : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] {c : ℝ}
+  {f g : ℕ → ℂ},
+  Ne.{1} d 2 →
+    q.Coprime d →
+      Eq.{1} (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.volume d q)) (HSub.hSub.{0, 0, 0} f g) →
+        LE.le.{0} 0 g →
+          LT.lt.{0} (1 / 2) c →
+            LT.lt.{0} (LSeries.abscissaOfAbsConv f) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+              Eq.{1} (LSeries.abscissaOfAbsConv g) ↑(HAdd.hAdd.{0, 0, 0} c 1) →
+                AegisOmega.Discrete.Lift.twistFree d q ↑c → False
+@AegisOmega.Discrete.Lift.negative_part : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] {β : ℝ}
+  {f g : ℕ → ℂ},
+  Ne.{1} d 2 →
+    q.Coprime d →
+      Eq.{1} (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.volume d q)) (HSub.hSub.{0, 0, 0} f g) →
+        LE.le.{0} 0 g →
+          LE.le.{0} (1 / 2) β →
+            LE.le.{0} (LSeries.abscissaOfAbsConv f) ↑(HAdd.hAdd.{0, 0, 0} β 1) →
+              LT.lt.{0} (LSeries.abscissaOfAbsConv g) Top.top.{0} →
+                (∀ (x : ℝ), LT.lt.{0} β x → AegisOmega.Discrete.Lift.twistFree d q ↑x) →
+                  LE.le.{0} (LSeries.abscissaOfAbsConv g) ↑(HAdd.hAdd.{0, 0, 0} β 1)
+def AegisOmega.Discrete.Lift.Cap : (ℕ → ℝ) → ℝ → Prop :=
+fun a β =>
+  ∃ C,
+    LE.le.{0} 0 C ∧ ∀ᶠ (n : ℕ) in Filter.atTop.{0}, LE.le.{0} (a n) (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} (↑n) β))
+def AegisOmega.Discrete.Lift.surplus : (ℕ → ℝ) → ℕ → ℝ :=
+fun a n => Max.max.{0} (a n) 0
+@AegisOmega.Discrete.Lift.cap_convergence : ∀ {β : ℝ} {a : ℕ → ℝ},
+  AegisOmega.Discrete.Lift.Cap a β →
+    LE.le.{0} (LSeries.abscissaOfAbsConv (AegisOmega.Discrete.embed (AegisOmega.Discrete.Lift.surplus a)))
+      ↑(HAdd.hAdd.{0, 0, 0} β 1)
+@AegisOmega.Discrete.Lift.no_zero_of_cap : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] {β : ℝ},
+  Ne.{1} d 2 →
+    q.Coprime d →
+      LE.le.{0} (1 / 2) β →
+        AegisOmega.Discrete.Lift.Cap (AegisOmega.Discrete.Lift.volume d q) β →
+          (∀ (x : ℝ), LT.lt.{0} β x → AegisOmega.Discrete.Lift.twistFree d q ↑x) →
+            ∀ {s : ℂ},
+              LT.lt.{0} β s.re → AegisOmega.Discrete.Lift.twistFree d q s → Ne.{1} s 1 → Ne.{1} (riemannZeta s) 0
+@AegisOmega.Discrete.spacing : ∀ {a b : ℕ},
+  LE.le.{0} a b →
+    LE.le.{0} b (HAdd.hAdd.{0, 0, 0} a 2) →
+      ∀ (p : ℕ),
+        LE.le.{0} (HPow.hPow.{0, 0, 0} b (HAdd.hAdd.{0, 0, 0} p 1))
+          (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} a (HAdd.hAdd.{0, 0, 0} p 1))
+            (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} 2 (HAdd.hAdd.{0, 0, 0} p 1)) (HPow.hPow.{0, 0, 0} b p)))
+@AegisOmega.Discrete.choose_side : ∀ {F : ℕ → ℝ},
+  Eq.{1} (F 0) 0 →
+    ∀ {C p : ℝ},
+      LE.le.{0} 0 C →
+        LT.lt.{0} 0 p →
+          (∀ (r : ℕ),
+              LT.lt.{0} 0 r →
+                ∃ t,
+                  LE.le.{0} (HPow.hPow.{0, 0, 0} r 4) t ∧
+                    LE.le.{0} t (HPow.hPow.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} r 1) 4) ∧
+                      LE.le.{0} (F t) (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} (↑t) p))) →
+            ∀ {n : ℕ},
+              LT.lt.{0} 0 n →
+                ∀ (v : ℝ),
+                  ∃ t,
+                    LE.le.{0} t (HMul.hMul.{0, 0, 0} 81 n) ∧
+                      LE.le.{0} (F t) (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} (↑t) p)) ∧
+                        LE.le.{0} 0 (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} ↑t ↑n) v) ∧
+                          LE.le.{0} (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} ↑t ↑n) 2)
+                            (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} 216 2) (HPow.hPow.{0, 0, 0} (↑n) (3 / 2)))
+@AegisOmega.Discrete.Lift.tangent : ∀ {a : ℕ → ℝ} {v : ℝ},
+  LE.le.{0} 0 v →
+    (∀ (i : ℕ), LT.lt.{0} 0 i → LE.le.{0} (Neg.neg.{0} v) (a i)) →
+      ∀ (k : ℝ) {n : ℕ},
+        LT.lt.{0} 0 n →
+          ∀ (t : ℕ),
+            LE.le.{0} (HMul.hMul.{0, 0, 0} (Neg.neg.{0} v) (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} ↑t ↑n) 2))
+              (HMul.hMul.{0, 0, 0} (↑n)
+                (HSub.hSub.{0, 0, 0}
+                  (HSub.hSub.{0, 0, 0} (AegisOmega.Discrete.Lift.area a k t) (AegisOmega.Discrete.Lift.area a k n))
+                  (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} ↑t ↑n) (AegisOmega.Discrete.Lift.slope a k n))))
+def AegisOmega.Discrete.Lift.Corners : (ℕ → ℝ) → ℝ → Prop :=
+fun F β =>
+  ∃ C,
+    LE.le.{0} 0 C ∧
+      ∀ᶠ (r : ℕ) in Filter.atTop.{0},
+        ∃ t,
+          LE.le.{0} (HPow.hPow.{0, 0, 0} r 4) t ∧
+            LE.le.{0} t (HPow.hPow.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} r 1) 4) ∧
+              LE.le.{0} (F t) (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} (↑t) β))
+@AegisOmega.Discrete.Lift.fill : ∀ {F : ℕ → ℝ} {β : ℝ},
+  LE.le.{0} 0 β →
+    AegisOmega.Discrete.Lift.Corners F β →
+      ∃ C,
+        LE.le.{0} 0 C ∧
+          ∀ (r : ℕ),
+            LT.lt.{0} 0 r →
+              ∃ t,
+                LE.le.{0} (HPow.hPow.{0, 0, 0} r 4) t ∧
+                  LE.le.{0} t (HPow.hPow.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} r 1) 4) ∧
+                    LE.le.{0} (F t) (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} (↑t) β))
+@AegisOmega.Discrete.Lift.upper_of_corners : ∀ {a : ℕ → ℝ} {v k β : ℝ},
+  LE.le.{0} 0 v →
+    (∀ (i : ℕ), LT.lt.{0} 0 i → LE.le.{0} (Neg.neg.{0} v) (a i)) →
+      LE.le.{0} (1 / 2) β →
+        AegisOmega.Discrete.Lift.Corners (AegisOmega.Discrete.Lift.area a k) β →
+          AegisOmega.Discrete.Lift.Cap (AegisOmega.Discrete.Lift.area a k) β
+@AegisOmega.Discrete.Lift.cap_of_corners : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] {β : ℝ},
+  LE.le.{0} (1 / 2) β →
+    AegisOmega.Discrete.Lift.Corners (AegisOmega.Discrete.Lift.volume d q) β →
+      AegisOmega.Discrete.Lift.Cap (AegisOmega.Discrete.Lift.volume d q) β
+def AegisOmega.Discrete.Lift.SampleInput : Prop :=
+∀ (d : ℕ) [inst : Fact (Nat.Prime d)],
+  Eq.{1} (HMod.hMod.{0, 0, 0} d 18480) 9239 →
+    ∀ (β : ℝ),
+      LT.lt.{0} (1 / 2) β → LT.lt.{0} β 1 → AegisOmega.Discrete.Lift.Corners (AegisOmega.Discrete.Lift.volume d 18480) β
+@AegisOmega.Discrete.Lift.residue_class : ∀ {d : ℕ},
+  Eq.{1} (HMod.hMod.{0, 0, 0} d 18480) 9239 → Eq.{1} (HMod.hMod.{0, 0, 0} d 8) 7 ∧ Nat.Coprime 18480 d
+@AegisOmega.Discrete.Lift.in_class : ∀ {d : ℕ}, Eq.{1} ↑d ↑9239 → Eq.{1} (HMod.hMod.{0, 0, 0} d 18480) 9239
+AegisOmega.Discrete.Lift.zero_exclusion : AegisOmega.Discrete.Lift.SampleInput →
+  ∀ (s : ℂ), LT.lt.{0} (1 / 2) s.re → Ne.{1} (riemannZeta s) 0
+AegisOmega.Discrete.Lift.rh_of_samples : AegisOmega.Discrete.Lift.SampleInput → RiemannHypothesis
+@AegisOmega.Discrete.Lift.rank_price : ∀ {n N m R A L δ : ℝ},
+  LE.le.{0} (HMul.hMul.{0, 0, 0} N (HSub.hSub.{0, 0, 0} A (HMul.hMul.{0, 0, 0} 3 L)))
+      (HAdd.hAdd.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0} n (HAdd.hAdd.{0, 0, 0} (HSub.hSub.{0, 0, 0} A (HMul.hMul.{0, 0, 0} m R)) L))
+        (HMul.hMul.{0, 0, 0} 2 δ)) →
+    LE.le.{0}
+      (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} n (HMul.hMul.{0, 0, 0} m R))
+        (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} N n) (HAdd.hAdd.{0, 0, 0} A L)))
+      (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} N (HMul.hMul.{0, 0, 0} 4 L)) (HMul.hMul.{0, 0, 0} 2 δ))
+@AegisOmega.Discrete.Lift.absorb_defect : ∀ {n N m R A L δ K : ℝ},
+  LT.lt.{0} 0 n →
+    LE.le.{0} n N →
+      LE.le.{0} K (HAdd.hAdd.{0, 0, 0} A L) →
+        LE.le.{0} (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} N (HMul.hMul.{0, 0, 0} 4 L)) (HMul.hMul.{0, 0, 0} 2 δ))
+            (HMul.hMul.{0, 0, 0} N K) →
+          LE.le.{0} (HMul.hMul.{0, 0, 0} N (HSub.hSub.{0, 0, 0} A (HMul.hMul.{0, 0, 0} 3 L)))
+              (HAdd.hAdd.{0, 0, 0}
+                (HMul.hMul.{0, 0, 0} n (HAdd.hAdd.{0, 0, 0} (HSub.hSub.{0, 0, 0} A (HMul.hMul.{0, 0, 0} m R)) L))
+                (HMul.hMul.{0, 0, 0} 2 δ)) →
+            LE.le.{0} (HMul.hMul.{0, 0, 0} m R) K
+AegisOmega.Discrete.Lift.two_logs : ∀ (L : ℝ),
+  LE.le.{0} 0 L →
+    LE.le.{0} (Real.log (HAdd.hAdd.{0, 0, 0} 1 (HMul.hMul.{0, 0, 0} 2 (HPow.hPow.{0, 0, 0} (Real.exp L) 2))))
+      (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} 2 L) (Real.log 3))
+def AegisOmega.Discrete.Lift.charge : ℝ → ℝ → ℝ :=
+fun U L => HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} 44 L) (HMul.hMul.{0, 0, 0} 20 (Real.log 3))) U
+@AegisOmega.Discrete.Lift.index_cost : ∀ {N r U L : ℝ},
+  LE.le.{0} 0 N →
+    LE.le.{0} 0 U →
+      LE.le.{0} 0 L →
+        LE.le.{0} r
+            (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} 5 N)
+              (Real.log (HAdd.hAdd.{0, 0, 0} 1 (HMul.hMul.{0, 0, 0} 2 (HPow.hPow.{0, 0, 0} (Real.exp L) 2))))) →
+          LE.le.{0}
+            (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} N (HMul.hMul.{0, 0, 0} 4 (HMul.hMul.{0, 0, 0} U L)))
+              (HMul.hMul.{0, 0, 0} 2 (HMul.hMul.{0, 0, 0} r (HMul.hMul.{0, 0, 0} 2 U))))
+            (HMul.hMul.{0, 0, 0} N (AegisOmega.Discrete.Lift.charge U L))
+@AegisOmega.Discrete.Lift.charge_le : ∀ {U L : ℝ},
+  LE.le.{0} 0 U →
+    LE.le.{0} 40 L → LE.le.{0} (AegisOmega.Discrete.Lift.charge U L) (HMul.hMul.{0, 0, 0} 45 (HMul.hMul.{0, 0, 0} U L))
+@AegisOmega.Discrete.Lift.fourth_law : ∀ {n N r U m R A L : ℝ},
+  LT.lt.{0} 0 n →
+    LE.le.{0} n N →
+      LE.le.{0} 0 U →
+        LE.le.{0} 40 L →
+          LE.le.{0} (HMul.hMul.{0, 0, 0} 44 (HMul.hMul.{0, 0, 0} U L)) A →
+            LE.le.{0} r
+                (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} 5 N)
+                  (Real.log (HAdd.hAdd.{0, 0, 0} 1 (HMul.hMul.{0, 0, 0} 2 (HPow.hPow.{0, 0, 0} (Real.exp L) 2))))) →
+              LE.le.{0}
+                  (HMul.hMul.{0, 0, 0} N (HSub.hSub.{0, 0, 0} A (HMul.hMul.{0, 0, 0} 3 (HMul.hMul.{0, 0, 0} U L))))
+                  (HAdd.hAdd.{0, 0, 0}
+                    (HMul.hMul.{0, 0, 0} n
+                      (HAdd.hAdd.{0, 0, 0} (HSub.hSub.{0, 0, 0} A (HMul.hMul.{0, 0, 0} m R)) (HMul.hMul.{0, 0, 0} U L)))
+                    (HMul.hMul.{0, 0, 0} 2 (HMul.hMul.{0, 0, 0} r (HMul.hMul.{0, 0, 0} 2 U)))) →
+                LE.le.{0}
+                    (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} n (HMul.hMul.{0, 0, 0} m R))
+                      (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} N n) (HAdd.hAdd.{0, 0, 0} A (HMul.hMul.{0, 0, 0} U L))))
+                    (HMul.hMul.{0, 0, 0} N (AegisOmega.Discrete.Lift.charge U L)) ∧
+                  LE.le.{0} (HMul.hMul.{0, 0, 0} m R) (AegisOmega.Discrete.Lift.charge U L) ∧
+                    LE.le.{0} (HMul.hMul.{0, 0, 0} m R) (HMul.hMul.{0, 0, 0} 45 (HMul.hMul.{0, 0, 0} U L))
+@AegisOmega.Discrete.Lift.normalize_places : ∀ {A B m x L φ R U V : ℝ},
+  LE.le.{0} 0 A →
+    LT.lt.{0} 0 B →
+      LT.lt.{0} 0 x →
+        LE.le.{0} 0 L →
+          LE.le.{0} 0 φ →
+            LE.le.{0} A (HMul.hMul.{0, 0, 0} B L) →
+              LE.le.{0} (√x) m →
+                LE.le.{0} (HMul.hMul.{0, 0, 0} x U) 1 →
+                  LE.le.{0} (Neg.neg.{0} (HMul.hMul.{0, 0, 0} x V)) 1 →
+                    LE.le.{0}
+                        (HMul.hMul.{0, 0, 0} m
+                          (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} B (HSub.hSub.{0, 0, 0} R U))
+                            (HMul.hMul.{0, 0, 0} A V)))
+                        (HMul.hMul.{0, 0, 0} 45
+                          (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} A φ) (HPow.hPow.{0, 0, 0} L 4))) →
+                      LE.le.{0} (HMul.hMul.{0, 0, 0} x R)
+                        (HAdd.hAdd.{0, 0, 0}
+                          (HMul.hMul.{0, 0, 0}
+                            (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} 45 φ) (HPow.hPow.{0, 0, 0} L 5)) √x)
+                          (HAdd.hAdd.{0, 0, 0} 1 L))
+@AegisOmega.Discrete.Lift.scale_cost : ∀ {φ L x ε β : ℝ},
+  LE.le.{0} 0 φ →
+    LE.le.{0} 0 L →
+      LE.le.{0} 1 x →
+        LT.lt.{0} 0 ε →
+          LE.le.{0} (HAdd.hAdd.{0, 0, 0} (1 / 2) (HMul.hMul.{0, 0, 0} 5 ε)) β →
+            LE.le.{0} L (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} x ε) 1) →
+              LE.le.{0}
+                (HAdd.hAdd.{0, 0, 0}
+                  (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} 45 φ) (HPow.hPow.{0, 0, 0} L 5)) √x)
+                  (HAdd.hAdd.{0, 0, 0} 1 L))
+                (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} 1440 φ) 3) (HPow.hPow.{0, 0, 0} x β))
+@AegisOmega.Discrete.Lift.slope_growth : ∀ {x ε β : ℝ} {K : ℕ},
+  LE.le.{0} 1 x →
+    LE.le.{0} 1 (HMul.hMul.{0, 0, 0} (HDiv.hDiv.{0, 0, 0} ε 12) ↑K) →
+      LE.le.{0} 2 (HPow.hPow.{0, 0, 0} x (HDiv.hDiv.{0, 0, 0} ε 12)) →
+        LE.le.{0} (HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} x (HDiv.hDiv.{0, 0, 0} ε 6)) 1) β →
+          LE.le.{0} (HPow.hPow.{0, 0, 0} x (HDiv.hDiv.{0, 0, 0} ε 12)) β ∧ LE.le.{0} x (HPow.hPow.{0, 0, 0} β K)
+@AegisOmega.Discrete.Lift.stabilize : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] {ε : ℝ},
+  Ne.{1} d 2 →
+    q.Coprime d →
+      LT.lt.{0} 0 ε →
+        ∀ᶠ (x : ℝ) in Filter.atTop.{0},
+          ∀ (y : ℝ),
+            LE.le.{0} (HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} x (HDiv.hDiv.{0, 0, 0} ε 6)) 1) y →
+              LE.le.{0} (HMul.hMul.{0, 0, 0} x (abs.{0} (New.primeRemainder d q (Real.exp y)))) 1
+@AegisOmega.Discrete.Lift.secondary : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] {ε : ℝ},
+  Ne.{1} d 2 →
+    q.Coprime d →
+      LT.lt.{0} 0 ε →
+        ∀ᶠ (x : ℝ) in Filter.atTop.{0},
+          ∀ (y : ℝ),
+            LE.le.{0} (HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} x (HDiv.hDiv.{0, 0, 0} ε 6)) 1) y →
+              LE.le.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder d q (Real.exp y))) 1 ∧
+                LE.le.{0} (Neg.neg.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder d 1 (Real.exp y)))) 1
+def AegisOmega.Discrete.Lift.Paid : (d q : ℕ) → [Fact (Nat.Prime d)] → [NeZero.{0} q] → ℝ → ℝ → Prop :=
+fun d q [Fact (Nat.Prime d)] [NeZero.{0} q] ε x =>
+  ∃ y A B m L,
+    LE.le.{0} (HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} x (HDiv.hDiv.{0, 0, 0} ε 6)) 1) y ∧
+      LE.le.{0} 0 A ∧
+        LT.lt.{0} 0 B ∧
+          LE.le.{0} (√x) m ∧
+            LE.le.{0} 0 L ∧
+              LE.le.{0} L (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} x ε) 1) ∧
+                LE.le.{0} A (HMul.hMul.{0, 0, 0} B L) ∧
+                  LE.le.{0}
+                    (HMul.hMul.{0, 0, 0} m
+                      (HAdd.hAdd.{0, 0, 0}
+                        (HMul.hMul.{0, 0, 0} B
+                          (HSub.hSub.{0, 0, 0} (New.primeRemainder d q x) (New.primeRemainder d q (Real.exp y))))
+                        (HMul.hMul.{0, 0, 0} A (New.primeRemainder d 1 (Real.exp y)))))
+                    (HMul.hMul.{0, 0, 0} 45
+                      (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} A ↑q.totient) (HPow.hPow.{0, 0, 0} L 4)))
+def AegisOmega.Discrete.Lift.SparsePrice : Prop :=
+∀ (d : ℕ) [inst : Fact (Nat.Prime d)],
+  Eq.{1} (HMod.hMod.{0, 0, 0} d 18480) 9239 →
+    ∀ (ε : ℝ),
+      LT.lt.{0} 0 ε →
+        LT.lt.{0} ε (1 / 100) →
+          ∀ᶠ (r : ℕ) in Filter.atTop.{0},
+            ∃ t,
+              LE.le.{0} (HPow.hPow.{0, 0, 0} r 4) t ∧
+                LE.le.{0} t (HPow.hPow.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} r 1) 4) ∧
+                  AegisOmega.Discrete.Lift.Paid d 18480 ε (HAdd.hAdd.{0, 0, 0} (↑t) 1)
+@AegisOmega.Discrete.Lift.lift_paid : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] {ε β : ℝ},
+  Ne.{1} d 2 →
+    q.Coprime d →
+      LT.lt.{0} 0 ε →
+        LE.le.{0} (HAdd.hAdd.{0, 0, 0} (1 / 2) (HMul.hMul.{0, 0, 0} 5 ε)) β →
+          ∀ᶠ (x : ℝ) in Filter.atTop.{0},
+            AegisOmega.Discrete.Lift.Paid d q ε x →
+              LE.le.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder d q x))
+                (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} 1440 ↑q.totient) 3)
+                  (HPow.hPow.{0, 0, 0} x β))
+AegisOmega.Discrete.Lift.samples_of_sparse : AegisOmega.Discrete.Lift.SparsePrice → AegisOmega.Discrete.Lift.SampleInput
+AegisOmega.Discrete.Lift.rh_of_sparse : AegisOmega.Discrete.Lift.SparsePrice → RiemannHypothesis
+@AegisOmega.Discrete.Lift.pick_images.{u_1, u_2,
+    u_3} : ∀ {V : Type u_1} {W : Type u_2} {I : Type u_3} [inst : AddCommGroup.{u_1} V] [inst_1 : AddCommGroup.{u_2} W]
+  [inst_2 : Module.{0, u_1} ℂ V] [inst_3 : Module.{0, u_2} ℂ W] [FiniteDimensional.{0, u_2} ℂ W]
+  (f : I → LinearMap.{0, 0, u_1, u_2} (RingHom.id.{0} ℂ) V W) (t : Finset.{u_3} I) {s : Set.{u_1} V},
+  Eq.{u_1 + 1} (Submodule.span.{0, u_1} ℂ s) Top.top.{u_1} →
+    ∃ n u,
+      Eq.{1} n
+          (Module.finrank.{0, u_2} ℂ
+            ↥(⨆ i, ⨆ (_ : Membership.mem.{u_3, u_3} t i), LinearMap.range.{0, 0, u_1, u_2} (f i))) ∧
+        LinearIndependent.{0, 0, u_2} ℂ u ∧
+          LE.le.{0} ↑n ↑(Module.finrank.{0, u_2} ℂ W) ∧
+            ∀ (j : Fin n),
+              ∃ i, Membership.mem.{u_3, u_3} t i ∧ ∃ v, Membership.mem.{u_1, u_1} s v ∧ Eq.{u_2 + 1} ((f i) v) (u j)
+@AegisOmega.Discrete.Lift.frame_cost.{u_1, u_2,
+    u_3} : ∀ {V : Type u_1} {W : Type u_2} {I : Type u_3} [inst : AddCommGroup.{u_1} V] [inst_1 : AddCommGroup.{u_2} W]
+  [inst_2 : Module.{0, u_1} ℂ V] [inst_3 : Module.{0, u_2} ℂ W] [FiniteDimensional.{0, u_2} ℂ W]
+  (f : I → LinearMap.{0, 0, u_1, u_2} (RingHom.id.{0} ℂ) V W) (t : Finset.{u_3} I) {s : Set.{u_1} V},
+  Eq.{u_1 + 1} (Submodule.span.{0, u_1} ℂ s) Top.top.{u_1} →
+    ∀ {m R A L U r τ : ℝ},
+      LT.lt.{0} 0 τ →
+        LE.le.{0} τ
+            ↑(Module.finrank.{0, u_2} ℂ
+                ↥(⨆ i, ⨆ (_ : Membership.mem.{u_3, u_3} t i), LinearMap.range.{0, 0, u_1, u_2} (f i))) →
+          LE.le.{0} 0 U →
+            LE.le.{0} 40 L →
+              LE.le.{0} (HMul.hMul.{0, 0, 0} 44 (HMul.hMul.{0, 0, 0} U L)) A →
+                LE.le.{0} r
+                    (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} 5 ↑(Module.finrank.{0, u_2} ℂ W))
+                      (Real.log (HAdd.hAdd.{0, 0, 0} 1 (HMul.hMul.{0, 0, 0} 2 (HPow.hPow.{0, 0, 0} (Real.exp L) 2))))) →
+                  (∀ {n : ℕ} {u : Fin n → W},
+                      LinearIndependent.{0, 0, u_2} ℂ u →
+                        LE.le.{0} τ ↑n →
+                          (∀ (j : Fin n),
+                              ∃ i,
+                                Membership.mem.{u_3, u_3} t i ∧
+                                  ∃ v, Membership.mem.{u_1, u_1} s v ∧ Eq.{u_2 + 1} ((f i) v) (u j)) →
+                            LE.le.{0}
+                              (HMul.hMul.{0, 0, 0} (↑(Module.finrank.{0, u_2} ℂ W))
+                                (HSub.hSub.{0, 0, 0} A (HMul.hMul.{0, 0, 0} 3 (HMul.hMul.{0, 0, 0} U L))))
+                              (HAdd.hAdd.{0, 0, 0}
+                                (HMul.hMul.{0, 0, 0} (↑n)
+                                  (HAdd.hAdd.{0, 0, 0} (HSub.hSub.{0, 0, 0} A (HMul.hMul.{0, 0, 0} m R))
+                                    (HMul.hMul.{0, 0, 0} U L)))
+                                (HMul.hMul.{0, 0, 0} 2 (HMul.hMul.{0, 0, 0} r (HMul.hMul.{0, 0, 0} 2 U))))) →
+                    have n :=
+                      ↑(Module.finrank.{0, u_2} ℂ
+                          ↥(⨆ i, ⨆ (_ : Membership.mem.{u_3, u_3} t i), LinearMap.range.{0, 0, u_1, u_2} (f i)));
+                    have N := ↑(Module.finrank.{0, u_2} ℂ W);
+                    LE.le.{0}
+                        (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} n (HMul.hMul.{0, 0, 0} m R))
+                          (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} N n)
+                            (HAdd.hAdd.{0, 0, 0} A (HMul.hMul.{0, 0, 0} U L))))
+                        (HMul.hMul.{0, 0, 0} N (AegisOmega.Discrete.Lift.charge U L)) ∧
+                      LE.le.{0} (HMul.hMul.{0, 0, 0} m R) (AegisOmega.Discrete.Lift.charge U L) ∧
+                        LE.le.{0} (HMul.hMul.{0, 0, 0} m R) (HMul.hMul.{0, 0, 0} 45 (HMul.hMul.{0, 0, 0} U L))
+@AegisOmega.Discrete.Lift.main_dominates : ∀ {P : New.Parameters} (D : New.Data P),
+  LE.le.{0} (HMul.hMul.{0, 0, 0} 44 (HMul.hMul.{0, 0, 0} D.errorUnit D.logB)) D.mainAmount
+@AegisOmega.Discrete.Lift.node_of_balance : ∀ {P : New.Parameters} (D : New.Data P) {ε : ℝ},
+  LE.le.{0} (HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} D.x (HDiv.hDiv.{0, 0, 0} ε 6)) 1) D.logX₁ →
+    LE.le.{0} D.logB (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} D.x ε) 1) →
+      LE.le.{0} (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder)
+          (HMul.hMul.{0, 0, 0} 45 (HMul.hMul.{0, 0, 0} D.errorUnit D.logB)) →
+        AegisOmega.Discrete.Lift.Paid P.d P.q₀ ε D.x
+AegisOmega.Discrete.Lift.samples_of_nodes : (∀ {P : New.Parameters} (D : New.Data P) (r : ℕ),
+    Eq.{1} D.natX (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} r 4) 1) →
+      LE.le.{0} (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder)
+        (HMul.hMul.{0, 0, 0} 45 (HMul.hMul.{0, 0, 0} D.errorUnit D.logB))) →
+  AegisOmega.Discrete.Lift.SparsePrice
+@AegisOmega.Discrete.Lift.comparison : ∀ {P : New.Parameters} (D : New.Data P),
+  ∃ n,
+    LT.lt.{0} 0 n ∧
+      LE.le.{0} n D.targetDim ∧
+        LE.le.{0}
+            (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} (↑n) (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder))
+              (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} ↑D.targetDim ↑n)
+                (HAdd.hAdd.{0, 0, 0} D.mainAmount (HMul.hMul.{0, 0, 0} D.errorUnit D.logB))))
+            (HMul.hMul.{0, 0, 0} (↑D.targetDim) (AegisOmega.Discrete.Lift.charge D.errorUnit D.logB)) ∧
+          LE.le.{0} (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder) (AegisOmega.Discrete.Lift.charge D.errorUnit D.logB) ∧
+            LE.le.{0} (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder)
+              (HMul.hMul.{0, 0, 0} 45 (HMul.hMul.{0, 0, 0} D.errorUnit D.logB))
+@AegisOmega.Discrete.Lift.fourth_power_cost : ∀ {P : New.Parameters} (D : New.Data P),
+  LE.le.{0} (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder)
+    (HMul.hMul.{0, 0, 0} 45 (HMul.hMul.{0, 0, 0} D.errorUnit D.logB))
+AegisOmega.riemannHypothesis : RiemannHypothesis
+@AegisOmega.Discrete.Lift.Controls.linear_fails : ∀ {G : ℕ → ℝ} {β δ : ℝ},
+  LT.lt.{0} β 1 →
+    LT.lt.{0} 0 δ →
+      (∀ᶠ (n : ℕ) in Filter.atTop.{0}, LE.le.{0} (HMul.hMul.{0, 0, 0} δ ↑n) (G n)) →
+        ¬AegisOmega.Discrete.Lift.Corners G β
+@AegisOmega.Discrete.Lift.Controls.sublinear : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q],
+  Ne.{1} d 2 →
+    q.Coprime d →
+      ∀ {δ : ℝ},
+        LT.lt.{0} 0 δ →
+          ∀ᶠ (n : ℕ) in Filter.atTop.{0},
+            LE.le.{0} (abs.{0} (AegisOmega.Discrete.Lift.volume d q n)) (HMul.hMul.{0, 0, 0} δ ↑n)
+AegisOmega.Discrete.Lift.Controls.rank_one : ∀ (d q : ℕ) [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] (δ : ℝ)
+  (n : ℕ),
+  Eq.{1}
+    (AegisOmega.Discrete.Lift.area (AegisOmega.Discrete.Lift.flow d q)
+      (HAdd.hAdd.{0, 0, 0} (AegisOmega.Discrete.Lift.offset d q) δ) n)
+    (HSub.hSub.{0, 0, 0} (AegisOmega.Discrete.Lift.volume d q n) (HMul.hMul.{0, 0, 0} δ ↑n))
+@AegisOmega.Discrete.Lift.Controls.opposite_sides : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q],
+  Ne.{1} d 2 →
+    q.Coprime d →
+      ∀ {δ β : ℝ},
+        LT.lt.{0} 0 δ →
+          LT.lt.{0} β 1 →
+            ¬AegisOmega.Discrete.Lift.Corners
+                  (AegisOmega.Discrete.Lift.area (AegisOmega.Discrete.Lift.flow d q)
+                    (HAdd.hAdd.{0, 0, 0} (AegisOmega.Discrete.Lift.offset d q) (Neg.neg.{0} δ)))
+                  β ∧
+              AegisOmega.Discrete.Lift.Corners
+                (AegisOmega.Discrete.Lift.area (AegisOmega.Discrete.Lift.flow d q)
+                  (HAdd.hAdd.{0, 0, 0} (AegisOmega.Discrete.Lift.offset d q) δ))
+                β
+@AegisOmega.Discrete.Lift.Controls.shift_flow : ∀ {a b : ℕ → ℝ} {δ : ℝ},
+  (∀ (n : ℕ), LT.lt.{0} 0 n → Eq.{1} (b n) (HAdd.hAdd.{0, 0, 0} (a n) δ)) →
+    ∀ (c k : ℝ) (n : ℕ),
+      Eq.{1} (AegisOmega.Discrete.Lift.area b k n)
+        (HAdd.hAdd.{0, 0, 0}
+          (HAdd.hAdd.{0, 0, 0} (AegisOmega.Discrete.Lift.area a c n)
+            (HMul.hMul.{0, 0, 0} δ
+              (HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (↑n) 1) ↑(harmonic n)) ↑n)))
+          (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} c k) ↑n))
+@AegisOmega.Discrete.Lift.Controls.wrong_mass : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [NeZero.{0} q],
+  Ne.{1} d 2 →
+    q.Coprime d →
+      ∀ {δ : ℝ},
+        LT.lt.{0} 0 δ →
+          ∀ {b : ℕ → ℝ},
+            (∀ (n : ℕ), LT.lt.{0} 0 n → Eq.{1} (b n) (HAdd.hAdd.{0, 0, 0} (AegisOmega.Discrete.Lift.flow d q n) δ)) →
+              ∀ (k C : ℝ),
+                ∀ᶠ (n : ℕ) in Filter.atTop.{0},
+                  LE.le.{0} (HMul.hMul.{0, 0, 0} C ↑n) (AegisOmega.Discrete.Lift.area b k n)
+@AegisOmega.Discrete.Lift.Controls.wrong_sign : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [NeZero.{0} q],
+  Ne.{1} d 2 →
+    q.Coprime d →
+      ∀ {β : ℝ},
+        LT.lt.{0} β 1 →
+          ∀ (k : ℝ),
+            ¬AegisOmega.Discrete.Lift.Corners (AegisOmega.Discrete.Lift.area (New.lambdaKResidueClass d q) k) β ∧
+              ¬AegisOmega.Discrete.Lift.Corners
+                  (AegisOmega.Discrete.Lift.area
+                    (fun i => HAdd.hAdd.{0, 0, 0} (New.lambdaKResidueClass d q i) (AegisOmega.Discrete.Lift.density q))
+                    k)
+                  β
+def New.lambdaKResidueClass : (d : ℕ) → [Fact (Nat.Prime d)] → ℕ → ℕ → ℝ :=
+fun d [Fact (Nat.Prime d)] q n =>
+  HMul.hMul.{0, 0, 0} (ArithmeticFunction.vonMangoldt.residueClass 1 n) (HSub.hSub.{0, 0, 0} 1 ↑((New.chiK d) ↑n))
+def New.logDerivMean : (d : ℕ) → [Fact (Nat.Prime d)] → (q : ℕ) → [NeZero.{0} q] → ℂ → ℂ :=
+fun d [Fact (Nat.Prime d)] q [NeZero.{0} q] s =>
+  HDiv.hDiv.{0, 0, 0}
+    (HSub.hSub.{0, 0, 0}
+      (∑ ψ,
+        HSub.hSub.{0, 0, 0} (logDeriv.{0, 0} (New.entireL (New.quadTwist ψ d)) s) (logDeriv.{0, 0} (New.entireL ψ) s))
+      1)
+    ↑q.totient
+def New.primeRemainder : (d : ℕ) → [Fact (Nat.Prime d)] → (q : ℕ) → [NeZero.{0} q] → ℝ → ℝ :=
+fun d [Fact (Nat.Prime d)] q [NeZero.{0} q] x =>
+  HSub.hSub.{0, 0, 0}
+    (HSub.hSub.{0, 0, 0} (HSub.hSub.{0, 0, 0} (New.lambdaKSum d q 0 x) (New.lambdaKSum d q 1 x))
+      (HDiv.hDiv.{0, 0, 0} (Real.log x) ↑q.totient))
+    (New.logDerivMean d q 1).re
+def New.lambdaKSum : (d : ℕ) → [Fact (Nat.Prime d)] → ℕ → ℕ → ℝ → ℝ :=
+fun d [Fact (Nat.Prime d)] q r y =>
+  HDiv.hDiv.{0, 0, 0}
+    (∑ n ∈ Finset.Icc.{0} 1 (Nat.floor.{0} y),
+      HMul.hMul.{0, 0, 0} (HDiv.hDiv.{0, 0, 0} (New.lambdaKResidueClass d q n) ↑n) (HPow.hPow.{0, 0, 0} (↑n) r))
+    (HPow.hPow.{0, 0, 0} y r)
+def New.Data.totalRemainder : {P : New.Parameters} → New.Data P → ℝ :=
+fun {P} D => ∑ τ ∈ D.aPlaces, HSub.hSub.{0, 0, 0} (D.primeSum (↑D.a) τ) D.mainPrimeSum
+@[reducible] def New.Data.errorUnit : {P : New.Parameters} → New.Data P → ℝ :=
+fun {P} D => HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} ↑D.f ↑D.a) (HPow.hPow.{0, 0, 0} D.logB 3)
+@New.exists_entireL_quadTwist_ne_zero : ∀ {N : ℕ} [inst : NeZero.{0} N] {β : ℝ} (H : ℝ) {a : ZMod N},
+  LT.lt.{0} (1 / 2) β →
+    IsUnit.{0} a →
+      (∀ (d : Nat.Primes), Eq.{1} (↑↑d) a → Eq.{1} (HMod.hMod.{0, 0, 0} (↑d) 8) 7 ∧ N.Coprime ↑d) →
+        ∃ d,
+          Eq.{1} (↑↑d) a ∧
+            ∀ (ξ : DirichletCharacter.{0} ℂ N) (s : ℂ),
+              LE.le.{0} β s.re → LE.le.{0} (abs.{0} s.im) H → Ne.{1} (New.entireL (New.quadTwist ξ ↑d) s) 0
+@New.tendsto_primeRemainder : ∀ {d : ℕ} [inst : Fact (Nat.Prime d)] {q : ℕ} [inst_1 : NeZero.{0} q],
+  Ne.{1} d 2 → q.Coprime d → Filter.Tendsto.{0, 0} (New.primeRemainder d q) Filter.atTop.{0} (nhds.{0} 0)
+@New.eventually_abs_primeRemainder_le : ∀ {d : ℕ} [inst : Fact (Nat.Prime d)] {q : ℕ} [inst_1 : NeZero.{0} q],
+  Ne.{1} d 2 →
+    q.Coprime d →
+      ∀ (B : ℕ),
+        ∀ᶠ (y : ℝ) in Filter.atTop.{0},
+          LE.le.{0} (abs.{0} (New.primeRemainder d q y)) (HDiv.hDiv.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} (Real.log y) B))
+New.eventually_exists_data : ∀ (P : New.Parameters) {ε : ℝ},
+  LT.lt.{0} 0 ε →
+    LT.lt.{0} ε (1 / 100) →
+      ∀ᶠ (x : ℕ) in Filter.atTop.{0},
+        ∃ D,
+          Eq.{1} D.natX x ∧
+            Eq.{1} D.natX₁ (Nat.floor.{0} (Real.exp (HPow.hPow.{0, 0, 0} (↑x) (HDiv.hDiv.{0, 0, 0} ε 6)))) ∧
+              IsLeast.{0}
+                  (Set.ofPred.{0} fun b =>
+                    Dvd.dvd.{0} (HMul.hMul.{0, 0, 0} D.q₁ D.natX₁) b ∧
+                      LT.lt.{0} (Real.exp (HPow.hPow.{0, 0, 0} (↑x) ε)) ↑b)
+                  D.natB ∧
+                IsLeast.{0} (Set.ofPred.{0} fun n => (∃ j, Eq.{1} n (HPow.hPow.{0, 0, 0} 2 j)) ∧ LE.le.{0} √↑x ↑n) D.m ∧
+                  IsLeast.{0}
+                      (Set.ofPred.{0} fun n =>
+                        (∃ j, Eq.{1} n (HPow.hPow.{0, 0, 0} 3 j)) ∧ LE.le.{0} (HPow.hPow.{0, 0, 0} (↑x) 5) ↑n)
+                      D.r ∧
+                    LE.le.{0} (HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑x) (HDiv.hDiv.{0, 0, 0} ε 6)) 1) D.logX₁ ∧
+                      Membership.mem.{0, 0}
+                        (Set.Icc.{0} (HPow.hPow.{0, 0, 0} (↑x) ε) (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑x) ε) 1))
+                        D.logB
+@New.Data.totalRemainder_eq : ∀ {P : New.Parameters} (D : New.Data P),
+  Eq.{1} D.totalRemainder
+    (HMul.hMul.{0, 0, 0} (↑D.a)
+      (HAdd.hAdd.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0} (↑(Finset.card.{0} D.bPlaces))
+          (HSub.hSub.{0, 0, 0} (New.primeRemainder P.d P.q₀ D.x) (New.primeRemainder P.d P.q₀ D.x₁)))
+        (HMul.hMul.{0, 0, 0} (↑(Finset.card.{0} D.aPlaces)) (New.primeRemainder P.d 1 D.x₁))))
+@New.Data.f_eq_card_aPlaces_mul : ∀ {P : New.Parameters} (D : New.Data P),
+  Eq.{1} D.f (HMul.hMul.{0, 0, 0} (Finset.card.{0} D.aPlaces) P.q₀.totient)
+@New.Data.towerDeg_le_card_bPlaces_mul : ∀ {P : New.Parameters} (self : New.Data P),
+  LE.le.{0} (↑(New.towerDeg self.towerExp)) (HMul.hMul.{0, 0, 0} (↑(Finset.card.{0} self.bPlaces)) self.logB)
+@New.Data.span_short_integralRamified_eq_top : ∀ {P : New.Parameters} (D : New.Data P),
+  Eq.{1}
+    (Submodule.span.{0, 0} ℂ
+      (Set.ofPred.{0} fun φ =>
+        Membership.mem.{0, 0} D.integralRamified φ ∧
+          ∀ (s : D.chosenGL) (σ : RingEquiv.{0, 0} ℂ ℂ),
+            LE.le.{0} (((D.Θ 1) ((D.normalizedPoincare s) φ)).normSqAt σ)
+              (Real.exp
+                (HAdd.hAdd.{0, 0, 0} (HSub.hSub.{0, 0, 0} D.mainAmount (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder))
+                  (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} ↑D.f ↑D.a) (HPow.hPow.{0, 0, 0} D.logB 4))))))
+    Top.top.{0}
+@New.Data.enough_forms : ∀ {P : New.Parameters} (D : New.Data P),
+  LT.lt.{0} 0 D.targetDim ∧
+    ∃ t,
+      LE.le.{0} (HMul.hMul.{0, 0, 0} ↑(Finset.card.{0} t) ↑(Module.finrank.{0, 0} ℂ ↥D.ramifiedSourceForms))
+          (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} 5 ↑D.targetDim)
+            (Real.log (HAdd.hAdd.{0, 0, 0} 1 (HMul.hMul.{0, 0, 0} 2 (HPow.hPow.{0, 0, 0} D.b 2))))) ∧
+        LE.le.{0}
+          (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} 1 (HDiv.hDiv.{0, 0, 0} 4 (HPow.hPow.{0, 0, 0} D.b 2))) ↑D.targetDim)
+          ↑(Module.finrank.{0, 0} ℂ
+              ↥(⨆ s, ⨆ (_ : Membership.mem.{0, 0} t s), LinearMap.range.{0, 0, 0, 0} (D.normalizedPoincare s)))
+@New.Data.indexLe_normalizedPoincare : ∀ {P : New.Parameters} (D : New.Data P) (t : Finset.{0} D.chosenGL) {n : ℕ}
+  {y : Fin n → ↥D.targetForms},
+  (∀ (i : Fin n),
+      ∃ s,
+        Membership.mem.{0, 0} t s ∧
+          Membership.mem.{0, 0} (Set.image.{0, 0} (⇑(D.normalizedPoincare s)) D.integralRamified) (y i)) →
+    D.targetLattice.IndexLe y
+      (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} ↑(Finset.card.{0} t) ↑(Module.finrank.{0, 0} ℂ ↥D.ramifiedSourceForms))
+        (HMul.hMul.{0, 0, 0} 2 D.errorUnit))
+@New.Data.integral_forms_long : ∀ {P : New.Parameters} {D : New.Data P} {n : ℕ} {y : Fin n → ↥D.targetForms} {δ c : ℝ},
+  LinearIndependent.{0, 0, 0} ℂ y →
+    LE.le.{0}
+        (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} 1 (HDiv.hDiv.{0, 0, 0} 4 (HPow.hPow.{0, 0, 0} D.b 2))) ↑D.targetDim)
+        ↑n →
+      D.targetLattice.IndexLe y δ →
+        D.targetLattice.CovolumeLe y c →
+          LE.le.{0}
+            (HMul.hMul.{0, 0, 0} (↑D.targetDim)
+              (HSub.hSub.{0, 0, 0} D.mainAmount
+                (HMul.hMul.{0, 0, 0} 3
+                  (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} ↑D.f ↑D.a) (HPow.hPow.{0, 0, 0} D.logB 4)))))
+            (HAdd.hAdd.{0, 0, 0} c (HMul.hMul.{0, 0, 0} 2 δ))
+AegisOmega.Discrete.Lift.two_scales : ∀ (P : New.Parameters) {η ε : ℝ},
+  LT.lt.{0} 0 η →
+    LE.le.{0} η ε →
+      LT.lt.{0} ε (1 / 100) →
+        ∀ᶠ (x : ℕ) in Filter.atTop.{0},
+          ∃ D,
+            Eq.{1} D.natX x ∧
+              LE.le.{0} (HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑x) (HDiv.hDiv.{0, 0, 0} ε 6)) 1) D.logX₁ ∧
+                Membership.mem.{0, 0}
+                    (Set.Icc.{0} (HPow.hPow.{0, 0, 0} (↑x) ε) (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑x) ε) 1))
+                    D.logB ∧
+                  LE.le.{0} (↑(Finset.card.{0} D.aPlaces))
+                    (HMul.hMul.{0, 0, 0} (↑(Finset.card.{0} D.bPlaces)) (HPow.hPow.{0, 0, 0} (↑x) η))
+def AegisOmega.Discrete.Lift.PricedData : New.Parameters → ℝ → ℝ → ℕ → Prop :=
+fun P ε η x =>
+  ∃ D,
+    Eq.{1} D.natX x ∧
+      LE.le.{0} (HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑x) (HDiv.hDiv.{0, 0, 0} ε 6)) 1) D.logX₁ ∧
+        Membership.mem.{0, 0}
+            (Set.Icc.{0} (HPow.hPow.{0, 0, 0} (↑x) ε) (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑x) ε) 1)) D.logB ∧
+          LE.le.{0} (↑(Finset.card.{0} D.aPlaces))
+              (HMul.hMul.{0, 0, 0} (↑(Finset.card.{0} D.bPlaces)) (HPow.hPow.{0, 0, 0} (↑x) η)) ∧
+            LE.le.{0} (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder)
+                (HMul.hMul.{0, 0, 0} 45 (HMul.hMul.{0, 0, 0} D.errorUnit D.logB)) ∧
+              LE.le.{0} (HMul.hMul.{0, 0, 0} (↑x) (New.primeRemainder P.d P.q₀ ↑x))
+                (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} 720 ↑P.q₀.totient) 2)
+                  (HPow.hPow.{0, 0, 0} (↑x)
+                    (HAdd.hAdd.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (1 / 2) (HMul.hMul.{0, 0, 0} 4 ε)) η)))
+AegisOmega.Discrete.Lift.price_at_fixed_scale : ∀ (P : New.Parameters) {η ε : ℝ},
+  LT.lt.{0} 0 η →
+    LE.le.{0} η ε →
+      LT.lt.{0} ε (1 / 100) →
+        (∀ (D : New.Data P),
+            LE.le.{0} (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder)
+              (HMul.hMul.{0, 0, 0} 45 (HMul.hMul.{0, 0, 0} D.errorUnit D.logB))) →
+          ∀ᶠ (x : ℕ) in Filter.atTop.{0}, AegisOmega.Discrete.Lift.PricedData P ε η x
+AegisOmega.Discrete.Lift.signed_chord : ∀ (d q : ℕ) [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] {a b x u v : ℝ},
+  LT.lt.{0} 0 a →
+    LE.le.{0} a x →
+      LE.le.{0} x b →
+        LE.le.{0} 0 u →
+          LE.le.{0} 0 v →
+            Eq.{1} (HAdd.hAdd.{0, 0, 0} u v) 1 →
+              Eq.{1} (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} u a) (HMul.hMul.{0, 0, 0} v b)) x →
+                LE.le.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder d q x))
+                  (HAdd.hAdd.{0, 0, 0}
+                    (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} u (HMul.hMul.{0, 0, 0} a (New.primeRemainder d q a)))
+                      (HMul.hMul.{0, 0, 0} v (HMul.hMul.{0, 0, 0} b (New.primeRemainder d q b))))
+                    (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.density q)
+                      (HDiv.hDiv.{0, 0, 0} (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} x a) (HSub.hSub.{0, 0, 0} b x))
+                        x)))
+AegisOmega.Discrete.Lift.signed_between : ∀ (d q : ℕ) [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q]
+  {a b x C β : ℝ},
+  LT.lt.{0} 0 a →
+    LT.lt.{0} a b →
+      LE.le.{0} a x →
+        LE.le.{0} x b →
+          LE.le.{0} 0 C →
+            LE.le.{0} 0 β →
+              LE.le.{0} β 1 →
+                LE.le.{0} (HMul.hMul.{0, 0, 0} a (New.primeRemainder d q a))
+                    (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} a β)) →
+                  LE.le.{0} (HMul.hMul.{0, 0, 0} b (New.primeRemainder d q b))
+                      (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} b β)) →
+                    LE.le.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder d q x))
+                      (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} x β))
+                        (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.density q)
+                          (HDiv.hDiv.{0, 0, 0} (HPow.hPow.{0, 0, 0} (HSub.hSub.{0, 0, 0} b a) 2)
+                            (HMul.hMul.{0, 0, 0} 4 x))))
+AegisOmega.Discrete.Lift.continuous_of_fourth : ∀ (d q : ℕ) [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q]
+  {C β : ℝ},
+  LE.le.{0} 0 C →
+    LE.le.{0} 0 β →
+      LE.le.{0} β 1 →
+        (∀ᶠ (r : ℕ) in Filter.atTop.{0},
+            LE.le.{0}
+              (HMul.hMul.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑r) 4) 1)
+                (New.primeRemainder d q (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑r) 4) 1)))
+              (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑r) 4) 1) β))) →
+          ∀ᶠ (x : ℝ) in Filter.atTop.{0},
+            LE.le.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder d q x))
+              (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} x β))
+                (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.density q) (HMul.hMul.{0, 0, 0} (25 / 4) √x)))
+AegisOmega.Discrete.Lift.continuous_of_integer : ∀ (d q : ℕ) [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q]
+  {C β : ℝ},
+  LE.le.{0} 0 C →
+    LE.le.{0} 0 β →
+      LE.le.{0} β 1 →
+        (∀ᶠ (n : ℕ) in Filter.atTop.{0},
+            LE.le.{0} (HMul.hMul.{0, 0, 0} (↑n) (New.primeRemainder d q ↑n))
+              (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} (↑n) β))) →
+          ∀ᶠ (x : ℝ) in Filter.atTop.{0},
+            LE.le.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder d q x))
+              (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} C (HPow.hPow.{0, 0, 0} x β))
+                (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.density q)
+                  (HDiv.hDiv.{0, 0, 0} 1 (HMul.hMul.{0, 0, 0} 4 x))))
+def AegisOmega.Discrete.Lift.factor : New.Parameters → ℝ :=
+fun P => HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} 99 ↑P.q₀) ↑P.d
+def AegisOmega.Discrete.Lift.budget : New.Parameters → ℝ → ℝ :=
+fun P y =>
+  HAdd.hAdd.{0, 0, 0}
+    (√(HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.factor P) y)
+        (Real.log (HMul.hMul.{0, 0, 0} 5184 y))))
+    (Real.log (HMul.hMul.{0, 0, 0} 5184 y))
+AegisOmega.Discrete.Lift.factor_min : ∀ (P : New.Parameters), LE.le.{0} 4 (AegisOmega.Discrete.Lift.factor P)
+AegisOmega.Discrete.Lift.budget_top : ∀ (P : New.Parameters),
+  Filter.Tendsto.{0, 0} (AegisOmega.Discrete.Lift.budget P) Filter.atTop.{0} Filter.atTop.{0}
+AegisOmega.Discrete.Lift.budget_small : ∀ (P : New.Parameters) {c : ℝ},
+  LT.lt.{0} 0 c →
+    ∀ᶠ (y : ℝ) in Filter.atTop.{0}, LE.le.{0} (AegisOmega.Discrete.Lift.budget P y) (HMul.hMul.{0, 0, 0} c y)
+AegisOmega.Discrete.Lift.variable_scale : ∀ (P : New.Parameters),
+  ∀ᶠ (y : ℝ) in Filter.atTop.{0},
+    ∃ n,
+      LE.le.{0} (↑n) (HMul.hMul.{0, 0, 0} 2 (AegisOmega.Discrete.Lift.budget P y)) ∧
+        P.IsLargeScale n y (Real.exp (AegisOmega.Discrete.Lift.budget P y))
+@AegisOmega.Discrete.Lift.budget_near_minimum : ∀ {P : New.Parameters} {n : ℕ} {y W : ℝ},
+  P.IsLargeScale n y W →
+    LE.le.{0} (AegisOmega.Discrete.Lift.budget P y)
+      (HAdd.hAdd.{0, 0, 0} (Real.log W) (Real.log (HMul.hMul.{0, 0, 0} 5184 y)))
+AegisOmega.Discrete.Lift.wide_logDeriv : ∀ (M : ℕ) [inst : NeZero.{0} M],
+  Dvd.dvd.{0} 4 M →
+    ∀ᶠ (l : ℝ) in Filter.atTop.{0},
+      ∀ (X : ℝ),
+        LE.le.{0} (HMul.hMul.{0, 0, 0} 2 (HPow.hPow.{0, 0, 0} l 25)) X →
+          ∀ (k : ℕ),
+            LT.lt.{0} 1 k →
+              ∀ (χ : DirichletCharacter.{0} ℂ (HPow.hPow.{0, 0, 0} M k)) (s : ℂ),
+                LE.le.{0} (HPow.hPow.{0, 0, 0} (↑M) k) (Real.exp l) →
+                  LE.le.{0} (Norm.norm.{0} (HSub.hSub.{0, 0, 0} s 1)) (Inv.inv.{0} X) →
+                    Ne.{1} (New.entireL χ s) 0 ∧ LE.le.{0} (Norm.norm.{0} (logDeriv.{0, 0} (New.entireL χ) s)) X
+AegisOmega.Discrete.Lift.wide_primes : ∀ (M : ℕ) [NeZero.{0} M],
+  Dvd.dvd.{0} 4 M →
+    ∀ᶠ (w : ℝ) in Filter.atTop.{0},
+      ∀ (n : ℕ),
+        LE.le.{0} (↑n) (HMul.hMul.{0, 0, 0} 2 w) →
+          ∀ (k : ℕ),
+            LT.lt.{0} 1 k →
+              LE.le.{0} (HPow.hPow.{0, 0, 0} (↑M) k) (HPow.hPow.{0, 0, 0} (Real.exp w) (HAdd.hAdd.{0, 0, 0} n 7)) →
+                ∀ (U : ℝ),
+                  Membership.mem.{0, 0}
+                      (Set.Icc.{0} (Real.exp w) (HPow.hPow.{0, 0, 0} (Real.exp w) (HAdd.hAdd.{0, 0, 0} n 7))) U →
+                    ∃ p,
+                      Nat.Prime p ∧
+                        p ≡ 1 [MOD HPow.hPow.{0, 0, 0} M k] ∧
+                          Membership.mem.{0, 0} (Set.Icc.{0} U (HAdd.hAdd.{0, 0, 0} U (Real.exp w))) (Real.log ↑p)
+@AegisOmega.Discrete.Lift.uniform_tail : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q],
+  Ne.{1} d 2 →
+    q.Coprime d →
+      ∀ᶠ (v : ℝ) in Filter.atTop.{0},
+        ∀ (x : ℝ),
+          LE.le.{0} 1 x →
+            LE.le.{0} (Real.log x) (HPow.hPow.{0, 0, 0} (Real.log v) 2) →
+              LE.le.{0} (HMul.hMul.{0, 0, 0} x (abs.{0} (New.primeRemainder d q (Real.exp v)))) 1
+def AegisOmega.Discrete.Lift.exponentAt : New.Parameters → ℝ → ℝ :=
+fun P x => HDiv.hDiv.{0, 0, 0} (HMul.hMul.{0, 0, 0} 6 (AegisOmega.Discrete.Lift.budget P (Real.log x))) (Real.log x)
+def AegisOmega.Discrete.Lift.premium : New.Parameters → ℝ → ℝ :=
+fun P x => Real.exp (HMul.hMul.{0, 0, 0} 30 (AegisOmega.Discrete.Lift.budget P (Real.log x)))
+AegisOmega.Discrete.Lift.rate : ∀ (P : New.Parameters) {x : ℝ},
+  LT.lt.{0} 1 x →
+    Eq.{1} (HPow.hPow.{0, 0, 0} x (HDiv.hDiv.{0, 0, 0} (AegisOmega.Discrete.Lift.exponentAt P x) 6))
+        (Real.exp (AegisOmega.Discrete.Lift.budget P (Real.log x))) ∧
+      Eq.{1} (HPow.hPow.{0, 0, 0} x (AegisOmega.Discrete.Lift.exponentAt P x))
+          (HPow.hPow.{0, 0, 0} (Real.exp (AegisOmega.Discrete.Lift.budget P (Real.log x))) 6) ∧
+        Eq.{1}
+          (HPow.hPow.{0, 0, 0} x
+            (HAdd.hAdd.{0, 0, 0} (1 / 2) (HMul.hMul.{0, 0, 0} 5 (AegisOmega.Discrete.Lift.exponentAt P x))))
+          (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.premium P x) √x)
+AegisOmega.Discrete.Lift.premium_subpower : ∀ (P : New.Parameters) {δ : ℝ},
+  LT.lt.{0} 0 δ →
+    ∀ᶠ (x : ℝ) in Filter.atTop.{0}, LE.le.{0} (AegisOmega.Discrete.Lift.premium P x) (HPow.hPow.{0, 0, 0} x δ)
+AegisOmega.Discrete.Lift.secondary_exponent : ∀ (P : New.Parameters),
+  ∀ᶠ (y : ℝ) in Filter.atTop.{0},
+    ∀ (v : ℝ),
+      LE.le.{0} (HSub.hSub.{0, 0, 0} (Real.exp (AegisOmega.Discrete.Lift.budget P y)) 1) v →
+        LE.le.{0} y (HPow.hPow.{0, 0, 0} (Real.log v) 2)
+def AegisOmega.Discrete.Lift.fixedCost : New.Parameters → ℝ :=
+fun P => HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} 1440 ↑P.q₀.totient) 3
+AegisOmega.Discrete.Lift.discrete_quote : ∀ (P : New.Parameters) {x : ℝ},
+  LT.lt.{0} 1 x →
+    LT.lt.{0} 0 (AegisOmega.Discrete.Lift.exponentAt P x) →
+      (∀ (v : ℝ),
+          LE.le.{0} (HSub.hSub.{0, 0, 0} (Real.exp (AegisOmega.Discrete.Lift.budget P (Real.log x))) 1) v →
+            LE.le.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder P.d P.q₀ (Real.exp v))) 1 ∧
+              LE.le.{0} (Neg.neg.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder P.d 1 (Real.exp v)))) 1) →
+        AegisOmega.Discrete.Lift.Paid P.d P.q₀ (AegisOmega.Discrete.Lift.exponentAt P x) x →
+          LE.le.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder P.d P.q₀ x))
+            (HMul.hMul.{0, 0, 0}
+              (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.fixedCost P) (AegisOmega.Discrete.Lift.premium P x)) √x)
+AegisOmega.Discrete.Lift.quote_real : ∀ (P : New.Parameters),
+  (∀ᶠ (n : ℕ) in Filter.atTop.{0},
+      LE.le.{0} (HMul.hMul.{0, 0, 0} (↑n) (New.primeRemainder P.d P.q₀ ↑n))
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.fixedCost P) (AegisOmega.Discrete.Lift.premium P ↑n)) √↑n)) →
+    ∀ᶠ (x : ℝ) in Filter.atTop.{0},
+      LE.le.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder P.d P.q₀ x))
+        (HAdd.hAdd.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0}
+            (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.fixedCost P)
+              (AegisOmega.Discrete.Lift.premium P (HAdd.hAdd.{0, 0, 0} x 1)))
+            √x)
+          (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.density P.q₀)
+            (HDiv.hDiv.{0, 0, 0} 1 (HMul.hMul.{0, 0, 0} 4 x))))
+AegisOmega.Discrete.Lift.variable_data : ∀ (P : New.Parameters),
+  ∀ᶠ (x : ℕ) in Filter.atTop.{0},
+    ∃ D,
+      Eq.{1} D.natX x ∧
+        LE.le.{0}
+            (HSub.hSub.{0, 0, 0}
+              (HPow.hPow.{0, 0, 0} (↑x) (HDiv.hDiv.{0, 0, 0} (AegisOmega.Discrete.Lift.exponentAt P ↑x) 6)) 1)
+            D.logX₁ ∧
+          Membership.mem.{0, 0}
+            (Set.Icc.{0} (HPow.hPow.{0, 0, 0} (↑x) (AegisOmega.Discrete.Lift.exponentAt P ↑x))
+              (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑x) (AegisOmega.Discrete.Lift.exponentAt P ↑x)) 1))
+            D.logB
+AegisOmega.Discrete.Lift.variable_secondary : ∀ (P : New.Parameters),
+  ∀ᶠ (x : ℝ) in Filter.atTop.{0},
+    ∀ (v : ℝ),
+      LE.le.{0} (HSub.hSub.{0, 0, 0} (Real.exp (AegisOmega.Discrete.Lift.budget P (Real.log x))) 1) v →
+        LE.le.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder P.d P.q₀ (Real.exp v))) 1 ∧
+          LE.le.{0} (Neg.neg.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder P.d 1 (Real.exp v)))) 1
+AegisOmega.Discrete.Lift.variable_integer : ∀ (P : New.Parameters),
+  (∀ (D : New.Data P),
+      LE.le.{0} (HPow.hPow.{0, 0, 0} D.x (AegisOmega.Discrete.Lift.exponentAt P D.x)) D.logB →
+        LE.le.{0} D.logB (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} D.x (AegisOmega.Discrete.Lift.exponentAt P D.x)) 1) →
+          LE.le.{0} (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder)
+            (HMul.hMul.{0, 0, 0} 45 (HMul.hMul.{0, 0, 0} D.errorUnit D.logB))) →
+    ∀ᶠ (x : ℕ) in Filter.atTop.{0},
+      LE.le.{0} (HMul.hMul.{0, 0, 0} (↑x) (New.primeRemainder P.d P.q₀ ↑x))
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.fixedCost P) (AegisOmega.Discrete.Lift.premium P ↑x)) √↑x)
+@AegisOmega.Discrete.Lift.zero_free_box : ∀ {d q : ℕ} [inst : Fact (Nat.Prime d)] [inst_1 : NeZero.{0} q] {β H : ℝ},
+  Ne.{1} d 2 →
+    q.Coprime d →
+      LE.le.{0} (1 / 2) β →
+        LE.le.{0} 0 H →
+          AegisOmega.Discrete.Lift.Cap (AegisOmega.Discrete.Lift.volume d q) β →
+            (∀ (s : ℂ), LE.le.{0} β s.re → LE.le.{0} (abs.{0} s.im) H → AegisOmega.Discrete.Lift.twistFree d q s) →
+              ∀ (s : ℂ),
+                LT.lt.{0} β s.re →
+                  LE.le.{0} (abs.{0} s.im) H → ∀ (χ : DirichletCharacter.{0} ℂ q), Ne.{1} (New.entireL χ s) 0
+def AegisOmega.Discrete.Lift.allCaps : Prop :=
+∀ (P : New.Parameters) (β : ℝ),
+  LT.lt.{0} (1 / 2) β → AegisOmega.Discrete.Lift.Cap (AegisOmega.Discrete.Lift.volume P.d P.q₀) β
+AegisOmega.Discrete.Lift.all_character_box : AegisOmega.Discrete.Lift.allCaps →
+  ∀ (m : ℕ) [inst : NeZero.{0} m] {β H : ℝ},
+    LT.lt.{0} (1 / 2) β →
+      LE.le.{0} 0 H →
+        ∀ (s : ℂ),
+          LT.lt.{0} β s.re →
+            LE.le.{0} (abs.{0} s.im) H →
+              Ne.{1} s 1 → ∀ (χ : DirichletCharacter.{0} ℂ m), Ne.{1} (DirichletCharacter.LFunction χ s) 0
+AegisOmega.Discrete.Lift.strip_of_caps : AegisOmega.Discrete.Lift.allCaps →
+  ∀ {m : ℕ} [inst : NeZero.{0} m] (χ : DirichletCharacter.{0} ℂ m) {s : ℂ},
+    LT.lt.{0} 0 s.re → LT.lt.{0} s.re 1 → Eq.{1} (DirichletCharacter.LFunction χ s) 0 → Eq.{1} s.re (1 / 2)
+def AegisOmega.Discrete.Lift.arithmeticRate : New.Parameters → Prop :=
+fun P =>
+  ∀ᶠ (x : ℕ) in Filter.atTop.{0},
+    LE.le.{0} (HMul.hMul.{0, 0, 0} (↑x) (New.primeRemainder P.d P.q₀ ↑x))
+      (HMul.hMul.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.fixedCost P) (AegisOmega.Discrete.Lift.premium P ↑x)) √↑x)
+AegisOmega.Discrete.Lift.cap_of_rate : ∀ (P : New.Parameters),
+  AegisOmega.Discrete.Lift.arithmeticRate P →
+    ∀ (β : ℝ), LT.lt.{0} (1 / 2) β → AegisOmega.Discrete.Lift.Cap (AegisOmega.Discrete.Lift.volume P.d P.q₀) β
+AegisOmega.Discrete.Lift.caps_of_scale_cost : (∀ {P : New.Parameters} (D : New.Data P),
+    LE.le.{0} (HPow.hPow.{0, 0, 0} D.x (AegisOmega.Discrete.Lift.exponentAt P D.x)) D.logB →
+      LE.le.{0} D.logB (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} D.x (AegisOmega.Discrete.Lift.exponentAt P D.x)) 1) →
+        LE.le.{0} (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder)
+          (HMul.hMul.{0, 0, 0} 45 (HMul.hMul.{0, 0, 0} D.errorUnit D.logB))) →
+  AegisOmega.Discrete.Lift.allCaps
+AegisOmega.Discrete.Lift.fixed_scale_receipts : ∀ (P : New.Parameters) {η ε : ℝ},
+  LT.lt.{0} 0 η →
+    LE.le.{0} η ε → LT.lt.{0} ε (1 / 100) → ∀ᶠ (x : ℕ) in Filter.atTop.{0}, AegisOmega.Discrete.Lift.PricedData P ε η x
+AegisOmega.Discrete.Lift.subpower_integer : ∀ (P : New.Parameters), AegisOmega.Discrete.Lift.arithmeticRate P
+AegisOmega.Discrete.Lift.subpower_real : ∀ (P : New.Parameters),
+  ∀ᶠ (x : ℝ) in Filter.atTop.{0},
+    LE.le.{0} (HMul.hMul.{0, 0, 0} x (New.primeRemainder P.d P.q₀ x))
+      (HAdd.hAdd.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0}
+          (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.fixedCost P)
+            (AegisOmega.Discrete.Lift.premium P (HAdd.hAdd.{0, 0, 0} x 1)))
+          √x)
+        (HMul.hMul.{0, 0, 0} (AegisOmega.Discrete.Lift.density P.q₀) (HDiv.hDiv.{0, 0, 0} 1 (HMul.hMul.{0, 0, 0} 4 x))))
+AegisOmega.Discrete.Lift.cap_at_every_level : AegisOmega.Discrete.Lift.allCaps
+AegisOmega.Discrete.Lift.simultaneous_nonvanishing : ∀ (m : ℕ) [inst : NeZero.{0} m] {β H : ℝ},
+  LT.lt.{0} (1 / 2) β →
+    LE.le.{0} 0 H →
+      ∀ (s : ℂ),
+        LT.lt.{0} β s.re →
+          LE.le.{0} (abs.{0} s.im) H →
+            Ne.{1} s 1 → ∀ (χ : DirichletCharacter.{0} ℂ m), Ne.{1} (DirichletCharacter.LFunction χ s) 0
+@AegisOmega.dirichlet_strip : ∀ {m : ℕ} [inst : NeZero.{0} m] (χ : DirichletCharacter.{0} ℂ m) {s : ℂ},
+  LT.lt.{0} 0 s.re → LT.lt.{0} s.re 1 → Eq.{1} (DirichletCharacter.LFunction χ s) 0 → Eq.{1} s.re (1 / 2)
+def AegisOmega.Primitive.trivialZeros : {q : ℕ} → DirichletCharacter.{0} ℂ q → Set.{0} ℤ :=
+fun {q} χ =>
+  ite.{1} (Eq.{1} q 1) (Set.ofPred.{0} fun x => ∃ n, Eq.{1} (HMul.hMul.{0, 0, 0} (-2) (HAdd.hAdd.{0, 0, 0} (↑n) 1)) x)
+    (ite.{1} (DirichletCharacter.Odd.{0} χ)
+      (Set.ofPred.{0} fun x => ∃ n, Eq.{1} (HSub.hSub.{0, 0, 0} (HMul.hMul.{0, 0, 0} (-2) ↑n) 1) x)
+      (Set.ofPred.{0} fun x => ∃ n, Eq.{1} (HMul.hMul.{0, 0, 0} (-2) ↑n) x))
+AegisOmega.Primitive.generalized_riemann_hypothesis : ∀ (q : ℕ) [inst : NeZero.{0} q] (χ : DirichletCharacter.{0} ℂ q),
+  DirichletCharacter.IsPrimitive.{0} χ →
+    ∀ (s : ℂ),
+      Eq.{1} (DirichletCharacter.LFunction χ s) 0 →
+        s ∉ Set.image.{0, 0} Int.cast.{0} (AegisOmega.Primitive.trivialZeros χ) → Eq.{1} s.re (1 / 2)
+RC=0

@@ -1,0 +1,122 @@
+import Lean.Replay
+import Lean.Util.FoldConsts
+
+/-!
+Compare every shared declaration against a second environment containing
+only Mathlib and the six source roots listed in PINS.json. In particular
+check name collisions caused by on-demand equation theorem generation.
+An identity test, separate from the fresh kernel checks.
+-/
+open Lean
+
+private def deps (c : ConstantInfo) : List Name :=
+  let extra := match c with
+    | .inductInfo i => i.all
+    | .ctorInfo k => [k.induct]
+    | .recInfo r => r.rules.flatMap (fun u => u.rhs.getUsedConstantsAsSet.toList)
+    | .quotInfo _ => [`Eq]
+    | _ => []
+  extra ++ c.getUsedConstantsAsSet.toList
+
+private partial def collect (env : Environment) (queue : List Name)
+    (seen : Std.HashMap Name ConstantInfo) : IO (Std.HashMap Name ConstantInfo) := do
+  match queue with
+  | [] => return seen
+  | n :: ns =>
+    if seen.contains n then return ← collect env ns seen
+    let some ci := env.constants.map₁[n]? | throw <| IO.userError s!"missing {n}"
+    if ci.isUnsafe || ci.isPartial then throw <| IO.userError s!"unreplayed {n}"
+    return ← collect env (deps ci ++ ns) (seen.insert n ci)
+
+private def owner (env : Environment) (n : Name) : IO Name := do
+  let some i := env.getModuleIdxFor? n | throw <| IO.userError s!"unknown owner {n}"
+  return env.header.moduleNames[i.toNat]!
+
+private def same (x y : ConstantInfo) : Bool :=
+  x.name == y.name && x.levelParams == y.levelParams && x.type.equal y.type &&
+    match x,y with
+    | .axiomInfo a,.axiomInfo b => a == b
+    | .defnInfo a,.defnInfo b => a == b && a.value.equal b.value
+    | .thmInfo a,.thmInfo b => a == b && a.value.equal b.value
+    | .opaqueInfo a,.opaqueInfo b => a == b && a.value.equal b.value
+    | .inductInfo a,.inductInfo b =>
+      a.numParams == b.numParams && a.numIndices == b.numIndices &&
+      a.all == b.all && a.ctors == b.ctors && a.numNested == b.numNested &&
+      a.isRec == b.isRec && a.isUnsafe == b.isUnsafe && a.isReflexive == b.isReflexive
+    | .ctorInfo a,.ctorInfo b => a == b
+    | .recInfo a,.recInfo b =>
+      a == b && (a.rules.zip b.rules).all (fun (c,d) => c.rhs.equal d.rhs)
+    | .quotInfo a,.quotInfo b => a.kind.ctorIdx == b.kind.ctorIdx
+    | _,_ => false
+
+
+private def bind (env : Environment) (path : System.FilePath) : IO Unit := do
+  let (idx, _) ← readModuleData path
+  let pieces : Array Import := (Array.range 32).map fun i => { module := s!"AegisRHPiece{i}".toName }
+  unless !idx.isModule && idx.imports == pieces && idx.entries.isEmpty && idx.extraConstNames.isEmpty &&
+      idx.constNames.isEmpty && idx.constants.isEmpty do
+    throw <| IO.userError "wrong index"
+  let mut all : Array ConstantInfo := #[]
+  for p in pieces do
+    let name := path.withFileName (p.module.toString ++ ".olean")
+    let (data, _) ← readModuleData name
+    unless !data.isModule && data.imports.isEmpty && data.entries.isEmpty &&
+        data.extraConstNames.isEmpty && data.constNames == data.constants.map (·.name) do
+      throw <| IO.userError "not a constant-only fragment"
+    all := all ++ data.constants
+  if (env.header.moduleNames.any fun m =>
+      [`OAI, `Main, `FormalConjectures, `New.Reduction.MainInequality,
+        `Lib.Analytic.Landau, `New.Reduction.Zeros.Criterion].any (·.isPrefixOf m) || m.toString.startsWith "Aegis") then
+    throw <| IO.userError "check the external-only reference"
+  if env.contains `AegisOmega.riemannHypothesis then
+    throw <| IO.userError "pre-existing conclusion in reference"
+  unless (← owner env `RiemannHypothesis) == `Mathlib.NumberTheory.LSeries.RiemannZeta do
+    throw <| IO.userError "reference owner"
+  let reference ← collect env [`RiemannHypothesis] {}
+  let mut seen : Std.HashSet Name := {}
+  let mut common : Nat := 0
+  let mut library : Nat := 0
+  let mut exclusive : Nat := 0
+  let mut oldOwners : Std.HashMap String String := {}
+  for row in ← IO.FS.lines (path.withFileName "AegisRHClosure.owners.tsv") do
+    let [m,_,s] := row.splitOn "\t" | throw <| IO.userError "owners format"
+    oldOwners := oldOwners.insert s m
+  unless oldOwners.size == all.size do throw <| IO.userError "owners coverage"
+  for d in all do
+    if seen.contains d.name then throw <| IO.userError s!"duplicate entry {d.name}"
+    seen := seen.insert d.name
+    let some previous := oldOwners[d.name.toString]? | throw <| IO.userError "no owner"
+    if let some base := env.constants.map₁[d.name]? then
+      let here ← owner env d.name
+      if (`Lib).isPrefixOf here || (`New).isPrefixOf here then library := library + 1
+      if previous != here.toString then
+        IO.println s!"OWNER_VARIATION {d.name} recorded={previous} external={here}"
+      if base.getUsedConstantsAsSet.contains `RiemannHypothesis then
+        throw <| IO.userError s!"external RH reference {d.name}"
+      unless same base d do throw <| IO.userError s!"different reference constant {d.name}"
+      common := common + 1
+    else
+      unless previous.startsWith "Aegis" do throw <| IO.userError s!"missing library input {d.name}"
+      exclusive := exclusive + 1
+  unless library ≥ 49410 && common + exclusive == 218431 do
+    throw <| IO.userError "coverage"
+  IO.println s!"EXTERNAL_ONLY modules={env.header.moduleNames.size} lib_new={library} exclusive_local={exclusive}"
+  for n in reference.keys do
+    unless seen.contains n do throw <| IO.userError s!"missing target dependency {n}"
+  let some (.thmInfo t) := all.find? (·.name == `AegisOmega.riemannHypothesis)
+    | throw <| IO.userError "terminal theorem missing"
+  unless t.levelParams.isEmpty && t.type.equal (mkConst `RiemannHypothesis) do
+    throw <| IO.userError "not bare RiemannHypothesis"
+  IO.println s!"REFERENCE _root_.RiemannHypothesis owner=Mathlib.NumberTheory.LSeries.RiemannZeta"
+  IO.println s!"TARGET_DEFINITION_CLOSURE {reference.size} missing=0"
+  IO.println s!"SHARED_CONSTANTS {common} mismatches=0"
+  IO.println s!"SLICE {all.size} unique_names={seen.size} terminal_type_exact=true"
+
+unsafe def main (args : List String) : IO Unit := do
+  let [path] := args | throw <| IO.userError "give a path to the closure"
+  initSearchPath (← findSysroot)
+  let refs : Array Name := #[`Mathlib, `Lib.Analytic.QuadraticTwist,
+    `New.Reduction.Zeros.PrimeNumberTheorem, `New.Reduction.PrimeSums,
+    `New.Reduction.Data.Existence, `New.Reduction.ShortAndEnough,
+    `New.Determinant.Twist.LongForms]
+  withImportModules (refs.map fun m => {module := m}) {} fun env => bind env path

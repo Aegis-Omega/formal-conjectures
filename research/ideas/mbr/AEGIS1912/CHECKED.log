@@ -81,6 +81,32 @@ leanchecker -v AegisPlacesV1
 replaying AegisPlacesV1
 RC=0
 
+input e55ee735f097ed6c9e46f3b0ee07719df57002644549f3085477c1361047a7e0  AegisComparisonV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisComparisonV1.next.olean AegisComparisonV1.lean
+'AegisOmega.Discrete.Lift.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.fourth_power_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+638543f5412ea7fcd230c814405b6295ce0505bde256ceb929d36fa0b5aceecd  AegisComparisonV1.olean
+638543f5412ea7fcd230c814405b6295ce0505bde256ceb929d36fa0b5aceecd  AegisComparisonV1.olean
+leanchecker -v AegisComparisonV1
+replaying AegisComparisonV1
+RC=0
+
+input 85ce14f0a6db08215d938130d5662e3d677424e322e23a508637a712cf59463d  AegisRiemannV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisRiemannV1.next.olean AegisRiemannV1.lean
+AegisOmega.riemannHypothesis : RiemannHypothesis
+def RiemannHypothesis : Prop :=
+∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2
+theorem AegisOmega.riemannHypothesis : RiemannHypothesis :=
+rh_of_sparse (samples_of_nodes fun {P} D r a => fourth_power_cost D)
+'AegisOmega.riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+5abdd9c1744f59c10c3bcf6ce0b38ba4133ff5e30b37f836ef2c06a3420f8278  AegisRiemannV1.olean
+5abdd9c1744f59c10c3bcf6ce0b38ba4133ff5e30b37f836ef2c06a3420f8278  AegisRiemannV1.olean
+leanchecker -v AegisRiemannV1
+replaying AegisRiemannV1
+RC=0
+
 input ab763b224149ecfe371ff78ad36a8bd20122931bdd3c939ca5b4b823cbf609c6  AegisControlsV1.lean
 lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisControlsV1.next.olean AegisControlsV1.lean
 'AegisOmega.Discrete.Lift.Controls.opposite_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -101,3 +127,152 @@ leanchecker -v AegisPhaseV1
 replaying AegisPhaseV1
 RC=0
 
+input 901ab0b3a2bd84ea44d56b128d13ebc3542caeb6496db7b81c579fc9c0c323f8  AegisDensityV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisDensityV1.next.olean AegisDensityV1.lean
+'AegisOmega.Discrete.Lift.two_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+48814a840e48c7e912c7e8df63df098115b7cfd532f7f4361d08e49931e5681a  AegisDensityV1.olean
+48814a840e48c7e912c7e8df63df098115b7cfd532f7f4361d08e49931e5681a  AegisDensityV1.olean
+leanchecker -v AegisDensityV1
+replaying AegisDensityV1
+RC=0
+
+input 4f008c1c9e1bfd653d3c905d1e3ff08f3f8ce75ad77881839dfe937ab6a77ef0  AegisWindowPriceV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisWindowPriceV1.next.olean AegisWindowPriceV1.lean
+'AegisOmega.Discrete.Lift.price_at_fixed_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+2a603a93b0972792297077477b4b089bf20eb664e548890e8cb17bf90337bec5  AegisWindowPriceV1.olean
+2a603a93b0972792297077477b4b089bf20eb664e548890e8cb17bf90337bec5  AegisWindowPriceV1.olean
+leanchecker -v AegisWindowPriceV1
+replaying AegisWindowPriceV1
+RC=0
+
+input 93fbd14b86fb6b5a2717cd1544b6651bb8249ce905743429832ccbc6dba2e2a9  AegisChordV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisChordV1.next.olean AegisChordV1.lean
+'AegisOmega.Discrete.Lift.signed_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.signed_between' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+9a8644d80c7912ccf7ac03ccabc55881e9ecb03f3b00f42b02994924677138d6  AegisChordV1.olean
+9a8644d80c7912ccf7ac03ccabc55881e9ecb03f3b00f42b02994924677138d6  AegisChordV1.olean
+leanchecker -v AegisChordV1
+replaying AegisChordV1
+RC=0
+
+input ef8a83d0e4127e83b3f976457775b5c68a7ca226bbf45bb8e2113949cfb096db  AegisRealV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisRealV1.next.olean AegisRealV1.lean
+'AegisOmega.Discrete.Lift.continuous_of_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.continuous_of_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+e7274c24d614db954697402d7f08dfc84e6592153f218da5171edcda699427a6  AegisRealV1.olean
+e7274c24d614db954697402d7f08dfc84e6592153f218da5171edcda699427a6  AegisRealV1.olean
+leanchecker -v AegisRealV1
+replaying AegisRealV1
+RC=0
+
+input 629e6961f5a573a79f7c5cdd9844a9cb45661ab0038c62d219f7c1c0bfd160a1  AegisScaleV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisScaleV1.next.olean AegisScaleV1.lean
+'AegisOmega.Discrete.Lift.budget_near_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.budget_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.variable_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+cfdc6b2dd2c453fc02ced326d89cb2acc61a70f64c739887d306a0c8539a21d9  AegisScaleV1.olean
+cfdc6b2dd2c453fc02ced326d89cb2acc61a70f64c739887d306a0c8539a21d9  AegisScaleV1.olean
+leanchecker -v AegisScaleV1
+replaying AegisScaleV1
+RC=0
+
+input 0125c0e53e3a51d297b81862c8c0cabc96d3ea939973ad61bb7d3a9c029de6dd  AegisWidePrimesV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisWidePrimesV1.next.olean AegisWidePrimesV1.lean
+'AegisOmega.Discrete.Lift.wide_logDeriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.wide_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+b24464e829931e053006d45ed4443bd7ec40f93bbe2748a6ddd155b9af0525f2  AegisWidePrimesV1.olean
+b24464e829931e053006d45ed4443bd7ec40f93bbe2748a6ddd155b9af0525f2  AegisWidePrimesV1.olean
+leanchecker -v AegisWidePrimesV1
+replaying AegisWidePrimesV1
+RC=0
+
+input 1e961b6b3f2a33b2fa924c934a877cbd879af19d2092e64bfe012c8478599067  AegisUniformTailV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisUniformTailV1.next.olean AegisUniformTailV1.lean
+'AegisOmega.Discrete.Lift.uniform_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+75f3cb95d03e1fe6358b3bbc4b1af6d34afb189fdb99bcee2cdd78cf08e97122  AegisUniformTailV1.olean
+75f3cb95d03e1fe6358b3bbc4b1af6d34afb189fdb99bcee2cdd78cf08e97122  AegisUniformTailV1.olean
+leanchecker -v AegisUniformTailV1
+replaying AegisUniformTailV1
+RC=0
+
+input 5474b4c30379c4f22db20203683e5b122acf3b33a4d91ba2bff5f80e27dba134  AegisExplicitLossV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisExplicitLossV1.next.olean AegisExplicitLossV1.lean
+'AegisOmega.Discrete.Lift.premium_subpower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.quote_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+6199289562e6905eea82db84c8e9456831a000a0ad1f717d07c39c9abc4fbfc2  AegisExplicitLossV1.olean
+6199289562e6905eea82db84c8e9456831a000a0ad1f717d07c39c9abc4fbfc2  AegisExplicitLossV1.olean
+leanchecker -v AegisExplicitLossV1
+replaying AegisExplicitLossV1
+RC=0
+
+input cfa44ee4addec8b9fc8327f00880f7d241c2d4a36f8aed56b4a443caabbcfbda  AegisScaleDataV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisScaleDataV1.next.olean AegisScaleDataV1.lean
+'AegisOmega.Discrete.Lift.variable_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.variable_secondary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.variable_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+db967c948b8d9de7fff67f8e8ee18123bc6140146a6bb79476c2073e1ca04e3f  AegisScaleDataV1.olean
+db967c948b8d9de7fff67f8e8ee18123bc6140146a6bb79476c2073e1ca04e3f  AegisScaleDataV1.olean
+leanchecker -v AegisScaleDataV1
+replaying AegisScaleDataV1
+RC=0
+
+input 69265c7bf213dd03ae381feeb797fbf3e93f7937335c93487c56c84054938ca4  AegisCharactersV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisCharactersV1.next.olean AegisCharactersV1.lean
+'AegisOmega.Discrete.Lift.zero_free_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.all_character_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.strip_of_caps' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+6a0c00cedebad2c40ab770d1589cbc15a21df1218d541b5809222ce7b9a02ce9  AegisCharactersV1.olean
+6a0c00cedebad2c40ab770d1589cbc15a21df1218d541b5809222ce7b9a02ce9  AegisCharactersV1.olean
+leanchecker -v AegisCharactersV1
+replaying AegisCharactersV1
+RC=0
+
+input 81c9d2c32a890ba1234bee950117c1e1bd3988dcf62162582069ea1ab79ab878  AegisScalePriceV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisScalePriceV1.next.olean AegisScalePriceV1.lean
+'AegisOmega.Discrete.Lift.cap_of_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.caps_of_scale_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+751fa0a738c2a1161a79e2a56f5f654d1ba57fe0182be66f151c0afe49fabd07  AegisScalePriceV1.olean
+751fa0a738c2a1161a79e2a56f5f654d1ba57fe0182be66f151c0afe49fabd07  AegisScalePriceV1.olean
+leanchecker -v AegisScalePriceV1
+replaying AegisScalePriceV1
+RC=0
+
+input 4fc503c45a310caba93726b0ff1c424bc98f534804c83e5218a908868b91f785  AegisDenseComparisonV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisDenseComparisonV1.next.olean AegisDenseComparisonV1.lean
+'AegisOmega.Discrete.Lift.fixed_scale_receipts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.subpower_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.subpower_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.cap_at_every_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.simultaneous_nonvanishing' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem AegisOmega.dirichlet_strip : ∀ {m : ℕ} [inst : NeZero m] (χ : DirichletCharacter ℂ m) {s : ℂ},
+  0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2 :=
+fun {m} [NeZero m] χ {s} hs ht hz => strip_of_caps cap_at_every_level χ hs ht hz
+'AegisOmega.dirichlet_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+1e3a061775f33d35037c351a3f344695ddaf82b8417e5f6515cd9227e55a1999  AegisDenseComparisonV1.olean
+1e3a061775f33d35037c351a3f344695ddaf82b8417e5f6515cd9227e55a1999  AegisDenseComparisonV1.olean
+leanchecker -v AegisDenseComparisonV1
+replaying AegisDenseComparisonV1
+RC=0
+
+input e57715d40b3f08ab883c1b984223b95e9d69fdb764c4d208fc42597ff65af88c  AegisPrimitiveV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisPrimitiveV1.next.olean AegisPrimitiveV1.lean
+'_private.AegisPrimitiveV1.0.AegisOmega.Primitive.gamma_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Primitive.generalized_riemann_hypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+31368d12bdb7ed8710b0e438fd7e51ccf815a925f63158db4a19b680f7043eb6  AegisPrimitiveV1.olean
+31368d12bdb7ed8710b0e438fd7e51ccf815a925f63158db4a19b680f7043eb6  AegisPrimitiveV1.olean
+leanchecker -v AegisPrimitiveV1
+replaying AegisPrimitiveV1
+RC=0

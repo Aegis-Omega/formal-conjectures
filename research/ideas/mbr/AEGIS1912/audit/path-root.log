@@ -1,0 +1,29 @@
+GOAL AegisOmega.riemannHypothesis REACHED 218431 INCLUDING_ROOT
+FOUND RiemannHypothesis LENGTH 1
+AegisOmega.riemannHypothesis
+  --TYPE--> RiemannHypothesis
+FOUND AegisOmega.Discrete.Lift.fourth_power_cost LENGTH 1
+AegisOmega.riemannHypothesis
+  --BODY--> AegisOmega.Discrete.Lift.fourth_power_cost
+FOUND New.exists_entireL_quadTwist_ne_zero LENGTH 4
+AegisOmega.riemannHypothesis
+  --BODY--> AegisOmega.Discrete.Lift.rh_of_sparse
+  --BODY--> AegisOmega.Discrete.Lift.rh_of_samples
+  --BODY--> AegisOmega.Discrete.Lift.zero_exclusion
+  --BODY--> New.exists_entireL_quadTwist_ne_zero
+FOUND New.eventually_abs_primeRemainder_le LENGTH 6
+AegisOmega.riemannHypothesis
+  --BODY--> AegisOmega.Discrete.Lift.rh_of_sparse
+  --BODY--> AegisOmega.Discrete.Lift.samples_of_sparse
+  --BODY--> AegisOmega.Discrete.Lift.lift_paid
+  --BODY--> AegisOmega.Discrete.Lift.secondary
+  --BODY--> AegisOmega.Discrete.Lift.stabilize
+  --BODY--> New.eventually_abs_primeRemainder_le
+FOUND New.eventually_exists_data LENGTH 2
+AegisOmega.riemannHypothesis
+  --BODY--> AegisOmega.Discrete.Lift.samples_of_nodes
+  --BODY--> New.eventually_exists_data
+OUTSIDE_SLICE AegisOmega.dirichlet_strip
+OUTSIDE_SLICE OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis
+OUTSIDE_SLICE riemannHypothesis
+RC=0

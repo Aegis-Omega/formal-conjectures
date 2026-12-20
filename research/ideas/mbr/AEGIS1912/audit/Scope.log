@@ -1,0 +1,6 @@
+c22654a920ea7408bb4d4dc9b69177b2701f94536ac4066e837018b4929bb19d  Scope.lean
+c9a84a2994d8e3918b283ae20bd9d8a31859c93f57c826ed318bd9e976f4b2f0  /dev/shm/omega-rh-work/audit/logs/SLICE.sha256
+LEAN_PATH="" lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true --run Scope.lean ../audit Scope.tsv
+SCOPE 218431 declarations
+RC=0
+9cfbcada6cb450c4c867d696a6874d9a21db8e5f16855e2932bff26e15fee465  Scope.tsv

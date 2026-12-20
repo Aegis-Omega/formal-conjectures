@@ -1,0 +1,18 @@
+REACHABLE 218431 MODULES 5325 REFS {'types': 4718224, 'values': 9055766, 'inductive_or_quot': 33438}
+OWNER_OVERLAP [('AegisPlacesV1', 'New.Data.errorUnit.eq_1')]
+MATERIALIZED_TWICE New.Data.errorUnit.eq_1 compare=type+body distinct_local_contributions_in_external_closure=0
+LOCAL 183 DIRECT_PAIRS 17740 MATCHED 17740 OUTSIDE_LIBRARY_NODES 49410
+LIB_NEW_INPUTS 145 THEOREMS 53 ALL_DEPS 218164 LOCAL_INTERSECTION 1 USES_MATHLIB_RH False
+MATHLIB_RH_REFERENCES ['AegisOmega.Discrete.Lift.rh_of_samples', 'AegisOmega.Discrete.Lift.rh_of_sparse', 'AegisOmega.riemannHypothesis']
+ROOT AegisOmega.Discrete.Lift.fourth_power_cost TOTAL 217263 LIB_NEW 49015 AEGIS 23 RH_DEF False GEOMETRY 4
+ROOT AegisOmega.Discrete.Lift.samples_of_nodes TOTAL 124055 LIB_NEW 4778 AEGIS 11 RH_DEF False GEOMETRY 0
+ROOT AegisOmega.Discrete.Lift.rh_of_sparse TOTAL 75775 LIB_NEW 256 AEGIS 156 RH_DEF True GEOMETRY 0
+ROOT AegisOmega.riemannHypothesis TOTAL 218431 LIB_NEW 49410 AEGIS 183 RH_DEF True GEOMETRY 4
+CONTROL foreign edge to Mathlib RH detected in altered graph only
+INTERFACE_SHA256 a54aa31b2a24bd03f2433fda38b99b917970e1186fa045a45b96882256e3293d
+EXTERNAL_THM_TYPE riemannZeta ['New.G_eq_riemannZeta_mul_eisenstein', 'New.QuadField.eulerProd_one_eq_zeta_mul', 'New.riemannZeta_six_eq']
+EXTERNAL_THM_TYPE DirichletCharacter.LFunction ['New.IsPrimeWithTwistZero.exists_zero', 'New.OddPart.LFunction_neg_nat_eq_zero_iff', 'New.OddPart.LFunction_neg_nat_eq_zero_iff._simp_1_1', 'New.OddPart.sum_mul_bernoulli_eq_neg_mul_LFunction', 'New.entireL.eq_1', 'New.eventually_rpow_lt_thetaTailIntegral', 'New.gammaFactor_eq_zero_or_LFunction_one_sub_eq_zero', 'New.hasMellin_thetaSeries_char', 'New.mellin_gaussianTheta_char', 'New.mellin_thetaSeries_moebius', 'New.norm_gaussianMellin_mul_LFunction_le', 'New.norm_mul_mollifier_sub_le', 'New.three_lines_bound_of_LFunction_eq_zero']
+EXTERNAL_THM_TYPE NumberField.dedekindZeta []
+EXTERNAL_THM_TYPE New.entireL ['New.CMLattice.riemannZeta₁_mul_entireL_eq_sum', 'New.LSeriesHasSum_mul_vonMangoldt', 'New.QuadField.eulerProd_one_eq_zeta_mul', 'New.analyticAt_entireL', 'New.analyticAt_logDerivMean', 'New.analyticOnNhd_sub_mul_sum_term', 'New.analyticOrderAt_entireL_ne_top', 'New.analyticOrderNatAt_entireL_eq_zero_iff', 'New.chowlaSelbergConst.eq_1', 'New.entireL.congr_simp', 'New.entireL.eq_1', 'New.entireL_ne_zero', 'New.eventually_norm_logDeriv_entireL_le', 'New.eventually_norm_logDeriv_entireL_le_near_one', 'New.exists_entireL_quadTwist_ne_zero', 'New.hasSum_residueClass_one', 'New.logDerivMean.eq_1', 'New.norm_logDerivMean_le', 'New.norm_logDeriv_entireL_le', 'New.re_logDerivMean_one_eq_add_re_logDeriv', 'New.regularL.eq_1', 'New.tendsto_sub_mul_logDerivMean', 'New.tendsto_sub_mul_logDeriv_entireL_analyticOrderNatAt']
+PASS
+RC=0

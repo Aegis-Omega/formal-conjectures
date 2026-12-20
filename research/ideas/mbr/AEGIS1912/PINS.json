@@ -1,6 +1,11 @@
 {
  "archive": "https://codeload.github.com/lsernau/grh-lean/tar.gz/72fead102f663d5c7a407964a13dc0cf9d977207",
  "base": "29d66c658a085b48c63eff21f489d12b32efb1f9",
+ "bin_sha256": {
+  "lean": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+  "leanchecker": "84bc3e7cd6efa5bfecd1e7c37571fed9428fb2b3e16da0ddf62f2163573486d0"
+ },
+ "checkpoint": "903e23052777e9f8f4e20dd4a5945e78e3dcee95",
  "dependency_flags": [
   "lean",
   "--trust=0",
@@ -12,7 +17,26 @@
   "-DmaxHeartbeats=4000000",
   "-Dpp.unicode.fun=true"
  ],
+ "extensions": [
+  "AegisDensityV1",
+  "AegisWindowPriceV1",
+  "AegisChordV1",
+  "AegisRealV1",
+  "AegisScaleV1",
+  "AegisWidePrimesV1",
+  "AegisUniformTailV1",
+  "AegisExplicitLossV1",
+  "AegisScaleDataV1",
+  "AegisCharactersV1",
+  "AegisScalePriceV1",
+  "AegisDenseComparisonV1",
+  "AegisPrimitiveV1"
+ ],
+ "generated_terminal": "e5f39ce324bc072107275033ccfd20c9102da85dbbc938feaca4d08c672233d6",
+ "goal": "_root_.RiemannHypothesis",
+ "lake-manifest.json": "c8ffc0d59f492007162fe54c68396e4b9f2f305fcf69210a7fbaf0b18fcd8cd9",
  "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+ "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
  "packages": {
   "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f",
   "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
@@ -24,27 +48,89 @@
   "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
   "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957"
  },
+ "port_patch_sha256": "2bd9aa8a10551ebdd71e1be4194848d3eb001a698c8a600ba809291a91c7d2a8",
  "proof": [
   "AegisDiscreteV1",
   "AegisObstructionV1",
   "AegisMeshV1",
   "AegisPriceV1",
   "AegisFrameV1",
-  "AegisPlacesV1"
+  "AegisPlacesV1",
+  "AegisComparisonV1",
+  "AegisRiemannV1"
  ],
+ "proof_flags": [
+  "lean",
+  "--trust=0",
+  "-j1",
+  "--tstack=65536",
+  "-DwarningAsError=true"
+ ],
+ "root": "AegisOmega.riemannHypothesis",
  "roots": [
   "Lib.Analytic.QuadraticTwist",
   "New.Reduction.Zeros.PrimeNumberTheorem",
   "New.Reduction.PrimeSums",
-  "New.Reduction.Data.Existence"
+  "New.Reduction.Data.Existence",
+  "New.Reduction.ShortAndEnough",
+  "New.Determinant.Twist.LongForms"
+ ],
+ "search_order": [
+  "Cli",
+  "batteries",
+  "Qq",
+  "aesop",
+  "proofwidgets",
+  "importGraph",
+  "LeanSearchClient",
+  "plausible",
+  "mathlib"
  ],
  "sha256": "55b10ac94709eb3e00a3841b6c4e46c0ba6eefca9bda1f8f815f3b9630cfc3cd",
+ "shared_sha256": {
+  "libInit_shared.so": "2f96493ac9046f64ec7bcb78102a4c1e7cd9a7042487f246af45eda8a96667f5",
+  "libLake_shared.so": "b1d164bf248f35b9e9664e696f4cd05a79a7066065510fb9b459139c78beb354",
+  "libleanshared.so": "23d636cac1cadcba37beac30eff9b9b20d66cee726cf5defb4ae39f1284a3e5a",
+  "libleanshared_1.so": "2f96493ac9046f64ec7bcb78102a4c1e7cd9a7042487f246af45eda8a96667f5",
+  "libleanshared_2.so": "2f96493ac9046f64ec7bcb78102a4c1e7cd9a7042487f246af45eda8a96667f5"
+ },
+ "sources": {
+  "AEGIS1912/extensions/AegisCharactersV1.lean": "69265c7bf213dd03ae381feeb797fbf3e93f7937335c93487c56c84054938ca4",
+  "AEGIS1912/extensions/AegisChordV1.lean": "93fbd14b86fb6b5a2717cd1544b6651bb8249ce905743429832ccbc6dba2e2a9",
+  "AEGIS1912/extensions/AegisDenseComparisonV1.lean": "4fc503c45a310caba93726b0ff1c424bc98f534804c83e5218a908868b91f785",
+  "AEGIS1912/extensions/AegisDensityV1.lean": "901ab0b3a2bd84ea44d56b128d13ebc3542caeb6496db7b81c579fc9c0c323f8",
+  "AEGIS1912/extensions/AegisExplicitLossV1.lean": "5474b4c30379c4f22db20203683e5b122acf3b33a4d91ba2bff5f80e27dba134",
+  "AEGIS1912/extensions/AegisPrimitiveV1.lean": "e57715d40b3f08ab883c1b984223b95e9d69fdb764c4d208fc42597ff65af88c",
+  "AEGIS1912/extensions/AegisRealV1.lean": "ef8a83d0e4127e83b3f976457775b5c68a7ca226bbf45bb8e2113949cfb096db",
+  "AEGIS1912/extensions/AegisScaleDataV1.lean": "cfa44ee4addec8b9fc8327f00880f7d241c2d4a36f8aed56b4a443caabbcfbda",
+  "AEGIS1912/extensions/AegisScalePriceV1.lean": "81c9d2c32a890ba1234bee950117c1e1bd3988dcf62162582069ea1ab79ab878",
+  "AEGIS1912/extensions/AegisScaleV1.lean": "629e6961f5a573a79f7c5cdd9844a9cb45661ab0038c62d219f7c1c0bfd160a1",
+  "AEGIS1912/extensions/AegisUniformTailV1.lean": "1e961b6b3f2a33b2fa924c934a877cbd879af19d2092e64bfe012c8478599067",
+  "AEGIS1912/extensions/AegisWidePrimesV1.lean": "0125c0e53e3a51d297b81862c8c0cabc96d3ea939973ad61bb7d3a9c029de6dd",
+  "AEGIS1912/extensions/AegisWindowPriceV1.lean": "4f008c1c9e1bfd653d3c905d1e3ff08f3f8ce75ad77881839dfe937ab6a77ef0",
+  "AEGIS1912/tests/AegisControlsV1.lean": "ab763b224149ecfe371ff78ad36a8bd20122931bdd3c939ca5b4b823cbf609c6",
+  "AEGIS1912/tests/AegisPhaseV1.lean": "4533e7f09c44097e5fe0d184c0f99fd4420aa9451ca0bb82717c40c4d288a569",
+  "AEGIS1912/tests/Bind.lean": "b5c6cf7a4ec877f5c52f6acdf787c44a1289bca75203f7d7db476814135f505d",
+  "AEGIS1912/tests/PriceObligation.lean.in": "71371eadf1c47216415d570cbf8b00508458c9e34ce2666dc82e3a28ac521898",
+  "AEGIS1912/tests/Trace.lean": "631ff9ddde9ef36aff593df2e270bd77275acc810dad00de892bc1410fe5ef3b",
+  "AEGIS1912/tests/Types.lean": "4eaed8d9b5004612ea5daddd1a21f476fd4c3048728261d3fd74b1218a1da26e",
+  "AegisComparisonV1.lean": "e55ee735f097ed6c9e46f3b0ee07719df57002644549f3085477c1361047a7e0",
+  "AegisDiscreteV1.lean": "5a7848a518a305d0e8ee45fcdaed9e3468aef344c9d93717b32df032fbb271c8",
+  "AegisFrameV1.lean": "139246c92d7e13ef089c8bc6206b9444383f790960d14b1a187f9ecde7664b0f",
+  "AegisMeshV1.lean": "d95033c1cd574287f81222ab0a2df8a19896433b6498359f7a1574580a9e6337",
+  "AegisObstructionV1.lean": "fc64c8384a4c51f844b77ba8acea4c537ae53da792fc79a72f309731a876e8ae",
+  "AegisPlacesV1.lean": "d008a0808bbce3b7e017bc1906bd7a5583b276461b52b58fddac442b7e902615",
+  "AegisPriceV1.lean": "ae2c978e4891eff9d60304f1e9caeaaff92d7536ff96b9f28a151da0ea968f1e",
+  "AegisRiemannV1.lean": "85ce14f0a6db08215d938130d5662e3d677424e322e23a508637a712cf59463d"
+ },
+ "subset_sha256": "907130188d8e625144d28d29d9eea2d744f770e6405b1ee7c4fd5420806288a8",
  "target": {
   "blob": "3c92195fce20df7fda41cfd823b3266f83cf3070",
   "file": "Mathlib/NumberTheory/LSeries/RiemannZeta.lean",
   "owner": "Mathlib.NumberTheory.LSeries.RiemannZeta",
   "sha256": "db9f37f08bcce379c502549f604c0e98bf4a39b3a3440606861bbac847f2a1a9"
  },
+ "terminal_parts": "26111c928e12d258b6ff060e00365d0cd88ea40c8d594b39a05171f44a39e327",
  "tests": [
   "AegisControlsV1",
   "AegisPhaseV1"

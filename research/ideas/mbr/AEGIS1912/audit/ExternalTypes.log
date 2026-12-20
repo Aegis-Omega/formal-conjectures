@@ -1,0 +1,461 @@
+8e0984d19428783ddddeb21cafed4058ec60bd10327ca2e775d94c23b6e79237  ExternalTypes.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true ExternalTypes.lean
+@New.CMType.toIsCMField.{u_1} : ∀ {E : Type u_1} {inst : Field.{u_1} E} [self : New.CMType.{u_1} E],
+  NumberField.IsCMField.{u_1} E
+@New.CMType.toNumberField.{u_1} : ∀ {E : Type u_1} {inst : Field.{u_1} E} [self : New.CMType.{u_1} E],
+  NumberField.{u_1} E
+New.isIntegral_rat.{u_1} : ∀ (E : Type u_1) [inst : Field.{u_1} E] [inst_1 : NumberField.{u_1} E],
+  Algebra.IsIntegral.{0, u_1} ℚ E
+@New.Space.Form : {E n : Type} →
+  [inst : Field.{0} E] →
+    [inst_1 : New.CMType.{0} E] →
+      [inst_2 : Fintype.{0} n] →
+        [inst_3 : DecidableEq.{1} n] → {s : n → Units.{0} ℤ} → New.Space.{0, 0} E n s → (New.GInf.{0, 0} E s → ℂ) → Type
+@New.Space.instAddCommGroupForm : {E n : Type} →
+  [inst : Field.{0} E] →
+    [inst_1 : New.CMType.{0} E] →
+      [inst_2 : Fintype.{0} n] →
+        [inst_3 : DecidableEq.{1} n] →
+          {s : n → Units.{0} ℤ} →
+            (V : New.Space.{0, 0} E n s) → (e : New.GInf.{0, 0} E s → ℂ) → AddCommGroup.{0} (V.Form e)
+@New.Space.instModuleComplexForm : {E n : Type} →
+  [inst : Field.{0} E] →
+    [inst_1 : New.CMType.{0} E] →
+      [inst_2 : Fintype.{0} n] →
+        [inst_3 : DecidableEq.{1} n] →
+          {s : n → Units.{0} ℤ} →
+            (V : New.Space.{0, 0} E n s) → (e : New.GInf.{0, 0} E s → ℂ) → Module.{0, 0} ℂ (V.Form e)
+@New.typeKernel : {E n : Type} →
+  [inst : Field.{0} E] →
+    [New.CMType.{0} E] →
+      [inst_2 : Fintype.{0} n] →
+        [inst_3 : DecidableEq.{1} n] →
+          (NumberField.InfinitePlace.{0} E → n → ℤ) → (s : n → Units.{0} ℤ) → New.GInf.{0, 0} E s → ℂ
+@New.LevelPlaces.LevelForm : {E n : Type} →
+  [inst : Field.{0} E] →
+    [inst_1 : New.CMType.{0} E] →
+      [inst_2 : Fintype.{0} n] →
+        [inst_3 : DecidableEq.{1} n] →
+          (S : New.LevelPlaces E) →
+            (H :
+                Subgroup.{0}
+                  ((i : Sum.{0, 0} S.ChosenIndex S.TwistIndex) →
+                    Matrix.GeneralLinearGroup.{0, 0} n (New.ResField.{0} (S.placeAt i)))) →
+              MonoidHom.{0, 0} ↥H ℂ →
+                (NumberField.InfinitePlace.{0} E → ℕ → ℕ) → (NumberField.InfinitePlace.{0} E → ℤ) → Type
+@New.LevelPlaces.LevelForm.normSqAt : {E n : Type} →
+  [inst : Field.{0} E] →
+    [inst_1 : New.CMType.{0} E] →
+      [inst_2 : Fintype.{0} n] →
+        [inst_3 : DecidableEq.{1} n] →
+          {S : New.LevelPlaces E} →
+            {H :
+                Subgroup.{0}
+                  ((i : Sum.{0, 0} S.ChosenIndex S.TwistIndex) →
+                    Matrix.GeneralLinearGroup.{0, 0} n (New.ResField.{0} (S.placeAt i)))} →
+              {χ : MonoidHom.{0, 0} ↥H ℂ} →
+                {κ : NumberField.InfinitePlace.{0} E → ℕ → ℕ} →
+                  {e : NumberField.InfinitePlace.{0} E → ℤ} → S.LevelForm H χ κ e → RingEquiv.{0, 0} ℂ ℂ → ℝ
+@New.LevelPlaces.instAddCommGroupLevelForm : {E n : Type} →
+  [inst : Field.{0} E] →
+    [inst_1 : New.CMType.{0} E] →
+      [inst_2 : Fintype.{0} n] →
+        [inst_3 : DecidableEq.{1} n] →
+          (S : New.LevelPlaces E) →
+            (H :
+                Subgroup.{0}
+                  ((i : Sum.{0, 0} S.ChosenIndex S.TwistIndex) →
+                    Matrix.GeneralLinearGroup.{0, 0} n (New.ResField.{0} (S.placeAt i)))) →
+              (χ : MonoidHom.{0, 0} ↥H ℂ) →
+                (κ : NumberField.InfinitePlace.{0} E → ℕ → ℕ) →
+                  (e : NumberField.InfinitePlace.{0} E → ℤ) → AddCommGroup.{0} (S.LevelForm H χ κ e)
+@New.LevelPlaces.instModuleComplexLevelForm : {E n : Type} →
+  [inst : Field.{0} E] →
+    [inst_1 : New.CMType.{0} E] →
+      [inst_2 : Fintype.{0} n] →
+        [inst_3 : DecidableEq.{1} n] →
+          (S : New.LevelPlaces E) →
+            (H :
+                Subgroup.{0}
+                  ((i : Sum.{0, 0} S.ChosenIndex S.TwistIndex) →
+                    Matrix.GeneralLinearGroup.{0, 0} n (New.ResField.{0} (S.placeAt i)))) →
+              (χ : MonoidHom.{0, 0} ↥H ℂ) →
+                (κ : NumberField.InfinitePlace.{0} E → ℕ → ℕ) →
+                  (e : NumberField.InfinitePlace.{0} E → ℤ) → Module.{0, 0} ℂ (S.LevelForm H χ κ e)
+@New.SmoothForm.{u_1, u_2,
+    u_3} : {G : Type u_1} →
+  {Γ : Type u_2} →
+    {V : Type u_3} →
+      [inst : Group.{u_1} G] →
+        [inst_1 : Group.{u_2} Γ] →
+          [inst_2 : AddCommGroup.{u_3} V] →
+            [inst_3 : Module.{0, u_3} ℂ V] →
+              [inst_4 : TopologicalSpace.{u_1} G] →
+                [IsTopologicalGroup.{u_1} G] →
+                  MonoidHom.{u_2, u_1} Γ G → Representation.{0, u_2, u_3} ℂ Γ V → Submodule.{0, max u_1 u_3} ℂ (G → V)
+@New.Space.weightRep : {E n : Type} →
+  [inst : Field.{0} E] →
+    [inst_1 : New.CMType.{0} E] →
+      [inst_2 : Fintype.{0} n] →
+        [inst_3 : DecidableEq.{1} n] →
+          (κ : NumberField.InfinitePlace.{0} E → ℕ → ℕ) →
+            (NumberField.InfinitePlace.{0} E → ℤ) →
+              {s : n → Units.{0} ℤ} →
+                (V : New.Space.{0, 0} E n s) →
+                  Representation.{0, 0, 0} ℂ (↥(New.U.{0, 0} (New.Space.J.{0, 0} V))) (New.WeylIndex n κ → ℂ)
+New.Gf.{u_1,
+  u_2} : (E : Type u_1) →
+  [inst : Field.{u_1} E] →
+    [inst_1 : NumberField.{u_1} E] →
+      (n : Type u_2) →
+        [Fintype.{u_2} n] → [DecidableEq.{u_2 + 1} n] → [NumberField.IsCMField.{u_1} E] → Type (max u_1 u_2)
+@New.Space.J.{u_1,
+    u_2} : {E : Type u_1} →
+  [inst : Field.{u_1} E] →
+    [inst_1 : New.CMType.{u_1} E] →
+      {n : Type u_2} →
+        [inst_2 : Fintype.{u_2} n] →
+          [inst_3 : DecidableEq.{u_2 + 1} n] →
+            {s : n → Units.{0} ℤ} → New.Space.{u_1, u_2} E n s → Matrix.{u_2, u_2, u_1} n n E
+@New.Space.embFin.{u_1,
+    u_2} : {E : Type u_1} →
+  [inst : Field.{u_1} E] →
+    [inst_1 : New.CMType.{u_1} E] →
+      {n : Type u_2} →
+        [inst_2 : Fintype.{u_2} n] →
+          [inst_3 : DecidableEq.{u_2 + 1} n] →
+            {s : n → Units.{0} ℤ} →
+              (V : New.Space.{u_1, u_2} E n s) →
+                MonoidHom.{max u_1 u_2, max u_2 u_1} (↥(New.U.{u_2, u_1} (New.Space.J.{u_1, u_2} V)))
+                  (New.Gf.{u_1, u_2} E n)
+New.instGroupGf.{u_1,
+  u_2} : (E : Type u_1) →
+  [inst : Field.{u_1} E] →
+    [inst_1 : NumberField.{u_1} E] →
+      (n : Type u_2) →
+        [inst_2 : Fintype.{u_2} n] →
+          [inst_3 : DecidableEq.{u_2 + 1} n] →
+            [inst_4 : NumberField.IsCMField.{u_1} E] → Group.{max u_1 u_2} (New.Gf.{u_1, u_2} E n)
+New.instTopologicalSpaceGf.{u_1,
+  u_2} : (E : Type u_1) →
+  [inst : Field.{u_1} E] →
+    [inst_1 : NumberField.{u_1} E] →
+      (n : Type u_2) →
+        [inst_2 : Fintype.{u_2} n] →
+          [inst_3 : DecidableEq.{u_2 + 1} n] →
+            [inst_4 : NumberField.IsCMField.{u_1} E] → TopologicalSpace.{max u_1 u_2} (New.Gf.{u_1, u_2} E n)
+New.stdSpace.{u_1,
+  u_2} : (E : Type u_1) →
+  [inst : Field.{u_1} E] →
+    [inst_1 : New.CMType.{u_1} E] →
+      (n : Type u_2) → [inst_2 : Fintype.{u_2} n] → [inst_3 : DecidableEq.{u_2 + 1} n] → New.Space.{u_1, u_2} E n 1
+@New.instIsTopologicalGroupGf.{u_1,
+    u_2} : ∀ {E : Type u_1} [inst : Field.{u_1} E] [inst_1 : NumberField.{u_1} E] {n : Type u_2}
+  [inst_2 : Fintype.{u_2} n] [inst_3 : DecidableEq.{u_2 + 1} n] [inst_4 : NumberField.IsCMField.{u_1} E],
+  IsTopologicalGroup.{max u_1 u_2} (New.Gf.{u_1, u_2} E n)
+@New.analyticAt_entireL : ∀ {N : ℕ} (χ : DirichletCharacter.{0} ℂ N) [inst : NeZero.{0} N] (s : ℂ),
+  AnalyticAt.{0, 0, 0} ℂ (New.entireL χ) s
+@New.analyticOrderNatAt_entireL_eq_zero_iff : ∀ {N : ℕ} (χ : DirichletCharacter.{0} ℂ N) [inst : NeZero.{0} N] (s : ℂ),
+  Eq.{1} (analyticOrderNatAt.{0, 0} (New.entireL χ) s) 0 ↔ Ne.{1} (New.entireL χ s) 0
+@New.entireL.eq_1 : ∀ {N : ℕ} [inst : NeZero.{0} N] (χ : DirichletCharacter.{0} ℂ N),
+  Eq.{1} (New.entireL χ)
+    (ite.{1} (Eq.{1} χ 1) (DirichletCharacter.LFunctionTrivChar₁ N) (DirichletCharacter.LFunction χ))
+@New.exists_entireL_quadTwist_ne_zero : ∀ {N : ℕ} [inst : NeZero.{0} N] {β : ℝ} (H : ℝ) {a : ZMod N},
+  LT.lt.{0} (1 / 2) β →
+    IsUnit.{0} a →
+      (∀ (d : Nat.Primes), Eq.{1} (↑↑d) a → Eq.{1} (HMod.hMod.{0, 0, 0} (↑d) 8) 7 ∧ N.Coprime ↑d) →
+        ∃ d,
+          Eq.{1} (↑↑d) a ∧
+            ∀ (ξ : DirichletCharacter.{0} ℂ N) (s : ℂ),
+              LE.le.{0} β s.re → LE.le.{0} (abs.{0} s.im) H → Ne.{1} (New.entireL (New.quadTwist ξ ↑d) s) 0
+@New.WeylIndex : {Φ : Type} → (n : Type) → [Fintype.{0} n] → [DecidableEq.{1} n] → (Φ → ℕ → ℕ) → Type
+@New.U.{u_1,
+    u_2} : {n : Type u_1} →
+  {R : Type u_2} →
+    [inst : Fintype.{u_1} n] →
+      [inst_1 : CommRing.{u_2} R] →
+        [StarRing.{u_2} R] →
+          [inst_3 : DecidableEq.{u_1 + 1} n] →
+            Matrix.{u_1, u_1, u_2} n n R → Subgroup.{max u_2 u_1} (Matrix.GeneralLinearGroup.{u_1, u_2} n R)
+@New.entireL : {N : ℕ} → [NeZero.{0} N] → DirichletCharacter.{0} ℂ N → ℂ → ℂ
+@New.quadTwist : {N : ℕ} →
+  DirichletCharacter.{0} ℂ N → (d : ℕ) → [Fact (Nat.Prime d)] → DirichletCharacter.{0} ℂ (HMul.hMul.{0, 0, 0} N d)
+@New.PrimeSevenModEight.toFact : ∀ {d : ℕ} [self : New.PrimeSevenModEight d], Fact (Nat.Prime d)
+New.instFactPrimeValNat_lib : ∀ (d : Nat.Primes), Fact (Nat.Prime ↑d)
+@New.Data.Θ : {P : New.Parameters} →
+  (D : New.Data P) →
+    (ϑ : D.MFoldTwist) →
+      LinearMap.{0, 0, 0, 0} (RingHom.id.{0} ℂ) (↥D.targetForms)
+        ((D.levelPlaces ϑ.toTameChar).LevelForm (New.Data.lastResidueLevel ϑ.toTameChar)
+          (New.Data.lastLevelChar ϑ.toTameChar) D.columnsY (D.lastEntry D.m))
+@New.Data.integral_forms_long : ∀ {P : New.Parameters} {D : New.Data P} {n : ℕ} {y : Fin n → ↥D.targetForms} {δ c : ℝ},
+  LinearIndependent.{0, 0, 0} ℂ y →
+    LE.le.{0}
+        (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} 1 (HDiv.hDiv.{0, 0, 0} 4 (HPow.hPow.{0, 0, 0} D.b 2))) ↑D.targetDim)
+        ↑n →
+      D.targetLattice.IndexLe y δ →
+        D.targetLattice.CovolumeLe y c →
+          LE.le.{0}
+            (HMul.hMul.{0, 0, 0} (↑D.targetDim)
+              (HSub.hSub.{0, 0, 0} D.mainAmount
+                (HMul.hMul.{0, 0, 0} 3
+                  (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} ↑D.f ↑D.a) (HPow.hPow.{0, 0, 0} D.logB 4)))))
+            (HAdd.hAdd.{0, 0, 0} c (HMul.hMul.{0, 0, 0} 2 δ))
+@New.Data.E : {P : New.Parameters} → New.Data P → Type
+@New.Data.a : {P : New.Parameters} → New.Data P → ℕ
+@New.Data.aPlaces : {P : New.Parameters} → (D : New.Data P) → Finset.{0} D.Φ
+@New.Data.b : {P : New.Parameters} → New.Data P → ℝ
+@New.Data.bPlaces : {P : New.Parameters} → (self : New.Data P) → Finset.{0} (P.Φ self.towerExp)
+@New.Data.errorUnit : {P : New.Parameters} → New.Data P → ℝ
+@New.Data.f : {P : New.Parameters} → New.Data P → ℕ
+@New.Data.logB : {P : New.Parameters} → New.Data P → ℝ
+@New.Data.logX : {P : New.Parameters} → New.Data P → ℝ
+@New.Data.logX₁ : {P : New.Parameters} → New.Data P → ℝ
+@New.Data.m : {P : New.Parameters} → New.Data P → ℕ
+@New.Data.n : {P : New.Parameters} → New.Data P → ℕ → ℕ
+@New.Data.natB : {P : New.Parameters} → New.Data P → ℕ
+@New.Data.natX : {P : New.Parameters} → New.Data P → ℕ
+@New.Data.natX₁ : {P : New.Parameters} → New.Data P → ℕ
+@New.Data.q₁ : {P : New.Parameters} → New.Data P → ℕ
+@New.Data.r : {P : New.Parameters} → New.Data P → ℕ
+@New.Data.t : {P : New.Parameters} → New.Data P → ℕ
+@New.Data.towerExp : {P : New.Parameters} → New.Data P → ℕ
+@New.Data.x : {P : New.Parameters} → New.Data P → ℝ
+@New.Data.x₁ : {P : New.Parameters} → New.Data P → ℝ
+@New.Data.Φ : {P : New.Parameters} → New.Data P → Type
+New.Parameters.constantBound : New.Parameters → ℝ
+New.Data : New.Parameters → Type
+@New.Data.exp_logX : ∀ {P : New.Parameters} (self : New.Data P), Eq.{1} (Real.exp self.logX) ↑self.natX
+@New.Data.towerDeg_le_card_bPlaces_mul : ∀ {P : New.Parameters} (self : New.Data P),
+  LE.le.{0} (↑(New.towerDeg self.towerExp)) (HMul.hMul.{0, 0, 0} (↑(Finset.card.{0} self.bPlaces)) self.logB)
+New.eventually_exists_data : ∀ (P : New.Parameters) {ε : ℝ},
+  LT.lt.{0} 0 ε →
+    LT.lt.{0} ε (1 / 100) →
+      ∀ᶠ (x : ℕ) in Filter.atTop.{0},
+        ∃ D,
+          Eq.{1} D.natX x ∧
+            Eq.{1} D.natX₁ (Nat.floor.{0} (Real.exp (HPow.hPow.{0, 0, 0} (↑x) (HDiv.hDiv.{0, 0, 0} ε 6)))) ∧
+              IsLeast.{0}
+                  (Set.ofPred.{0} fun b =>
+                    Dvd.dvd.{0} (HMul.hMul.{0, 0, 0} D.q₁ D.natX₁) b ∧
+                      LT.lt.{0} (Real.exp (HPow.hPow.{0, 0, 0} (↑x) ε)) ↑b)
+                  D.natB ∧
+                IsLeast.{0} (Set.ofPred.{0} fun n => (∃ j, Eq.{1} n (HPow.hPow.{0, 0, 0} 2 j)) ∧ LE.le.{0} √↑x ↑n) D.m ∧
+                  IsLeast.{0}
+                      (Set.ofPred.{0} fun n =>
+                        (∃ j, Eq.{1} n (HPow.hPow.{0, 0, 0} 3 j)) ∧ LE.le.{0} (HPow.hPow.{0, 0, 0} (↑x) 5) ↑n)
+                      D.r ∧
+                    LE.le.{0} (HSub.hSub.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑x) (HDiv.hDiv.{0, 0, 0} ε 6)) 1) D.logX₁ ∧
+                      Membership.mem.{0, 0}
+                        (Set.Icc.{0} (HPow.hPow.{0, 0, 0} (↑x) ε) (HAdd.hAdd.{0, 0, 0} (HPow.hPow.{0, 0, 0} (↑x) ε) 1))
+                        D.logB
+New.Parameters.mk : (q₀ d : ℕ) →
+  Dvd.dvd.{0} 18480 q₀ →
+    Nat.Prime d →
+      Dvd.dvd.{0} q₀ (HMul.hMul.{0, 0, 0} 2 (HAdd.hAdd.{0, 0, 0} d 1)) ∧ ¬Dvd.dvd.{0} q₀ (HAdd.hAdd.{0, 0, 0} d 1) →
+        New.Parameters
+New.Parameters.d : New.Parameters → ℕ
+New.Parameters.instCMTypeE : (P : New.Parameters) → (s : ℕ) → New.CMType.{0} (P.E s)
+New.Parameters.instFieldE : (P : New.Parameters) → (s : ℕ) → Field.{0} (P.E s)
+New.Parameters.q₀ : New.Parameters → ℕ
+New.Parameters.Φ : New.Parameters → ℕ → Type
+New.towerDeg : ℕ → ℕ
+New.Parameters : Type
+New.Parameters.instNeZeroNatQ₀ : ∀ (P : New.Parameters), NeZero.{0} P.q₀
+New.Parameters.instPrimeSevenModEight : ∀ (P : New.Parameters), New.PrimeSevenModEight P.d
+New.towerDeg.eq_1 : ∀ (s : ℕ),
+  Eq.{1} (New.towerDeg s)
+    (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} 3 (HAdd.hAdd.{0, 0, 0} (Nat.log 3 s) 5)) (HPow.hPow.{0, 0, 0} 2 s))
+@New.Data.MFoldTwist.toTwist : {P : New.Parameters} → {D : New.Data P} → D.MFoldTwist → D.Twist
+@New.Data.Twist.toTameChar : {P : New.Parameters} → {D : New.Data P} → D.Twist → D.TameChar
+@New.Data.instOneMFoldTwist : {P : New.Parameters} → (D : New.Data P) → One.{0} D.MFoldTwist
+@New.Data.MFoldTwist : {P : New.Parameters} → New.Data P → Type
+@New.Data.HasLogBound.pos : ∀ {P : New.Parameters} (D : New.Data P) {F l : ℝ} [D.HasLogLower F l], LT.lt.{0} 0 F
+@New.Data.hasLogBound_f : ∀ {P : New.Parameters} (D : New.Data P) {u : Bool},
+  D.HasLogBound u (↑D.f)
+    (HAdd.hAdd.{0, 0, 0} (HMul.hMul.{0, 0, 0} 11 D.logX)
+      (ite.{1} (Eq.{1} u Bool.true) (HAdd.hAdd.{0, 0, 0} (HDiv.hDiv.{0, 0, 0} (Real.log D.logB) 5) P.constantBound) 0))
+@New.Data.hasLogBound_mul : ∀ {P : New.Parameters} {D : New.Data P} {F G l l' : ℝ} {u : Bool} [D.HasLogBound u F l]
+  [D.HasLogBound u G l'], D.HasLogBound u (HMul.hMul.{0, 0, 0} F G) (HAdd.hAdd.{0, 0, 0} l l')
+@New.Data.instHasLogBoundCastRealAHAddLogBLogX : ∀ {P : New.Parameters} (D : New.Data P) {u : Bool},
+  D.HasLogBound u (↑D.a) (HAdd.hAdd.{0, 0, 0} D.logB D.logX)
+@New.Data.instHasLogBoundExp : ∀ {P : New.Parameters} {D : New.Data P} {c : ℝ} {u : Bool},
+  D.HasLogBound u (Real.exp c) c
+@New.Data.instHasLogBoundHDivRealHAddOfInv : ∀ {P : New.Parameters} {D : New.Data P} {F G l l' : ℝ} {u : Bool}
+  [D.HasLogBound u F l] [D.HasLogBound u (Inv.inv.{0} G) l'],
+  D.HasLogBound u (HDiv.hDiv.{0, 0, 0} F G) (HAdd.hAdd.{0, 0, 0} l l')
+@New.Data.instHasLogBoundHPowRealNatHMulCast : ∀ {P : New.Parameters} {D : New.Data P} {F l : ℝ} {A : ℕ} {u : Bool}
+  [D.HasLogBound u F l], D.HasLogBound u (HPow.hPow.{0, 0, 0} F A) (HMul.hMul.{0, 0, 0} (↑A) l)
+@New.Data.instHasLogBoundLogBLog : ∀ {P : New.Parameters} {D : New.Data P} {u : Bool},
+  D.HasLogBound u D.logB (Real.log D.logB)
+@New.Data.instHasLogBoundOfNatRealIteEqBoolTrue : ∀ {P : New.Parameters} {D : New.Data P} {A : ℕ} {u : Bool}
+  [inst : A.AtLeastTwo], D.HasLogBound u (OfNat.ofNat.{0} A) (ite.{1} (Eq.{1} u Bool.true) (OfNat.ofNat.{0} A) 0)
+@New.Data.instHasLogLowerInvRealNegOfHasLogUpper : ∀ {P : New.Parameters} {D : New.Data P} {F l l' : ℝ}
+  [D.HasLogUpper F l] [D.HasLogLower F l'], D.HasLogLower (Inv.inv.{0} F) (Neg.neg.{0} l)
+@New.Data.instHasLogUpperInvRealNegOfHasLogLower : ∀ {P : New.Parameters} {D : New.Data P} {F l : ℝ}
+  [D.HasLogLower F l], D.HasLogUpper (Inv.inv.{0} F) (Neg.neg.{0} l)
+@New.Data.le_constantBound : ∀ {P : New.Parameters},
+  LE.le.{0} 64 P.constantBound ∧
+    LE.le.{0} (↑P.q₀) P.constantBound ∧ LE.le.{0} (↑P.d) P.constantBound ∧ LE.le.{0} (↑P.q₀.totient) P.constantBound
+@New.Data.le_of_hasLogBound : ∀ {P : New.Parameters} (D : New.Data P) {F G l l' : ℝ} [D.HasLogUpper F l]
+  [D.HasLogLower G l'], autoParam.{0} (LT.lt.{0} l l') _auto_118✝ → LE.le.{0} F G
+@New.Data.scale_inequalities : ∀ {P : New.Parameters} (D : New.Data P),
+  LE.le.{0} (HMul.hMul.{0, 0, 0} 1e12 P.constantBound) (Real.log D.logB) ∧
+    LE.le.{0} (HMul.hMul.{0, 0, 0} 100 (Real.log D.logB)) D.logX ∧
+      LE.le.{0} (HMul.hMul.{0, 0, 0} 1e6 D.logX) D.logX₁ ∧
+        LE.le.{0} (HMul.hMul.{0, 0, 0} 1e6 D.logX₁) D.logB ∧
+          LE.le.{0} (HMul.hMul.{0, 0, 0} 6 (Real.log D.logX₁)) (Real.log D.logB)
+@New.Data.m_sq_mem_Icc : ∀ {P : New.Parameters} (D : New.Data P),
+  Membership.mem.{0, 0} (Set.Icc.{0} D.x (HMul.hMul.{0, 0, 0} 4 D.x)) (HPow.hPow.{0, 0, 0} (↑D.m) 2)
+@New.Data.targetLattice : {P : New.Parameters} → (D : New.Data P) → New.TwistedLattice (↥D.targetForms) D.MFoldTwist
+@New.Data.normSqAt_targetLattice : ∀ {P : New.Parameters} {D : New.Data P} (y : ↥D.targetForms)
+  (σ : RingEquiv.{0, 0} ℂ ℂ), Eq.{1} (D.targetLattice.normSqAt y σ) (((D.Θ 1) y).normSqAt σ)
+@New.TwistedLattice.CovolumeLe : {V T S : Type} →
+  [inst : AddCommGroup.{0} V] →
+    [inst_1 : Module.{0, 0} ℂ V] →
+      [inst_2 : One.{0} T] → New.TwistedLattice V T → [Fintype.{0} S] → [DecidableEq.{1} S] → (S → V) → ℝ → Prop
+@New.TwistedLattice.IndexLe : {V T : Type} →
+  [inst : AddCommGroup.{0} V] →
+    [inst_1 : Module.{0, 0} ℂ V] →
+      [inst_2 : One.{0} T] →
+        New.TwistedLattice V T → {S : Type} → [Fintype.{0} S] → [DecidableEq.{1} S] → (S → V) → ℝ → Prop
+@New.TwistedLattice.normSqAt : {V T : Type} →
+  [inst : AddCommGroup.{0} V] →
+    [inst_1 : Module.{0, 0} ℂ V] → [inst_2 : One.{0} T] → New.TwistedLattice V T → V → RingEquiv.{0, 0} ℂ ℂ → ℝ
+@New.TwistedLattice.covolumeLe_of_normSqAt_le : ∀ {V T : Type} [inst : AddCommGroup.{0} V] [inst_1 : Module.{0, 0} ℂ V]
+  [inst_2 : One.{0} T] {L : New.TwistedLattice V T} {n : ℕ} {z : Fin n → V} {h : ℝ},
+  (∀ (i : Fin n) (σ : RingEquiv.{0, 0} ℂ ℂ), LE.le.{0} (L.normSqAt (z i) σ) (Real.exp h)) →
+    L.CovolumeLe z (HMul.hMul.{0, 0, 0} (↑n) h)
+@New.Data.mainAmount : {P : New.Parameters} → New.Data P → ℝ
+@New.Data.totalRemainder : {P : New.Parameters} → New.Data P → ℝ
+@New.Data.card_aPlaces : ∀ {P : New.Parameters} (D : New.Data P),
+  Eq.{1} (Finset.card.{0} D.aPlaces) (New.towerDeg D.towerExp)
+@New.Data.f_eq_card_aPlaces_mul : ∀ {P : New.Parameters} (D : New.Data P),
+  Eq.{1} D.f (HMul.hMul.{0, 0, 0} (Finset.card.{0} D.aPlaces) P.q₀.totient)
+@New.Data.le_mainAmount : ∀ {P : New.Parameters} (D : New.Data P),
+  LE.le.{0} (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} (HPow.hPow.{0, 0, 0} D.x 4) ↑D.f) ↑D.a) D.mainAmount
+@New.Data.totalRemainder_eq : ∀ {P : New.Parameters} (D : New.Data P),
+  Eq.{1} D.totalRemainder
+    (HMul.hMul.{0, 0, 0} (↑D.a)
+      (HAdd.hAdd.{0, 0, 0}
+        (HMul.hMul.{0, 0, 0} (↑(Finset.card.{0} D.bPlaces))
+          (HSub.hSub.{0, 0, 0} (New.primeRemainder P.d P.q₀ D.x) (New.primeRemainder P.d P.q₀ D.x₁)))
+        (HMul.hMul.{0, 0, 0} (↑(Finset.card.{0} D.aPlaces)) (New.primeRemainder P.d 1 D.x₁))))
+@New.Data.integralRamified : {P : New.Parameters} → (D : New.Data P) → Set.{0} ↥D.ramifiedSourceForms
+@New.Data.normalizedPoincare : {P : New.Parameters} →
+  (D : New.Data P) → D.chosenGL → LinearMap.{0, 0, 0, 0} (RingHom.id.{0} ℂ) ↥D.ramifiedSourceForms ↥D.targetForms
+@New.Data.enough_forms : ∀ {P : New.Parameters} (D : New.Data P),
+  LT.lt.{0} 0 D.targetDim ∧
+    ∃ t,
+      LE.le.{0} (HMul.hMul.{0, 0, 0} ↑(Finset.card.{0} t) ↑(Module.finrank.{0, 0} ℂ ↥D.ramifiedSourceForms))
+          (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} 5 ↑D.targetDim)
+            (Real.log (HAdd.hAdd.{0, 0, 0} 1 (HMul.hMul.{0, 0, 0} 2 (HPow.hPow.{0, 0, 0} D.b 2))))) ∧
+        LE.le.{0}
+          (HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} 1 (HDiv.hDiv.{0, 0, 0} 4 (HPow.hPow.{0, 0, 0} D.b 2))) ↑D.targetDim)
+          ↑(Module.finrank.{0, 0} ℂ
+              ↥(⨆ s, ⨆ (_ : Membership.mem.{0, 0} t s), LinearMap.range.{0, 0, 0, 0} (D.normalizedPoincare s)))
+@New.Data.indexLe_normalizedPoincare : ∀ {P : New.Parameters} (D : New.Data P) (t : Finset.{0} D.chosenGL) {n : ℕ}
+  {y : Fin n → ↥D.targetForms},
+  (∀ (i : Fin n),
+      ∃ s,
+        Membership.mem.{0, 0} t s ∧
+          Membership.mem.{0, 0} (Set.image.{0, 0} (⇑(D.normalizedPoincare s)) D.integralRamified) (y i)) →
+    D.targetLattice.IndexLe y
+      (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} ↑(Finset.card.{0} t) ↑(Module.finrank.{0, 0} ℂ ↥D.ramifiedSourceForms))
+        (HMul.hMul.{0, 0, 0} 2 D.errorUnit))
+@New.Data.span_short_integralRamified_eq_top : ∀ {P : New.Parameters} (D : New.Data P),
+  Eq.{1}
+    (Submodule.span.{0, 0} ℂ
+      (Set.ofPred.{0} fun φ =>
+        Membership.mem.{0, 0} D.integralRamified φ ∧
+          ∀ (s : D.chosenGL) (σ : RingEquiv.{0, 0} ℂ ℂ),
+            LE.le.{0} (((D.Θ 1) ((D.normalizedPoincare s) φ)).normSqAt σ)
+              (Real.exp
+                (HAdd.hAdd.{0, 0, 0} (HSub.hSub.{0, 0, 0} D.mainAmount (HMul.hMul.{0, 0, 0} (↑D.m) D.totalRemainder))
+                  (HMul.hMul.{0, 0, 0} (HMul.hMul.{0, 0, 0} ↑D.f ↑D.a) (HPow.hPow.{0, 0, 0} D.logB 4))))))
+    Top.top.{0}
+New.lambdaKResidueClass : (d : ℕ) → [Fact (Nat.Prime d)] → ℕ → ℕ → ℝ
+New.lambdaKSum : (d : ℕ) → [Fact (Nat.Prime d)] → ℕ → ℕ → ℝ → ℝ
+New.logDerivMean : (d : ℕ) → [Fact (Nat.Prime d)] → (q : ℕ) → [NeZero.{0} q] → ℂ → ℂ
+New.primeRemainder : (d : ℕ) → [Fact (Nat.Prime d)] → (q : ℕ) → [NeZero.{0} q] → ℝ → ℝ
+@New.LSeries_lambdaKResidueClass_eq_add_logDerivMean : ∀ {d : ℕ} [inst : Fact (Nat.Prime d)] {q : ℕ}
+  [inst_1 : NeZero.{0} q],
+  Ne.{1} d 2 →
+    q.Coprime d →
+      ∀ {s : ℂ},
+        LT.lt.{0} 1 s.re →
+          Eq.{1} (LSeries (fun n => ↑(New.lambdaKResidueClass d q n)) s)
+            (HAdd.hAdd.{0, 0, 0} (HDiv.hDiv.{0, 0, 0} s (HMul.hMul.{0, 0, 0} (↑q.totient) (HSub.hSub.{0, 0, 0} s 1)))
+              (New.logDerivMean d q s))
+New.analyticAt_logDerivMean_of_one_le_re : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q : ℕ) [inst_1 : NeZero.{0} q]
+  {s : ℂ}, LE.le.{0} 1 s.re → AnalyticAt.{0, 0, 0} ℂ (New.logDerivMean d q) s
+@New.lambdaKResidueClass_le_two_mul_vonMangoldt : ∀ {d : ℕ} [inst : Fact (Nat.Prime d)] {q : ℕ} (n : ℕ),
+  LE.le.{0} (New.lambdaKResidueClass d q n) (HMul.hMul.{0, 0, 0} 2 (ArithmeticFunction.vonMangoldt n))
+New.lambdaKResidueClass_nonneg : ∀ (d : ℕ) [inst : Fact (Nat.Prime d)] (q n : ℕ),
+  LE.le.{0} 0 (New.lambdaKResidueClass d q n)
+@New.logDerivMean._proof_1 : IsDomain.{0} ℂ
+@New.logDerivMean._proof_2 : ∀ (d : ℕ) [Fact (Nat.Prime d)] (q : ℕ) [NeZero.{0} q], NeZero.{0} (HMul.hMul.{0, 0, 0} q d)
+@New.ofReal_re_logDerivMean_one : ∀ {d : ℕ} [inst : Fact (Nat.Prime d)] {q : ℕ} [inst_1 : NeZero.{0} q],
+  Ne.{1} d 2 → q.Coprime d → Eq.{1} (↑(New.logDerivMean d q 1).re) (New.logDerivMean d q 1)
+New.sum_vonMangoldt_div_le : ∀ (N : ℕ),
+  LE.le.{0} (∑ n ∈ Finset.Ioc.{0} 0 N, HDiv.hDiv.{0, 0, 0} (ArithmeticFunction.vonMangoldt n) ↑n)
+    (HMul.hMul.{0, 0, 0} 2 (Real.log ↑N))
+@New.tendsto_sub_mul_logDerivMean : ∀ {d : ℕ} [inst : Fact (Nat.Prime d)] {q : ℕ} [inst_1 : NeZero.{0} q] (ρ : ℂ),
+  Filter.Tendsto.{0, 0} (fun z => HMul.hMul.{0, 0, 0} (HSub.hSub.{0, 0, 0} z ρ) (New.logDerivMean d q z))
+    (nhdsWithin.{0} ρ (Compl.compl.{0} (Singleton.singleton.{0, 0} ρ)))
+    (nhds.{0}
+      (HDiv.hDiv.{0, 0, 0}
+        (∑ ψ,
+          HSub.hSub.{0, 0, 0} ↑(analyticOrderNatAt.{0, 0} (New.entireL (New.quadTwist ψ d)) ρ)
+            ↑(analyticOrderNatAt.{0, 0} (New.entireL ψ) ρ))
+        ↑q.totient))
+@New.eventually_abs_primeRemainder_le : ∀ {d : ℕ} [inst : Fact (Nat.Prime d)] {q : ℕ} [inst_1 : NeZero.{0} q],
+  Ne.{1} d 2 →
+    q.Coprime d →
+      ∀ (B : ℕ),
+        ∀ᶠ (y : ℝ) in Filter.atTop.{0},
+          LE.le.{0} (abs.{0} (New.primeRemainder d q y)) (HDiv.hDiv.{0, 0, 0} 1 (HPow.hPow.{0, 0, 0} (Real.log y) B))
+@New.Data.SourceForm : {P : New.Parameters} →
+  (D : New.Data P) →
+    Submodule.{0, 0} ℂ
+      ↥(New.SmoothForm.{0, 0, 0} (New.Space.embFin.{0, 0} (New.stdSpace.{0, 0} D.E (D.X 0)))
+          (New.Space.weightRep D.columnCount (D.lastEntry 0) (New.stdSpace.{0, 0} D.E (D.X 0))))
+@New.Data.InitIndex : {P : New.Parameters} → New.Data P → ℕ → Type
+@New.Data.RowIndex : {P : New.Parameters} → New.Data P → Type
+@New.Data.X : {P : New.Parameters} → New.Data P → ℕ → Type
+@New.Data.Y : {P : New.Parameters} → New.Data P → ℕ → Type
+@New.Data.chosenGL : {P : New.Parameters} → New.Data P → Type
+@New.Data.instDecidableEqRowIndex : {P : New.Parameters} → (D : New.Data P) → DecidableEq.{1} D.RowIndex
+@New.Data.instFintypeRowIndex : {P : New.Parameters} → (D : New.Data P) → Fintype.{0} D.RowIndex
+@New.Data.paramW : {P : New.Parameters} → (D : New.Data P) → D.Φ → D.RowIndex → ℤ
+@New.decEqBlockIndex : {S T : Type} →
+  [DecidableEq.{1} S] → [DecidableEq.{1} T] → (j : ℕ) → DecidableEq.{1} (New.BlockIndex S T j)
+@New.instFintypeBlockIndex : {S T : Type} →
+  [Fintype.{0} S] → [Fintype.{0} T] → (j : ℕ) → Fintype.{0} (New.BlockIndex S T j)
+@New.Data.signsY : {P : New.Parameters} → (D : New.Data P) → (j : ℕ) → D.Y j → Units.{0} ℤ
+@New.Data.lastLevelChar : {P : New.Parameters} →
+  {D : New.Data P} → (ϑ : D.TameChar) → MonoidHom.{0, 0} ↥(New.Data.lastResidueLevel ϑ) ℂ
+@New.Data.lastResidueLevel : {P : New.Parameters} →
+  {D : New.Data P} →
+    (ϑ : D.TameChar) →
+      Subgroup.{0}
+        ((x : Sum.{0, 0} (D.levelPlaces ϑ).ChosenIndex (D.levelPlaces ϑ).TwistIndex) →
+          Matrix.GeneralLinearGroup.{0, 0} (D.Y D.m) (New.ResField.{0} ((D.levelPlaces ϑ).placeAt x)))
+@New.Data.levelPlaces : {P : New.Parameters} → (D : New.Data P) → D.TameChar → New.LevelPlaces D.E
+@New.Data.principalForms : {P : New.Parameters} →
+  (D : New.Data P) →
+    {s : D.RowIndex → Units.{0} ℤ} →
+      (V : New.Space.{0, 0} D.E D.RowIndex s) → Submodule.{0, 0} ℂ (V.Form (New.typeKernel D.paramW s))
+@New.Data.spaceY : {P : New.Parameters} → (D : New.Data P) → (j : ℕ) → New.Space.{0, 0} D.E (D.Y j) (D.signsY j)
+@New.Data.targetDim : {P : New.Parameters} → New.Data P → ℕ
+@New.Data.targetForms : {P : New.Parameters} → (D : New.Data P) → Submodule.{0, 0} ℂ ↥(D.principalForms (D.spaceY 0))
+@New.Data.hasGap_signsY_paramW : ∀ {P : New.Parameters} (D : New.Data P) (v : D.Φ),
+  (New.toHCParam (D.signsY 0) (D.paramW v)).HasGap D.gap
+@New.Data.instFiniteComplexSubtypeFormERowIndexTypeKernelParamWMemSubmodulePrincipalForms : ∀ {P : New.Parameters}
+  (D : New.Data P) {s : D.RowIndex → Units.{0} ℤ} [∀ (v : D.Φ), (New.toHCParam s (D.paramW v)).HasGap D.gap]
+  {V : New.Space.{0, 0} D.E D.RowIndex s}, Module.Finite.{0, 0} ℂ ↥(D.principalForms V)
+@New.Data.columnCount : {P : New.Parameters} → (D : New.Data P) → D.Φ → ℕ → ℕ
+@New.Data.columnsY : {P : New.Parameters} → (D : New.Data P) → D.Φ → ℕ → ℕ
+@New.Data.lastEntry : {P : New.Parameters} → (D : New.Data P) → ℕ → D.Φ → ℤ
+@New.Data.ramifiedSourceForms : {P : New.Parameters} → (D : New.Data P) → Submodule.{0, 0} ℂ ↥D.SourceForm
+RC=0

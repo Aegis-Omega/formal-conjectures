@@ -1,0 +1,38 @@
+/-- Each part has no imports. They are transport units, not standalone libraries.
+The empty index imports exactly those parts. The checker must use --fresh. -/
+private def expose (env : Environment) (out : String) (mod : Name) (cis : Array ConstantInfo) : IO Unit := do
+  let mut byOwner : Array (Nat × ConstantInfo) := #[]
+  for c in cis do
+    let some idx := env.getModuleIdxFor? c.name | throw <| IO.userError s!"no index {c.name}"
+    byOwner := byOwner.push (idx.toNat, c)
+  let sorted := (byOwner.qsort (fun i j => i.1 < j.1)).map Prod.snd
+  let mut ms : Array Import := #[]
+  let mut count := 0
+  for i in [:32] do
+    let basename := s!"AegisRHPiece{i}"
+    let piece := sorted.extract ((i * sorted.size) / 32) (((i + 1) * sorted.size) / 32)
+    let data : ModuleData := {
+      isModule := false, imports := #[], constNames := piece.map (·.name),
+      constants := piece, extraConstNames := #[], entries := #[] }
+    saveModuleData (basename ++ ".olean") basename.toName data
+    let (d,_) ← readModuleData (basename ++ ".olean")
+    unless !d.isModule && d.imports.isEmpty && d.entries.isEmpty && d.extraConstNames.isEmpty &&
+        d.constants.size == piece.size && d.constNames == data.constNames do
+      throw <| IO.userError s!"serialization header mismatch {i}"
+    for a in piece, b in d.constants do
+      unless same a b do throw <| IO.userError s!"value changed: {a.name}"
+    count := count + piece.size
+    ms := ms.push {module := basename.toName}
+    IO.println s!"PART {i} declarations={piece.size} imports=0 mismatches=0"
+    (← IO.getStdout).flush
+  unless count == cis.size do throw <| IO.userError "part sizes"
+  let index : ModuleData := {
+    isModule := false, imports := ms, constNames := #[],
+    constants := #[], extraConstNames := #[], entries := #[] }
+  saveModuleData (out ++ ".olean") mod index
+  let (d,_) ← readModuleData (out ++ ".olean")
+  unless !d.isModule && d.imports == ms && d.entries.isEmpty && d.extraConstNames.isEmpty &&
+      d.constants.isEmpty && d.constNames.isEmpty do
+    throw <| IO.userError "bad index"
+  IO.println s!"RELOAD declarations={count} parts={ms.size} external_imports=0 mismatches=0"
+

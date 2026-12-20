@@ -1,0 +1,9 @@
+003a861f679ec0589ce1b56c1b96100b23f114b874bc59c68771ab523bc17be2  ExternalBind.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true --run ExternalBind.lean /dev/shm/omega-rh-work/audit/AegisRHClosure.olean
+OWNER_VARIATION New.Data.errorUnit.eq_1 recorded=AegisPlacesV1 external=New.Determinant.Twist.LongForms
+EXTERNAL_ONLY modules=11294 lib_new=49411 exclusive_local=182
+REFERENCE _root_.RiemannHypothesis owner=Mathlib.NumberTheory.LSeries.RiemannZeta
+TARGET_DEFINITION_CLOSURE 52533 missing=0
+SHARED_CONSTANTS 218249 mismatches=0
+SLICE 218431 unique_names=218431 terminal_type_exact=true
+RC=0

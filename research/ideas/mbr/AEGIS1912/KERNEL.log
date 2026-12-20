@@ -1,0 +1,113 @@
+e5f39ce324bc072107275033ccfd20c9102da85dbbc938feaca4d08c672233d6  Terminal.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true --run Terminal.lean terminal
+ROOT AegisOmega.riemannHypothesis OWNER AegisRiemannV1
+EXACT_TYPE _root_.RiemannHypothesis OWNER Mathlib.NumberTheory.LSeries.RiemannZeta
+CLOSURE 218431
+GEOMETRY New.Data.enough_forms OWNER New.Reduction.ShortAndEnough
+GEOMETRY New.Data.span_short_integralRamified_eq_top OWNER New.Reduction.ShortAndEnough
+GEOMETRY New.Data.indexLe_normalizedPoincare OWNER New.Reduction.ShortAndEnough
+GEOMETRY New.Data.integral_forms_long OWNER New.Determinant.Twist.LongForms
+RH_IN_TYPE AegisPriceV1 AegisOmega.Discrete.Lift.rh_of_sparse
+RH_IN_TYPE AegisRiemannV1 AegisOmega.riemannHypothesis
+RH_IN_TYPE AegisMeshV1 AegisOmega.Discrete.Lift.rh_of_samples
+AXIOMS [propext, Classical.choice, Quot.sound]
+IMPORTED_MODULES 11302
+PART 0 declarations=6825 imports=0 mismatches=0
+PART 1 declarations=6826 imports=0 mismatches=0
+PART 2 declarations=6826 imports=0 mismatches=0
+PART 3 declarations=6826 imports=0 mismatches=0
+PART 4 declarations=6826 imports=0 mismatches=0
+PART 5 declarations=6826 imports=0 mismatches=0
+PART 6 declarations=6826 imports=0 mismatches=0
+PART 7 declarations=6826 imports=0 mismatches=0
+PART 8 declarations=6826 imports=0 mismatches=0
+PART 9 declarations=6826 imports=0 mismatches=0
+PART 10 declarations=6826 imports=0 mismatches=0
+PART 11 declarations=6826 imports=0 mismatches=0
+PART 12 declarations=6826 imports=0 mismatches=0
+PART 13 declarations=6826 imports=0 mismatches=0
+PART 14 declarations=6826 imports=0 mismatches=0
+PART 15 declarations=6826 imports=0 mismatches=0
+PART 16 declarations=6826 imports=0 mismatches=0
+PART 17 declarations=6826 imports=0 mismatches=0
+PART 18 declarations=6826 imports=0 mismatches=0
+PART 19 declarations=6826 imports=0 mismatches=0
+PART 20 declarations=6826 imports=0 mismatches=0
+PART 21 declarations=6826 imports=0 mismatches=0
+PART 22 declarations=6826 imports=0 mismatches=0
+PART 23 declarations=6826 imports=0 mismatches=0
+PART 24 declarations=6826 imports=0 mismatches=0
+PART 25 declarations=6826 imports=0 mismatches=0
+PART 26 declarations=6826 imports=0 mismatches=0
+PART 27 declarations=6826 imports=0 mismatches=0
+PART 28 declarations=6826 imports=0 mismatches=0
+PART 29 declarations=6826 imports=0 mismatches=0
+PART 30 declarations=6826 imports=0 mismatches=0
+PART 31 declarations=6826 imports=0 mismatches=0
+RELOAD declarations=218431 parts=32 external_imports=0 mismatches=0
+RC=0
+
+631ff9ddde9ef36aff593df2e270bd77275acc810dad00de892bc1410fe5ef3b  Trace.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true --run Trace.lean characters
+ROOT AegisOmega.dirichlet_strip OWNER AegisDenseComparisonV1
+CLOSURE 218369
+GEOMETRY New.Data.enough_forms OWNER New.Reduction.ShortAndEnough
+GEOMETRY New.Data.span_short_integralRamified_eq_top OWNER New.Reduction.ShortAndEnough
+GEOMETRY New.Data.indexLe_normalizedPoincare OWNER New.Reduction.ShortAndEnough
+GEOMETRY New.Data.integral_forms_long OWNER New.Determinant.Twist.LongForms
+STRIP_CHECK local_rh_theorem_absent=true rh_definition_not_reached=true
+AXIOMS [propext, Classical.choice, Quot.sound]
+IMPORTED_MODULES 11313
+RC=0
+
+b5c6cf7a4ec877f5c52f6acdf787c44a1289bca75203f7d7db476814135f505d  /workspace/shared/AEGIS-1912-Signed/active/pure/Bind.lean
+78cb80895eca5810f8c923925cccc306be0a9af8a81178a86ef2021259492fdd  AegisRHClosure.olean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true --run /workspace/shared/AEGIS-1912-Signed/active/pure/Bind.lean AegisRHClosure.olean
+REFERENCE _root_.RiemannHypothesis owner=Mathlib.NumberTheory.LSeries.RiemannZeta
+TARGET_DEFINITION_CLOSURE 52533 missing=0
+SHARED_CONSTANTS 168838 mismatches=0
+SLICE 218431 unique_names=218431 terminal_type_exact=true
+RC=0
+
+78cb80895eca5810f8c923925cccc306be0a9af8a81178a86ef2021259492fdd  AegisRHClosure.olean
+leanchecker -v --fresh AegisRHClosure
+replaying AegisRHClosure with --fresh
+elapsed=1690s
+RC=0
+
+78cb80895eca5810f8c923925cccc306be0a9af8a81178a86ef2021259492fdd  AegisRHClosure.olean
+a5482cbc75da9a2b7e6962847dd2a80c2a3868b8c39d7884f4cf1135b4350a15  AegisRHPiece0.olean
+0a66ecaa928ed9ce234036f8cefea63541b82f8ffec4d481e6fa047110e13184  AegisRHPiece1.olean
+dca46ca1f8294524b8e387f31603d4da2c424ab11938fb9b0be214823a170296  AegisRHPiece2.olean
+4c22ea0eff8fef1ab3fbac8191603fdc458f499e55418f05b287fa671ff7837a  AegisRHPiece3.olean
+b47cf976b51430415042f7198dd6fc32f58d4aa193e52fefec0a9999a9a8cf83  AegisRHPiece4.olean
+2ef18e754b1912b26c5c063283d54eb1590853205b4eea17d52de5d7e9fd2db1  AegisRHPiece5.olean
+53d6dbaba676a23e1bbd1c2a0cbdd7a98fc024cbe4ac30a8b444d4b81a2e95db  AegisRHPiece6.olean
+d471108062031294929fda37060a20e0a6b7660bd1987b8cb1294e90e979486a  AegisRHPiece7.olean
+2674d3d80e452e8277c9b46e48010aef0e15ce0fd0df5c10698722ee4daae0ca  AegisRHPiece8.olean
+5c21aee61623d88218b5a32379f5341019487ec6e8930a70f4333fd0c97dd064  AegisRHPiece9.olean
+9c6443758e9dd85be9ebaea3476bffdd4e74688d978e0f3fa1b6fc6819b7778d  AegisRHPiece10.olean
+0bdcfe43d3bc3406687b78ce29c69d90efbecd10d07763f0a7bfda84d2212c81  AegisRHPiece11.olean
+35b85f855565e6996738dc518b0581e089c45d19cd7d5491fd01e7264ef37ee0  AegisRHPiece12.olean
+099db62e309f2127cbf48042e075f7d1773d8b492d4748f47fd0d66688337e39  AegisRHPiece13.olean
+6757b5aa98e9d2cc8618547efef21183f0410168526af7ff19618c9e4ecbacd2  AegisRHPiece14.olean
+0ceec3de0ee4c6a11a9920fb3c46fbe796a57d031188abd437ff298eff13b3d7  AegisRHPiece15.olean
+247596fe554abc7382f0918147e0776a52aa2aadb4ae5bab97c7781aa093f68d  AegisRHPiece16.olean
+b873f523add3e3e5f45910a5286d9d1c87e26fdae44184eadd1e3a04843bb54a  AegisRHPiece17.olean
+510e7ab270a7fb44f09355f058710e7bfb852d2472c4f4c0567a90394b748793  AegisRHPiece18.olean
+0a5f126ce9436a697c8cc869ea87aaa67c02ba3ef4c8fe19a4fdd618bb42ec56  AegisRHPiece19.olean
+fcf4f143122630251590a054aa5b6117a0c59ebcd6441cd4fdf616cc87a7c3c7  AegisRHPiece20.olean
+9a3c0aadbfa3b0e97fe9362fc503c8113dd488c2147b8b2a8ef7dabfc947b5aa  AegisRHPiece21.olean
+0a2a0a5e9a6dd0a0cee04ea96284a9fb90478497c517dddbfb2707a0b19b50e7  AegisRHPiece22.olean
+8eb7e38d60029ed129229e6ce5de559d8ae13b9eba35984bd065cea546ce444d  AegisRHPiece23.olean
+e978e9a4023bf6e560efdde4e137055a558d9d98b17fc2e1cffb82309c894132  AegisRHPiece24.olean
+a8734cf4581042b9e6557245d61198887580af22b9119540da0c03c8e3e6d2a0  AegisRHPiece25.olean
+3bba7ab98eb27bec083a2cdbe2ec2f96a66f5b1f3ae5dab660ed4b386d0b3ea4  AegisRHPiece26.olean
+5b1e0d5e2ca904097043d3b8b3f31a041e41be7b2eed41fc1a8b15a3fbca94fe  AegisRHPiece27.olean
+318c040d24328053b9970f20b2c9f461bc807ef6adb463d12c69ec16fef81d8f  AegisRHPiece28.olean
+ef9b07b49fde8a9d215e5e60cab72add155cfb1e689d9d5f8eb8c7c4db09de31  AegisRHPiece29.olean
+dcfc2462cb52b1c5e328fb461b67ee3b205547b9b0aa2da1a68d5adf95370767  AegisRHPiece30.olean
+3f5c84b7da82fb5d4cba5730710232a6d36d39946ba46332837c15a29fc9df4a  AegisRHPiece31.olean
+6e014fb5f48896ddb4a8b1b03179f41e37351fb41efc957b86d5ffd441c20365  AegisRHClosure.owners.tsv
+b8995db5dd0a551fa1bcc9652a2df30bf1ef126beb76a2c332720fadc9070511  AegisRHClosure.edges.tsv
+6e61ad05d64d57e68fbb0459d9b948f4280b9631ca8cba64d7269f8c5833cc74  AegisRHClosure.imports.txt

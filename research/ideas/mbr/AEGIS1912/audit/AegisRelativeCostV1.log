@@ -1,0 +1,6 @@
+af7e5eb8a4ad5d7a89b3ba6dc522ffd140cda3ea1f50002ed42d112ddaf7e84d  AegisRelativeCostV1.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true -o AegisRelativeCostV1.olean AegisRelativeCostV1.lean
+'AegisOmega.Discrete.Lift.strict_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.paid_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.arbitrarily_small_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0

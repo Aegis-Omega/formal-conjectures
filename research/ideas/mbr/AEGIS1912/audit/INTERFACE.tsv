@@ -1,0 +1,146 @@
+module	kind	constant	local_users
+Lib.Adelic.Adeles.Basic	thm	New.CMType.toIsCMField	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.Adeles.Basic	thm	New.CMType.toNumberField	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.Adeles.Basic	thm	New.isIntegral_rat	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.AutomorphicForms.Basic	def	New.Space.Form	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.AutomorphicForms.Basic	def	New.Space.instAddCommGroupForm	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.AutomorphicForms.Basic	def	New.Space.instModuleComplexForm	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.AutomorphicForms.Basic	def	New.typeKernel	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.AutomorphicForms.PAdicGauge	def	New.LevelPlaces.LevelForm	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.AutomorphicForms.PAdicGauge	def	New.LevelPlaces.LevelForm.normSqAt	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.AutomorphicForms.PAdicGauge	def	New.LevelPlaces.instAddCommGroupLevelForm	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.AutomorphicForms.PAdicGauge	def	New.LevelPlaces.instModuleComplexLevelForm	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.AutomorphicForms.SmoothAlgebraicForms	def	New.SmoothForm	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.AutomorphicForms.SmoothAlgebraicForms	def	New.Space.weightRep	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.Unitary.Defs	def	New.Gf	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.Unitary.Defs	def	New.Space.J	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.Unitary.Defs	def	New.Space.embFin	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.Unitary.Defs	def	New.instGroupGf	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.Unitary.Defs	def	New.instTopologicalSpaceGf	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.Unitary.Defs	def	New.stdSpace	AegisOmega.Discrete.Lift.comparison
+Lib.Adelic.Unitary.Defs	thm	New.instIsTopologicalGroupGf	AegisOmega.Discrete.Lift.comparison
+Lib.Analytic.EntireLFunction	thm	New.analyticAt_entireL	AegisOmega.Discrete.Lift.numerator_meromorphic | AegisOmega.Discrete.Lift.numerator_regular
+Lib.Analytic.EntireLFunction	thm	New.analyticOrderNatAt_entireL_eq_zero_iff	AegisOmega.Discrete.Lift.leading_term | AegisOmega.Discrete.Lift.zero_count
+Lib.Analytic.EntireLFunction	thm	New.entireL.eq_1	AegisOmega.Discrete.Lift.no_zero_of_cap
+Lib.Analytic.QuadraticTwist	thm	New.exists_entireL_quadTwist_ne_zero	AegisOmega.Discrete.Lift.zero_exclusion
+Lib.GLn.SchurModule.Basic	def	New.WeylIndex	AegisOmega.Discrete.Lift.comparison
+Lib.General.Groups.CongruenceSubgroups	def	New.U	AegisOmega.Discrete.Lift.comparison
+Lib.General.NumberTheory.ImaginaryQuadraticField	def	New.entireL	AegisOmega.Discrete.Lift.countZeros | AegisOmega.Discrete.Lift.leading_term | AegisOmega.Discrete.Lift.no_zero_inside | AegisOmega.Discrete.Lift.no_zero_of_cap | AegisOmega.Discrete.Lift.numerator_meromorphic | AegisOmega.Discrete.Lift.numerator_regular | AegisOmega.Discrete.Lift.twistFree | AegisOmega.Discrete.Lift.zero_count | AegisOmega.Discrete.Lift.zero_exclusion
+Lib.General.NumberTheory.ImaginaryQuadraticField	def	New.quadTwist	AegisOmega.Discrete.Lift.leading_term | AegisOmega.Discrete.Lift.numerator_meromorphic | AegisOmega.Discrete.Lift.numerator_regular | AegisOmega.Discrete.Lift.twistFree | AegisOmega.Discrete.Lift.zero_exclusion
+Lib.General.NumberTheory.ImaginaryQuadraticField	thm	New.PrimeSevenModEight.toFact	AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes
+Lib.General.NumberTheory.ImaginaryQuadraticField	thm	New.instFactPrimeValNat_lib	AegisOmega.Discrete.Lift.zero_exclusion
+New.Determinant.Chain.NormOfChain	def	New.Data.Θ	AegisOmega.Discrete.Lift.comparison
+New.Determinant.Twist.LongForms	thm	New.Data.integral_forms_long	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.AdmissibleData	def	New.Data.E	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.AdmissibleData	def	New.Data.a	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.main_dominates | AegisOmega.Discrete.Lift.node_of_balance | New.Data.errorUnit.eq_1
+New.Reduction.Data.AdmissibleData	def	New.Data.aPlaces	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.AdmissibleData	def	New.Data.b	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.AdmissibleData	def	New.Data.bPlaces	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.AdmissibleData	def	New.Data.errorUnit	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.fourth_power_cost | AegisOmega.Discrete.Lift.main_dominates | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes | New.Data.errorUnit.eq_1
+New.Reduction.Data.AdmissibleData	def	New.Data.f	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.main_dominates | AegisOmega.Discrete.Lift.node_of_balance | New.Data.errorUnit.eq_1
+New.Reduction.Data.AdmissibleData	def	New.Data.logB	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.comparison._proof_1_6 | AegisOmega.Discrete.Lift.comparison._proof_1_9 | AegisOmega.Discrete.Lift.fourth_power_cost | AegisOmega.Discrete.Lift.main_dominates | AegisOmega.Discrete.Lift.main_dominates._proof_1_10 | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes | New.Data.errorUnit.eq_1
+New.Reduction.Data.AdmissibleData	def	New.Data.logX	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.comparison._proof_1_6 | AegisOmega.Discrete.Lift.comparison._proof_1_9 | AegisOmega.Discrete.Lift.main_dominates | AegisOmega.Discrete.Lift.main_dominates._proof_1_10 | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.AdmissibleData	def	New.Data.logX₁	AegisOmega.Discrete.Lift.comparison._proof_1_6 | AegisOmega.Discrete.Lift.comparison._proof_1_9 | AegisOmega.Discrete.Lift.main_dominates._proof_1_10 | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.AdmissibleData	def	New.Data.m	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.fourth_power_cost | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.AdmissibleData	def	New.Data.n	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.AdmissibleData	def	New.Data.natB	AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.AdmissibleData	def	New.Data.natX	AegisOmega.Discrete.Lift.samples_of_nodes | AegisOmega.riemannHypothesis
+New.Reduction.Data.AdmissibleData	def	New.Data.natX₁	AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.AdmissibleData	def	New.Data.q₁	AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.AdmissibleData	def	New.Data.r	AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.AdmissibleData	def	New.Data.t	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.AdmissibleData	def	New.Data.towerExp	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.AdmissibleData	def	New.Data.x	AegisOmega.Discrete.Lift.main_dominates | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.AdmissibleData	def	New.Data.x₁	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.AdmissibleData	def	New.Data.Φ	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.AdmissibleData	def	New.Parameters.constantBound	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.comparison._proof_1_6 | AegisOmega.Discrete.Lift.comparison._proof_1_9 | AegisOmega.Discrete.Lift.main_dominates | AegisOmega.Discrete.Lift.main_dominates._proof_1_10
+New.Reduction.Data.AdmissibleData	inductive	New.Data	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.comparison._proof_1_6 | AegisOmega.Discrete.Lift.comparison._proof_1_9 | AegisOmega.Discrete.Lift.fourth_power_cost | AegisOmega.Discrete.Lift.main_dominates | AegisOmega.Discrete.Lift.main_dominates._proof_1_10 | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes | AegisOmega.riemannHypothesis | New.Data.errorUnit.eq_1
+New.Reduction.Data.AdmissibleData	thm	New.Data.exp_logX	AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.AdmissibleData	thm	New.Data.towerDeg_le_card_bPlaces_mul	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.Existence	thm	New.eventually_exists_data	AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.FieldsAndPlaces	ctor	New.Parameters.mk	AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.FieldsAndPlaces	def	New.Parameters.d	AegisOmega.Discrete.Lift.comparison._proof_1_6 | AegisOmega.Discrete.Lift.comparison._proof_1_9 | AegisOmega.Discrete.Lift.main_dominates._proof_1_10 | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.FieldsAndPlaces	def	New.Parameters.instCMTypeE	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.FieldsAndPlaces	def	New.Parameters.instFieldE	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.FieldsAndPlaces	def	New.Parameters.q₀	AegisOmega.Discrete.Lift.comparison._proof_1_6 | AegisOmega.Discrete.Lift.comparison._proof_1_9 | AegisOmega.Discrete.Lift.main_dominates._proof_1_10 | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.FieldsAndPlaces	def	New.Parameters.Φ	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.FieldsAndPlaces	def	New.towerDeg	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.FieldsAndPlaces	inductive	New.Parameters	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.comparison._proof_1_6 | AegisOmega.Discrete.Lift.comparison._proof_1_9 | AegisOmega.Discrete.Lift.fourth_power_cost | AegisOmega.Discrete.Lift.main_dominates | AegisOmega.Discrete.Lift.main_dominates._proof_1_10 | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes | AegisOmega.riemannHypothesis | New.Data.errorUnit.eq_1
+New.Reduction.Data.FieldsAndPlaces	thm	New.Parameters.instNeZeroNatQ₀	AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.FieldsAndPlaces	thm	New.Parameters.instPrimeSevenModEight	AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.Data.FieldsAndPlaces	thm	New.towerDeg.eq_1	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.LevelAndTwists	def	New.Data.MFoldTwist.toTwist	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.LevelAndTwists	def	New.Data.Twist.toTameChar	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.LevelAndTwists	def	New.Data.instOneMFoldTwist	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.LevelAndTwists	inductive	New.Data.MFoldTwist	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.Magnitudes	thm	New.Data.HasLogBound.pos	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.Magnitudes	thm	New.Data.hasLogBound_f	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.main_dominates
+New.Reduction.Data.Magnitudes	thm	New.Data.hasLogBound_mul	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.main_dominates
+New.Reduction.Data.Magnitudes	thm	New.Data.instHasLogBoundCastRealAHAddLogBLogX	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.main_dominates | AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.Magnitudes	thm	New.Data.instHasLogBoundExp	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.main_dominates
+New.Reduction.Data.Magnitudes	thm	New.Data.instHasLogBoundHDivRealHAddOfInv	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.Magnitudes	thm	New.Data.instHasLogBoundHPowRealNatHMulCast	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.main_dominates
+New.Reduction.Data.Magnitudes	thm	New.Data.instHasLogBoundLogBLog	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.main_dominates | AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.Data.Magnitudes	thm	New.Data.instHasLogBoundOfNatRealIteEqBoolTrue	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.main_dominates
+New.Reduction.Data.Magnitudes	thm	New.Data.instHasLogLowerInvRealNegOfHasLogUpper	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.Magnitudes	thm	New.Data.instHasLogUpperInvRealNegOfHasLogLower	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Data.Magnitudes	thm	New.Data.le_constantBound	AegisOmega.Discrete.Lift.comparison._proof_1_6 | AegisOmega.Discrete.Lift.comparison._proof_1_9 | AegisOmega.Discrete.Lift.main_dominates._proof_1_10
+New.Reduction.Data.Magnitudes	thm	New.Data.le_of_hasLogBound	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.main_dominates
+New.Reduction.Data.Magnitudes	thm	New.Data.scale_inequalities	AegisOmega.Discrete.Lift.comparison._proof_1_6 | AegisOmega.Discrete.Lift.comparison._proof_1_9 | AegisOmega.Discrete.Lift.main_dominates._proof_1_10
+New.Reduction.Data.Sizes	thm	New.Data.m_sq_mem_Icc	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.IntegralTargetForms	def	New.Data.targetLattice	AegisOmega.Discrete.Lift.comparison
+New.Reduction.IntegralTargetForms	thm	New.Data.normSqAt_targetLattice	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Lattices.TwistedLattice	def	New.TwistedLattice.CovolumeLe	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Lattices.TwistedLattice	def	New.TwistedLattice.IndexLe	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Lattices.TwistedLattice	def	New.TwistedLattice.normSqAt	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Lattices.TwistedLattice	thm	New.TwistedLattice.covolumeLe_of_normSqAt_le	AegisOmega.Discrete.Lift.comparison
+New.Reduction.PrimeSums	def	New.Data.mainAmount	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.fourth_power_cost | AegisOmega.Discrete.Lift.main_dominates
+New.Reduction.PrimeSums	def	New.Data.totalRemainder	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.fourth_power_cost | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.samples_of_nodes
+New.Reduction.PrimeSums	thm	New.Data.card_aPlaces	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.PrimeSums	thm	New.Data.f_eq_card_aPlaces_mul	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.PrimeSums	thm	New.Data.le_mainAmount	AegisOmega.Discrete.Lift.main_dominates
+New.Reduction.PrimeSums	thm	New.Data.totalRemainder_eq	AegisOmega.Discrete.Lift.node_of_balance
+New.Reduction.ShortAndEnough	def	New.Data.integralRamified	AegisOmega.Discrete.Lift.comparison
+New.Reduction.ShortAndEnough	def	New.Data.normalizedPoincare	AegisOmega.Discrete.Lift.comparison
+New.Reduction.ShortAndEnough	thm	New.Data.enough_forms	AegisOmega.Discrete.Lift.comparison
+New.Reduction.ShortAndEnough	thm	New.Data.indexLe_normalizedPoincare	AegisOmega.Discrete.Lift.comparison
+New.Reduction.ShortAndEnough	thm	New.Data.span_short_integralRamified_eq_top	AegisOmega.Discrete.Lift.comparison
+New.Reduction.Zeros.PrimeError	def	New.lambdaKResidueClass	AegisOmega.Discrete.Lift.cap_of_corners | AegisOmega.Discrete.Lift.flow | AegisOmega.Discrete.Lift.flow.eq_1 | AegisOmega.Discrete.Lift.flow_small | AegisOmega.Discrete.Lift.flow_zero | AegisOmega.Discrete.Lift.harmonic_shift | AegisOmega.Discrete.Lift.normalize | AegisOmega.Discrete.Lift.pref_flow | AegisOmega.Discrete.Lift.prime_node | AegisOmega.Discrete.Lift.slope_small | AegisOmega.Discrete.Lift.translate
+New.Reduction.Zeros.PrimeError	def	New.lambdaKSum	AegisOmega.Discrete.Lift.prime_node
+New.Reduction.Zeros.PrimeError	def	New.logDerivMean	AegisOmega.Discrete.Lift.centre | AegisOmega.Discrete.Lift.centre.eq_1 | AegisOmega.Discrete.Lift.edge_regular | AegisOmega.Discrete.Lift.leading_term | AegisOmega.Discrete.Lift.left_forbidden | AegisOmega.Discrete.Lift.normalize | AegisOmega.Discrete.Lift.numerator | AegisOmega.Discrete.Lift.numerator.eq_1 | AegisOmega.Discrete.Lift.numerator_meromorphic | AegisOmega.Discrete.Lift.numerator_one | AegisOmega.Discrete.Lift.numerator_regular | AegisOmega.Discrete.Lift.offset | AegisOmega.Discrete.Lift.offset.eq_1 | AegisOmega.Discrete.Lift.prime_node | AegisOmega.Discrete.Lift.translate
+New.Reduction.Zeros.PrimeError	def	New.primeRemainder	AegisOmega.Discrete.Lift.Paid | AegisOmega.Discrete.Lift.lift_paid | AegisOmega.Discrete.Lift.node_interval | AegisOmega.Discrete.Lift.node_of_balance | AegisOmega.Discrete.Lift.normalize | AegisOmega.Discrete.Lift.prime_node | AegisOmega.Discrete.Lift.samples_of_sparse | AegisOmega.Discrete.Lift.secondary | AegisOmega.Discrete.Lift.stabilize
+New.Reduction.Zeros.PrimeError	thm	New.LSeries_lambdaKResidueClass_eq_add_logDerivMean	AegisOmega.Discrete.Lift.translate
+New.Reduction.Zeros.PrimeError	thm	New.analyticAt_logDerivMean_of_one_le_re	AegisOmega.Discrete.Lift.edge_regular | AegisOmega.Discrete.Lift.left_forbidden
+New.Reduction.Zeros.PrimeError	thm	New.lambdaKResidueClass_le_two_mul_vonMangoldt	AegisOmega.Discrete.Lift.flow_small | AegisOmega.Discrete.Lift.slope_small
+New.Reduction.Zeros.PrimeError	thm	New.lambdaKResidueClass_nonneg	AegisOmega.Discrete.Lift.cap_of_corners | AegisOmega.Discrete.Lift.flow_small | AegisOmega.Discrete.Lift.slope_small
+New.Reduction.Zeros.PrimeError	thm	New.logDerivMean._proof_1	AegisOmega.Discrete.Lift.numerator_meromorphic | AegisOmega.Discrete.Lift.numerator_regular
+New.Reduction.Zeros.PrimeError	thm	New.logDerivMean._proof_2	AegisOmega.Discrete.Lift.numerator_meromorphic | AegisOmega.Discrete.Lift.numerator_regular
+New.Reduction.Zeros.PrimeError	thm	New.ofReal_re_logDerivMean_one	AegisOmega.Discrete.Lift.numerator_one
+New.Reduction.Zeros.PrimeError	thm	New.sum_vonMangoldt_div_le	AegisOmega.Discrete.Lift.slope_small
+New.Reduction.Zeros.PrimeError	thm	New.tendsto_sub_mul_logDerivMean	AegisOmega.Discrete.Lift.leading_term
+New.Reduction.Zeros.PrimeNumberTheorem	thm	New.eventually_abs_primeRemainder_le	AegisOmega.Discrete.Lift.stabilize
+New.UpperBound.Objects.Columns	def	New.Data.SourceForm	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.LabelsAndIndexTypes	def	New.Data.InitIndex	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.LabelsAndIndexTypes	def	New.Data.RowIndex	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.LabelsAndIndexTypes	def	New.Data.X	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.LabelsAndIndexTypes	def	New.Data.Y	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.LabelsAndIndexTypes	def	New.Data.chosenGL	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.LabelsAndIndexTypes	def	New.Data.instDecidableEqRowIndex	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.LabelsAndIndexTypes	def	New.Data.instFintypeRowIndex	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.LabelsAndIndexTypes	def	New.Data.paramW	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.LabelsAndIndexTypes	def	New.decEqBlockIndex	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.LabelsAndIndexTypes	def	New.instFintypeBlockIndex	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.Parameters	def	New.Data.signsY	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.RowChain	def	New.Data.lastLevelChar	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.RowChain	def	New.Data.lastResidueLevel	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.Rows	def	New.Data.levelPlaces	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.Rows	def	New.Data.principalForms	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.Rows	def	New.Data.spaceY	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.Rows	def	New.Data.targetDim	AegisOmega.Discrete.Lift.comparison | AegisOmega.Discrete.Lift.fourth_power_cost
+New.UpperBound.Objects.Rows	def	New.Data.targetForms	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.Rows	thm	New.Data.hasGap_signsY_paramW	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.Rows	thm	New.Data.instFiniteComplexSubtypeFormERowIndexTypeKernelParamWMemSubmodulePrincipalForms	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.Weights	def	New.Data.columnCount	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.Weights	def	New.Data.columnsY	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Objects.Weights	def	New.Data.lastEntry	AegisOmega.Discrete.Lift.comparison
+New.UpperBound.Size.ShortColumns	def	New.Data.ramifiedSourceForms	AegisOmega.Discrete.Lift.comparison

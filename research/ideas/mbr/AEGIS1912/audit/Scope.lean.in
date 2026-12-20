@@ -1,0 +1,56 @@
+import Lean.Replay
+import Lean.Util.FoldConsts
+
+/-!
+# Direct dependencies of a checked standalone declaration slice
+
+Read data as data. No module importing the mathematical argument needs this
+utility. Names are assigned local indices; the Python reader binds them to
+the original owner list. Keep types, values and inductive links distinct.
+-/
+open Lean
+
+private def links (c : ConstantInfo) : List Name :=
+  match c with
+  | .inductInfo i => i.ctors ++ i.all
+  | .ctorInfo k => [k.name, k.induct]
+  | .recInfo r => r.all ++ r.rules.flatMap (fun t => t.rhs.getUsedConstants.toList)
+  | .quotInfo _ => [`Eq]
+  | _ => []
+
+private def encode (ids : Std.HashMap Name Nat) (names : Array Name) : IO String := do
+  let mut s := ""
+  for n in names do
+    let some k := ids[n]? | throw <| IO.userError s!"unresolved {n}"
+    s := s ++ (if s.isEmpty then "" else ",") ++ toString k
+  return s
+
+unsafe def main (args : List String) : IO Unit := do
+  let [root,out] := args | throw <| IO.userError "arguments: slice directory, output TSV"
+  let path := System.FilePath.mk root
+  let (index,_) ← readModuleData (path / "AegisRHClosure.olean")
+  let imports : Array Import := (Array.range 32).map fun i => { module := s!"AegisRHPiece{i}".toName }
+  unless index.imports == imports && index.constants.isEmpty do
+    throw <| IO.userError "wrong root"
+  let mut data : Array ConstantInfo := #[]
+  let mut ids : Std.HashMap Name Nat := {}
+  for f in imports do
+    let (piece,_) ← readModuleData (path / (f.module.toString ++ ".olean"))
+    unless piece.imports.isEmpty && piece.constNames == piece.constants.map (·.name) do
+      throw <| IO.userError s!"invalid piece {f.module}"
+    for c in piece.constants do
+      if ids.contains c.name then throw <| IO.userError s!"duplicate {c.name}"
+      ids := ids.insert c.name data.size
+      data := data.push c
+  let file ← IO.FS.Handle.mk out .write
+  for c in data do
+    let v := match c.value? (allowOpaque := true) with
+      | some a => a.getUsedConstants
+      | none => #[]
+    let t ← encode ids c.type.getUsedConstants
+    let b ← encode ids v
+    let k ← encode ids (links c).toArray
+    file.putStrLn s!"{c.name}\t{t}\t{b}\t{k}"
+  file.flush
+  IO.println s!"SCOPE {data.size} declarations"
+

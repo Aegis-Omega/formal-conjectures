@@ -100,6 +100,15 @@ private def audit (env : Environment) (m n : Name) (out : String) (exactRH : Boo
   let constants ← collect env [n] {}
   let cis := (constants.toList.map Prod.snd).toArray.qsort (fun x y => x.name.quickCmp y.name == .lt)
   IO.println s!"CLOSURE {cis.size}"
+  if exactRH || m == `AegisDenseComparisonV1 then
+    for input in [`New.Data.enough_forms, `New.Data.span_short_integralRamified_eq_top,
+                  `New.Data.indexLe_normalizedPoincare, `New.Data.integral_forms_long] do
+      unless constants.contains input do throw <| IO.userError s!"not reached: {input}"
+      IO.println s!"GEOMETRY {input} OWNER {← owner env input}"
+  if m == `AegisDenseComparisonV1 then
+    if env.contains `AegisOmega.riemannHypothesis || constants.contains `RiemannHypothesis then
+      throw <| IO.userError "RH is in the additional proof"
+    IO.println "STRIP_CHECK local_rh_theorem_absent=true rh_definition_not_reached=true"
   (← IO.getStdout).flush
   let all ← IO.FS.Handle.mk (out ++ ".owners.tsv") .write
   let edge ← IO.FS.Handle.mk (out ++ ".edges.tsv") .write
@@ -128,13 +137,14 @@ private def audit (env : Environment) (m n : Name) (out : String) (exactRH : Boo
   IO.println s!"AXIOMS {ax}"
   IO.println s!"IMPORTED_MODULES {env.header.moduleNames.size}"
   (← IO.getStdout).flush
-  expose out out.toName cis
+  if m != `AegisDenseComparisonV1 then expose out out.toName cis
 
 unsafe def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   let (m,n,out,exactRH) ← match args with
     | ["terminal"] => pure (`AegisRiemannV1,`AegisOmega.riemannHypothesis,"AegisRHClosure",true)
+    | ["characters"] => pure (`AegisDenseComparisonV1,`AegisOmega.dirichlet_strip,"CharacterAudit",false)
     | ["negative"] => pure (`AegisPriceV1,`AegisOmega.Discrete.Lift.rh_of_sparse,"Reject",true)
     | ["sample"] => pure (`AegisFrameV1,`AegisOmega.Discrete.Lift.frame_cost,"FrameClosure",false)
-    | _ => throw <| IO.userError "expected terminal, negative or sample"
+    | _ => throw <| IO.userError "expected terminal, characters, negative or sample"
   withImportModules #[{module := m}] {} fun env => audit env m n out exactRH
