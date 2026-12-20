@@ -137,6 +137,13 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * Not covered (Q14, Q15): the 782 reused external objects are not rebuilt from source (the fresh kernel pass re-checks them); no independent mathematical review; the method relies substantially on Alpöge (`lsernau/grh-lean@72fead10`), so independent authorship is not claimed.
   * Classification: lean_kernel for this declaration from this local replay. Evidence kinds are not promoted.
 
+* Q16 (2026-12-20, follow-up to Q14/Q15, local, this session): closing the gaps listed in Q15.
+  * External rebuild: all 796 external (non-Mathlib) modules of obj796 recompiled from source with `lean --trust=0` and the recorded flags, one at a time against obj796; 796/796 objects byte-identical. This closes "reused external objects not rebuilt from source".
+  * Shadowing scan over the `split` environment: 64541 non-base declarations; 0 axioms; 0 unsafe opaque; 27 non-safe, all `partial` `_unsafe_rec` helpers; 0 instances on ℂ or ℝ; 86 names in Mathlib namespaces (70 generated eq/simp/congr, 16 new lemmas/defs with new names); no Mathlib declaration redefined. The root statement uses Mathlib's `RiemannHypothesis` (`RiemannZeta.lean:185`).
+  * Second kernel (Lean4Lean, pinned source 8a3735aa, 27/27 modules match its MODULES.tsv): per-module `replayFromImports` over the 840 non-base modules of the `split` cone: 839/840 accepted (63880 declarations added, 0 rejected; `AegisSplitRiemannV1` added=3). The remaining module, `Lib.PadicComparison.Primitive.PeriodCoefficients`, is killed by the 15 GB memory limit while checking `New.Variety.tiltTheory` (RSS > 13 GB; run alone twice). This is a resource limit, not a rejection; the module is covered only by the C++ kernel (Q13–Q15). The full-cone Lean4Lean run is also infeasible under 15 GB.
+  * Open: Lean4Lean on `tiltTheory` with more memory; no independent mathematical review of the route (relies on Alpöge's method).
+  * Classification unchanged: lean_kernel for the declaration (C++ kernel). Evidence kinds are not promoted; RH is not declared proved.
+
 ## 6. Standing constraints
 
 Reply in BHS, briefly. No sorry, axioms, fake modules or duplicates; change existing proofs only
