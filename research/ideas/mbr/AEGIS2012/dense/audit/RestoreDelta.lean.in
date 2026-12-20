@@ -1,0 +1,74 @@
+import Lean.Replay
+
+/-!
+This utility is separate from the proof. Run in a clean directory with the
+delta .olean and removed.tsv. Verify the old SHA-256 manifest before reading,
+and DELTAVII.sha256 afterwards. It needs no Mathlib or project imports.
+-/
+open Lean
+private def requireTest (b : Bool) (s : String) : IO Unit := do
+  unless b do throw <| IO.userError s
+
+private def exportPart (i : Nat) (orig : System.FilePath) (nm : Name)
+    (discarded : Std.HashSet String) (newTerms : Std.HashSet Name) (cmp : Option System.FilePath) :
+    IO Nat := do
+  let old := s!"AegisRHPiece{i}"
+  if discarded.isEmpty then
+    requireTest (nm == old.toName) s!"bad reference {i}"
+    return 0
+  let stem := s!"SixthCommon{i}"
+  requireTest (nm == stem.toName) s!"bad filtered reference {i}"
+  let (p,_) ← readModuleData (orig / (old ++ ".olean"))
+  requireTest (!p.isModule && p.imports.isEmpty && p.entries.isEmpty &&
+    p.extraConstNames.isEmpty && p.constNames == p.constants.map (·.name)) s!"invalid header {old}"
+  let mut keep := #[]
+  let mut removed : Std.HashSet String := {}
+  for c in p.constants do
+    let str := c.name.toString
+    if discarded.contains str then
+      requireTest (!(removed.contains str)) s!"ambiguous name {str}"
+      removed := removed.insert str
+    else
+      requireTest (!newTerms.contains c.name && c.name != `AegisOmega.riemannHypothesis) s!"overlap {str}"
+      keep := keep.push c
+  requireTest (removed.size == discarded.size) s!"unknown name {i}"
+  let f := stem ++ ".olean"
+  requireTest (!(← System.FilePath.pathExists f)) s!"refusing to overwrite {f}"
+  saveModuleData f nm { p with constants := keep, constNames := keep.map (·.name) }
+  if let some other := cmp then
+    let r ← IO.Process.output {cmd := "cmp", args := #["--", f, (other / f).toString]}
+    requireTest (r.exitCode == 0) s!"binary compare failed for {f}"
+    IO.FS.removeFile f
+  IO.println s!"{f} retained={keep.size} removed={removed.size} cmp={cmp.isSome}"
+  (← IO.getStdout).flush
+  return removed.size
+
+unsafe def main (args : List String) : IO Unit := do
+  let base :: rest := args | throw <| IO.userError "supply the base path"
+  let cmp : Option System.FilePath ← match rest with
+    | [] => pure none
+    | ["--compare-only", p] => pure (some p)
+    | _ => throw <| IO.userError "usage: base [--compare-only existing-output-dir]"
+  let stem := "AegisSixthDelta"
+  let (d,_) ← readModuleData (stem ++ ".olean")
+  requireTest (!d.isModule && d.imports.size == 32 && d.constants.size == 261 &&
+    d.constNames == d.constants.map (·.name) && d.entries.isEmpty && d.extraConstNames.isEmpty)
+    "bad delta"
+  let news := Std.HashSet.ofArray d.constNames
+  requireTest (news.size == 261 && news.contains `AegisOmega.seven_sixths_riemannHypothesis &&
+    !(news.contains `AegisOmega.riemannHypothesis) &&
+    !(news.contains `AegisOmega.quadratic_riemannHypothesis)) "unexpected new declarations"
+  let mut sets : Array (Std.HashSet String) := Array.replicate 32 {}
+  for row in ← IO.FS.lines (stem ++ ".removed.tsv") do
+    let [idx,name] := row.splitOn "\t" | throw <| IO.userError "bad row"
+    let some i := idx.toNat? | throw <| IO.userError "bad index"
+    if h : i < sets.size then
+      let s := sets[i]
+      requireTest (!s.contains name && !name.isEmpty) "invalid or repeated removal"
+      sets := sets.set i (s.insert name)
+    else throw <| IO.userError "index out of range"
+  let mut count := 0
+  for i in [:32] do
+    count := count + (← exportPart i base d.imports[i]!.module sets[i]! news cmp)
+  requireTest (count == 268) "incomplete deletion"
+  IO.println s!"RESTORED removed={count} added={news.size} compareOnly={cmp.isSome}"

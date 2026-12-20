@@ -1,0 +1,147 @@
+--- a/New/OneLift/ComparisonOperator/FirstFactors.lean
++++ b/New/OneLift/ComparisonOperator/FirstFactors.lean
+@@ -0,0 +1,2 @@
++/- Modified by AEGIS Ω from Alpöge, Anthropic readable edition, 72fead10.
++Apache-2.0. The archimedean comparison cost uses (log b)^(7/6). -/
+@@ -153 +155 @@
+-`H` times the coordinates give at most exp(f m b log² b) after squaring. Here f = `D.f` is the
++`H` times the coordinates give at most exp(f m b (log b)^(7/6)) after squaring. Here f = `D.f` is the
+@@ -167 +169 @@
+-      rexp (D.f * D.m * D.b * D.logB ^ 2) := by
++      rexp (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))) := by
+@@ -171 +173 @@
+-  -- and with n ≤ (10 m + 1) q the scale inequalities of the data put it below f m b log² b.
++  -- and with n ≤ (10 m + 1) q the scale inequalities of the data put it below f m b (log b)^(7/6).
+@@ -177 +179 @@
+-      D.f * D.m * D.b * D.logB ^ 2 := by
++      D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6)) := by
+@@ -179 +181,11 @@
+-    exact D.le_of_hasLogBound
++    -- The term coming from q and the right hand side have the *same* f.
++    -- Independently bounding them loses (log b)^(1/5).
++    have hf : (0 : ℝ) < D.f := by positivity
++    have hf0 : 0 ≤ log (D.f : ℝ) := Real.log_nonneg (by exact_mod_cast Nat.pos_iff_ne_zero.mpr (by exact_mod_cast hf.ne'))
++    letI logf (u : Bool) : D.HasLogBound u D.f (log (D.f : ℝ)) := by
++      constructor
++      cases u <;> simp [Real.exp_log hf, abs_of_pos hf]
++    exact D.le_of_hasLogBound (by
++      clear_aux_decl
++      clear * - D hf0
++      grind (splits := 99) [D.scale_inequalities])
+@@ -481 +493 @@
+-orders of the stabilisers), has `φ`-conjugate of squared norm at most exp(f m b log² b), for the
++orders of the stabilisers), has `φ`-conjugate of squared norm at most exp(f m b (log b)^(7/6)), for the
+@@ -496 +508 @@
+-      rexp (D.f * D.m * D.b * D.logB ^ 2) := by
++      rexp (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))) := by
+@@ -511 +523 @@
+-`ϑ.Q` is empty: the bound is exp(f m b log² b), for the number f = `D.f` of infinite places, the
++`ϑ.Q` is empty: the bound is exp(f m b (log b)^(7/6)), for the number f = `D.f` of infinite places, the
+@@ -518 +530 @@
+-  /-- If `ϑ.Q` is empty, all conjugates of `y` have squared norm at most exp(f m b log² b). -/
++  /-- If `ϑ.Q` is empty, all conjugates of `y` have squared norm at most exp(f m b (log b)^(7/6)). -/
+@@ -520 +532 @@
+-    weylNormSq (φ ∘ y) ≤ Real.exp (D.f * D.m * D.b * D.logB ^ 2)
++    weylNormSq (φ ∘ y) ≤ Real.exp (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6)))
+@@ -655 +667 @@
+-φ ∈ Aut(ℂ), has squared norm at most exp(f m b log² b), with the number f = `D.f` of infinite
++φ ∈ Aut(ℂ), has squared norm at most exp(f m b (log b)^(7/6)), with the number f = `D.f` of infinite
+--- a/New/OneLift/ComparisonOperator/GluingMaps.lean
++++ b/New/OneLift/ComparisonOperator/GluingMaps.lean
+@@ -0,0 +1,2 @@
++/- Modified by AEGIS Ω from Alpöge, Anthropic readable edition, 72fead10.
++Apache-2.0. The archimedean comparison cost uses (log b)^(7/6). -/
+@@ -322 +324 @@
+-is empty, their conjugates have squared norm at most `exp (f m b log² b)` (`IsIntegralAndSmall`). -/
++is empty, their conjugates have squared norm at most `exp (f m b (log b)^(7/6))` (`IsIntegralAndSmall`). -/
+@@ -336 +338 @@
+-`exp (D.f * D.m * D.b * D.logB ^ 2)`. -/
++`exp (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6)))`. -/
+@@ -339 +341 @@
+-    weylNormSq (σ ∘ firstFactor j 1 i h) ≤ exp (D.f * D.m * D.b * D.logB ^ 2) :=
++    weylNormSq (σ ∘ firstFactor j 1 i h) ≤ exp (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))) :=
+@@ -644 +646 @@
+-/-- The bound `(M ^ l₁)² · exp b · (n · exp b · G)² ≤ exp (f m b log² b)`. Here `M = D.M` is the
++/-- The bound `(M ^ l₁)² · exp b · (n · exp b · G)² ≤ exp (f m b (log b)^(7/6))`. Here `M = D.M` is the
+@@ -653 +655 @@
+-      exp (D.f * D.m * D.b * D.logB ^ 2) := by
++      exp (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))) := by
+@@ -694 +696,7 @@
+-      (D.b + log D.chosenGroupOrder))) ≤ D.f * D.m * D.b * D.logB ^ 2 := by
++      (D.b + log D.chosenGroupOrder))) ≤ D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6)) := by
++    -- Preserve the same log f on both sides as in firstFactorSize_sq_le_exp.
++    have hf : (0 : ℝ) < D.f := by positivity
++    have hf0 : 0 ≤ log (D.f : ℝ) := Real.log_nonneg (by exact_mod_cast Nat.pos_iff_ne_zero.mpr (by exact_mod_cast hf.ne'))
++    letI logf (u : Bool) : D.HasLogBound u D.f (log (D.f : ℝ)) := by
++      constructor
++      cases u <;> simp [Real.exp_log hf, abs_of_pos hf]
+@@ -696 +704,4 @@
+-      D.le_of_hasLogBound
++      D.le_of_hasLogBound (by
++      clear_aux_decl
++      clear * - D hf0
++      grind (splits := 99) [D.scale_inequalities])
+@@ -709 +720 @@
+-`A² exp (f m b log² b) ‖ζ‖_σ²`. Here `‖ζ‖_σ² = formTupleNormSq σ ζ`, `A = D.chosenGroupOrder` bounds
++`A² exp (f m b (log b)^(7/6)) ‖ζ‖_σ²`. Here `‖ζ‖_σ² = formTupleNormSq σ ζ`, `A = D.chosenGroupOrder` bounds
+@@ -717 +728 @@
+-      D.chosenGroupOrder ^ 2 * (exp (D.f * D.m * D.b * D.logB ^ 2) * formTupleNormSq σ ζ) := by
++      D.chosenGroupOrder ^ 2 * (exp (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))) * formTupleNormSq σ ζ) := by
+@@ -728 +739 @@
+-  have h_first : weylNormSq (σ ∘ firstFactor j 1 p.1 h) ≤ exp (D.f * D.m * D.b * D.logB ^ 2) :=
++  have h_first : weylNormSq (σ ∘ firstFactor j 1 p.1 h) ≤ exp (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))) :=
+@@ -753 +764 @@
+-`exp (2 f m b log² b)` times `‖ζ‖_σ²` (`formTupleNormSq`). Here `f` is the number of infinite
++`exp (2 f m b (log b)^(7/6))` times `‖ζ‖_σ²` (`formTupleNormSq`). Here `f` is the number of infinite
+@@ -757 +768 @@
+-      exp (2 * (D.f * D.m * D.b * D.logB ^ 2)) * formTupleNormSq σ ζ := by
++      exp (2 * (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6)))) * formTupleNormSq σ ζ := by
+@@ -762 +773 @@
+-  set S : ℝ := exp (D.f * D.m * D.b * D.logB ^ 2) * formTupleNormSq σ ζ
++  set S : ℝ := exp (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))) * formTupleNormSq σ ζ
+@@ -788 +799 @@
+-    _ ≤ exp (D.f * D.m * D.b * D.logB ^ 2) * S := by
++    _ ≤ exp (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))) * S := by
+--- a/New/OneLift/LiftVolumeHeight.lean
++++ b/New/OneLift/LiftVolumeHeight.lean
+@@ -0,0 +1,2 @@
++/- Modified by AEGIS Ω from Alpöge, Anthropic readable edition, 72fead10.
++Apache-2.0. The archimedean comparison cost uses (log b)^(7/6). -/
+@@ -192 +194 @@
+-  /-- `U_1` multiplies norms at every `σ` by at most `exp (3 f m b log² b)`. -/
++  /-- `U_1` multiplies norms at every `σ` by at most `exp (3 f m b (log b)^(7/6))`. -/
+@@ -194 +196 @@
+-    (U 1 φ).normSqAt σ ≤ exp (3 * (D.f * D.m * D.b * D.logB ^ 2)) ^ 2 * φ.normSqAt σ
++    (U 1 φ).normSqAt σ ≤ exp (3 * (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6)))) ^ 2 * φ.normSqAt σ
+@@ -437 +439 @@
+-of `#(TightFrameIndex j) n_Aut hk²`, is at most `exp (2 f m b log² b)`. Here `TightFrameIndex j` is
++of `#(TightFrameIndex j) n_Aut hk²`, is at most `exp (2 f m b (log b)^(7/6))`. Here `TightFrameIndex j` is
+@@ -446,2 +448,2 @@
+-      exp (2 * (D.f * D.m * D.b * D.logB ^ 2)) := by
+-  set A : ℝ := D.f * D.m * D.b * D.logB ^ 2 with hA
++      exp (2 * (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6)))) := by
++  set A : ℝ := D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6)) with hA
+@@ -482 +484 @@
+-`glue j 1` after its adjoint, multiplies this number by at most `exp (6 f m b log² b)`. Here
++`glue j 1` after its adjoint, multiplies this number by at most `exp (6 f m b (log b)^(7/6))`. Here
+@@ -488 +490 @@
+-      exp (3 * (D.f * D.m * D.b * D.logB ^ 2)) ^ 2 * φ.normSqAt σ := by
++      exp (3 * (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6)))) ^ 2 * φ.normSqAt σ := by
+@@ -491 +493 @@
+-  set A : ℝ := D.f * D.m * D.b * D.logB ^ 2
++  set A : ℝ := D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))
+@@ -553 +555 @@
+-`exp (3 f m b log² b)`, with `f = D.f`, `m = D.m` and `b = D.b`. -/
++`exp (3 f m b (log b)^(7/6))`, with `f = D.f`, `m = D.m` and `b = D.b`. -/
+@@ -692 +694 @@
+-`exp (3 d f m b log² b)`. Here `d` is the dimension of the good forms on `W_j = D.spaceW j`,
++`exp (3 d f m b (log b)^(7/6))`. Here `d` is the dimension of the good forms on `W_j = D.spaceW j`,
+@@ -699 +701 @@
+-      exp (finrank ℂ (D.goodForms (D.spaceW j)) * (3 * (D.f * D.m * D.b * D.logB ^ 2))) := by
++      exp (finrank ℂ (D.goodForms (D.spaceW j)) * (3 * (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))))) := by
+@@ -710 +712 @@
+-  have h_sq : ‖σ α‖ ^ 2 ≤ exp (3 * (D.f * D.m * D.b * D.logB ^ 2)) ^ 2 :=
++  have h_sq : ‖σ α‖ ^ 2 ≤ exp (3 * (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6)))) ^ 2 :=
+@@ -744 +746 @@
+-  set A : ℝ := D.f * D.m * D.b * D.logB ^ 2
++  set A : ℝ := D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))

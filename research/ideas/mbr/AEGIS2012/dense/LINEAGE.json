@@ -1,0 +1,113 @@
+{
+ "negative_control": {
+  "broken_at": "ROOT",
+  "is_valid": false,
+  "sequence": 4
+ },
+ "origin": "Aegis-Omega/AEGIS-OMEGA verifiable/chain.py",
+ "records": [
+  {
+   "output": {
+    "chain_base": "71fb72159d26f7e2709baea738a3ae2d6ea798d9",
+    "chain_sha256": "014d7d165080f33b5ccb503ea138c0dc7c1215422ac5063a987af3068f9158ac",
+    "files": {},
+    "manifest": "d98c627bcde3aa3ddbb342c26ba188f987db08b8e440ddfb846c9315f1a07994",
+    "parent": "1faee9c53210e03c8f256997b5c859c35965bcb4"
+   },
+   "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "sequence": 0,
+   "stage": "PARENT",
+   "stage_hash": "06610860cbfb61f6c834d7283338bf6981ed19a72cb0be4bd66f1b3b9d95a17f"
+  },
+  {
+   "output": {
+    "external": 796,
+    "files": {
+     "dense/LOCAL.patch": "f83f70abd6b11c0582d4f4817d5c655da64dc8a7bb01e56b6b04edec4076f712",
+     "dense/OBJECTS.tsv": "23af2c091c13ed945095d2e7ee22735bd4fb575facaa82a9e0e5f1c1de21f40a",
+     "dense/PORT.patch": "fd2b8a42e9c25ed115aa6aaf7b9a946ebe665ae4438cf308ac6dfc656dd96e16",
+     "dense/replay.py": "bc214d1128bfdf4b1162970dd6b12b91ea8d8ecd11b078bbfe83450a96fbdb93"
+    },
+    "local": 29,
+    "rebuilt_external": 14,
+    "supplement": 3
+   },
+   "previous_hash": "06610860cbfb61f6c834d7283338bf6981ed19a72cb0be4bd66f1b3b9d95a17f",
+   "sequence": 1,
+   "stage": "INPUTS",
+   "stage_hash": "b341ed06f1c3940bb4cb3600881dc714070103c0a848664e030d737d9afeb430"
+  },
+  {
+   "output": {
+    "bound": "mT <= 275 f a L^(7/6)",
+    "files": {
+     "dense/BOUND.md": "34efbe6fe9d5b3221aae67dfc695b14ebb93125ab9d3d61a71560e90dd769fdf",
+     "dense/proof/AegisDenseScaleV1.lean": "0b864f780e72ac87af2bc927202a9a35113f249b996bcda3b70c7d33d05ca9af",
+     "dense/proof/AegisLevelFeeV1.lean": "7be3c51cf16156fcfd1a5135008c989869a714e17443f841168a637b29fa6a7e",
+     "dense/proof/AegisPlaceChoiceV1.lean": "074aa2315ef6d63d1f7eb1d8a9cdf973521abf382a42742ace63f0a5f0e67c1f",
+     "dense/proof/AegisQuantitativeV1.lean": "631d119e1f10286e3d83c149410f389ae0fc611a2a993728b76bba3ee0e8e33d",
+     "dense/proof/AegisScaleSixthV1.lean": "54f1a9fc7c209a642e8817f33a2e8eab5b5b03530b71a4964627a98f3f73e5b5",
+     "dense/proof/AegisSixthSamplesV1.lean": "9e1c2e9a2bceb5d1eeb84a298d684deed1ed5c13dc477876b6ded88c5e1d6692",
+     "dense/proof/AegisSixthV1.lean": "ffd353e430ca30ae0393428fc5c8c79123a1ecb5da9c24175fc68e711d385ce3",
+     "dense/proof/AegisSubpowerPlaceV1.lean": "4d26b8f3d078617e5e33cff33d2d1d40876f66c05ba5acca51405f521b75b4b0",
+     "dense/proof/AegisSubpowerV1.lean": "549a695727053c7120847350041413caf4d0a1a1efda7b44eac786deb72d90d4"
+    }
+   },
+   "previous_hash": "b341ed06f1c3940bb4cb3600881dc714070103c0a848664e030d737d9afeb430",
+   "sequence": 2,
+   "stage": "COMPARISON",
+   "stage_hash": "bd83aa2d7a18bce9b61b3a0d59ce72c2c468b15862a5240b8c7b2fdef853e46d"
+  },
+  {
+   "output": {
+    "files": {
+     "dense/DELTAVII.sha256": "428f1ccee498c7de251d776a75f5498e637f08f8065b3ff88d58cd1146d71e20",
+     "dense/audit/BindVII.lean.in": "e3ca7f0841f940b7ca92943bce8a7c604b0340d50f632ed26d316d4dfdfdbefd",
+     "dense/audit/CheckDelta.lean.in": "cc0f7fc82a8a759765badf8d1fbcc888e4983a743a97417aa456b0e411940bb8",
+     "dense/audit/DeltaEdges.lean.in": "4ec489e88c9a43778d0b179e8ae25ef05597fde032ef619804b3fbfb9f9ca2ae",
+     "dense/audit/DeltaVII.lean.in": "50697f5113cbc777b7569af0f4a98e02c169700c17679012efc5128973ff782d",
+     "dense/audit/RestoreDelta.lean.in": "371cba133c1f39774363a8a7046f606385382b2c3faaede989be5f475f1202f5",
+     "dense/audit/UseSixth.lean.in": "d2849c660f0a2811f8f9b2304f6118d7e400a72d2631788722165f6396c6d6b2",
+     "dense/tpath.py": "cd9690302324e8aae9c2697c2228235bc4b89f9568fe910c701215b638607148"
+    }
+   },
+   "previous_hash": "bd83aa2d7a18bce9b61b3a0d59ce72c2c468b15862a5240b8c7b2fdef853e46d",
+   "sequence": 3,
+   "stage": "CONTROLS",
+   "stage_hash": "df6642c65c6a9e27881750be5a66dc3aa4ef84e618224cbeae9cfb101105d7bd"
+  },
+  {
+   "output": {
+    "files": {
+     "dense/proof/AegisSixthRiemannV1.lean": "86191767848a89ecc0fdb4cf325d72ba15db1f8da0fbb6ef2dfa92f26eacf376"
+    },
+    "name": "AegisOmega.seven_sixths_riemannHypothesis",
+    "statement": "_root_.RiemannHypothesis"
+   },
+   "previous_hash": "df6642c65c6a9e27881750be5a66dc3aa4ef84e618224cbeae9cfb101105d7bd",
+   "sequence": 4,
+   "stage": "ROOT",
+   "stage_hash": "75515bdc45e37e6f83fac7945765b65336c2ed125aaec6544f97db23fa0a0104"
+  },
+  {
+   "output": {
+    "closure": 218424,
+    "delta": 261,
+    "files": {
+     "dense/KERNEL.log": "274892b9408593e4e10d258f98f537a9aff116889f21695a4ef898bfa20d9759"
+    },
+    "removed": 268,
+    "reused": 218163
+   },
+   "previous_hash": "75515bdc45e37e6f83fac7945765b65336c2ed125aaec6544f97db23fa0a0104",
+   "sequence": 5,
+   "stage": "CHECK",
+   "stage_hash": "515b35e0dff8f84d6e4b06c5b007b11c76777c454eee4959c766af08a6188173"
+  }
+ ],
+ "status": {
+  "broken_at": null,
+  "is_valid": true,
+  "terminal_hash": "515b35e0dff8f84d6e4b06c5b007b11c76777c454eee4959c766af08a6188173"
+ }
+}

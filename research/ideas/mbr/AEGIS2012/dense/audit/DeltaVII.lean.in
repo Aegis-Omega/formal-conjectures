@@ -1,0 +1,248 @@
+import Lean.Replay
+import Lean.Util.FoldConsts
+
+/-!
+Separate verifier, never imported by the proof. Based on the traversal in
+AEGIS ASTRA 13 FreshSieve.lean. Record declaration owners and the arithmetic
+interface, reject nonstandard axioms, compare serialized declarations with
+the originals, reuse only the exact common part of the fresh-checked 19/12 slice.
+A separate leanchecker call checks the difference from that part.
+-/
+open Lean
+
+private def deps (c : ConstantInfo) : List Name :=
+  let extra := match c with
+    | .inductInfo i => i.all
+    | .ctorInfo k => [k.induct]
+    | .recInfo r => r.rules.flatMap (fun u => u.rhs.getUsedConstantsAsSet.toList)
+    | .quotInfo _ => [`Eq]
+    | _ => []
+  extra ++ c.getUsedConstantsAsSet.toList
+
+private partial def collect (env : Environment) (queue : List Name)
+    (seen : Std.HashMap Name ConstantInfo) : IO (Std.HashMap Name ConstantInfo) := do
+  match queue with
+  | [] => return seen
+  | n :: ns =>
+    if seen.contains n then return ← collect env ns seen
+    let some ci := env.constants.map₁[n]? | throw <| IO.userError s!"missing {n}"
+    if ci.isUnsafe || ci.isPartial then throw <| IO.userError s!"unreplayed {n}"
+    return ← collect env (deps ci ++ ns) (seen.insert n ci)
+
+private def owner (env : Environment) (n : Name) : IO Name := do
+  let some i := env.getModuleIdxFor? n | throw <| IO.userError s!"unknown owner {n}"
+  return env.header.moduleNames[i.toNat]!
+
+private def kind (c : ConstantInfo) : String :=
+  match c with
+  | .axiomInfo _ => "axiom"
+  | .defnInfo _ => "def"
+  | .thmInfo _ => "thm"
+  | .opaqueInfo _ => "opaque"
+  | .inductInfo _ => "inductive"
+  | .ctorInfo _ => "ctor"
+  | .recInfo _ => "rec"
+  | .quotInfo _ => "quot"
+
+private def same (x y : ConstantInfo) : Bool :=
+  x.name == y.name && x.levelParams == y.levelParams && x.type.equal y.type &&
+    match x,y with
+    | .axiomInfo a,.axiomInfo b => a == b
+    | .defnInfo a,.defnInfo b => a == b && a.value.equal b.value
+    | .thmInfo a,.thmInfo b => a == b && a.value.equal b.value
+    | .opaqueInfo a,.opaqueInfo b => a == b && a.value.equal b.value
+    | .inductInfo a,.inductInfo b =>
+      a.numParams == b.numParams && a.numIndices == b.numIndices &&
+      a.all == b.all && a.ctors == b.ctors && a.numNested == b.numNested &&
+      a.isRec == b.isRec && a.isUnsafe == b.isUnsafe && a.isReflexive == b.isReflexive
+    | .ctorInfo a,.ctorInfo b => a == b
+    | .recInfo a,.recInfo b =>
+      a == b && (a.rules.zip b.rules).all (fun (c,d) => c.rhs.equal d.rhs)
+    | .quotInfo a,.quotInfo b => a.kind.ctorIdx == b.kind.ctorIdx
+    | _,_ => false
+
+private def allowed (n : Name) : Bool :=
+  [`propext, `Classical.choice, `Quot.sound].contains n
+
+private def bannedModules : List Name :=
+  [`AegisQuadraticRiemannV1,`AegisQuadraticV1,`AegisQuadraticSamplesV1,`AegisComparisonV1,`AegisRiemannV1,`AegisSharpRiemannV1,`AegisCubicRiemannV1,
+    `AegisCubicSamplesV1, `AegisCubicV1, `AegisNewBillV1, `AegisPlacesV1, `OAI,`Main,`Statements,`Challenge,`New.Reduction.MainInequality,
+    `New.Reduction.OneSidedBound,`New.Reduction.Zeros.OneSidedBound,
+    `New.Reduction.Zeros.Criterion,`New.Reduction.Criterion,`Lib.Analytic.Landau,
+    `AegisAlpogeBridgeV1,`FormalConjectures]
+
+private def isLocal (m : Name) : Bool := m.toString.startsWith "Aegis"
+
+private def audit (env : Environment) (m n : Name) (out : String) (exactRH : Bool) (base : System.FilePath) : IO Unit := do
+  let some (.thmInfo root) := env.constants.map₁[n]? | throw <| IO.userError "not a theorem"
+  unless (← owner env n) == m do throw <| IO.userError s!"wrong owner for {n}"
+  unless (← owner env `RiemannHypothesis) == `Mathlib.NumberTheory.LSeries.RiemannZeta do
+    throw <| IO.userError "wrong owner for RiemannHypothesis"
+  IO.println s!"ROOT {n} OWNER {m}"
+  if exactRH then
+    unless root.levelParams.isEmpty && root.type.equal (mkConst `RiemannHypothesis) do
+      throw <| IO.userError "TYPE_REJECTED: expected bare Mathlib RiemannHypothesis"
+    IO.println "EXACT_TYPE _root_.RiemannHypothesis OWNER Mathlib.NumberTheory.LSeries.RiemannZeta"
+  for mod in env.header.moduleNames do
+    if bannedModules.any (fun b => b.isPrefixOf mod) then
+      throw <| IO.userError s!"disallowed imported module {mod}"
+  let constants ← collect env [n] {}
+  let cis := (constants.toList.map Prod.snd).toArray.qsort (fun x y => x.name.quickCmp y.name == .lt)
+  IO.println s!"CLOSURE {cis.size}"
+  for input in [`New.Data.square_long, `New.Data.indexLe_many_square,
+              `New.Data.square_span, `New.Data.square_cover, `New.IsSpread.affine_cover,
+              `New.Data.levelFee_sum, `New.Data.level_colength, `New.eventually_exists_dense_data, `AegisOmega.Discrete.Lift.normalize_dense, `New.Data.thin_colength, `New.Data.thin_divisibilityBound,
+              `New.exists_square_family, `New.Data.heightLe_inv_heckeValueProd_div_square,
+              `New.Data.weylNormSq_compositeLift_square, `New.Data.square_lift_height,
+              `AegisOmega.Discrete.Lift.prime_bound_dense, `AegisOmega.Discrete.Lift.sixth_cost] do
+    unless constants.contains input do throw <| IO.userError s!"not reached: {input}"
+    IO.println s!"CALIBRATED {input} OWNER {← owner env input}"
+  for reject in [`AegisOmega.quadratic_riemannHypothesis,`AegisOmega.Discrete.Lift.square_cost, `New.Data.indexFee_sum,`New.Data.enough_forms,`New.Data.span_short_integralRamified_eq_top,
+                 `New.Data.indexLe_normalizedPoincare,`New.Data.integral_forms_long,
+                 `AegisOmega.Discrete.Lift.rh_of_sparse,`AegisOmega.Discrete.Lift.fourth_power_cost, `AegisOmega.riemannHypothesis] do
+    if constants.contains reject then throw <| IO.userError s!"old step used {reject}"
+  let core ← collect env [`AegisOmega.Discrete.Lift.sixth_cost] {}
+  if core.contains `RiemannHypothesis then throw <| IO.userError "RH in arithmetic core"
+  IO.println s!"SIXTH_COST_DECLARATIONS {core.size} rh_definition=false"
+  (← IO.getStdout).flush
+  let pre ← collect env [`AegisOmega.Discrete.Lift.prime_bound_dense] {}
+  if pre.contains `RiemannHypothesis then throw <| IO.userError "RH in prime estimate"
+  IO.println s!"PRIME_BOUND_DECLARATIONS {pre.size} rh_definition=false"
+  let all ← IO.FS.Handle.mk (out ++ ".owners.tsv") .write
+  let edge ← IO.FS.Handle.mk (out ++ ".edges.tsv") .write
+  let imports ← IO.FS.Handle.mk (out ++ ".imports.txt") .write
+  for mod in env.header.moduleNames do imports.putStrLn s!"{mod}"
+  let mut ax : List Name := []
+  for c in cis do
+    let src ← owner env c.name
+    all.putStrLn s!"{src}\t{kind c}\t{c.name}"
+    if c matches .axiomInfo _ then
+      unless allowed c.name do throw <| IO.userError s!"unapproved axiom {c.name}"
+      ax := c.name :: ax
+    if [`OAI,`sorryAx,`Lean.ofReduceBool,`Lean.ofReduceNat,`Lean.trustCompiler].any
+        (fun x => x.isPrefixOf c.name) then
+      throw <| IO.userError s!"forbidden dependency {c.name}"
+    if c.type.getUsedConstantsAsSet.contains `RiemannHypothesis then
+      IO.println s!"RH_IN_TYPE {src} {c.name}"
+      unless isLocal src do throw <| IO.userError s!"foreign RH dependency {c.name}"
+    if isLocal src then
+      for k in deps c do
+        let dst ← owner env k
+        edge.putStrLn s!"{src}\t{c.name}\t{dst}\t{k}"
+  all.flush
+  edge.flush
+  imports.flush
+  IO.println s!"AXIOMS {ax}"
+  IO.println s!"IMPORTED_MODULES {env.header.moduleNames.size}"
+  (← IO.getStdout).flush
+  let mut oldPieces : Array ModuleData := #[]
+  let mut changed : Std.HashSet Name := {}
+  let mut prev : Std.HashSet Name := {}
+  let edited : List Name := [
+    `New.Congruences.FitTwistsExist,
+    `New.Congruences.Selmer.ClassSums,
+    `New.Congruences.Selmer.LValueSystems,
+    `New.Congruences.Selmer.TwistingTheorem,
+    `New.Determinant.AuxiliaryForms.SpanningForms,
+    `New.Determinant.Twist.LongForms,
+    `New.OneLift.ComparisonOperator.FirstFactors,
+    `New.OneLift.ComparisonOperator.GluingMaps,
+    `New.OneLift.ComparisonOperator.ProductsSpan,
+    `New.OneLift.ComparisonOperator.ThreeExchanges,
+    `New.OneLift.HeckeValues.AlgebraicPartIntegrality,
+    `New.OneLift.HeckeValues.AlgebraicPartSize,
+    `New.OneLift.HeckeValues.TwistedValueHeights,
+    `New.OneLift.LiftVolumeHeight]
+  let changedLog ← IO.FS.Handle.mk (out ++ ".changed.tsv") .write
+  let mut keep : Std.HashSet Name := {}
+  let mut parts : Array Import := #[]
+  let drop ← IO.FS.Handle.mk (out ++ ".removed.tsv") .write
+  for i in [:32] do
+    let old := s!"AegisRHPiece{i}"
+    let (piece,_) ← readModuleData (base / (old ++ ".olean"))
+    unless !piece.isModule && piece.imports.isEmpty && piece.entries.isEmpty &&
+      piece.extraConstNames.isEmpty && piece.constNames == piece.constants.map (·.name) do
+      throw <| IO.userError s!"bad part {i}"
+    oldPieces := oldPieces.push piece
+    for a in piece.constants do
+      if prev.contains a.name then throw <| IO.userError s!"duplicate base {a.name}"
+      prev := prev.insert a.name
+      if let some b := constants[a.name]? then
+        if !(same a b) then
+          let m ← owner env a.name
+          unless edited.contains m do throw <| IO.userError s!"unplanned change {m} {a.name}"
+          changedLog.putStrLn s!"DIRECT\t{m}\t{a.name}"
+          changed := changed.insert a.name
+        else
+          keep := keep.insert a.name
+  IO.println s!"CHANGED_DIRECT {changed.size}"
+  -- Equal syntax is insufficient when one of its logical dependencies changed.
+  -- The transitive fixed point below is independent of the order of the names.
+  let mut updated := true
+  while updated do
+    updated := false
+    for c in cis do
+      if keep.contains c.name && (deps c).any (fun d => !keep.contains d) then
+        let m ← owner env c.name
+        unless edited.contains m || isLocal m do
+          throw <| IO.userError s!"unexpected dependent {m} {c.name}"
+        changedLog.putStrLn s!"DEPENDENT\t{m}\t{c.name}"
+        changed := changed.insert c.name
+        keep := keep.erase c.name
+        updated := true
+  changedLog.flush
+  IO.println s!"CHANGED_WITH_DEPENDENTS {changed.size}"
+  for piece in oldPieces, i in [:32] do
+    let old := s!"AegisRHPiece{i}"
+    let mut shared := #[]
+    for a in piece.constants do
+      if keep.contains a.name then
+        shared := shared.push a
+      else
+        drop.putStrLn s!"{i}\t{a.name}"
+    let reuse := shared.size == piece.constants.size
+    let nm := if reuse then old else s!"SixthCommon{i}"
+    IO.println s!"PART {i} base={piece.constants.size} shared={shared.size} removed={piece.constants.size-shared.size} reuse={reuse}"
+    (← IO.getStdout).flush
+    if !reuse then
+      let data := { piece with constants := shared, constNames := shared.map (·.name) }
+      saveModuleData (nm ++ ".olean") nm.toName data
+      let (d,_) ← readModuleData (nm ++ ".olean")
+      unless !d.isModule && d.constNames == data.constNames && d.imports.isEmpty &&
+          d.entries.isEmpty && d.extraConstNames.isEmpty && d.constants.size == shared.size do
+        throw <| IO.userError s!"bad common header {i}"
+      for a in shared, b in d.constants do
+        unless same a b do throw <| IO.userError s!"changed shared term {a.name}"
+    parts := parts.push {module := nm.toName}
+  drop.flush
+  unless prev.size == 218431 && prev.contains `AegisOmega.riemannHypothesis &&
+    !(keep.contains n) && !(keep.contains `AegisOmega.riemannHypothesis) do
+    throw <| IO.userError "invalid base or terminal"
+  for c in cis do
+    if keep.contains c.name then
+      for dep in deps c do
+        unless keep.contains dep do throw <| IO.userError s!"open common set {c.name} -> {dep}"
+  let extra := cis.filter (fun c => !(keep.contains c.name))
+  let addition ← IO.FS.Handle.mk (out ++ ".added.tsv") .write
+  for c in extra do addition.putStrLn s!"{← owner env c.name}\t{kind c}\t{c.name}"
+  addition.flush
+  let delta : ModuleData := {
+    isModule := false, imports := parts, constNames := extra.map (·.name),
+    constants := extra, extraConstNames := #[], entries := #[] }
+  saveModuleData (out ++ ".olean") out.toName delta
+  let (d,_) ← readModuleData (out ++ ".olean")
+  unless !d.isModule && d.constNames == delta.constNames && d.imports == parts &&
+      d.entries.isEmpty && d.extraConstNames.isEmpty && d.constants.size == extra.size do
+    throw <| IO.userError "bad delta"
+  for a in extra, b in d.constants do
+    unless same a b do throw <| IO.userError s!"changed new term {a.name}"
+  IO.println s!"COMMON {keep.size} mismatches=0 open_dependencies=0"
+  IO.println s!"REMOVED {prev.size - keep.size} old_terminal_absent=true"
+  IO.println s!"NEW {extra.size} mismatches=0 terminal_exact=true"
+
+unsafe def main (args : List String) : IO Unit := do
+  let [prev] := args | throw <| IO.userError "supply verified slice directory"
+  initSearchPath (← findSysroot)
+  let m := `AegisSixthRiemannV1
+  withImportModules #[{module := m}] {} fun env =>
+    audit env m `AegisOmega.seven_sixths_riemannHypothesis "AegisSixthDelta" true prev

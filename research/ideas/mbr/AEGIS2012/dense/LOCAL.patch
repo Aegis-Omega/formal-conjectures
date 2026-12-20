@@ -1,0 +1,255 @@
+--- a/AegisSquareDataV1.lean
++++ b/AegisSquareDataV1.lean
+@@ -5 +5 @@
+-# The two powers of the long logarithm
++# Thin losses and the seven-sixths global allowance
+@@ -7 +7 @@
+-Use one power in the local error and two in the global allowance.
++Use a square root in the local jet error and a seventh power of L^(1/6) globally.
+@@ -19 +19 @@
+-abbrev squareUnit : ℝ := D.f * D.a * D.logB ^ 2
++abbrev squareUnit : ℝ := D.f * D.a * (D.logB * Real.exp (Real.log D.logB / 6))
+@@ -24 +24 @@
+-  D.f * D.logB * (D.a / p * (if D.IsPlusMinusOneModLifts p then D.m else 1))
++  D.f * (Real.sqrt D.logB) * (D.a / p * (if D.IsPlusMinusOneModLifts p then D.m else 1))
+@@ -38 +38 @@
+-lemma thin_base (p : ℕ) : D.f * D.logB * (D.a / p) ≤ D.thinLoss p := by
++lemma thin_base (p : ℕ) : D.f * (Real.sqrt D.logB) * (D.a / p) ≤ D.thinLoss p := by
+--- a/AegisJetV1.lean
++++ b/AegisJetV1.lean
+@@ -19 +19 @@
+-  grw [thinLoss, ← (D.le_of_hasLogBound : 2 ≤ D.logB)]
++  grw [thinLoss, ← (D.le_of_hasLogBound : 2 ≤ (Real.sqrt D.logB))]
+@@ -37 +37 @@
+-        D.f * D.logB * (D.a / p) / D.m ≤
++        D.f * (Real.sqrt D.logB) * (D.a / p) / D.m ≤
+@@ -76,2 +76,2 @@
+-  have h_losses : D.f * (5 * u) ≤ D.f * D.logB * (D.a / p) / D.m := by
+-    grw [mul_div_assoc, mul_assoc, ← hu, (D.le_of_hasLogBound : 5 ≤ D.logB)]
++  have h_losses : D.f * (5 * u) ≤ D.f * (Real.sqrt D.logB) * (D.a / p) / D.m := by
++    grw [mul_div_assoc, mul_assoc, ← hu, (D.le_of_hasLogBound : 5 ≤ (Real.sqrt D.logB))]
+@@ -115 +115 @@
+-      #(placesInducing Λ) * D.a / D.m : ℝ) ≤ D.f * D.a * D.logB / D.m by
++      #(placesInducing Λ) * D.a / D.m : ℝ) ≤ D.f * D.a * (Real.sqrt D.logB) / D.m by
+--- a/AegisThinPriceV1.lean
++++ b/AegisThinPriceV1.lean
+@@ -7,2 +7,2 @@
+-Charge the single logarithm in the jet estimate. The level N uses its
+-actual place estimate. The whole sum fits inside the quadratic allowance.
++The level N is charged once, outside the harmonic sum.
++At all other primes the jet estimate uses only the square root of log b.
+@@ -16 +16,2 @@
+-def thinBudget : ℝ := 16 * D.f * D.a * D.logB * D.logX₁ * (1 + D.logX₁)
++def thinBudget : ℝ := 16 * D.f * D.a * (Real.sqrt D.logB) * D.logX₁ * (1 + D.logX₁) +
++  240 * (D.f * D.a) * D.logB
+@@ -25,2 +26,2 @@
+-  -- Each term is at most `T / c` for some `1 ≤ c ≤ x₁`, and each `c` serves at most the four
+-  -- numbers `N`, `m c - 1`, `c`, `m c + 1`. So the sum is at most `4 T` times a harmonic sum.
++  -- Each non-level term is at most `T / c` for some `1 ≤ c ≤ x₁`, and each `c` serves at most the four
++  -- numbers `N` (a spare slot), `m c - 1`, `c`, `m c + 1`. So the sum is at most `4 T` times a harmonic sum.
+@@ -28 +29 @@
+-  let T : ℝ := 2 * D.f * D.a * D.logB * D.logX₁ * 2
++  let T : ℝ := 2 * D.f * D.a * (Real.sqrt D.logB) * D.logX₁ * 2
+@@ -39 +40,3 @@
+-  have h_term (p : ℕ) : D.thinAllowed p * .log p ≤ ∑ u ∈ J with served u = p, T / u.1 := by
++  have h_term (p : ℕ) : D.thinAllowed p * .log p ≤
++      (∑ u ∈ J with served u = p, T / u.1) +
++      if p = D.N then 240 * (D.f * D.a) * D.logB else 0 := by
+@@ -41,2 +44,4 @@
+-    split_ifs with hp hN
+-    · -- A non-split prime `p < x₁`: take `c = p`, or `c` with `p = m c ± 1` if `p ≡ ±1` mod `m`.
++    by_cases hp : p ∈ D.smallNonsplitPrimes
++    · rw [if_pos hp]
++      refine le_add_of_le_of_nonneg ?_ (by split <;> positivity)
++      -- A non-split prime `p < x₁`: take `c = p`, or `c` with `p = m c ± 1` if `p ≡ ±1` mod `m`.
+@@ -56 +61 @@
+-        _ ≤ 2 * (D.f * D.logB * (D.a / p * (↑(2 * p) / c))) * D.logX₁ := by
++        _ ≤ 2 * (D.f * (Real.sqrt D.logB) * (D.a / p * (↑(2 * p) / c))) * D.logX₁ := by
+@@ -60,9 +65,5 @@
+-    · -- The level `N` takes `c = 1`.
+-      calc 2 * D.m * D.f * D.b * Real.log p
+-        _ ≤ T / (1 : ℕ) := by
+-          rw [hN]
+-          have h₀ := mul_le_mul_of_nonneg_left D.large_scales.1
+-            (show 0 ≤ (D.f:ℝ) * D.a * D.logB by positivity)
+-          simp only [T,cast_one,div_one]
+-          linarith only [h₀,D.level_cost,show 0 ≤ (D.f:ℝ) * D.a * D.logB by positivity]
+-        _ ≤ _ := h_single (r := 0) le_rfl (le_floor (by simpa)) (by norm_num) hN.symm
++    rw [if_neg hp]
++    split_ifs with hN
++    · apply le_add_of_nonneg_of_le (by positivity)
++      rw [hN]
++      linarith only [D.level_cost]
+@@ -72,7 +73,15 @@
+-  calc ∑ p ∈ U, D.thinAllowed p * .log p
+-    _ ≤ ∑ u ∈ J, T / u.1 := by grw [sum_le_sum fun p _ ↦ h_term p,
+-      sum_fiberwise_eq_sum_filter, filter_subset]
+-    _ = T * (4 * ∑ c ∈ Icc 1 ⌊D.x₁⌋₊, (c : ℝ)⁻¹) := by
+-      simp [J, sum_product, division_def, ← mul_sum]
+-    _ ≤ T * (4 * (1 + D.logX₁)) := by gcongr
+-    _ = D.thinBudget := by unfold thinBudget T; ring
++  have hA : (∑ p ∈ U, ∑ u ∈ J with served u = p, T / u.1) ≤
++      T * (4 * (1 + D.logX₁)) := by
++    calc
++      _ ≤ ∑ u ∈ J, T / u.1 := by grw [sum_fiberwise_eq_sum_filter, filter_subset]
++      _ = T * (4 * ∑ c ∈ Icc 1 ⌊D.x₁⌋₊, (c : ℝ)⁻¹) := by
++        simp [J, sum_product, division_def, ← mul_sum]
++      _ ≤ _ := by gcongr
++  refine (sum_le_sum (s:=U) (fun p _ ↦ h_term p)).trans ?_
++  rw [sum_add_distrib, thinBudget]
++  refine add_le_add ?_ ?_
++  · exact hA.trans_eq (by unfold T; ring)
++  · rw [sum_ite_eq']
++    split
++    · exact le_rfl
++    · positivity
+@@ -81,12 +89,0 @@
+-  have ht := D.large_scales.1
+-  have hp : 0 ≤ D.logX₁ := by linarith
+-  have h4 : 32 ≤ D.logX₁ ^ 4 :=
+-    le_trans (by norm_num : (32:ℝ) ≤ 1000^4) (pow_le_pow_left₀ (by norm_num) ht _)
+-  have h : 16 * D.logX₁ * (1 + D.logX₁) ≤ D.logB := by
+-    calc
+-      _ ≤ 32 * D.logX₁ ^ 2 := by
+-        nlinarith only [mul_nonneg hp (show 0 ≤ D.logX₁ - 1 by linarith)]
+-      _ ≤ D.logX₁ ^ 4 * D.logX₁ ^ 2 := mul_le_mul_of_nonneg_right h4 (sq_nonneg _)
+-      _ = D.logX₁ ^ 6 := by ring
+-      _ ≤ _ := D.logX₁_pow_le_logB
+-  have hl : 0 < D.logB := HasLogBound.pos D
+@@ -94 +91,8 @@
+-  linarith only [mul_le_mul_of_nonneg_right h (show 0 ≤ (D.f:ℝ) * D.a * D.logB by positivity)]
++  have hf : (0 : ℝ) < D.f := by positivity
++  have hf0 : 0 ≤ log (D.f : ℝ) := Real.log_nonneg (by exact_mod_cast Nat.pos_iff_ne_zero.mpr (by exact_mod_cast hf.ne'))
++  let logf (u : Bool) : D.HasLogBound u D.f (log (D.f : ℝ)) := by
++    constructor
++    cases u <;> simp [Real.exp_log hf, abs_of_pos hf]
++  exact D.le_of_hasLogBound (by
++    clear_aux_decl
++    grind (splits := 99) [D.scale_inequalities])
+--- a/AegisSquareFamilyV1.lean
++++ b/AegisSquareFamilyV1.lean
+@@ -4 +4 @@
+-# Families of twists with a quadratic logarithmic denominator bound
++# Families of twists with a seven-sixths logarithmic denominator bound
+@@ -12 +12 @@
+-sum directly with `f a (log b)² / (m k)` and use that smaller bound for
++sum directly with `f a (log b)^(7/6) / (m k)` and use that smaller bound for
+@@ -40 +40,10 @@
+-    _ ≤ D.squareBudget := D.le_of_hasLogBound
++    _ ≤ D.squareBudget := by
++      have hf : (0 : ℝ) < D.f := by positivity
++      have hf0 : 0 ≤ Real.log (D.f : ℝ) := Real.log_nonneg (by exact_mod_cast Nat.pos_iff_ne_zero.mpr (by exact_mod_cast hf.ne'))
++      let logf (u : Bool) : D.HasLogBound u D.f (Real.log (D.f : ℝ)) := by
++        constructor
++        cases u <;> simp [Real.exp_log hf, abs_of_pos hf]
++      exact D.le_of_hasLogBound (by
++        clear_aux_decl
++        clear * - D hf0
++        grind (splits := 99) [D.scale_inequalities])
+--- a/AegisSquareColumnsV1.lean
++++ b/AegisSquareColumnsV1.lean
+@@ -10 +10 @@
+-scale f a (log b)², including the factor 4^f for ramification. The local
++scale f a (log b)^(7/6), including the factor 4^f for ramification. The local
+@@ -31,2 +31,15 @@
+-      (6 * (D.k * D.f + D.f * D.a)) ≤ D.squareUnit.exp :=
+-    Real.le_exp_of_log_le D.le_of_hasLogBound
++      (6 * (D.k * D.f + D.f * D.a)) ≤ D.squareUnit.exp := by
++    have hf : (0 : ℝ) < D.f := by positivity
++    have hf0 : 0 ≤ Real.log (D.f : ℝ) :=
++      Real.log_nonneg (by exact_mod_cast Nat.pos_iff_ne_zero.mpr (by exact_mod_cast hf.ne'))
++    have hfU : Real.log (D.f : ℝ) ≤
++        11 * D.logX + (Real.log D.logB / 5 + P.constantBound) := by
++      refine (Real.log_le_iff_le_exp hf).2 ((le_abs_self _).trans ?_)
++      exact D.hasLogUpper_iff.1 inferInstance
++    let logf (u : Bool) : D.HasLogBound u D.f (Real.log (D.f : ℝ)) := by
++      constructor
++      cases u <;> simp [Real.exp_log hf, abs_of_pos hf]
++    exact Real.le_exp_of_log_le (D.le_of_hasLogBound (by
++      clear_aux_decl
++      clear * - D hf0 hfU
++      grind (splits := 99) [D.scale_inequalities]))
+--- a/AegisThinLiftV1.lean
++++ b/AegisThinLiftV1.lean
+@@ -33 +33 @@
+-    have h_bound : D.gain p / D.m - D.collisionSum p ∅ - D.f * D.logB * (D.a / p) / D.m ≤
++    have h_bound : D.gain p / D.m - D.collisionSum p ∅ - D.f * (Real.sqrt D.logB) * (D.a / p) / D.m ≤
+@@ -36 +36 @@
+-    have h_loss : D.f * D.logB * (D.a / p) / D.m ≤ D.thinLoss p / D.m :=
++    have h_loss : D.f * (Real.sqrt D.logB) * (D.a / p) / D.m ≤ D.thinLoss p / D.m :=
+@@ -81 +81 @@
+-        D.f * D.logB * (D.a / p) / D.m ≤ D.divisibilityBound p j (placesInducing Λ) := by
++        D.f * (Real.sqrt D.logB) * (D.a / p) / D.m ≤ D.divisibilityBound p j (placesInducing Λ) := by
+@@ -89 +89 @@
+-    have h_loss : D.f * D.logB * (D.a / p) / D.m ≤ D.thinLoss p / D.m :=
++    have h_loss : D.f * (Real.sqrt D.logB) * (D.a / p) / D.m ≤ D.thinLoss p / D.m :=
+--- a/AegisSquareValueV1.lean
++++ b/AegisSquareValueV1.lean
+@@ -12 +12 @@
+-same scale f a (log b)² / (m k) before summing over the main pairs.
++same scale f a (log b)^(7/6) / (m k) before summing over the main pairs.
+--- a/AegisSquareArchV1.lean
++++ b/AegisSquareArchV1.lean
+@@ -9 +9 @@
+-Changes: use half of f a (log b)² for all excess row lengths. The remaining
++Changes: use half of f a (log b)^(7/6) for all excess row lengths. The remaining
+@@ -106,2 +106,10 @@
+-      32 * (D.f * D.a * D.logB) ≤ D.squareUnit / 2 :=
+-    D.le_of_hasLogBound
++      32 * (D.f * D.a * D.logB) ≤ D.squareUnit / 2 := by
++    have hf : (0 : ℝ) < D.f := by positivity
++    have hf0 : 0 ≤ log (D.f : ℝ) := Real.log_nonneg (by exact_mod_cast Nat.pos_iff_ne_zero.mpr (by exact_mod_cast hf.ne'))
++    let logf (u : Bool) : D.HasLogBound u D.f (log (D.f : ℝ)) := by
++      constructor
++      cases u <;> simp [Real.exp_log hf, abs_of_pos hf]
++    exact D.le_of_hasLogBound (by
++      clear_aux_decl
++      clear * - D hf0
++      grind (splits := 99) [D.scale_inequalities])
+--- a/AegisSquareHeightV1.lean
++++ b/AegisSquareHeightV1.lean
+@@ -9 +9 @@
+-in the archimedean term. This contributes 12 quadratic units, not one.
++in the archimedean term. This contributes 12 units.
+@@ -19 +19 @@
+-    3 * (D.f * D.m * D.b * D.logB ^ 2) + 10 * D.m * D.x₁ ≤
++    3 * (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))) + 10 * D.m * D.x₁ ≤
+@@ -29,0 +30 @@
++  have hL : 0 < D.logB := HasLogBound.pos D
+@@ -31 +32 @@
+-  have he₂ : 3 * (D.f * D.m * D.b * D.logB ^ 2) * D.m ≤ 12 * D.squareUnit := by
++  have he₂ : 3 * (D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))) * D.m ≤ 12 * D.squareUnit := by
+@@ -35 +36 @@
+-      (show 0 ≤ (D.f:ℝ) * D.b * D.logB ^ 2 by positivity)]
++      (show 0 ≤ (D.f:ℝ) * D.b * (D.logB * Real.exp (Real.log D.logB / 6)) by positivity)]
+@@ -53 +54 @@
+-  set A : ℝ := D.f * D.m * D.b * D.logB ^ 2
++  set A : ℝ := D.f * D.m * D.b * (D.logB * Real.exp (Real.log D.logB / 6))
+--- a/AegisSquareMapV1.lean
++++ b/AegisSquareMapV1.lean
+@@ -1 +1 @@
+-import AegisThinLiftV1
++import AegisLevelFeeV1
+@@ -160 +160 @@
+-    D.targetLattice.IndexLe y (finrank ℂ D.SourceForm * D.indexBudget) := by
++    D.targetLattice.IndexLe y (finrank ℂ D.SourceForm * (31 * (D.f * D.a) * Real.exp (Real.log D.logB / 6))) := by
+@@ -163,4 +163,4 @@
+-    (e := fun l ↦ finrank ℂ D.SourceForm * D.indexFee l)
+-    (fun l ↦ mul_nonneg (by positivity) (D.indexFee_nonneg l)) (fun U _ ↦ ?_) fun ι ↦ ?_
+-  · simp only [mul_assoc _ (D.indexFee _), ← mul_sum]
+-    exact mul_le_mul_of_nonneg_left (D.indexFee_sum U) (by positivity)
++    (e := fun l ↦ finrank ℂ D.SourceForm * D.levelFee l)
++    (fun l ↦ mul_nonneg (by positivity) (D.levelFee_nonneg l)) (fun U _ ↦ ?_) fun ι ↦ ?_
++  · simp only [mul_assoc _ (D.levelFee _), ← mul_sum]
++    exact mul_le_mul_of_nonneg_left (D.levelFee_sum U) (by positivity)
+@@ -169 +169 @@
+-    thin_colength (D:=D) (p:=ι.1)
++    level_colength (D:=D) (p:=ι.1)
+@@ -183 +183 @@
+-    D.targetLattice.IndexLe y (#t * finrank ℂ D.SourceForm * D.indexBudget) := by
++    D.targetLattice.IndexLe y (#t * finrank ℂ D.SourceForm * (31 * (D.f * D.a) * Real.exp (Real.log D.logB / 6))) := by
+--- a/AegisSquareChainV1.lean
++++ b/AegisSquareChainV1.lean
+@@ -8 +8 @@
+-Feed the smaller quadratic height into the determinant of the same chain.
++Feed the seven-sixths height into the determinant of the same chain.

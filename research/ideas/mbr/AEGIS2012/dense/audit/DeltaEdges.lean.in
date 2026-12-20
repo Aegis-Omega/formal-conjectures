@@ -1,0 +1,37 @@
+import Lean.Replay
+import Lean.Util.FoldConsts
+
+/-!
+# Direct dependencies of a checked standalone declaration slice
+
+For the additional declarations, keep types, values and inductive links distinct.
+Reuse the unchanged graph on previously verified common declarations.
+-/
+open Lean
+
+private def links (c : ConstantInfo) : List Name :=
+  match c with
+  | .inductInfo i => i.ctors ++ i.all
+  | .ctorInfo k => [k.name, k.induct]
+  | .recInfo r => r.all ++ r.rules.flatMap (fun t => t.rhs.getUsedConstants.toList)
+  | .quotInfo _ => [`Eq]
+  | _ => []
+
+
+private def ids (names : Array Name) : Json :=
+  Json.arr (names.map (fun n => Json.str n.toString))
+
+unsafe def main (args : List String) : IO Unit := do
+  let [path, out] := args | throw <| IO.userError "give delta .olean and output .jsonl"
+  let (part,_) ← readModuleData path
+  unless part.constants.size == 261 && part.constNames == part.constants.map (·.name) do
+    throw <| IO.userError "bad delta"
+  let f ← IO.FS.Handle.mk out .write
+  for c in part.constants do
+    let v := match c.value? (allowOpaque := true) with
+      | some a => a.getUsedConstants
+      | none => #[]
+    f.putStrLn (Json.arr #[Json.str c.name.toString, ids c.type.getUsedConstants, ids v,
+      ids (links c).toArray]).compress
+  f.flush
+  IO.println s!"DELTA_EDGES {part.constants.size}"

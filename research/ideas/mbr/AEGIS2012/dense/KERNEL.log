@@ -1,0 +1,143 @@
+input 86191767848a89ecc0fdb4cf325d72ba15db1f8da0fbb6ef2dfa92f26eacf376 AegisSixthRiemannV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o /dev/shm/omega-rh-work/next/obj/AegisSixthRiemannV1.olean AegisSixthRiemannV1.lean
+AegisOmega.seven_sixths_riemannHypothesis : RiemannHypothesis
+def RiemannHypothesis : Prop :=
+∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2
+theorem AegisOmega.seven_sixths_riemannHypothesis : RiemannHypothesis :=
+rh_of_samples sixth_samples
+'AegisOmega.seven_sixths_riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+bc1f7fe418a29aedbddf47626f6094379ceed1a23ac864f0e84e4d51a34e9f9c AegisSixthRiemannV1.olean
+leanchecker -v AegisSixthRiemannV1
+replaying AegisSixthRiemannV1
+RC=0
+
+input 549a695727053c7120847350041413caf4d0a1a1efda7b44eac786deb72d90d4 AegisSubpowerV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o /dev/shm/omega-rh-work/next/obj/AegisSubpowerV1.olean AegisSubpowerV1.lean
+'AegisOmega.Discrete.Lift.strict_saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.subpower_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.subpower_prime_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+7bca6fbae8f52c0ff87c34f509eb7743000df3f5e1abb263b32a92c7de969c59 AegisSubpowerV1.olean
+leanchecker -v AegisSubpowerV1
+replaying AegisSubpowerV1
+RC=0
+
+## UseSixth.log
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true /workspace/shared/AEGIS-1912-Signed/active/next/UseSixth.lean
+BIND owner=Mathlib.NumberTheory.LSeries.RiemannZeta type=exact both_earlier_terminals=absent
+AegisOmega.seven_sixths_riemannHypothesis : RiemannHypothesis
+def RiemannHypothesis : Prop :=
+∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2
+'AegisOmega.seven_sixths_riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+
+## BindVII.log
+lean --trust=0 -j1 --tstack=400000 -DwarningAsError=true --run /workspace/shared/AEGIS-1912-Signed/active/next/BindVII.lean /dev/shm/omega-rh-work/audit /dev/shm/omega-rh-work/signed3/AegisSixthDelta.olean
+OWNER_VARIATION New.chowlaSelbergConst.eq_1 recorded=Lib.CM.ChowlaSelberg external=New.Reduction.Zeros.PrimeError
+OWNER_VARIATION Matrix.GeneralLinearGroup.mk''.congr_simp recorded=Lib.General.Analysis.FiniteFourier external=Lib.General.LinearAlgebra.IntegralLattices
+OWNER_VARIATION New.HCParam.formalDegree.eq_1 recorded=Lib.DiscreteSeries.FlenstedJensen.SquareIntegrability external=Lib.Adelic.AutomorphicForms.SmoothAlgebraicForms
+OWNER_VARIATION New.Data.jetSize.eq_1 recorded=New.UpperBound.Size.Estimates external=New.Reduction.PrimeSums
+OWNER_VARIATION New.Data.aPlaces.eq_1 recorded=New.UpperBound.Divisibility.JetExponent external=New.Reduction.PrimeSums
+ACCOUNTING common=218102 exclusive=322 library=49264 owner_variations=5
+EXTERNAL_ONLY modules=11294 lib_new=49264 exclusive_local=322
+REFERENCE _root_.RiemannHypothesis owner=Mathlib.NumberTheory.LSeries.RiemannZeta
+TARGET_DEFINITION_CLOSURE 52533 missing=0
+SHARED_CONSTANTS 218102 mismatches=0
+SLICE 218424 unique_names=218424 terminal_type_exact=true
+RC=0
+
+## DeltaVII.log
+lean --trust=0 -j1 --tstack=400000 -DwarningAsError=true --run /workspace/shared/AEGIS-1912-Signed/active/next/DeltaVII.lean /dev/shm/omega-rh-work/audit
+ROOT AegisOmega.seven_sixths_riemannHypothesis OWNER AegisSixthRiemannV1
+EXACT_TYPE _root_.RiemannHypothesis OWNER Mathlib.NumberTheory.LSeries.RiemannZeta
+CLOSURE 218424
+CALIBRATED New.Data.square_long OWNER AegisSquareChainV1
+CALIBRATED New.Data.indexLe_many_square OWNER AegisSquareMapV1
+CALIBRATED New.Data.square_span OWNER AegisSquareMapV1
+CALIBRATED New.Data.square_cover OWNER AegisSquareCoverV1
+CALIBRATED New.IsSpread.affine_cover OWNER AegisSpreadV1
+CALIBRATED New.Data.levelFee_sum OWNER AegisLevelFeeV1
+CALIBRATED New.Data.level_colength OWNER AegisLevelFeeV1
+CALIBRATED New.eventually_exists_dense_data OWNER AegisPlaceChoiceV1
+CALIBRATED AegisOmega.Discrete.Lift.normalize_dense OWNER AegisDenseScaleV1
+CALIBRATED New.Data.thin_colength OWNER AegisThinLiftV1
+CALIBRATED New.Data.thin_divisibilityBound OWNER AegisJetV1
+CALIBRATED New.exists_square_family OWNER AegisSquareFamilyV1
+CALIBRATED New.Data.heightLe_inv_heckeValueProd_div_square OWNER AegisSquareValueV1
+CALIBRATED New.Data.weylNormSq_compositeLift_square OWNER AegisSquareArchV1
+CALIBRATED New.Data.square_lift_height OWNER AegisSquareHeightV1
+CALIBRATED AegisOmega.Discrete.Lift.prime_bound_dense OWNER AegisSixthSamplesV1
+CALIBRATED AegisOmega.Discrete.Lift.sixth_cost OWNER AegisSixthV1
+SIXTH_COST_DECLARATIONS 217263 rh_definition=false
+PRIME_BOUND_DECLARATIONS 217949 rh_definition=false
+RH_IN_TYPE AegisSixthRiemannV1 AegisOmega.seven_sixths_riemannHypothesis
+RH_IN_TYPE AegisMeshV1 AegisOmega.Discrete.Lift.rh_of_samples
+AXIOMS [propext, Classical.choice, Quot.sound]
+IMPORTED_MODULES 11323
+CHANGED_DIRECT 18
+CHANGED_WITH_DEPENDENTS 76
+COMMON 218163 mismatches=0 open_dependencies=0
+REMOVED 268 old_terminal_absent=true
+NEW 261 mismatches=0 terminal_exact=true
+RC=0
+
+## EdgesVII.log
+lean --trust=0 -j1 --tstack=400000 -DwarningAsError=true --run /workspace/shared/AEGIS-1912-Signed/active/next/DeltaEdges.lean AegisSixthDelta.olean DeltaEdges.jsonl
+DELTA_EDGES 261
+RC=0
+
+## Path.log
+CHANGED 76 DIRECT 18
+CLOSURE 218424 ADDED 261 REMOVED 268 AXIOMS ['Classical.choice', 'Quot.sound', 'propext']
+LOCAL 322 LOCAL_EDGES 40732 LIB_NEW 49264 DIRECT_INPUTS 718 EXTERNAL_DEPS 218006 EXTERNAL_LOCAL_OVERLAP 0 EXTERNAL_RH False
+CHECK AegisOmega.Discrete.Lift.sixth_cost count 217263 uses_RH False
+CHECK AegisOmega.Discrete.Lift.prime_bound_dense count 217949 uses_RH False
+CONTROL injected_external_RH_detected=true
+GOAL AegisOmega.seven_sixths_riemannHypothesis REACHED 218424
+FOUND New.Data.levelFee_sum LENGTH 9
+AegisOmega.seven_sixths_riemannHypothesis
+  --BODY--> AegisOmega.Discrete.Lift.sixth_samples
+  --BODY--> AegisOmega.Discrete.Lift.prime_bound_dense
+  --BODY--> AegisOmega.Discrete.Lift.scaled_dense
+  --BODY--> AegisOmega.Discrete.Lift.sixth_places
+  --BODY--> AegisOmega.Discrete.Lift.sixth_cost
+  --BODY--> AegisOmega.Discrete.Lift.sixth_balance
+  --BODY--> New.Data.indexLe_many_square
+  --BODY--> New.Data.indexLe_one_square
+  --BODY--> New.Data.levelFee_sum
+FOUND New.eventually_exists_dense_data LENGTH 3
+AegisOmega.seven_sixths_riemannHypothesis
+  --BODY--> AegisOmega.Discrete.Lift.sixth_samples
+  --BODY--> AegisOmega.Discrete.Lift.prime_bound_dense
+  --BODY--> New.eventually_exists_dense_data
+OUTSIDE_SLICE AegisOmega.quadratic_riemannHypothesis
+OUTSIDE_SLICE AegisOmega.riemannHypothesis
+OUTSIDE_SLICE AegisOmega.Discrete.Lift.subpower_sample
+RC=0
+
+## ReplayVII.log
+leanchecker -v AegisSixthDelta
+replaying AegisSixthDelta
+RC=0
+
+## Lean4Lean.log
+STOCK MODULES 5100349ff7996631162482f5bcc9a7b2bd9ccaa3e51b1d1de265b0bbe4f3187a matched 27
+DRIVER cc0f7fc82a8a759765badf8d1fbcc888e4983a743a97417aa456b0e411940bb8
+BINARY 1da6dfa70e2bd3b742b34935084fa57f3a5dd643dac500e1fca69917db50c0a7
+BASE imported=218163 old_terminal=false axioms=3 trust=0
+DELTA count=261 partial=0 unsafe=0 overlaps=0 axioms=0
+ACCEPTED delta=261 additions=256 matches=261 checker=Lean4Lean theorem=AegisOmega.seven_sixths_riemannHypothesis type=RiemannHypothesis exact_body=true
+elapsed=31.42s
+RC=0
+
+## RestoreDelta.log
+SixthCommon24.olean retained=6801 removed=25 cmp=true
+SixthCommon26.olean retained=6816 removed=10 cmp=true
+SixthCommon27.olean retained=6813 removed=13 cmp=true
+SixthCommon28.olean retained=6822 removed=4 cmp=true
+SixthCommon29.olean retained=6765 removed=61 cmp=true
+SixthCommon30.olean retained=6788 removed=38 cmp=true
+SixthCommon31.olean retained=6709 removed=117 cmp=true
+RESTORED removed=268 added=261 compareOnly=true
+RC=0
