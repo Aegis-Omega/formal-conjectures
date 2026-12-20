@@ -102,6 +102,8 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * Overlap: `ZeroCountingMellinSummabilityV1.weil_compact_smooth_zero_summable_v1`, already in the tree and used by V10, proves the same summability via inverse-square summability. Route C is a second, independent proof.
   * Classification: lean_kernel (local, not a hosted exact-head job) for these statements only. RH is NOT proved; the open input is positivity, `FinalSignResidualV1` ⇔ `∀ g, WeilMomentConditionsV1 g → 0 ≤ Re ∑' ρ, …`.
 
+* Q10 (2026-12-20): `RHImpliesFinalSignResidualV1` (same branch/directory as Q9) proves `RiemannHypothesis → FinalSignResidualV1`. Under RH, `1 - conj ρ = ρ`, and the V11 Mellin factorization makes each summand `mult·normSq ≥ 0`. Checked with local `--trust=0`, standard axioms. This is the easy Weil direction only. Unconditional positivity and the converse `FinalSignResidualV1 → RH` stay open.
+
 ## 6. Standing constraints
 
 Reply in BHS, briefly. No sorry, axioms, fake modules or duplicates; change existing proofs only
