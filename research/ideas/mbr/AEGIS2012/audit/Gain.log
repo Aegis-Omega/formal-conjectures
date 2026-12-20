@@ -1,0 +1,10 @@
+input bd97b8ce4482e72d704cbbd6b229e3b0fe4f2d8ef45510df94dac2fa30d46208  AegisQuadraticGainV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisQuadraticGainV1.next.olean AegisQuadraticGainV1.lean
+'AegisOmega.Discrete.Lift.square_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.square_scale_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+f378fb596d854192a5823f1c9ac6063f045afe999fcba935e28bba3cb21c42c1  AegisQuadraticGainV1.olean
+f378fb596d854192a5823f1c9ac6063f045afe999fcba935e28bba3cb21c42c1  AegisQuadraticGainV1.olean
+leanchecker -v AegisQuadraticGainV1
+replaying AegisQuadraticGainV1
+RC=0

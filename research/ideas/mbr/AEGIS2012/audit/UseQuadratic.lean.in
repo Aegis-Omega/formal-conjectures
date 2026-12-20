@@ -1,0 +1,31 @@
+import AegisQuadraticRiemannV1
+import Lean
+
+/-! External consumer. No change to Mathlib or the official problem file. -/
+open Lean
+run_meta do
+  let env ← getEnv
+  let forbidden := [`AegisRiemannV1,`AegisComparisonV1,`AegisSharpRiemannV1,
+    `AegisCubicRiemannV1,`AegisQuadraticGainV1,`Main,`OAI,`FormalConjectures,
+    `New.Reduction.MainInequality,`New.Reduction.OneSidedBound,`Lib.Analytic.Landau]
+  if let some m := env.header.moduleNames.find? (fun m => forbidden.any (·.isPrefixOf m)) then
+    throwError "unexpected import {m}"
+  if env.contains `AegisOmega.riemannHypothesis then throwError "base terminal present"
+  let some i := env.getModuleIdxFor? `RiemannHypothesis | throwError "target absent"
+  unless env.header.moduleNames[i.toNat]! == `Mathlib.NumberTheory.LSeries.RiemannZeta do
+    throwError "target owner"
+  let some (.thmInfo c) := env.find? `AegisOmega.quadratic_riemannHypothesis
+    | throwError "terminal absent"
+  unless c.levelParams.isEmpty && c.type.equal (mkConst `RiemannHypothesis) do
+    throwError "terminal has a different type"
+  IO.println "BIND owner=Mathlib.NumberTheory.LSeries.RiemannZeta type=exact base_terminal=absent"
+
+example : ∀ s : ℂ, riemannZeta s = 0 → (¬ ∃ n : ℕ, s = -2 * (n + 1 : ℂ)) →
+    s ≠ 1 → s.re = 1/2 := by
+  change _root_.RiemannHypothesis
+  fail_if_success exact AegisOmega.Discrete.Lift.rh_of_samples
+  exact AegisOmega.quadratic_riemannHypothesis
+
+#check @AegisOmega.quadratic_riemannHypothesis
+#print _root_.RiemannHypothesis
+#print axioms AegisOmega.quadratic_riemannHypothesis

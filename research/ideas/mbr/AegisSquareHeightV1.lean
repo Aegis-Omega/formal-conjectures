@@ -1,0 +1,96 @@
+import AegisSquareValueV1
+import AegisSquareFamilyV1
+
+/-!
+Modified from Levent Alpöge's proof, readable edition by Anthropic, PBC,
+Apache-2.0, lsernau/grh-lean@72fead102f663d5c7a407964a13dc0cf9d977207,
+src/New/OneLift/LiftVolumeHeight.lean (heightLe_liftDeterminant_ratio).
+Use the exhibited smaller denominator bound. Keep the factor m² ≤ 4x
+in the archimedean term. This contributes 12 quadratic units, not one.
+-/
+
+namespace New.Data
+open Matrix NumberField Function ComplexConjugate IsAlgClosed Module Real Finset DescentPair Rows
+open LinearMap Space «GL» LevelPlaces.LevelForm Selmer IsUltrametricDist
+open scoped ComplexOrder
+variable {P : Parameters} {D : Data P}
+
+lemma square_denominator (D : Data P) :
+    3 * (D.f * D.m * D.b * D.logB ^ 2) + 10 * D.m * D.x₁ ≤
+      13 * (D.k * D.squareBudget) := by
+  have hm : (0 : ℝ) < D.m := HasLogBound.pos D
+  have hk : (0 : ℝ) < D.k := HasLogBound.pos D
+  apply le_of_mul_le_mul_right _ hm
+  have he : (D.k : ℝ) * D.squareBudget * D.m = D.squareUnit := by
+    rw [squareBudget]
+    field_simp
+  have he₁ : 10 * D.m * D.x₁ * D.m ≤ D.squareUnit := by
+    unfold squareUnit
+    exact D.le_of_hasLogBound
+  have hb : 0 < D.b := HasLogBound.pos D
+  have he₂ : 3 * (D.f * D.m * D.b * D.logB ^ 2) * D.m ≤ 12 * D.squareUnit := by
+    unfold squareUnit
+    rw [D.cast_a]
+    linarith only [mul_le_mul_of_nonneg_right D.m_sq_mem_Icc.2
+      (show 0 ≤ (D.f:ℝ) * D.b * D.logB ^ 2 by positivity)]
+  linarith only [he, he₁, he₂]
+
+lemma square_lift_height {θ : PrimePadicIso → D.MFoldTwist} (hθ : D.SquareFamily θ)
+    (j : D.LiftIndex) :
+    HeightLe (D.targetDim * (D.k * (21 * D.squareBudget - D.directionAmount)))
+      fun ι : PrimePadicIso ↦ D.liftDeterminant 1 j / D.liftDeterminant (θ ι) j := by
+  -- The ratio is `det (pr U_ξ) / det (pr U_1)` times the `d`-th power of the inverse ratio of
+  -- Hecke values.
+  obtain ⟨β, hβ_sum, hβ_denom⟩ : ∃ β : ℕ → ℝ, D.SquareDenominator θ j β :=
+    hθ.exists_denominator_bound j
+  rw [D.targetDim_eq_finrank_goodForms_spaceW j]
+  have hU : IsComparisonOperator j (comparisonOp j) := isComparisonOperator_comparisonOp j
+  set d : ℕ := finrank ℂ (D.goodForms (D.spaceW j))
+  obtain ⟨C, hC, h_cancel⟩ : ∃ C : ℂ, C ≠ 0 ∧ ∀ ϑ : D.Twist,
+      (D.goodLift ϑ j).normDet ^ 2 * (liftCompression (comparisonOp j) ϑ).det =
+        C * (heckeValueProd j ϑ / heckeValueProd j 1) ^ d :=
+    hU.exists_normDet_sq_mul_det_eq
+  set A : ℝ := D.f * D.m * D.b * D.logB ^ 2
+  let Δ (ϑ : D.Twist) : ℂ := (liftCompression (comparisonOp j) ϑ).det
+  have h_ratio : ∀ ϑ : D.Twist, heckeValueProd j ϑ / heckeValueProd j 1 ≠ 0 := hU.ratio_ne_zero
+  have hΔ_ne (ϑ : D.Twist) : Δ ϑ ≠ 0 :=
+    right_ne_zero_of_mul ((h_cancel ϑ).trans_ne (mul_ne_zero hC (pow_ne_zero d (h_ratio ϑ))))
+  have h_arch (σ : ℂ ≃+* ℂ) : ‖σ (Δ 1)‖ ≤ exp (d * (3 * A)) := hU.norm_map_det_liftCompression_le σ
+  have h_padic (ι : PrimePadicIso) :
+      ‖ι.iso (Δ ((θ ι).powTwist j))‖ ≤ exp (d * (D.r * β ι.prime)) :=
+    hU.norm_padic_det_liftCompression_le ((θ ι).powTwist j) ι (hθ.coprime ι)
+      (hβ_denom ι).clearsProjection
+  -- Take `Δ 1` as the denominator; its conjugates and the norms of `Δ ξ` at `ι` bound the height.
+  have h_height : HeightLe (d * (3 * A) + d * (D.r * D.squareBudget))
+      fun ι : PrimePadicIso ↦ Δ ((θ ι).powTwist j) / Δ 1 := by
+    refine .of_mul_le (e := fun l : ℕ ↦ d * (D.r * β l)) (hΔ_ne 1) h_arch (fun ι ↦ ?_)
+      fun T hT ↦ ?_
+    · simpa only [mul_div_cancel₀ _ (hΔ_ne 1)] using h_padic ι
+    · grw [← mul_sum, ← mul_sum, hβ_sum T hT]
+  refine (h_height.mul ((heightLe_inv_heckeValueProd_div_square hθ j).pow d)).mono ?_ fun ι ↦ ?_
+  · have h_bound : 3 * A + D.r * D.squareBudget +
+      (10 * D.m * D.x₁ + D.k * (6 * D.squareBudget - D.directionAmount)) ≤
+        D.k * (21 * D.squareBudget - D.directionAmount) := by
+      have hr : (D.r : ℝ) ≤ 2 * D.k := by exact_mod_cast D.r_le_two_mul_k
+      have hp : 0 ≤ D.squareBudget := by
+        unfold squareBudget squareUnit
+        exact (HasLogBound.pos D).le
+      unfold A
+      linarith only [D.square_denominator,mul_le_mul_of_nonneg_right hr hp]
+    rw [← mul_add, ← mul_add]
+    gcongr
+  · set ρ : ℂ := heckeValueProd j ((θ ι).powTwist j) / heckeValueProd j 1
+    have h_twist : D.liftDeterminant (θ ι) j * Δ ((θ ι).powTwist j) = C * ρ ^ d :=
+      h_cancel ((θ ι).powTwist j)
+    have h_trivial : D.liftDeterminant 1 j * Δ 1 = C := by
+      rw [liftDeterminant, mFoldTwist_one_pow]
+      exact (h_cancel 1).trans (by simp [(div_ne_zero_iff.1 (h_ratio 1)).2])
+    have hρ : ρ ≠ 0 := h_ratio ((θ ι).powTwist j)
+    have h_eq : D.liftDeterminant 1 j / D.liftDeterminant (θ ι) j =
+        Δ ((θ ι).powTwist j) / Δ 1 * ρ⁻¹ ^ d := by
+      rw [eq_div_of_mul_eq (hΔ_ne _) h_twist, eq_div_of_mul_eq (hΔ_ne _) h_trivial, inv_pow]
+      field [hΔ_ne, pow_ne_zero d hρ]
+    rw [h_eq, Pi.mul_apply, Pi.pow_apply]
+
+#print axioms square_lift_height
+end New.Data

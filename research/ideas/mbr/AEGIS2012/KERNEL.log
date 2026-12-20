@@ -1,0 +1,64 @@
+ROOT AegisOmega.quadratic_riemannHypothesis OWNER AegisQuadraticRiemannV1
+EXACT_TYPE _root_.RiemannHypothesis OWNER Mathlib.NumberTheory.LSeries.RiemannZeta
+CLOSURE 218417
+CALIBRATED New.Data.square_long OWNER AegisSquareChainV1
+CALIBRATED New.Data.indexLe_many_square OWNER AegisSquareMapV1
+CALIBRATED New.Data.square_span OWNER AegisSquareMapV1
+CALIBRATED New.Data.square_cover OWNER AegisSquareCoverV1
+CALIBRATED New.IsSpread.affine_cover OWNER AegisSpreadV1
+CALIBRATED New.Data.indexFee_sum OWNER AegisFeeV1
+CALIBRATED New.Data.thin_colength OWNER AegisThinLiftV1
+CALIBRATED New.Data.thin_divisibilityBound OWNER AegisJetV1
+CALIBRATED New.exists_square_family OWNER AegisSquareFamilyV1
+CALIBRATED New.Data.heightLe_inv_heckeValueProd_div_square OWNER AegisSquareValueV1
+CALIBRATED New.Data.weylNormSq_compositeLift_square OWNER AegisSquareArchV1
+CALIBRATED New.Data.square_lift_height OWNER AegisSquareHeightV1
+CALIBRATED AegisOmega.Discrete.Lift.prime_bound_square OWNER AegisQuadraticSamplesV1
+CALIBRATED AegisOmega.Discrete.Lift.square_cost OWNER AegisQuadraticV1
+SQUARE_COST_DECLARATIONS 217258 rh_definition=false
+PRIME_BOUND_DECLARATIONS 217942 rh_definition=false
+RH_IN_TYPE AegisQuadraticRiemannV1 AegisOmega.quadratic_riemannHypothesis
+RH_IN_TYPE AegisMeshV1 AegisOmega.Discrete.Lift.rh_of_samples
+AXIOMS [propext, Classical.choice, Quot.sound]
+IMPORTED_MODULES 11319
+PART 0 base=6825 shared=6825 removed=0 reuse=true
+PART 1 base=6826 shared=6826 removed=0 reuse=true
+PART 2 base=6826 shared=6826 removed=0 reuse=true
+PART 3 base=6826 shared=6826 removed=0 reuse=true
+PART 4 base=6826 shared=6826 removed=0 reuse=true
+PART 5 base=6826 shared=6826 removed=0 reuse=true
+PART 6 base=6826 shared=6826 removed=0 reuse=true
+PART 7 base=6826 shared=6826 removed=0 reuse=true
+PART 8 base=6826 shared=6826 removed=0 reuse=true
+PART 9 base=6826 shared=6826 removed=0 reuse=true
+PART 10 base=6826 shared=6826 removed=0 reuse=true
+PART 11 base=6826 shared=6826 removed=0 reuse=true
+PART 12 base=6826 shared=6826 removed=0 reuse=true
+PART 13 base=6826 shared=6826 removed=0 reuse=true
+PART 14 base=6826 shared=6826 removed=0 reuse=true
+PART 15 base=6826 shared=6826 removed=0 reuse=true
+PART 16 base=6826 shared=6826 removed=0 reuse=true
+PART 17 base=6826 shared=6826 removed=0 reuse=true
+PART 18 base=6826 shared=6826 removed=0 reuse=true
+PART 19 base=6826 shared=6826 removed=0 reuse=true
+PART 20 base=6826 shared=6826 removed=0 reuse=true
+PART 21 base=6826 shared=6826 removed=0 reuse=true
+PART 22 base=6826 shared=6826 removed=0 reuse=true
+PART 23 base=6826 shared=6826 removed=0 reuse=true
+PART 24 base=6826 shared=6801 removed=25 reuse=false
+PART 25 base=6826 shared=6826 removed=0 reuse=true
+PART 26 base=6826 shared=6819 removed=7 reuse=false
+PART 27 base=6826 shared=6813 removed=13 reuse=false
+PART 28 base=6826 shared=6822 removed=4 reuse=false
+PART 29 base=6826 shared=6765 removed=61 reuse=false
+PART 30 base=6826 shared=6788 removed=38 reuse=false
+PART 31 base=6826 shared=6792 removed=34 reuse=false
+COMMON 218249 mismatches=0 open_dependencies=0
+REMOVED 182 old_terminal_absent=true
+NEW 168 mismatches=0 terminal_exact=true
+RC=0
+
+411a18be4e843de0f33e73c49ecc1e464c33b6cbce2319f9232e47c45dac83f6  AegisQuadraticDelta.olean
+leanchecker -v AegisQuadraticDelta
+replaying AegisQuadraticDelta
+RC=0

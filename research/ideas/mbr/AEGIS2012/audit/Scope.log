@@ -1,0 +1,53 @@
+CLOSURE 218417 ADDED 168 REMOVED 182 AXIOMS ['Classical.choice', 'Quot.sound', 'propext']
+LOCAL 312 LOCAL_EDGES 38839 LIB_NEW 49267 DIRECT_INPUTS 661 EXTERNAL_DEPS 218009 EXTERNAL_LOCAL_OVERLAP 0 EXTERNAL_RH False
+CHECK AegisOmega.Discrete.Lift.square_cost count 217258 uses_RH False
+CHECK AegisOmega.Discrete.Lift.prime_bound_square count 217942 uses_RH False
+CONTROL injected_external_RH_detected=true
+GOAL AegisOmega.quadratic_riemannHypothesis REACHED 218417
+FOUND New.Data.square_long LENGTH 7
+AegisOmega.quadratic_riemannHypothesis
+  --BODY--> AegisOmega.Discrete.Lift.quadratic_samples
+  --BODY--> AegisOmega.Discrete.Lift.prime_bound_square
+  --BODY--> AegisOmega.Discrete.Lift.scaled_square
+  --BODY--> AegisOmega.Discrete.Lift.square_places
+  --BODY--> AegisOmega.Discrete.Lift.square_cost
+  --BODY--> AegisOmega.Discrete.Lift.square_balance
+  --BODY--> New.Data.square_long
+FOUND New.Data.indexLe_many_square LENGTH 7
+AegisOmega.quadratic_riemannHypothesis
+  --BODY--> AegisOmega.Discrete.Lift.quadratic_samples
+  --BODY--> AegisOmega.Discrete.Lift.prime_bound_square
+  --BODY--> AegisOmega.Discrete.Lift.scaled_square
+  --BODY--> AegisOmega.Discrete.Lift.square_places
+  --BODY--> AegisOmega.Discrete.Lift.square_cost
+  --BODY--> AegisOmega.Discrete.Lift.square_balance
+  --BODY--> New.Data.indexLe_many_square
+OUTSIDE_SLICE New.Data.integral_forms_long
+OUTSIDE_SLICE AegisOmega.riemannHypothesis
+FOUND AegisOmega.Discrete.Lift.prime_bound_square LENGTH 2
+AegisOmega.quadratic_riemannHypothesis
+  --BODY--> AegisOmega.Discrete.Lift.quadratic_samples
+  --BODY--> AegisOmega.Discrete.Lift.prime_bound_square
+FOUND New.Data.square_cover LENGTH 7
+AegisOmega.quadratic_riemannHypothesis
+  --BODY--> AegisOmega.Discrete.Lift.quadratic_samples
+  --BODY--> AegisOmega.Discrete.Lift.prime_bound_square
+  --BODY--> AegisOmega.Discrete.Lift.scaled_square
+  --BODY--> AegisOmega.Discrete.Lift.square_places
+  --BODY--> AegisOmega.Discrete.Lift.square_cost
+  --BODY--> AegisOmega.Discrete.Lift.square_balance
+  --BODY--> New.Data.square_cover
+FOUND New.Data.thin_divisibilityBound LENGTH 11
+AegisOmega.quadratic_riemannHypothesis
+  --BODY--> AegisOmega.Discrete.Lift.quadratic_samples
+  --BODY--> AegisOmega.Discrete.Lift.prime_bound_square
+  --BODY--> AegisOmega.Discrete.Lift.scaled_square
+  --BODY--> AegisOmega.Discrete.Lift.square_places
+  --BODY--> AegisOmega.Discrete.Lift.square_cost
+  --BODY--> AegisOmega.Discrete.Lift.square_balance
+  --BODY--> New.Data.indexLe_many_square
+  --BODY--> New.Data.indexLe_one_square
+  --BODY--> New.Data.thin_colength
+  --BODY--> New.Data.IsWeakChainDatum.thin_restricted
+  --BODY--> New.Data.thin_divisibilityBound
+RC=0

@@ -1,0 +1,28 @@
+import Lean.Replay
+import Lean.Util.FoldConsts
+
+/-! Inspect copies before merging any imports. -/
+open Lean
+private def get (p : System.FilePath) (n : Name) : IO TheoremVal := do
+  let (data,_) ← readModuleData p
+  if data.imports.any fun i => i.module.toString.startsWith "Aegis" then
+    throw <| IO.userError s!"AEGIS import at {p}"
+  let some (.thmInfo a) := data.constants.find? (·.name == n)
+    | throw <| IO.userError s!"no theorem {n} at {p}"
+  return a
+
+private def verify (root : System.FilePath) (n : Name) (x y : String) : IO Unit := do
+  let a ← get (root / x) n
+  let b ← get (root / y) n
+  IO.println s!"DUPLICATE {n} {x} {y}"
+  unless a == b && a.type.equal b.type && a.value.equal b.value do
+    throw <| IO.userError s!"disagreement for {n}"
+  IO.println s!"EXACT type=true body=true refs={a.value.getUsedConstants.toList}"
+
+unsafe def main (args : List String) : IO Unit := do
+  let [root] := args | throw <| IO.userError "expected an object root"
+  verify root `New.chowlaSelbergConst.eq_1 "Lib/CM/ChowlaSelberg.olean" "New/Reduction/Zeros/PrimeError.olean"
+  verify root `Matrix.GeneralLinearGroup.mk''.congr_simp "Lib/General/Analysis/FiniteFourier.olean" "Lib/General/LinearAlgebra/IntegralLattices.olean"
+  verify root `New.HCParam.formalDegree.eq_1 "Lib/DiscreteSeries/FlenstedJensen/SquareIntegrability.olean" "Lib/Adelic/AutomorphicForms/SmoothAlgebraicForms.olean"
+  verify root `New.Data.jetSize.eq_1 "New/UpperBound/Size/Estimates.olean" "New/Reduction/PrimeSums.olean"
+  verify root `New.Data.aPlaces.eq_1 "New/UpperBound/Divisibility/JetExponent.olean" "New/Reduction/PrimeSums.olean"

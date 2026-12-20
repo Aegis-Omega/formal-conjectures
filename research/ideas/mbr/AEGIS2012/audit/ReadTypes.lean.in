@@ -1,0 +1,41 @@
+import AegisQuadraticRiemannV1
+import Lean
+
+/-! Diagnostic only. Read the names from the verified proof graph under the actual imports. -/
+open Lean
+set_option pp.fullNames true
+set_option pp.universes true
+set_option pp.proofs false
+set_option pp.maxSteps 1000000
+set_option maxHeartbeats 0
+
+run_meta do
+  let env ← getEnv
+  let mut names := #[]
+  for line in ← IO.FS.lines "AegisQuadraticDelta.owners.tsv" do
+    if line.startsWith "Aegis" then
+      let [m,k,s] := line.splitOn "\t" | throwError "bad owner"
+      names := names.push (m,k,s)
+  unless names.size == 312 do throwError "wrong local count"
+  for row in (← IO.FS.lines "INTERFACE.tsv").toList.drop 1 do
+    let [m,k,s,_] := row.splitOn "\t" | throwError "bad interface"
+    names := names.push (m,k,s)
+  unless names.size == 973 do throwError "wrong total"
+  for (m,k,s) in names do
+    let n : Name := (s.splitOn ".").foldl (fun a b =>
+      match b.toNat? with
+      | some num => Name.num a num
+      | none => Name.str a b) .anonymous
+    let some c := env.find? n | throwError "missing {s}"
+    let some i := env.getModuleIdxFor? n | throwError "owner missing {s}"
+    unless env.header.moduleNames[i.toNat]!.toString == m do throwError "owner changed {s}"
+    let typ ← Meta.ppExpr c.type
+    IO.println s!"ENTRY\t{m}\t{k}\t{s}"
+    IO.println (typ.pretty 130)
+  IO.println s!"TYPES {names.size} owners_matched=973"
+
+#check @AegisOmega.Discrete.Lift.square_cost
+#check @AegisOmega.Discrete.Lift.prime_bound_square
+#check @AegisOmega.Discrete.Lift.rh_of_samples
+#check @AegisOmega.quadratic_riemannHypothesis
+#print axioms AegisOmega.quadratic_riemannHypothesis

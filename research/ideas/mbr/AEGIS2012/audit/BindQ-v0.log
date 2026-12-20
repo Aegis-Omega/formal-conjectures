@@ -1,0 +1,9 @@
+a6c952ebe9d8e3439f99080352ba37162eb7e1e6a7854edf9fe6f0b770bdf068  BindQ.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true --run BindQ.lean /dev/shm/omega-rh-work/audit /dev/shm/omega-rh-work/signed2/AegisQuadraticDelta.olean
+OWNER_VARIATION New.chowlaSelbergConst.eq_1 recorded=Lib.CM.ChowlaSelberg external=New.Reduction.Zeros.PrimeError
+OWNER_VARIATION Matrix.GeneralLinearGroup.mk''.congr_simp recorded=Lib.General.Analysis.FiniteFourier external=Lib.General.LinearAlgebra.IntegralLattices
+OWNER_VARIATION New.HCParam.formalDegree.eq_1 recorded=Lib.DiscreteSeries.FlenstedJensen.SquareIntegrability external=Lib.Adelic.AutomorphicForms.SmoothAlgebraicForms
+OWNER_VARIATION New.Data.jetSize.eq_1 recorded=New.UpperBound.Size.Estimates external=New.Reduction.PrimeSums
+OWNER_VARIATION New.Data.aPlaces.eq_1 recorded=New.UpperBound.Divisibility.JetExponent external=New.Reduction.PrimeSums
+uncaught exception: coverage
+RC=1

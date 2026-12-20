@@ -1,0 +1,12 @@
+lean --trust=0 -j1 -DwarningAsError=true --run Pairs.lean "$EXTERNAL"
+DUPLICATE New.chowlaSelbergConst.eq_1 Lib/CM/ChowlaSelberg.olean New/Reduction/Zeros/PrimeError.olean
+EXACT type=true body=true refs=[Nat, Fact, Nat.Prime, Eq.refl, Real, New.chowlaSelbergConst]
+DUPLICATE Matrix.GeneralLinearGroup.mk''.congr_simp Lib/General/Analysis/FiniteFourier.olean Lib/General/LinearAlgebra/IntegralLattices.olean
+EXACT type=true body=true refs=[DecidableEq, Fintype, CommRing, Matrix, Eq, Eq.rec, IsUnit, Semiring.toMonoid, CommSemiring.toSemiring, CommRing.toCommSemiring, Matrix.det, Matrix.GeneralLinearGroup, Matrix.GeneralLinearGroup.mk'', Eq.ndrec, Eq.refl]
+DUPLICATE New.HCParam.formalDegree.eq_1 Lib/DiscreteSeries/FlenstedJensen/SquareIntegrability.olean Lib/Adelic/AutomorphicForms/SmoothAlgebraicForms.olean
+EXACT type=true body=true refs=[Fintype, DecidableEq, Units, Int, Int.instMonoid, New.HCParam, Eq.refl, Real, New.HCParam.formalDegree]
+DUPLICATE New.Data.jetSize.eq_1 New/UpperBound/Size/Estimates.olean New/Reduction/PrimeSums.olean
+EXACT type=true body=true refs=[New.Parameters, New.Data, Nat, Eq.refl, Real, New.Data.jetSize]
+DUPLICATE New.Data.aPlaces.eq_1 New/UpperBound/Divisibility/JetExponent.olean New/Reduction/PrimeSums.olean
+EXACT type=true body=true refs=[New.Parameters, New.Data, Eq.refl, Finset, New.Data.Φ, New.Data.aPlaces]
+RC=0

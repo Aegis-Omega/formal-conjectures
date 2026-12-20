@@ -1,0 +1,223 @@
+input 6d775e8b272a2639385a6dde9ce58e8efbf2b01f0d99b619b300096d4223ae77  AegisSpreadV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisSpreadV1.next.olean AegisSpreadV1.lean
+'New.IsSpread.cut_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.IsSpread.affine_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+567319684d28b04e55bf40584019361e15b15d410c5363d7cdd9fd541386de46  AegisSpreadV1.olean
+567319684d28b04e55bf40584019361e15b15d410c5363d7cdd9fd541386de46  AegisSpreadV1.olean
+leanchecker -v AegisSpreadV1
+replaying AegisSpreadV1
+RC=0
+
+input 6f1d6c0465d6e8852c9e4874968b8700744f192900e404bf6e50d06206082ca9  AegisLocalLossV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisLocalLossV1.next.olean AegisLocalLossV1.lean
+'New.Data.smallBudget_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.signed_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+3afd22cf34dea61181c2d648ae2aa54cce5d2bd2e18b0d69216e756cca9aced4  AegisLocalLossV1.olean
+3afd22cf34dea61181c2d648ae2aa54cce5d2bd2e18b0d69216e756cca9aced4  AegisLocalLossV1.olean
+leanchecker -v AegisLocalLossV1
+replaying AegisLocalLossV1
+RC=0
+
+input e72e1429a57c4e6681cd5499c729290130da7d53f862fe031e69c77a99bee515  AegisColengthV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisColengthV1.next.olean AegisColengthV1.lean
+'New.Data.IsMarked.marked_weight_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.separate_colength' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+b6a6ead3301b8176e3fc2975673d17d88e19e21263cd3f1a6db0462c9c0bdb9d  AegisColengthV1.olean
+b6a6ead3301b8176e3fc2975673d17d88e19e21263cd3f1a6db0462c9c0bdb9d  AegisColengthV1.olean
+leanchecker -v AegisColengthV1
+replaying AegisColengthV1
+RC=0
+
+input 4e6aef8903380c08c34742e0dd442c25c17ff14536c360bdaf1015a25ed23b9b  AegisFeeV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisFeeV1.next.olean AegisFeeV1.lean
+'New.Data.level_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.indexFee_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+5e0cb5803dd2688e3636c5b429a89f03e5cea1b0237b9d5f6852f24bc85a1340  AegisFeeV1.olean
+5e0cb5803dd2688e3636c5b429a89f03e5cea1b0237b9d5f6852f24bc85a1340  AegisFeeV1.olean
+leanchecker -v AegisFeeV1
+replaying AegisFeeV1
+RC=0
+
+input d6785cf3a68bf0840531074a2b9eb0a079cb1df3e590c5f2f977109b943c7b0a  AegisSquareDataV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisSquareDataV1.next.olean AegisSquareDataV1.lean
+'New.Data.thin_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+baf45f00d01af43f4f46aa2772ea000439a7156fdb648418f6c65abeab184738  AegisSquareDataV1.olean
+baf45f00d01af43f4f46aa2772ea000439a7156fdb648418f6c65abeab184738  AegisSquareDataV1.olean
+leanchecker -v AegisSquareDataV1
+replaying AegisSquareDataV1
+RC=0
+
+input 0d96a96f010c60c9b67be3e5eaed0d4760a535714d40f11d97fc3a526dc97fb6  AegisJetV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisJetV1.next.olean AegisJetV1.lean
+'New.Data.thin_collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.thin_divisibilityBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.IsMarked.transfer_thin' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+7cad1f0a8d45d521fe5f66e3b137611d87abd9d3d811929ff7123eb6fe85cc7e  AegisJetV1.olean
+7cad1f0a8d45d521fe5f66e3b137611d87abd9d3d811929ff7123eb6fe85cc7e  AegisJetV1.olean
+leanchecker -v AegisJetV1
+replaying AegisJetV1
+RC=0
+
+input 0bce782462f81bca21de53f824fc8de8bf02fcb536595317ce8fffa42a3ec7b7  AegisThinLiftV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisThinLiftV1.next.olean AegisThinLiftV1.lean
+'New.Data.thin_colength' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+4fe849aad05bc8d7704b63fd409e264f869c2dcc244bbc38aac0085a5e7e5cdd  AegisThinLiftV1.olean
+4fe849aad05bc8d7704b63fd409e264f869c2dcc244bbc38aac0085a5e7e5cdd  AegisThinLiftV1.olean
+leanchecker -v AegisThinLiftV1
+replaying AegisThinLiftV1
+RC=0
+
+input 10549a62b420e2549b8e4e1f97b18e60857e94f965542fcfc7f5154c1d849301  AegisThinPriceV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisThinPriceV1.next.olean AegisThinPriceV1.lean
+'New.Data.thinBudget_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.thinBudget_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.square_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+f36abb322c5c070876b9af273a6c79002ab1050472cbb3cdd33ac6df1f4bffc1  AegisThinPriceV1.olean
+f36abb322c5c070876b9af273a6c79002ab1050472cbb3cdd33ac6df1f4bffc1  AegisThinPriceV1.olean
+leanchecker -v AegisThinPriceV1
+replaying AegisThinPriceV1
+RC=0
+
+input 216004af9e840e8c02641f5d0668958b5057719344d89556d4bf0537a3913643  AegisSquareColumnsV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisSquareColumnsV1.next.olean AegisSquareColumnsV1.lean
+'New.Data.span_isSquareShort_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.span_isSquareShort_ramifiedSourceForms_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+54e9777acb49083fdd3ab195ad6697b0f758b82a94c2f7b95d148c35aab26b56  AegisSquareColumnsV1.olean
+54e9777acb49083fdd3ab195ad6697b0f758b82a94c2f7b95d148c35aab26b56  AegisSquareColumnsV1.olean
+leanchecker -v AegisSquareColumnsV1
+replaying AegisSquareColumnsV1
+RC=0
+
+input dd429d90e678ed2a37dcc8c2c28b9e9498d0403c414dded078b2a410f6c0be0c  AegisSquareArchV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisSquareArchV1.next.olean AegisSquareArchV1.lean
+'New.Data.sum_rowSizeSum_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.weylNormSq_restrictedChain_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.weylNormSq_compositeLift_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+a3dd899eea8095413f18b683239513d1c9a4151d5912cf6b9c3a48eddd88bbb8  AegisSquareArchV1.olean
+a3dd899eea8095413f18b683239513d1c9a4151d5912cf6b9c3a48eddd88bbb8  AegisSquareArchV1.olean
+leanchecker -v AegisSquareArchV1
+replaying AegisSquareArchV1
+RC=0
+
+input 8d36100f36adf5b4680bb34c0e3102d8e9cc746a6afa2de3ea3d8a8ab8e7287d  AegisSquareMapV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisSquareMapV1.next.olean AegisSquareMapV1.lean
+'New.Data.square_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.range_squarePoincare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.indexLe_many_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+384bcc9cb3f5dae517343668993e0c541f36cb30a1e583b716d54565ec03b122  AegisSquareMapV1.olean
+384bcc9cb3f5dae517343668993e0c541f36cb30a1e583b716d54565ec03b122  AegisSquareMapV1.olean
+leanchecker -v AegisSquareMapV1
+replaying AegisSquareMapV1
+RC=0
+
+input d7689ea50e01cf32c6975397d8fd9a8ade6fd2eba14128d40ac4585adb1dc52f  AegisSquareCoverV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisSquareCoverV1.next.olean AegisSquareCoverV1.lean
+'New.Data.square_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+53b247d021e16e27b0cbabf4b5499b71ff2ed85679c6b89142e8b427ebddd7ac  AegisSquareCoverV1.olean
+53b247d021e16e27b0cbabf4b5499b71ff2ed85679c6b89142e8b427ebddd7ac  AegisSquareCoverV1.olean
+leanchecker -v AegisSquareCoverV1
+replaying AegisSquareCoverV1
+RC=0
+
+input 1e882eaf2b159cf50b9e985bd3b8e0108f29f297a89721d4746831e6d536153a  AegisSquareAlgebraicV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisSquareAlgebraicV1.next.olean AegisSquareAlgebraicV1.lean
+'New.Data.heightLe_norm_trivialLift_sq_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+664a82c4c19c471af22ce1b342201e9ef664ae33c9089142e513417c36aea1fa  AegisSquareAlgebraicV1.olean
+664a82c4c19c471af22ce1b342201e9ef664ae33c9089142e513417c36aea1fa  AegisSquareAlgebraicV1.olean
+leanchecker -v AegisSquareAlgebraicV1
+replaying AegisSquareAlgebraicV1
+RC=0
+
+input f864741104ce6e210ce7e980e3d0113c2c0c09489174f1d735ad0be125d591f9  AegisSquareValueV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisSquareValueV1.next.olean AegisSquareValueV1.lean
+'New.Data.SquareFamily.heightLe_of_eq_zpow_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.heightLe_inv_ratio_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.heightLe_inv_heckeValueProd_div_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+f9614d573bfe10ff4dfdd483148c28af316e1b07451345df1b3a7f36fa0f8ef4  AegisSquareValueV1.olean
+f9614d573bfe10ff4dfdd483148c28af316e1b07451345df1b3a7f36fa0f8ef4  AegisSquareValueV1.olean
+leanchecker -v AegisSquareValueV1
+replaying AegisSquareValueV1
+RC=0
+
+input ff39d7b52f892605477e1faa3bbfe7ff6f537a3d422ad1540b09148d3e98822f  AegisSquareFamilyV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisSquareFamilyV1.next.olean AegisSquareFamilyV1.lean
+'New.Selmer.sum_clearingBound_add_padicValNat_le_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.exists_square_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+9ce8ce8d1e255682cd7330863fe58102649e2c665c64ca396c3354fd61621755  AegisSquareFamilyV1.olean
+9ce8ce8d1e255682cd7330863fe58102649e2c665c64ca396c3354fd61621755  AegisSquareFamilyV1.olean
+leanchecker -v AegisSquareFamilyV1
+replaying AegisSquareFamilyV1
+RC=0
+
+input 5b4c8bb64eb7830f01fc0c5391b3a73b82a591894b58856ab2a29429ef85aa9f  AegisSquareHeightV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisSquareHeightV1.next.olean AegisSquareHeightV1.lean
+'New.Data.square_lift_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+cf794c1a7a2aaca115317565261adeb0edf696d6ddd5bd4fdc004d9664788369  AegisSquareHeightV1.olean
+cf794c1a7a2aaca115317565261adeb0edf696d6ddd5bd4fdc004d9664788369  AegisSquareHeightV1.olean
+leanchecker -v AegisSquareHeightV1
+replaying AegisSquareHeightV1
+RC=0
+
+input 33313342c24e07447963f030f7c32f1234d76b9fdffe14cf415fb98de83e4b89  AegisSquareChainV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisSquareChainV1.next.olean AegisSquareChainV1.lean
+'New.Data.square_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Data.square_long' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+adb0aaee349f55985c67588caaa8b463437f4e4929575d7bdeb2a7d41cb938d1  AegisSquareChainV1.olean
+adb0aaee349f55985c67588caaa8b463437f4e4929575d7bdeb2a7d41cb938d1  AegisSquareChainV1.olean
+leanchecker -v AegisSquareChainV1
+replaying AegisSquareChainV1
+RC=0
+
+input 13ad11cd952c719f0b65bb4e81e5d51fab05d75a08bdfd99d9dc430dc1612c04  AegisQuadraticV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisQuadraticV1.next.olean AegisQuadraticV1.lean
+'AegisOmega.Discrete.Lift.square_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.square_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+915f989cd8f53aa387a84299a3b027af16aae6014c38c89be1ea5751320622cd  AegisQuadraticV1.olean
+915f989cd8f53aa387a84299a3b027af16aae6014c38c89be1ea5751320622cd  AegisQuadraticV1.olean
+leanchecker -v AegisQuadraticV1
+replaying AegisQuadraticV1
+RC=0
+
+input 7a09adf51e939b1ab99867dd04ebd5aec65797940dfb89572d1b1ff82e75fcd1  AegisQuadraticSamplesV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisQuadraticSamplesV1.next.olean AegisQuadraticSamplesV1.lean
+'AegisOmega.Discrete.Lift.square_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.prime_bound_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+c9b898bb8b5c3b43b43ed7c1c4fc0f283365114d6b43ef65199607b463636575  AegisQuadraticSamplesV1.olean
+c9b898bb8b5c3b43b43ed7c1c4fc0f283365114d6b43ef65199607b463636575  AegisQuadraticSamplesV1.olean
+leanchecker -v AegisQuadraticSamplesV1
+replaying AegisQuadraticSamplesV1
+RC=0
+
+input b087399fd0a848e5ada663641ff96d4284833c41e4a3a1764914d906e2a72dae  AegisQuadraticRiemannV1.lean
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o AegisQuadraticRiemannV1.next.olean AegisQuadraticRiemannV1.lean
+AegisOmega.quadratic_riemannHypothesis : RiemannHypothesis
+def RiemannHypothesis : Prop :=
+∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2
+theorem AegisOmega.quadratic_riemannHypothesis : RiemannHypothesis :=
+rh_of_samples quadratic_samples
+'AegisOmega.quadratic_riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
+eb50c64bd94e39fc0418d1c4f3603ce5bad9df89bf0cd60c9dc475e2f4c7a084  AegisQuadraticRiemannV1.olean
+eb50c64bd94e39fc0418d1c4f3603ce5bad9df89bf0cd60c9dc475e2f4c7a084  AegisQuadraticRiemannV1.olean
+leanchecker -v AegisQuadraticRiemannV1
+replaying AegisQuadraticRiemannV1
+RC=0

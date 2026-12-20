@@ -1,0 +1,14 @@
+49e8e43d70ee589c74ef6c422769ac3989c616446edb3c466701687a00e92c1b  BindQ.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true --run BindQ.lean /dev/shm/omega-rh-work/audit /dev/shm/omega-rh-work/signed2/AegisQuadraticDelta.olean
+OWNER_VARIATION New.chowlaSelbergConst.eq_1 recorded=Lib.CM.ChowlaSelberg external=New.Reduction.Zeros.PrimeError
+OWNER_VARIATION Matrix.GeneralLinearGroup.mk''.congr_simp recorded=Lib.General.Analysis.FiniteFourier external=Lib.General.LinearAlgebra.IntegralLattices
+OWNER_VARIATION New.HCParam.formalDegree.eq_1 recorded=Lib.DiscreteSeries.FlenstedJensen.SquareIntegrability external=Lib.Adelic.AutomorphicForms.SmoothAlgebraicForms
+OWNER_VARIATION New.Data.jetSize.eq_1 recorded=New.UpperBound.Size.Estimates external=New.Reduction.PrimeSums
+OWNER_VARIATION New.Data.aPlaces.eq_1 recorded=New.UpperBound.Divisibility.JetExponent external=New.Reduction.PrimeSums
+ACCOUNTING common=218105 exclusive=312 library=49267 owner_variations=5
+EXTERNAL_ONLY modules=11294 lib_new=49267 exclusive_local=312
+REFERENCE _root_.RiemannHypothesis owner=Mathlib.NumberTheory.LSeries.RiemannZeta
+TARGET_DEFINITION_CLOSURE 52533 missing=0
+SHARED_CONSTANTS 218105 mismatches=0
+SLICE 218417 unique_names=218417 terminal_type_exact=true
+RC=0

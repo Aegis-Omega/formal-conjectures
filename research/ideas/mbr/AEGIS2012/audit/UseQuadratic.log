@@ -1,0 +1,8 @@
+f87d990e3f0ed153b35208a7bd1e382947011530cdcf06696353954df6d159d7  UseQuadratic.lean
+lean --trust=0 -j1 --tstack=65536 -DwarningAsError=true UseQuadratic.lean
+BIND owner=Mathlib.NumberTheory.LSeries.RiemannZeta type=exact base_terminal=absent
+AegisOmega.quadratic_riemannHypothesis : RiemannHypothesis
+def RiemannHypothesis : Prop :=
+∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2
+'AegisOmega.quadratic_riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0
