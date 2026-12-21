@@ -1,0 +1,99 @@
+name: RH ZL-01 independent replay
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/rh-zl01-independent-replay.yml'
+      - 'research/rh/aegis_math/evidence/zl01/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rh-zl01-replay-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
+  MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
+
+jobs:
+  replay:
+    if: github.event.pull_request.number == 92
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact source head
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Bind exact head, toolchain and source hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
+          grep -F "$MATHLIB_SHA" lake-manifest.json
+          cd research/rh/aegis_math/evidence/zl01
+          sha256sum -c - <<'SUMS'
+          3310cee27698e82cf41c2cf15223352c8362b85784e4b9d353839f0a42d76c74  AegisDiscreteV1.lean
+          ca843bd58526cb041fb9418143977dc56fea0bfd48ad2ec9559e1287c130a2bb  ZetaRealNegV1.lean
+          148793681db194ef85b3943d4e6629c92187c597cbcf5429d3868715882692f9  AegisZetaLandauV1.lean
+          SUMS
+      - name: Install pinned Lean and restore Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
+          lean --version
+      - name: Compile the three modules with trust zero and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          D=research/rh/aegis_math/evidence/zl01
+          OUT="$RUNNER_TEMP/zl01"; mkdir -p "$OUT/lib" "$OUT/logs"
+          if grep -nE '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^axiom |implemented_by|@\[extern' "$D"/*.lean; then exit 1; fi
+          if grep -nE '^import ' "$D"/*.lean | grep -vE ':import (Mathlib|AegisDiscreteV1|ZetaRealNegV1)$'; then exit 1; fi
+          export LEAN_PATH="$OUT/lib:$(lake env printenv LEAN_PATH)"
+          for m in AegisDiscreteV1 ZetaRealNegV1 AegisZetaLandauV1; do
+            lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 -o "$OUT/lib/$m.olean" "$D/$m.lean" > "$OUT/logs/$m.log" 2>&1 || { cat "$OUT/logs/$m.log"; exit 1; }
+            cat "$OUT/logs/$m.log"
+          done
+          cat > "$OUT/Audit.lean" <<'LEAN'
+          import AegisZetaLandauV1
+          #print axioms AegisOmega.ZetaReal.riemannZeta_ofReal_ne_zero
+          #print axioms AegisOmega.ZetaLandau.abscissa_le
+          #print axioms AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound
+          #check @AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound
+          LEAN
+          lean --trust=0 "$OUT/Audit.lean" > "$OUT/logs/Audit.log" 2>&1 || { cat "$OUT/logs/Audit.log"; exit 1; }
+          cat "$OUT/logs/Audit.log"
+          python3 - "$OUT/logs/Audit.log" <<'PY'
+          import re,sys
+          log=open(sys.argv[1]).read()
+          allow={'propext','Classical.choice','Quot.sound'}
+          names=['AegisOmega.ZetaReal.riemannZeta_ofReal_ne_zero','AegisOmega.ZetaLandau.abscissa_le','AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound']
+          for full in names:
+              m=re.search("'"+re.escape(full)+"' depends on axioms: \\[([^\\]]*)\\]",log)
+              if not m: raise SystemExit('MISSING_AXIOM_AUDIT '+full)
+              found={a.strip() for a in m.group(1).split(',') if a.strip()}
+              if not found.issubset(allow): raise SystemExit('UNEXPECTED_AXIOM '+full+' '+str(found))
+          print('RH_ZL01_INDEPENDENT_REPLAY_PASS',len(names))
+          PY
+          lean --version > "$OUT/logs/lean-version.txt"
+          git -C .lake/packages/mathlib rev-parse HEAD > "$OUT/logs/mathlib-sha.txt"
+          (cd "$OUT/lib" && sha256sum *.olean) > "$OUT/logs/olean-sha256.txt"
+      - name: Upload replay logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zl01-replay-logs
+          path: ${{ runner.temp }}/zl01/logs
