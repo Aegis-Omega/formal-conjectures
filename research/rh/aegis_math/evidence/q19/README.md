@@ -14,7 +14,12 @@ Source: formal-conjectures `split` @ `8db0e4268ab2edd998ae19913cd6e8ed160664e6`,
 | `n_le_pow/stdout_stderr.txt`, `exit_code.txt` | `lean --trust=0` output (axioms only), RC=0 |
 | `level_lower/LevelLower.lean` | `New.Data.mul_jetSize_sub_le_of_lower`: from `logLevelTarget − δ ≤ log N`, the excess is `≤ 63/2·a·log b + a·δ`; `example` recovering `mul_jetSize_sub_mainPrimeSum_sub_le` at `δ = 0` |
 | `level_lower/stdout_stderr.txt`, `exit_code.txt` | `lean --trust=0` output (axioms only), RC=0 |
+| `second_moment/SecondMomentLower.lean` | `mainSecondMoment_ratio_of_lower` (lower side loses `2·f·k·δ`), `mainSecondMoment_ratio_ge_of_lower` (`b^(11kf) ≤ ratio` for `0 ≤ δ ≤ logB/8`), `example` at `δ = 0` |
+| `second_moment/stdout_stderr.txt`, `exit_code.txt` | `lean --trust=0` output (axioms only), RC=0 |
+| `second_moment/probes/` | diagnostic probes and logs: `Diag1` unmodified copy (RC=0); `Diag4` lower end only (both sides fail); `Diag5` upper end only (left fails); `Coef1`, `Coef15` (linarith fails at δ-coefficient 1 and 3/2); `Coef2` (passes). Failed probes are not proofs of optimality. |
+| `exp_slack/ExpSlack.lean` | arithmetic core of consumers: `energy_exp_nine` (EnergyEstimate.lean:314 exponent holds with 9), `energy_exp_eight_fails` (instance where 8 fails), `moment_exp_one` |
+| `exp_slack/stdout_stderr.txt`, `exit_code.txt` | `lean --trust=0` output, RC=0 |
 | `command.sh` | the four commands |
 | `MANIFEST.sha256` | sha256 of every file here except itself |
 
-Axioms reported for `square_cover_of_codim`, `sixth_balance_of_codim`, `le_pow_of_log_le`, `le_pow_of_le_N`, `mul_jetSize_sub_le_of_lower`: [propext, Classical.choice, Quot.sound]. No `sorry` in any checked `.lean` file. The scans are environment inspection, not a kernel or replay result. An empty `time.txt` from a failed `/usr/bin/time` attempt was not included.
+Axioms reported for `square_cover_of_codim`, `sixth_balance_of_codim`, `le_pow_of_log_le`, `le_pow_of_le_N`, `mul_jetSize_sub_le_of_lower`, `mainSecondMoment_ratio_of_lower`, `mainSecondMoment_ratio_ge_of_lower`, `energy_exp_nine`, `energy_exp_eight_fails`, `moment_exp_one`: [propext, Classical.choice, Quot.sound]. No `sorry` in any checked `.lean` file. The scans are environment inspection, not a kernel or replay result. An empty `time.txt` from a failed `/usr/bin/time` attempt was not included.

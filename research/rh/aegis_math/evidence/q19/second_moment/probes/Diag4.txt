@@ -1,0 +1,166 @@
+Diag4.lean:65:18: error: linarith failed to find a contradiction
+case left
+P : Parameters
+D : Data P
+k_pos : 0 < D.k
+two_le_N : 2 ≤ D.N
+pred_pos : 0 < ↑D.N ^ D.k - 1
+M_pos : 0 < D.M
+deg_pos : 0 < D.filling.besselDegree
+rd_pos : 0 < rootDiscr D.E
+dim_pos : 0 < Fintype.card D.filling.BesselCoord
+mass_k_pos : 0 < mass D.E D.k
+log_pred_le : ↑D.f * log (↑D.N ^ D.k - 1) ≤ ↑D.f * (↑D.k * log ↑D.N)
+log_ratio : ↑D.f * (↑D.k * log ↑D.N - log (↑D.N ^ D.k - 1)) ≤ ↑D.f * (2 / ↑D.N)
+first_factorial :
+  ↑D.f * (∑ k ∈ range D.k, log ↑k.factorial - ∑ k ∈ range (D.k - 1), log ↑k.factorial) = ↑D.f * log ↑(D.k - 1).factorial
+h_order :
+  (↑(D.filling.levelPrime 0) * ↑(D.filling.levelPrime 1)) ^ (numInfPlaces D.E * (D.ϱ * (2 * D.shape.k + 2 * D.ϱ + 1))) =
+    ↑D.M ^ (D.f * (D.ϱ * (2 * D.k + 2 * D.ϱ + 1)))
+mul_mean_log_weight_eq :
+  ↑D.k * (2 * ↑D.ϱ + 2) * (↑D.f * ((∑ v, log ↑(D.weight v)) / ↑D.f)) = ↑D.k * (2 * ↑D.ϱ + 2) * ∑ v, log ↑(D.weight v)
+k_le_r : D.k ≤ D.k + 2 * D.ϱ + 1
+mass_r_pos : 0 < mass D.E (D.k + 2 * D.ϱ + 1)
+log_N :
+  ↑D.f * ↑D.k *
+      ((2 * ↑D.ϱ + 2) * ((∑ v, log ↑(D.weight v)) / ↑D.f) +
+          (2 * ↑D.ϱ + 2 - 1) * (log ↑D.M + log D.rootDisc - (log 2 + log π)) -
+        15 / 2 * D.logB) ≤
+    ↑D.f * ↑D.k * log ↑D.N
+log_deg :
+  (2 * ↑D.ϱ + 2) * ((↑D.k - 1) * ∑ i, log ↑(D.weight i)) ≤
+      log D.filling.besselDegree +
+        ↑D.f * (∑ x ∈ range (D.k + 2 * D.ϱ + 1), log ↑x.factorial - ∑ x ∈ range (D.k - 1), log ↑x.factorial) ∧
+    log D.filling.besselDegree +
+        ↑D.f * (∑ x ∈ range (D.k + 2 * D.ϱ + 1), log ↑x.factorial - ∑ x ∈ range (D.k - 1), log ↑x.factorial) ≤
+      (2 * ↑D.ϱ + 2) * ((↑D.k + 2 * ↑D.ϱ + 1) * (∑ i, log ↑(D.weight i) + ↑(Fintype.card D.Φ) * D.x⁻¹))
+mass_ratio :
+  -(log (1 + D.b⁻¹ ^ 9) - 2 * (↑D.f * (2 / ↑D.N))) ≤
+      log (mass D.E (D.k + 2 * D.ϱ + 1)) - log (mass D.E 0) -
+          ↑D.f *
+            (((↑D.k + 2 * ↑D.ϱ + 1) * (↑D.k + 2 * ↑D.ϱ + 1 - 1) / 2 + (↑D.k + 2 * ↑D.ϱ + 1) * (1 / 2)) *
+                  log D.rootDisc +
+                ∑ x ∈ range (D.k + 2 * D.ϱ + 1), log ↑x.factorial -
+              ((↑D.k + 2 * ↑D.ϱ + 1) * (↑D.k + 2 * ↑D.ϱ + 1 - 1) / 2 + (↑D.k + 2 * ↑D.ϱ + 1) * 1) * (log 2 + log π)) -
+        (log (mass D.E D.k) - log (mass D.E 0) -
+          ↑D.f *
+            ((↑D.k * (↑D.k - 1) / 2 + ↑D.k * (1 / 2)) * log D.rootDisc + ∑ x ∈ range D.k, log ↑x.factorial -
+              (↑D.k * (↑D.k - 1) / 2 + ↑D.k * 1) * (log 2 + log π))) ∧
+    log (mass D.E (D.k + 2 * D.ϱ + 1)) - log (mass D.E 0) -
+          ↑D.f *
+            (((↑D.k + 2 * ↑D.ϱ + 1) * (↑D.k + 2 * ↑D.ϱ + 1 - 1) / 2 + (↑D.k + 2 * ↑D.ϱ + 1) * (1 / 2)) *
+                  log D.rootDisc +
+                ∑ x ∈ range (D.k + 2 * D.ϱ + 1), log ↑x.factorial -
+              ((↑D.k + 2 * ↑D.ϱ + 1) * (↑D.k + 2 * ↑D.ϱ + 1 - 1) / 2 + (↑D.k + 2 * ↑D.ϱ + 1) * 1) * (log 2 + log π)) -
+        (log (mass D.E D.k) - log (mass D.E 0) -
+          ↑D.f *
+            ((↑D.k * (↑D.k - 1) / 2 + ↑D.k * (1 / 2)) * log D.rootDisc + ∑ x ∈ range D.k, log ↑x.factorial -
+              (↑D.k * (↑D.k - 1) / 2 + ↑D.k * 1) * (log 2 + log π))) ≤
+      log (1 + D.b⁻¹ ^ 9) - 2 * (↑D.f * (2 / ↑D.N))
+rest_small :
+  -(↑D.f * ↑D.k * D.logB / 4 -
+          (log (1 + D.b⁻¹ ^ 9) +
+              (2 * ↑D.ϱ + 2) * ((2 * ↑D.ϱ + 2) * ∑ v, log ↑(D.weight v) + ↑D.f * (↑D.k + 2 * ↑D.ϱ + 1) * D.x⁻¹) +
+            ↑D.f * ↑D.k * √D.logB)) ≤
+      ↑D.f * (2 * ↑D.ϱ + 2 - 1) *
+          (↑D.ϱ * (log ↑D.M + log D.rootDisc - log 2 - log π) + (log D.rootDisc / 2 - log 2 - log π)) -
+        (2 * ↑D.ϱ + 2) * ∑ v, log ↑(D.weight v) ∧
+    ↑D.f * (2 * ↑D.ϱ + 2 - 1) *
+          (↑D.ϱ * (log ↑D.M + log D.rootDisc - log 2 - log π) + (log D.rootDisc / 2 - log 2 - log π)) -
+        (2 * ↑D.ϱ + 2) * ∑ v, log ↑(D.weight v) ≤
+      ↑D.f * ↑D.k * D.logB / 4 -
+        (log (1 + D.b⁻¹ ^ 9) +
+            (2 * ↑D.ϱ + 2) * ((2 * ↑D.ϱ + 2) * ∑ v, log ↑(D.weight v) + ↑D.f * (↑D.k + 2 * ↑D.ϱ + 1) * D.x⁻¹) +
+          ↑D.f * ↑D.k * √D.logB)
+a✝ :
+  log ↑(Fintype.card D.filling.BesselCoord) + ↑D.f * log (↑D.N ^ D.k - 1) + log (mass D.E D.k) -
+        (log D.filling.besselDegree + log (mass D.E (D.k + 2 * D.ϱ + 1)) +
+          ↑D.f * (↑D.ϱ * (2 * ↑D.k + 2 * ↑D.ϱ + 1)) * log ↑D.M) -
+      (↑D.f * ↑D.k * (log ↑D.M - 15 / 2 * D.logB) + log ↑(Fintype.card D.filling.BesselCoord) +
+        ↑D.f * log ↑(D.k - 1).factorial) <
+    -(↑D.f * ↑D.k * D.logB / 4)
+⊢ False
+failed
+Diag4.lean:65:18: error: linarith failed to find a contradiction
+case right
+P : Parameters
+D : Data P
+k_pos : 0 < D.k
+two_le_N : 2 ≤ D.N
+pred_pos : 0 < ↑D.N ^ D.k - 1
+M_pos : 0 < D.M
+deg_pos : 0 < D.filling.besselDegree
+rd_pos : 0 < rootDiscr D.E
+dim_pos : 0 < Fintype.card D.filling.BesselCoord
+mass_k_pos : 0 < mass D.E D.k
+log_pred_le : ↑D.f * log (↑D.N ^ D.k - 1) ≤ ↑D.f * (↑D.k * log ↑D.N)
+log_ratio : ↑D.f * (↑D.k * log ↑D.N - log (↑D.N ^ D.k - 1)) ≤ ↑D.f * (2 / ↑D.N)
+first_factorial :
+  ↑D.f * (∑ k ∈ range D.k, log ↑k.factorial - ∑ k ∈ range (D.k - 1), log ↑k.factorial) = ↑D.f * log ↑(D.k - 1).factorial
+h_order :
+  (↑(D.filling.levelPrime 0) * ↑(D.filling.levelPrime 1)) ^ (numInfPlaces D.E * (D.ϱ * (2 * D.shape.k + 2 * D.ϱ + 1))) =
+    ↑D.M ^ (D.f * (D.ϱ * (2 * D.k + 2 * D.ϱ + 1)))
+mul_mean_log_weight_eq :
+  ↑D.k * (2 * ↑D.ϱ + 2) * (↑D.f * ((∑ v, log ↑(D.weight v)) / ↑D.f)) = ↑D.k * (2 * ↑D.ϱ + 2) * ∑ v, log ↑(D.weight v)
+k_le_r : D.k ≤ D.k + 2 * D.ϱ + 1
+mass_r_pos : 0 < mass D.E (D.k + 2 * D.ϱ + 1)
+log_N :
+  ↑D.f * ↑D.k *
+      ((2 * ↑D.ϱ + 2) * ((∑ v, log ↑(D.weight v)) / ↑D.f) +
+          (2 * ↑D.ϱ + 2 - 1) * (log ↑D.M + log D.rootDisc - (log 2 + log π)) -
+        15 / 2 * D.logB) ≤
+    ↑D.f * ↑D.k * log ↑D.N
+log_deg :
+  (2 * ↑D.ϱ + 2) * ((↑D.k - 1) * ∑ i, log ↑(D.weight i)) ≤
+      log D.filling.besselDegree +
+        ↑D.f * (∑ x ∈ range (D.k + 2 * D.ϱ + 1), log ↑x.factorial - ∑ x ∈ range (D.k - 1), log ↑x.factorial) ∧
+    log D.filling.besselDegree +
+        ↑D.f * (∑ x ∈ range (D.k + 2 * D.ϱ + 1), log ↑x.factorial - ∑ x ∈ range (D.k - 1), log ↑x.factorial) ≤
+      (2 * ↑D.ϱ + 2) * ((↑D.k + 2 * ↑D.ϱ + 1) * (∑ i, log ↑(D.weight i) + ↑(Fintype.card D.Φ) * D.x⁻¹))
+mass_ratio :
+  -(log (1 + D.b⁻¹ ^ 9) - 2 * (↑D.f * (2 / ↑D.N))) ≤
+      log (mass D.E (D.k + 2 * D.ϱ + 1)) - log (mass D.E 0) -
+          ↑D.f *
+            (((↑D.k + 2 * ↑D.ϱ + 1) * (↑D.k + 2 * ↑D.ϱ + 1 - 1) / 2 + (↑D.k + 2 * ↑D.ϱ + 1) * (1 / 2)) *
+                  log D.rootDisc +
+                ∑ x ∈ range (D.k + 2 * D.ϱ + 1), log ↑x.factorial -
+              ((↑D.k + 2 * ↑D.ϱ + 1) * (↑D.k + 2 * ↑D.ϱ + 1 - 1) / 2 + (↑D.k + 2 * ↑D.ϱ + 1) * 1) * (log 2 + log π)) -
+        (log (mass D.E D.k) - log (mass D.E 0) -
+          ↑D.f *
+            ((↑D.k * (↑D.k - 1) / 2 + ↑D.k * (1 / 2)) * log D.rootDisc + ∑ x ∈ range D.k, log ↑x.factorial -
+              (↑D.k * (↑D.k - 1) / 2 + ↑D.k * 1) * (log 2 + log π))) ∧
+    log (mass D.E (D.k + 2 * D.ϱ + 1)) - log (mass D.E 0) -
+          ↑D.f *
+            (((↑D.k + 2 * ↑D.ϱ + 1) * (↑D.k + 2 * ↑D.ϱ + 1 - 1) / 2 + (↑D.k + 2 * ↑D.ϱ + 1) * (1 / 2)) *
+                  log D.rootDisc +
+                ∑ x ∈ range (D.k + 2 * D.ϱ + 1), log ↑x.factorial -
+              ((↑D.k + 2 * ↑D.ϱ + 1) * (↑D.k + 2 * ↑D.ϱ + 1 - 1) / 2 + (↑D.k + 2 * ↑D.ϱ + 1) * 1) * (log 2 + log π)) -
+        (log (mass D.E D.k) - log (mass D.E 0) -
+          ↑D.f *
+            ((↑D.k * (↑D.k - 1) / 2 + ↑D.k * (1 / 2)) * log D.rootDisc + ∑ x ∈ range D.k, log ↑x.factorial -
+              (↑D.k * (↑D.k - 1) / 2 + ↑D.k * 1) * (log 2 + log π))) ≤
+      log (1 + D.b⁻¹ ^ 9) - 2 * (↑D.f * (2 / ↑D.N))
+rest_small :
+  -(↑D.f * ↑D.k * D.logB / 4 -
+          (log (1 + D.b⁻¹ ^ 9) +
+              (2 * ↑D.ϱ + 2) * ((2 * ↑D.ϱ + 2) * ∑ v, log ↑(D.weight v) + ↑D.f * (↑D.k + 2 * ↑D.ϱ + 1) * D.x⁻¹) +
+            ↑D.f * ↑D.k * √D.logB)) ≤
+      ↑D.f * (2 * ↑D.ϱ + 2 - 1) *
+          (↑D.ϱ * (log ↑D.M + log D.rootDisc - log 2 - log π) + (log D.rootDisc / 2 - log 2 - log π)) -
+        (2 * ↑D.ϱ + 2) * ∑ v, log ↑(D.weight v) ∧
+    ↑D.f * (2 * ↑D.ϱ + 2 - 1) *
+          (↑D.ϱ * (log ↑D.M + log D.rootDisc - log 2 - log π) + (log D.rootDisc / 2 - log 2 - log π)) -
+        (2 * ↑D.ϱ + 2) * ∑ v, log ↑(D.weight v) ≤
+      ↑D.f * ↑D.k * D.logB / 4 -
+        (log (1 + D.b⁻¹ ^ 9) +
+            (2 * ↑D.ϱ + 2) * ((2 * ↑D.ϱ + 2) * ∑ v, log ↑(D.weight v) + ↑D.f * (↑D.k + 2 * ↑D.ϱ + 1) * D.x⁻¹) +
+          ↑D.f * ↑D.k * √D.logB)
+a✝ :
+  ↑D.f * ↑D.k * D.logB / 4 <
+    log ↑(Fintype.card D.filling.BesselCoord) + ↑D.f * log (↑D.N ^ D.k - 1) + log (mass D.E D.k) -
+        (log D.filling.besselDegree + log (mass D.E (D.k + 2 * D.ϱ + 1)) +
+          ↑D.f * (↑D.ϱ * (2 * ↑D.k + 2 * ↑D.ϱ + 1)) * log ↑D.M) -
+      (↑D.f * ↑D.k * (log ↑D.M - 15 / 2 * D.logB) + log ↑(Fintype.card D.filling.BesselCoord) +
+        ↑D.f * log ↑(D.k - 1).factorial)
+⊢ False
+failed

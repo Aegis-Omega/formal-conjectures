@@ -9,3 +9,7 @@ lean deps/Deps.lean
 lean deps/DepsCodim.lean
 lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 n_le_pow/NLePow.lean
 lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 level_lower/LevelLower.lean
+lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 second_moment/SecondMomentLower.lean
+# probes (default trust, diagnostics only): second_moment/probes/{Diag1,Diag4,Diag5,Coef1,Coef15,Coef2}.lean
+lean -DautoImplicit=false -DmaxHeartbeats=4000000 second_moment/probes/<name>.lean
+lean --trust=0 -DautoImplicit=false exp_slack/ExpSlack.lean
