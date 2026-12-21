@@ -23,8 +23,9 @@ Source: formal-conjectures `split` @ `8db0e4268ab2edd998ae19913cd6e8ed160664e6`,
 | `second_moment_nine/SecondMomentNine.lean` | `mainSecondMoment_ratio_ge_nine_of_lower`: `b^(9kf) ≤ ratio` from the lower side of `mainSecondMoment_ratio_of_lower` (hypothesis) and `δ ≤ 9·logB/8` |
 | `log_n_lower/LogNLower.lean` | `logLevelTarget_ge_sharp`, `log_N_mem_Icc_of_lower`, `hasLogBound_log_N_of_lower` |
 | `deps_window/DepsLevel.lean`, `DepsTop.lean` | scans: `levelFee_*`, `level_colength`, and the full closure of `sixth_samples`, for the users of `log_N_mem` and its descendants |
+| `lower_window_exists/LowerWindowExists.lean` | `Parameters.logLevelMin_ge_sharp`, `Parameters.exists_prime_log_mem_Icc_mul_star_eq_of_lower` (level and norm witness in the window shifted down by δ) |
 | `*/out.txt`, `rc.txt`, `outTop.txt`, `rcTop.txt`, `command.sh`, `lean_path.txt` | outputs (RC=0), commands, LEAN_PATH |
 | `command.sh` | the four commands |
 | `MANIFEST.sha256` | sha256 of every file here except itself |
 
-Axioms reported for `square_cover_of_codim`, `sixth_balance_of_codim`, `le_pow_of_log_le`, `le_pow_of_le_N`, `mul_jetSize_sub_le_of_lower`, `mainSecondMoment_ratio_of_lower`, `mainSecondMoment_ratio_ge_of_lower`, `energy_exp_nine`, `energy_exp_eight_fails`, `moment_exp_one` and every declaration in `nine`, `second_moment_nine`, `log_n_lower`: [propext, Classical.choice, Quot.sound]. No `sorry` in any checked `.lean` file. The scans are environment inspection, not a kernel or replay result. An empty `time.txt` from a failed `/usr/bin/time` attempt was not included.
+Axioms reported for `square_cover_of_codim`, `sixth_balance_of_codim`, `le_pow_of_log_le`, `le_pow_of_le_N`, `mul_jetSize_sub_le_of_lower`, `mainSecondMoment_ratio_of_lower`, `mainSecondMoment_ratio_ge_of_lower`, `energy_exp_nine`, `energy_exp_eight_fails`, `moment_exp_one` and every declaration in `nine`, `second_moment_nine`, `log_n_lower`, `lower_window_exists`: [propext, Classical.choice, Quot.sound]. No `sorry` in any checked `.lean` file. The scans are environment inspection, not a kernel or replay result. An empty `time.txt` from a failed `/usr/bin/time` attempt was not included.
