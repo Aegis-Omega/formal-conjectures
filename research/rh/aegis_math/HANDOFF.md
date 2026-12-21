@@ -1,7 +1,19 @@
 # RH lab: handoff and operating protocol
 
-Save file for the next session. Read it first; update §5 at the end of every session.
-Historical handoff updated for source activity through 2026-11-05. Live HEAD must be read from PR #92; this file is not an immutable-current-head receipt.
+Read §0 first, then the relevant pinned source and §5 record. Sections 1–4 retain historical context; they are not global status.
+
+## 0. Start here: current cross-repository checkpoint (2026-12-21)
+
+This is the routing index, not a new proof or replay. Read this section, then the pinned source and relevant §5 record. Re-read the live PR HEAD before acting; a receipt applies only to the recorded SHA and scope.
+
+| Track | Read first | Status and next action |
+| --- | --- | --- |
+| AEGIS Split, classical RH | [`AegisSplitRiemannV1.lean` at `8db0e426`](https://github.com/Aegis-Omega/formal-conjectures/blob/8db0e4268ab2edd998ae19913cd6e8ed160664e6/research/ideas/mbr/AEGIS2012/split/proof/AegisSplitRiemannV1.lean#L41-L43), §5 Q15–Q18 | Q15 records full fresh C++ kernel replay of the exact RH declaration. Q17 corrects attribution: AEGIS derives `split_power` and `SampleInput` using Alpöge et al.’s lower-level inputs. Q18 supplies the [one-module Lean4Lean evidence](https://github.com/Aegis-Omega/formal-conjectures/tree/89dcda6e4133b7aeabf181d21bb3f78c9a369ffe/research/rh/aegis_math/evidence/q18): 839/840 non-base modules with the stock pin; the remaining module passed with the one-line cache-write change. Codex’s reported full 218,465-declaration run and the stock-checker source-variant run are separate; add their exact logs/pins before promoting either. Do not rerun Q18. Codex owns the current arithmetic tail and q₀/1 integration until it records the actual inputs and result. |
+| ASTRA / Weil | [`FinalSignResidualIffRHV1.lean` at `795f6de6`](https://github.com/Aegis-Omega/AEGIS-OMEGA/blob/795f6de67a79573fe245ef3187ee376029f40e02/research/rh/astra/weil_converse/FinalSignResidualIffRHV1.lean), [exact-head CI](https://github.com/Aegis-Omega/AEGIS-OMEGA/actions/runs/50626215230/job/156214619790) | Both directions of the equivalence passed. Unconditional `FinalSignResidualV1` remains open for this route; do not project this blocker onto Split and do not re-prove the equivalence. |
+| ERH / S₃ | §5 ERH-LANES-01, [Research Lanes KARTA at `f6513ca2`](https://github.com/Aegis-Omega/Aegis-Omega-aegis-research-lanes/blob/f6513ca2d10dd5d9eca3c33e8d813bb611799229/KARTA.md), [ERH README](https://github.com/Aegis-Omega/Aegis-Omega-aegis-research-lanes/blob/f6513ca2d10dd5d9eca3c33e8d813bb611799229/erh-cyclotomic/README.md) | Cyclotomic ERH already proved with imported GRH and TauCeti; arbitrary K transfer needs `hfac`. Existing S₃ factorization/bridge is not the zero-location result for ψ. Use Research Lanes (Lean 4.37.0-rc1); do not reconstruct from the older PROBOJ pointer or mix binaries with Split (Lean 4.33.1). |
+| CI and attribution | [#104 inventory job](https://github.com/Aegis-Omega/formal-conjectures/actions/runs/50814497936/job/156820834666) at `4749ae86`; [#106](https://github.com/Aegis-Omega/formal-conjectures/pull/106) at `bf4e0a5d` | #104 inventory passed 128/128 source trees; the official-declaration gates fail on that branch’s `sorry`. Neither result decides the status of the Split declaration on another branch. #106 vendors OpenAI; do not count it as AEGIS Split or Research Lanes evidence. |
+
+**Which document to use:** [Claude PROBOJ at `1b7f0d40`](https://github.com/Aegis-Omega/formal-conjectures/blob/1b7f0d4050cca8f88628ad6841ebd3199b14c576/research/ideas/PROBOJ.md) is the long research diary; its “current” 8 Dec table and older PR pins are historical, not the global status. [Codex PROBOJ at `5eaf7562`](https://github.com/Aegis-Omega/formal-conjectures/blob/5eaf7562e7ed6c6664ec852dc3fbc4ecd3125ed6/research/ideas/PROBOJ.md) is a separate Snowflake work log. Neither should be merged wholesale or duplicated here. KARTA locates modules/toolchains; README and evidence artifacts give the exact claims and verification scope. This HANDOFF is the cross-route entry point. Update the owning track and add one linked §5 record only for a material change; preserve historical evidence. Before coding, identify the concrete missing declaration or premise, who is working on it, and the smallest uncovered test.
 
 ## 1. Where things are
 
@@ -42,7 +54,7 @@ Historical handoff updated for source activity through 2026-11-05. Live HEAD mus
    `CvSAtomInversionV1.atom_sum`, its Lévy-decomposition domain remark, the inputs of the historical
    Coq globalization chain, the paid resonance at log 5. Until replayed they are `external_claim`.
 
-None of these is known to close RH. Each one ends in checked artifacts or recorded dead ends.
+This list describes the historical window routes only. Their open conditions do not apply to the separate Split proof (§0, Q15–Q18).
 
 ## 4. Operating protocol
 
