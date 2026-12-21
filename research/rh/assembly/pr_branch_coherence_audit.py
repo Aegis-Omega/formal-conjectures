@@ -50,11 +50,14 @@ class GitHub:
                 time.sleep(2 ** attempt)
         raise RuntimeError("Unreachable HTTP retry state")
 
-    def pages(self, path):
+    def pages(self, path, *, fresh=False):
         rows = []
         for page in range(1, 101):
             separator = "&" if "?" in path else "?"
-            part = self.get(path + separator + "per_page=100&page=" + str(page))
+            suffix = path + separator + "per_page=100&page=" + str(page)
+            if fresh:
+                self._cache.pop(suffix, None)
+            part = self.get(suffix)
             if not isinstance(part, list):
                 raise ValueError("Pagination returned non-list for " + path)
             rows.extend(part)
@@ -112,9 +115,23 @@ def successors(edges, node):
     return sorted(seen)
 
 
-def build_report(client, repo, target_pr, workers=5):
+def snapshot_mismatches(prs, branches):
+    live = {b["name"]: b["commit"]["sha"] for b in branches}
+    return [{"pr": p["number"], "expected": p["head"]["sha"],
+             "observed": live.get(p["head"]["ref"])}
+            for p in prs if p["state"] == "open" and
+            live.get(p["head"]["ref"]) != p["head"]["sha"]]
+
+
+def build_report(client, repo, target_pr, workers=5, expected_target_sha=None):
     all_prs = client.pages("/pulls?state=all")
     branches = client.pages("/branches")
+    initial_mismatches = snapshot_mismatches(all_prs, branches)
+    if initial_mismatches:
+        # Both lists describe mutable state. Refresh both once, before any
+        # immutable tree reads, without treating a persistent mismatch as OK.
+        all_prs = client.pages("/pulls?state=all", fresh=True)
+        branches = client.pages("/branches", fresh=True)
     by_ref = {p["head"]["ref"]: p for p in all_prs}
     live_heads = {b["name"]: b["commit"]["sha"] for b in branches}
     pr_numbers = {p["number"] for p in all_prs}
@@ -131,11 +148,18 @@ def build_report(client, repo, target_pr, workers=5):
         "from_pr": by_ref[p["base"]["ref"]]["number"],
         "to_pr": p["number"], "kind": "github_base_ref"
     } for p in all_prs if p["base"]["ref"] in by_ref]
-    live_mismatches = [{
-        "pr": n["number"], "expected": n["head_sha"],
-        "observed": live_heads.get(n["head_ref"])
-    } for n in nodes if n["state"] == "open" and
-        live_heads.get(n["head_ref"]) != n["head_sha"]]
+    live_mismatches = snapshot_mismatches(all_prs, branches)
+    target_sha = by_number[target_pr]["head"]["sha"]
+    if expected_target_sha and target_sha != expected_target_sha:
+        return {
+            "repository": repo, "target_pr": target_pr,
+            "target_exact_sha": target_sha, "counts": {},
+            "initial_open_head_mismatches": initial_mismatches,
+            "open_head_mismatches": live_mismatches,
+            "errors": [{"stage": "target_head", "expected": expected_target_sha,
+                        "observed": target_sha}],
+            "inventory_complete": False, "formal_kernel_coherence_verified": None,
+        }
 
     sha_set = sorted({n["head_sha"] for n in nodes} |
                      {b["commit"]["sha"] for b in branches})
@@ -225,6 +249,7 @@ def build_report(client, repo, target_pr, workers=5):
         } for b in branches],
         "branches_without_pr_head": no_pr_head,
         "branches_not_head_or_base": unused_branches,
+        "initial_open_head_mismatches": initial_mismatches,
         "open_head_mismatches": live_mismatches,
         "tree_by_sha": tree_by_sha,
         "source_graft_candidates_by_pr": grafts,
@@ -246,7 +271,7 @@ def fake_test():
          "base": {"ref": "alpha", "sha": "shaA"}, "state": "open",
          "draft": True, "merged_at": None, "title": "second"}
     class Fake:
-        def pages(self, url):
+        def pages(self, url, *, fresh=False):
             return [a, b] if url.startswith("/pulls") else [
                 {"name": n, "commit": {"sha": s}} for n, s in
                 [("main", "shaM"), ("alpha", "shaA"), ("beta", "shaB")]]
@@ -283,13 +308,38 @@ def fake_test():
     assert candidate["reused_exact_count"] == 1
     assert candidate["absent_on_target_count"] == 1
     assert candidate["divergent_same_path_count"] == 0
-    print("SELF_TEST_PASS")
+    class Moving(Fake):
+        def __init__(self, persistent=False):
+            self.persistent = persistent
+            self.refreshes = []
+        def pages(self, url, *, fresh=False):
+            rows = super().pages(url, fresh=fresh)
+            if fresh:
+                self.refreshes.append(url)
+            if url.startswith("/pulls") and (not fresh or self.persistent):
+                return [rows[0], {**rows[1], "head": {**rows[1]["head"], "sha": "shaM"}}]
+            return rows
+
+    moving = Moving()
+    recovered = build_report(moving, "example/repo", 1, expected_target_sha="shaA")
+    assert recovered["initial_open_head_mismatches"] == [
+        {"pr": 2, "expected": "shaM", "observed": "shaB"}]
+    assert moving.refreshes == ["/pulls?state=all", "/branches"]
+    assert recovered["inventory_complete"] and not recovered["open_head_mismatches"]
+    persistent = build_report(Moving(persistent=True), "example/repo", 1)
+    assert not persistent["inventory_complete"] and persistent["open_head_mismatches"]
+    wrong_target = build_report(Moving(), "example/repo", 2, expected_target_sha="shaM")
+    assert not wrong_target["inventory_complete"]
+    assert wrong_target["errors"] == [
+        {"stage": "target_head", "expected": "shaM", "observed": "shaB"}]
+    print("SELF_TEST_PASS (baseline, moved branch, persistent mismatch, stale target)")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=os.getenv("GITHUB_REPOSITORY", ""))
     ap.add_argument("--target-pr", type=int)
+    ap.add_argument("--expected-target-sha", default=os.getenv("EXPECTED_TARGET_SHA"))
     ap.add_argument("--output")
     ap.add_argument("--workers", type=int, default=5)
     ap.add_argument("--self-test", action="store_true")
@@ -303,12 +353,14 @@ def main():
     if not token:
         ap.error("GITHUB_TOKEN missing; refusing unauthenticated partial inventory")
     report = build_report(GitHub(args.repo, token), args.repo,
-                          args.target_pr, workers=args.workers)
+                          args.target_pr, workers=args.workers,
+                          expected_target_sha=args.expected_target_sha)
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False, sort_keys=True)
         f.write("\n")
     print(json.dumps({"counts": report["counts"], "inventory_complete":
                       report["inventory_complete"],
+                      "open_head_mismatches": report["open_head_mismatches"][:10],
                       "errors": report["errors"][:10]}, indent=2))
     if not report["inventory_complete"]:
         raise SystemExit("INCOMPLETE_SOURCE_GRAPH_FAIL_CLOSED")
