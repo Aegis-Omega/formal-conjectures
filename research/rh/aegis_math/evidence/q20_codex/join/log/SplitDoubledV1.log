@@ -1,0 +1,12 @@
+18616e5a60a6abd8799399fdea4681bc49a9457f65709a0b0d1cde27f6f28e91  SplitDoubledV1.lean
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o SplitDoubledV1.olean SplitDoubledV1.lean
+'AegisOmega.SplitFee.ramp_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.SplitFee.exact_doubling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.SplitFee.nonsplit_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.SplitFee.nonsplit_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.SplitFee.arithmetic_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_RC=0
+leanchecker -v SplitDoubledV1
+replaying SplitDoubledV1
+LEANCHECKER_RC=0

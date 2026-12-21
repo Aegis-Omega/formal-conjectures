@@ -1,0 +1,4 @@
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -o /dev/shm/q16/direct/obj/Lib/PadicComparison/Primitive/PeriodCoefficients.olean Lib/PadicComparison/Primitive/PeriodCoefficients.lean 
+LEAN_RC=0
+c94325fca5518314373c2c0ec18671197adeda8b341478019626149f57a99f6c  Lib/PadicComparison/Primitive/PeriodCoefficients.lean
+a0bb360fdfd20c39e31f207a920206aa2f8444a7d50da1e141a6296e6b060a09  /dev/shm/q16/direct/obj/Lib/PadicComparison/Primitive/PeriodCoefficients.olean

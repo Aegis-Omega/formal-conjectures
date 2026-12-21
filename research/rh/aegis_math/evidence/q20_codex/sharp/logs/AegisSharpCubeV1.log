@@ -1,0 +1,8 @@
+8317b739983d5fe022f975d3d6a46ed04ab1f2e406476b5ff2c814c31e83bc6b  AegisSharpCubeV1.lean
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o /dev/shm/aegis-atoms21/obj/AegisSharpCubeV1.olean AegisSharpCubeV1.lean
+'AegisOmega.Sharp.Large.cube_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_RC=0
+leanchecker -v AegisSharpCubeV1
+replaying AegisSharpCubeV1
+LEANCHECKER_RC=0
