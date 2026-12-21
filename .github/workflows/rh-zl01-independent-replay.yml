@@ -43,6 +43,8 @@ jobs:
           148793681db194ef85b3943d4e6629c92187c597cbcf5429d3868715882692f9  AegisZetaLandauV1.lean
           ab9d53664592c4e300a4469640e4f97332394516dace09d098840dc72ddc3707  AegisMertensLandauV1.lean
           6403f20dc5cb318925407a998cc9a894cbce30f0dfb5aa8f933f7605566ac445  AegisPrimeLandauV1.lean
+          5d3d9361634e8661398b63da39bc460e0da377286d7289085c545c7dc2467b85  AegisQuadBridgeStmtV1.lean
+          a366c4458d3a97f24bdb9395089e079b6d547db8efba64a1e140fa376c4b51b6  AegisQuadLowerV1.lean
           SUMS
       - name: Install pinned Lean and restore Mathlib
         shell: bash
@@ -63,15 +65,16 @@ jobs:
           D=research/rh/aegis_math/evidence/zl01
           OUT="$RUNNER_TEMP/zl01"; mkdir -p "$OUT/lib" "$OUT/logs"
           if grep -nE '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^axiom |implemented_by|@\[extern' "$D"/*.lean; then exit 1; fi
-          if grep -nE '^import ' "$D"/*.lean | grep -vE ':import (Mathlib|AegisDiscreteV1|ZetaRealNegV1|AegisZetaLandauV1)$'; then exit 1; fi
+          if grep -nE '^import ' "$D"/*.lean | grep -vE ':import (Mathlib|AegisDiscreteV1|ZetaRealNegV1|AegisZetaLandauV1|AegisQuadBridgeStmtV1)$'; then exit 1; fi
           export LEAN_PATH="$OUT/lib:$(lake env printenv LEAN_PATH)"
-          for m in AegisDiscreteV1 ZetaRealNegV1 AegisZetaLandauV1 AegisMertensLandauV1 AegisPrimeLandauV1; do
+          for m in AegisDiscreteV1 ZetaRealNegV1 AegisZetaLandauV1 AegisMertensLandauV1 AegisPrimeLandauV1 AegisQuadBridgeStmtV1 AegisQuadLowerV1; do
             lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 -o "$OUT/lib/$m.olean" "$D/$m.lean" > "$OUT/logs/$m.log" 2>&1 || { cat "$OUT/logs/$m.log"; exit 1; }
             cat "$OUT/logs/$m.log"
           done
           cat > "$OUT/Audit.lean" <<'LEAN'
           import AegisMertensLandauV1
           import AegisPrimeLandauV1
+          import AegisQuadLowerV1
           #print axioms AegisOmega.ZetaReal.riemannZeta_ofReal_ne_zero
           #print axioms AegisOmega.ZetaLandau.abscissa_le
           #print axioms AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound
@@ -82,6 +85,7 @@ jobs:
           #print axioms AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_psi_lower
           #print axioms AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_lower
           #print axioms AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_upper
+          #print axioms AegisOmega.QuadBridge.quadLowerBridge
           #check @AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound
           #check @AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_bound
           LEAN
@@ -91,7 +95,7 @@ jobs:
           import re,sys
           log=open(sys.argv[1]).read()
           allow={'propext','Classical.choice','Quot.sound'}
-          names=['AegisOmega.ZetaReal.riemannZeta_ofReal_ne_zero','AegisOmega.ZetaLandau.abscissa_le','AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_bound','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_le','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_le_mertens','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_signed_psi_bound','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_psi_lower','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_lower','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_upper']
+          names=['AegisOmega.ZetaReal.riemannZeta_ofReal_ne_zero','AegisOmega.ZetaLandau.abscissa_le','AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_bound','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_le','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_le_mertens','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_signed_psi_bound','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_psi_lower','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_lower','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_upper','AegisOmega.QuadBridge.quadLowerBridge']
           for full in names:
               m=re.search("'"+re.escape(full)+"' depends on axioms: \\[([^\\]]*)\\]",log)
               if not m: raise SystemExit('MISSING_AXIOM_AUDIT '+full)

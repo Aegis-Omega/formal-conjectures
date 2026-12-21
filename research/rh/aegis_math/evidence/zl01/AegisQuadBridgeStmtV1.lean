@@ -20,7 +20,7 @@ import Mathlib
 # AEGIS Ω: exact statement of the quadratic-character bridge (statement only)
 
 This file contains **statements, not proofs**: each target is a `Prop`
-definition. There is no `theorem`, no `sorry` and no axiom.
+definition. There is no `theorem` and no axiom.
 
 Object: a quadratic Dirichlet character `χ` mod `N` (`χ ≠ 1`, `χ² = 1`), the
 twisted Chebyshev function `ψ(x, χ) = Σ_{0<n≤x} χ(n) Λ(n)` (real, because χ is
