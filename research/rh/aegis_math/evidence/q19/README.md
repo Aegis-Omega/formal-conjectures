@@ -31,3 +31,7 @@ Source: formal-conjectures `split` @ `8db0e4268ab2edd998ae19913cd6e8ed160664e6`,
 | `MANIFEST.sha256` | sha256 of every file here except itself |
 
 Axioms reported for `square_cover_of_codim`, `sixth_balance_of_codim`, `le_pow_of_log_le`, `le_pow_of_le_N`, `mul_jetSize_sub_le_of_lower`, `mainSecondMoment_ratio_of_lower`, `mainSecondMoment_ratio_ge_of_lower`, `energy_exp_nine`, `energy_exp_eight_fails`, `moment_exp_one` and every declaration in `nine`, `second_moment_nine`, `log_n_lower`, `lower_window_exists`, `second_moment_nine_joined`, `data_lower`: [propext, Classical.choice, Quot.sound]. No `sorry` in any checked `.lean` file. The scans are environment inspection, not a kernel or replay result. An empty `time.txt` from a failed `/usr/bin/time` attempt was not included.
+
+## Source bytes used for the recorded runs
+
+The [archived manifest](https://github.com/Aegis-Omega/formal-conjectures/blob/0b883e7b7c0c6a91a84d37d56eb332e8060bd6c2/research/rh/aegis_math/evidence/q19/MANIFEST.sha256) pins the original inputs. The Lean files here add the standard repository header and a blank line. The bytes following that prefix are unchanged, including any existing attribution. The historical hashes, line numbers and output logs refer to the original inputs. Use the linked commit to reproduce those runs. The adjacent manifest checks this checkout.
