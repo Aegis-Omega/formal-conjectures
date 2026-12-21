@@ -147,6 +147,12 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * (superseded) Open: Lean4Lean on `tiltTheory` with more memory; no independent mathematical review of the route (relies on Alpöge's method).
   * Classification unchanged: lean_kernel for the declaration (C++ kernel). Evidence kinds are not promoted; RH is not declared proved.
 
+* Q17 (2026-12-21, reading review, not a proof check): the last step of the route, `AegisMeshV1.rh_of_samples` / `zero_exclusion` and `AegisObstructionV1.no_zero_of_cap`.
+  * `RiemannHypothesis` follows from `zero_exclusion` (no zero with `re s > 1/2`) plus the functional equation via `Gammaℝ` for `re s < 1/2`. `zero_exclusion` picks, per test point, a prime `d ≡ 9239 (mod 18480)` (so `d ≡ 7 mod 8`, coprime to 18480) whose quadratic twists have no zeros on the needed segment (`exists_entireL_quadTwist_ne_zero`, the unconditional twist-selection density estimate, attributed to Alpöge et al.).
+  * The weight is `λ(n) = Λ(n)(1 − χ_K(n))` on `n ≡ 1 (mod q)`, which is nonnegative. `Cap (volume d q) β` is a one-sided bound `volume n ≤ C·n^β` on a smoothed remainder of its partial sums; `no_zero_of_cap` is a Landau-type argument (one-sided bound + nonnegative coefficients ⇒ abscissa ≤ β+1 for the surplus, then no zero of `ζ` in `re s > β`). Classical in shape.
+  * `SampleInput` asks for that bound only at one point `t ∈ [r⁴,(r+1)⁴]` per interval (`Corners`); `upper_of_corners` (mesh plus curvature/`tangent`) interpolates to all `n` with exponent loss 1/2, which is why `β ≥ 1/2` suffices. So all of the RH-strength content sits in proving `SampleInput` (the Arakelov-balance machinery reviewed piecewise earlier in this session); the closing layers add no new strength and look sound as stated.
+  * Kernel status unchanged (Q13–Q16). Not promoted; RH is not declared proved.
+
 ## 6. Standing constraints
 
 Reply in BHS, briefly. No sorry, axioms, fake modules or duplicates; change existing proofs only
