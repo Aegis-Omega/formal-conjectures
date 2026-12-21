@@ -1,0 +1,16 @@
+# Q19 evidence (local runs in a Claude session, 2026-12-21)
+
+Source: formal-conjectures `split` @ `8db0e4268ab2edd998ae19913cd6e8ed160664e6`, Lean 4.33.1, Mathlib `0df444a3`. No full replay, no remote CI.
+
+| Path | What |
+|---|---|
+| `cover/CoverCodim.lean` | `New.cover_transfer`, `New.Data.square_cover_of_codim`, and an `example` recovering `square_cover` |
+| `cover/stdout_stderr.txt`, `exit_code.txt`, `run.txt` | `lean --trust=0` output (axioms only), RC=0, command and LEAN_PATH |
+| `sixth/SixthCodim.lean` | the above plus `AegisOmega.Discrete.Lift.sixth_balance_of_codim` (body of `sixth_balance`, cover call replaced) |
+| `sixth/stdout_stderr.txt`, `exit_code_and_wallclock.txt` | `lean --trust=0` output, RC=0 |
+| `deps/Deps.lean`, `deps/DepsCodim.lean` | metaprograms: transitive constants (types and bodies) of the named declarations, checked for `log_N_mem`, `piN_mul_star`, `N_prime`, `N_modEq_one_q₂_sq`, `f_div_N_sub_one_le` and their direct users |
+| `deps/*.stdout_stderr.txt`, `exit_codes.txt` | scan output, RC=0 |
+| `command.sh` | the four commands |
+| `MANIFEST.sha256` | sha256 of every file here except itself |
+
+Axioms reported for `square_cover_of_codim`, `sixth_balance_of_codim`: [propext, Classical.choice, Quot.sound]. No `sorry` in either `.lean` file. The scans are environment inspection, not a kernel or replay result. An empty `time.txt` from a failed `/usr/bin/time` attempt was not included.

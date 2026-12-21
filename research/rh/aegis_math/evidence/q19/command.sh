@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Commands as run in the Claude session (Lean 4.33.1, Mathlib 0df444a3, Split env built from
+# formal-conjectures @ 8db0e4268ab2edd998ae19913cd6e8ed160664e6). LEAN_PATH: see cover/run.txt.
+export LEAN_NUM_THREADS=1; unset LEAN_SRC_PATH LEAN_SYSROOT
+lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 cover/CoverCodim.lean
+lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 sixth/SixthCodim.lean
+# dependency scans (metaprograms, no kernel claim; default trust level)
+lean deps/Deps.lean
+lean deps/DepsCodim.lean
