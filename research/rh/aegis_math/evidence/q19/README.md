@@ -19,7 +19,12 @@ Source: formal-conjectures `split` @ `8db0e4268ab2edd998ae19913cd6e8ed160664e6`,
 | `second_moment/probes/` | diagnostic probes and logs: `Diag1` unmodified copy (RC=0); `Diag4` lower end only (both sides fail); `Diag5` upper end only (left fails); `Coef1`, `Coef15` (linarith fails at δ-coefficient 1 and 3/2); `Coef2` (passes). Failed probes are not proofs of optimality. |
 | `exp_slack/ExpSlack.lean` | arithmetic core of consumers: `energy_exp_nine` (EnergyEstimate.lean:314 exponent holds with 9), `energy_exp_eight_fails` (instance where 8 fails), `moment_exp_one` |
 | `exp_slack/stdout_stderr.txt`, `exit_code.txt` | `lean --trust=0` output, RC=0 |
+| `nine/NineConsumers.lean` | the six call sites of `IsAdmissible.mul_identitySecondMoment_le` re-proved from `h9 : b^(9kf)·𝒟_id ≤ 𝒟_main` (`*_of_nine`) |
+| `second_moment_nine/SecondMomentNine.lean` | `mainSecondMoment_ratio_ge_nine_of_lower`: `b^(9kf) ≤ ratio` from the lower side of `mainSecondMoment_ratio_of_lower` (hypothesis) and `δ ≤ 9·logB/8` |
+| `log_n_lower/LogNLower.lean` | `logLevelTarget_ge_sharp`, `log_N_mem_Icc_of_lower`, `hasLogBound_log_N_of_lower` |
+| `deps_window/DepsLevel.lean`, `DepsTop.lean` | scans: `levelFee_*`, `level_colength`, and the full closure of `sixth_samples`, for the users of `log_N_mem` and its descendants |
+| `*/out.txt`, `rc.txt`, `outTop.txt`, `rcTop.txt`, `command.sh`, `lean_path.txt` | outputs (RC=0), commands, LEAN_PATH |
 | `command.sh` | the four commands |
 | `MANIFEST.sha256` | sha256 of every file here except itself |
 
-Axioms reported for `square_cover_of_codim`, `sixth_balance_of_codim`, `le_pow_of_log_le`, `le_pow_of_le_N`, `mul_jetSize_sub_le_of_lower`, `mainSecondMoment_ratio_of_lower`, `mainSecondMoment_ratio_ge_of_lower`, `energy_exp_nine`, `energy_exp_eight_fails`, `moment_exp_one`: [propext, Classical.choice, Quot.sound]. No `sorry` in any checked `.lean` file. The scans are environment inspection, not a kernel or replay result. An empty `time.txt` from a failed `/usr/bin/time` attempt was not included.
+Axioms reported for `square_cover_of_codim`, `sixth_balance_of_codim`, `le_pow_of_log_le`, `le_pow_of_le_N`, `mul_jetSize_sub_le_of_lower`, `mainSecondMoment_ratio_of_lower`, `mainSecondMoment_ratio_ge_of_lower`, `energy_exp_nine`, `energy_exp_eight_fails`, `moment_exp_one` and every declaration in `nine`, `second_moment_nine`, `log_n_lower`: [propext, Classical.choice, Quot.sound]. No `sorry` in any checked `.lean` file. The scans are environment inspection, not a kernel or replay result. An empty `time.txt` from a failed `/usr/bin/time` attempt was not included.

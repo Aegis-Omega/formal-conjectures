@@ -1,0 +1,56 @@
+import AegisLevelFeeV1
+namespace NDeps
+open Lean Elab Command
+
+def isLocal (n : Name) : Bool :=
+  (`New).isPrefixOf n || (`AegisOmega).isPrefixOf n
+
+def isNField (n : Name) : Bool :=
+  let s := n.toString
+  (s.endsWith ".log_N_mem" || s.endsWith ".piN_mul_star" || s.endsWith ".N_prime" ||
+   s.endsWith ".N_modEq_one" || s.endsWith ".N_modEq_one_q₂_sq" || s.endsWith ".β_mul_star" ||
+   s.endsWith ".piN" ) && isLocal n
+
+partial def ndClosure (env : Environment) (root : Name) : Std.HashMap Name Name := Id.run do
+  let mut seen : Std.HashMap Name Name := {}
+  let mut stack : Array Name := #[root]
+  seen := seen.insert root root
+  while !stack.isEmpty do
+    let n := stack.back!; stack := stack.pop
+    match env.find? n with
+    | none => pure ()
+    | some ci =>
+      let cs := ci.type.getUsedConstants ++ (match ci with | .thmInfo v => v.value.getUsedConstants | .defnInfo v => v.value.getUsedConstants | .opaqueInfo v => v.value.getUsedConstants | _ => #[])
+      for c in cs do
+        if isLocal c && !seen.contains c then
+          seen := seen.insert c n; stack := stack.push c
+  return seen
+
+def NDeps.report (root : Name) : CommandElabM Unit := do
+  let env ← getEnv
+  let m : Std.HashMap Name Name := NDeps.ndClosure env root
+  let keys := [`New.Data.log_N_mem, `New.Data.log_N_mem_Icc, `New.Data.log_N_mem_Icc_logLevelTarget,
+    `New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue,
+    `New.Data.N_prime, `New.Data.N_modEq_one_q₂_sq, `New.Data.piN_mul_star, `New.Filling.piN_mul_star,
+    `New.Data.f_div_N_sub_one_le]
+  let mut lines : Array String := #[]
+  for k in keys do
+    if m.contains k then
+      -- direct users of k inside the closure
+      let users := m.toList.filterMap fun (c,_) =>
+        match env.find? c with
+        | some ci =>
+          let cs := ci.type.getUsedConstants ++ (match ci with | .thmInfo v => v.value.getUsedConstants | .defnInfo v => v.value.getUsedConstants | _ => #[])
+          if cs.contains k then some c else none
+        | none => none
+      lines := lines.push s!"  {k}: YES; direct users ({users.length}): {users.take 12}"
+    else lines := lines.push s!"  {k}: no"
+  logInfo m!"{root} ({m.size})\n{String.intercalate "\n" lines.toList}"
+
+end NDeps
+open NDeps in
+elab "#ndeps " n:ident : command => NDeps.report n.getId
+
+#ndeps New.Data.levelFee_nonneg
+#ndeps New.Data.levelFee_sum
+#ndeps New.Data.level_colength
