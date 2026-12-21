@@ -8,3 +8,4 @@ lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 sixth/SixthCodim.lea
 lean deps/Deps.lean
 lean deps/DepsCodim.lean
 lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 n_le_pow/NLePow.lean
+lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 level_lower/LevelLower.lean
