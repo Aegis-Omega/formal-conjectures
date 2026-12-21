@@ -1,0 +1,9 @@
+13d3a9489d79a6ade32be503cb9685f540f4b017a8189b948fc87a093a33e7be  AegisSharpRealV1.lean
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o /dev/shm/aegis-atoms21/obj/AegisSharpRealV1.olean AegisSharpRealV1.lean
+'AegisOmega.Sharp.sharp_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Sharp.sharp_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_RC=0
+leanchecker -v AegisSharpRealV1
+replaying AegisSharpRealV1
+LEANCHECKER_RC=0

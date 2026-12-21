@@ -1,0 +1,25 @@
+--- a/Lib/PadicComparison/Primitive/PeriodCoefficients.lean
++++ b/Lib/PadicComparison/Primitive/PeriodCoefficients.lean
+@@ -671,13 +671,17 @@
+   { functor := tilt ⋙ moduleCoeff (tensorCoeff M)
+     prime_smul_eq_zero c x := ULift.down_injective (show p • x.down = 0 by
+       simp [natCast_eq_zero_of_algebra_oFlat, ← Nat.cast_smul_eq_nsmul OFlat])
+-    -- Zariski descent: tilting and `· ⊗ M` keep the product of two tests. The rings `R[1/p]` do
+-    -- not depend on the ground field in `hasZariskiDescent_genericOver`, so `ℚ` will do.
+-    zariski_descent :=
+-      letI : EmbeddedInQpBar p ℚ := {}
+-      hasZariskiDescent_genericOver (k := ℚ) (𝟭 PadicTest)
++    -- Following the proof of hasZariskiDescent_genericOver, take the underlying
++    -- rings over Ω directly. No change of the ground field is needed.
++    zariski_descent := by
++      have h : HasPartitions ringFunctor (tilt ⋙ moduleCoeff (tensorCoeff M)) :=
+         ⟨exists_isQuotientByElem, fun f g hfg ↦ (bijective_prod_tilt f g hfg).map_prod
+           (moduleCoeff (MonoidalCategory.tensorRight M) ⋙ forget AddCommGrpCat)⟩
++      exact h.hasZariskiDescent (κ := ringOf (genericTestOver Ω))
++        ⟨_, fun _ _ g ↦
++          CommRingCat.hom_ext (RingHom.ext fun x ↦ (mapGeneric_algebraMap g x).symm)⟩
++        (fun c ↦ eq_zero_of_algebraMap_genericRing c)
++        fun c ↦ c.isTest.isComparableRing_of_associated exists_associated_localization
+     -- By `h_supp` it is enough that `R♭ ⊗ M → (R♭ ⧸ J) ⊗ M` is onto.
+     restrict_surjective c I :=
+       (h_supp c I).1 (ULift.map_surjective.2 (LinearMap.rTensor_surjective M Quot.exists_rep))
