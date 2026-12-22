@@ -356,6 +356,12 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * `continuation_of_lower_bound_v2`: ZL-09 with (hreal) discharged by ZL-10 and (hzero) required only for non-principal `ψ` and for the twists `ψ (·/d)`.
   * The workflow binds the fifteenth source, compiles it last, whitelists the AEGIS imports `AegisGqContinuationV1` and `AegisGqRealV1`, and audits both declarations; expected marker `RH_ZL01_INDEPENDENT_REPLAY_PASS 22`.
   * OPEN: (hlow); real zeros in `(1+β, 1)` of non-principal `L(s, ψ)` and of the twists (Siegel-zero territory). RH is not proved.
+* ZL-12 (2026-12-22, Claude; local `lean --trust=0`, CI replay pending). Scope: (a) a general real-zero-free criterion; (b) its instance for `(·/7)`, which leaves only (hlow) in ZL-09 for the single pair `q = 1, d = 7`. Evidence kind: lean_kernel, as a local compile only.
+  * LOCAL RC=0 (VERIFIED on this machine): `AegisRealZeroFreeV1.lean` (imports `AegisGqLaplaceV1`) and `AegisChiMinus7V1.lean` (imports `AegisRealZeroFreeV1`, `AegisGqPrincipalV1`). `LFunction_ofReal_ne_zero`, `entL_twist7_ne_zero`, `continuation_q1_d7`: no `sorry`, no `native_decide`, axioms [propext, Classical.choice, Quot.sound].
+  * ZL-12a `LFunction_ofReal_ne_zero`: if `χ ≠ 1` is real-valued and its partial sums `∑_{k≤n} χ(k)` are nonnegative and bounded, then `L(x, χ) ≠ 0` for every real `x > 0`. Proof: Abel summation (`LSeries_eq_mul_integral'`) gives `L(s, χ) = s ∫_{v>0} S(e^v) e^{−sv} dv` for `Re s > 1`; both sides are analytic on `Re s > 0` (Mathlib `differentiable_LFunction`, ZL-06 `hasDerivAt_Lap`), so they agree there; at real `x > 0` the integral is positive since `S(e^v) = 1` on `(0, log 2)`.
+  * ZL-12b: the partial sums of `(k/7)` are `1, 2, 1, 2, 1, 0` with period 7 (values by `decide`, periodicity by induction), so they lie in `[0, 2]`; hence `entL_twist7_ne_zero` and `continuation_q1_d7`: for `q = 1, d = 7`, (hlow) alone gives the continuation (hreal by ZL-10, principal part by ZL-11, twist by ZL-12b).
+  * The workflow binds both sources, compiles them last, whitelists the AEGIS imports `AegisGqPrincipalV1` and `AegisRealZeroFreeV1`, and audits the three declarations; expected marker `RH_ZL01_INDEPENDENT_REPLAY_PASS 25`.
+  * Scope limit: one fixed pair `(q, d) = (1, 7)`. For general `q, d` partial sums need not be nonnegative and real zeros remain open (Siegel-zero territory). (hlow) remains OPEN everywhere. RH is not proved.
 
 ## 6. Standing constraints
 
