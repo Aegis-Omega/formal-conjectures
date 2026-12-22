@@ -22,12 +22,13 @@ import AegisOrderTwoV1
 One generic theorem, `LFunction_ne_zero_of_cert`, replaces the hand-written tables of ZL-20..23.
 For a modulus `q` with `(ℤ/q)^× = ⟨-1⟩ × ⟨5⟩` and `5` of order `m` (`4 ∣ m`), character values are
 `ζ_m^k`, and `Re ζ_m^k = cos(2πk/m)` is an integer vector in the basis
-`β_i = cos(2πi/m)`, `i < m/4` (`cos_tab`). Bounds for `β_i` come from the alternating Taylor series
-of `cos(πi/m)` and `cos 2y = 2cos²y - 1`, checked in `ℚ` (`intervals_sound`). Partial sums,
-Cesàro sums and second moments are computed inside Lean (`exAux`), and the order-one or order-two
-Riesz conditions are a single Boolean check, run by kernel `decide` in the per-modulus file that
-`gen_cert.py` writes. A certificate is only a list `(ea, j, order, t, M)`; the excluded characters
-are listed explicitly in the statement.
+`β_i = cos(2πi/m)`, `i < m/4` (`cos_tab`). Bounds for `β_i` start from the Taylor bound
+`Real.cos_bound` at `2πi/(m·2^r)` and use `cos 2y = 2cos²y - 1` with outward rounding to `ℤ/D`
+(`start_sound`, `chk_sound`, `bnd_sound`). Partial sums, first and second moments over one period
+are computed inside Lean (`accum`, `TA`, `TC`, `TD`); their recurrences (`Rel`) and the order-two
+Bernstein conditions (`Pos`) are checked by kernel `decide` in the per-modulus file that
+`gen_cert.py` writes. A certificate is a rotation `t` and a bound `M` per character; the excluded
+characters are listed explicitly in the statement.
 
 Real points only; RH is not proved.
 -/
