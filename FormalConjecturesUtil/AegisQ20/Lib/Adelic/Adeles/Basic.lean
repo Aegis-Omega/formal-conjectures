@@ -28,7 +28,6 @@ public import FormalConjecturesUtil.AegisQ20.Lib.Base
 
 set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
-set_option linter.style.openClassical false
 
 /-!
 # Finite adeles of number fields: topology, idempotents, functoriality and base change
@@ -85,7 +84,6 @@ section AdeleDefs
 
 open NumberField Ideal IsDedekindDomain Filter Valued IsCMField RestrictedProduct Set
   IsLocalRing HeightOneSpectrum WithZeroTopology WithZero adicCompletion UniformSpace.Completion
-open scoped Classical
 
 namespace New
 
@@ -152,6 +150,7 @@ instance : CommSemiring (LocInt w) := CommRing.toCommSemiring
 -- The local ring structure, for the semiring structure that comes from the commutative ring one.
 instance : @IsLocalRing (LocInt w) CommRing.toCommSemiring.toSemiring := inferInstance
 
+open scoped Classical in
 /-- The residue field of the completion E_w of E at the finite place w. -/
 @[instance_reducible]
 def ResField : Type _ := IsLocalRing.ResidueField (LocInt w)
@@ -189,6 +188,7 @@ def evalAt : 𝔸f E →+* LocField w := evalRingHom (fun v ↦ LocField v) w
 
 @[simp] lemma evalAt_apply (x : 𝔸f E) : evalAt w x = x w := rfl
 
+open scoped Classical in
 set_option synthInstance.maxHeartbeats 200000 in
 /-- The map sending a in E_w to the finite adele with component a at w and 0 elsewhere, a ring
 homomorphism that does not preserve 1. -/
@@ -198,8 +198,10 @@ def singleAdele : LocField w →ₙ+* 𝔸f E where
   map_zero' := single_zero LocInt w
   map_add' := single_add LocInt w
 
+open scoped Classical in
 @[simp] lemma singleAdele_same (x : LocField w) : singleAdele w x w = x := dite_eq_left rfl
 
+open scoped Classical in
 @[simp]
 lemma singleAdele_of_ne {v w : FinPlace E} (hv : v ≠ w) (x : LocField w) : singleAdele w x v = 0 :=
   dite_eq_right hv

@@ -13,7 +13,7 @@ check_tree() {
     find "$sub" -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1
 }
 current=$(check_tree)
-test "$current" = "d2b54b0af1b20eb360695480c8936a3b9561cc0186b3540066398780c697140e"
+test "$current" = "9c2292352f5a1c3f51c2ab7063a387e361221cd3683402f092889020a7eec215"
 cp -a lakefile.toml lake-manifest.json lean-toolchain \
    FormalConjecturesUtil.lean FormalConjecturesUtil \
    FormalConjecturesForMathlib.lean FormalConjecturesForMathlib "$stage/"
@@ -21,12 +21,12 @@ cd "$stage"
 test "$(check_tree)" = "$current"
 # No .olean, workflow or problem target is part of this patch.
 patch="$root/ci/lean-4.33.1/q20-source.patch"
-printf '%s  %s\n' '581942536108f46cc66182676f7eb6aeb71979d4484951127cbde9ff49720f83' "$patch" | sha256sum -c -
+printf '%s  %s\n' '7eb928be18b434093fd3ba3c41b5f8fd67b5ce0db42de5440aa30e98a4c9fb7c' "$patch" | sha256sum -c -
 git apply --no-index --check "$patch"
 git apply --no-index "$patch"
 compat=$(check_tree)
-test "$compat" = "4ad4629cffcc0be9290f8792837571ddbeca6ca02c77d28d350d002753a9b529"
-test "$(find "$sub" -type f -name '*.lean' | wc -l)" = 854
+test "$compat" = "fd8d62fb97c86860bc53b292cc98f20fe9858c71dd245b1ec9dc18cc227ffb2a"
+test "$(find "$sub" -type f -name '*.lean' | wc -l)" = 855
 # Use the same disposable runner's 4.33.1 packages and build output.
 ln -s "$root/.lake" .lake
 printf 'Q20_CURRENT_SOURCE_SHA256=%s\nQ20_COMPAT_SOURCE_SHA256=%s\n' "$current" "$compat"

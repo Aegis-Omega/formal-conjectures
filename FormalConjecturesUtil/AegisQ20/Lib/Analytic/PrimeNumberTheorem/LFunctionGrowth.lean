@@ -28,7 +28,6 @@ public import FormalConjecturesUtil.AegisQ20.Lib.Analytic.EntireLFunction
 
 set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
-set_option linter.style.openClassical false
 
 /-!
 # Growth of Dirichlet L-functions near the line `re s = 1`
@@ -53,7 +52,6 @@ noncomputable section
 
 open Complex Real Set Filter Topology MeasureTheory Metric Asymptotics DirichletCharacter
   HadamardThreeLines
-open scoped Classical
 
 namespace New
 
@@ -202,10 +200,12 @@ lemma norm_LSeries_char_le {A : ℝ} (hA : 0 < A) (hs : 1 + 1 / A ≤ s.re) :
     _ ≤ 1 + 1 / (s.re - 1) := zeta_le
     _ ≤ 1 + A := by linarith [(one_div_le hA (sub_pos.2 hs_one)).1 (by linarith)]
 
+open scoped Classical in
 /-- `𝖿_χ(s)` is `L(s, χ)`, times `(s - 1) / s` if `χ` is principal. The entire function `entireL χ`
 has the factor `s - 1` in that case; dividing by `s` keeps the size of `L(s, χ)` for large `|s|`. -/
 def regularL (s : ℂ) : ℂ := entireL χ s / if χ = 1 then s else 1
 
+open scoped Classical in
 /-- `𝖿_χ` (`regularL χ`: `L(s, χ)`, times `(s - 1) / s` if `χ` is principal) is holomorphic in
 `re s > 0`. -/
 lemma differentiableAt_regularL (hs : 0 < s.re) : DifferentiableAt ℂ (regularL χ) s := by
@@ -216,6 +216,7 @@ lemma differentiableAt_regularL (hs : 0 < s.re) : DifferentiableAt ℂ (regularL
     exacts [ne_zero_of_re_pos hs, one_ne_zero]
   exact (analyticAt_entireL χ s).differentiableAt.div h_denom_diff h_denom_ne
 
+open scoped Classical in
 /-- In `re s > 1` the regularised function `𝖿_χ` (`regularL χ`) is `L(s, χ) (s - δ) / s`, with
 `δ = 1` if `χ` is principal and `δ = 0` otherwise. -/
 lemma regularL_eq (hs : 1 < s.re) :
@@ -238,6 +239,7 @@ lemma norm_sub_ite_le {p : Prop} [Decidable p] (hs : 1 / 2 ≤ s.re) :
     linarith
   · simp
 
+open scoped Classical in
 /-- Partial summation: `|𝖿_χ(s)| ≤ 1 + 4 N |s|` in `re s ≥ 1 / 2`, where `𝖿_χ` (`regularL χ`) is
 `L(s, χ)`, times `(s - 1) / s` if `χ` is principal, and `N` is the modulus of `χ`. -/
 lemma norm_regularL_le_linear (hs : 1 / 2 ≤ s.re) : ‖regularL χ s‖ ≤ 1 + 4 * N * ‖s‖ := by
@@ -304,6 +306,7 @@ lemma norm_regularL_le_linear (hs : 1 / 2 ≤ s.re) : ‖regularL χ s‖ ≤ 1 
     _ ≤ 1 + 2 * N / (1 / 2) * ‖s‖ := by gcongr
     _ = 1 + 4 * N * ‖s‖ := by ring
 
+open scoped Classical in
 /-- For `l ≥ 1` and `re s > 1`, at distance at least `1 / l` from `1` if `χ` is principal, we have
 `|L(s, χ)| ≤ 2 l |𝖿_χ(s)|`, where `𝖿_χ` (`regularL χ`) is `L(s, χ)`, times `(s - 1) / s` if `χ` is
 principal. -/
@@ -321,6 +324,7 @@ lemma norm_LSeries_le_mul_norm_regularL (hs : 1 < s.re) (hl : 1 ≤ l)
     _ ≤ ‖LSeries (χ ·) s‖ / ‖s‖ * (2 * l * ‖s - if χ = 1 then 1 else 0‖) := by gcongr
     _ = 2 * l * ‖regularL χ s‖ := by simp [regularL_eq χ hs]; ring
 
+open scoped Classical in
 /-- If `l ≥ 10¹⁰` and the modulus `N` is at most `e^l`, then `|𝖿_χ(s)| ≤ l²` for
 `re s ≥ 1 - 1 / l` and `|s| ≤ 3 e^l`. Here `𝖿_χ` (`regularL χ`) is `L(s, χ)`, times
 `(s - 1) / s` if `χ` is principal. -/

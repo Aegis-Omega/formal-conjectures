@@ -418,13 +418,14 @@ diff --git a/FormalConjecturesUtil/AegisQ20/Lib/Adelic/Adeles/AdditiveCharacter.
 diff --git a/FormalConjecturesUtil/AegisQ20/Lib/Adelic/Adeles/Basic.lean b/FormalConjecturesUtil/AegisQ20/Lib/Adelic/Adeles/Basic.lean
 --- a/FormalConjecturesUtil/AegisQ20/Lib/Adelic/Adeles/Basic.lean
 +++ b/FormalConjecturesUtil/AegisQ20/Lib/Adelic/Adeles/Basic.lean
-@@ -197,11 +197,11 @@
-   map_zero' := single_zero LocInt w
+@@ -199,12 +199,12 @@
    map_add' := single_add LocInt w
  
+ open scoped Classical in
 -@[simp] lemma singleAdele_same (x : LocField w) : singleAdele w x w = x := dite_eq_left rfl
 +@[simp] lemma singleAdele_same (x : LocField w) : singleAdele w x w = x := dif_pos rfl
  
+ open scoped Classical in
  @[simp]
  lemma singleAdele_of_ne {v w : FinPlace E} (hv : v ≠ w) (x : LocField w) : singleAdele w x v = 0 :=
 -  dite_eq_right hv
@@ -432,7 +433,7 @@ diff --git a/FormalConjecturesUtil/AegisQ20/Lib/Adelic/Adeles/Basic.lean b/Forma
  
  variable (E) in
  /-- The subring Ô of finite adeles of E that are integral at every finite place. -/
-@@ -952,10 +952,10 @@
+@@ -955,10 +955,10 @@
  variable {S x w}
  
  @[simp]
@@ -787,7 +788,7 @@ diff --git a/FormalConjecturesUtil/AegisQ20/Lib/Analytic/EntireLFunction.lean b/
 diff --git a/FormalConjecturesUtil/AegisQ20/Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean b/FormalConjecturesUtil/AegisQ20/Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean
 --- a/FormalConjecturesUtil/AegisQ20/Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean
 +++ b/FormalConjecturesUtil/AegisQ20/Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean
-@@ -278,9 +278,9 @@
+@@ -281,9 +281,9 @@
      have hz_one : z - 1 ≠ 0 := ne_zero_of_re_pos (by simpa using hz)
      rw [regularL_eq χ hz, series_eq z hz, mul_div_cancel_left₀ _ (ne_zero_of_re_pos (by linarith))]
      by_cases hχ : χ = 1
@@ -1210,6 +1211,17 @@ diff --git a/FormalConjecturesUtil/AegisQ20/Lib/CM/Sigma/ThetaSections.lean b/Fo
        1 + 3 * taylorVia ι C.translatedX ^ 2 -
          PowerSeries.C (ι C.a₁) * taylorVia ι C.translatedY := by
    have h_taylor : taylorAtZero (deriv C.translatedY) =
+diff --git a/FormalConjecturesUtil/AegisQ20/Lib/ClassField/GaloisCohomology/ContinuousCocycles.lean b/FormalConjecturesUtil/AegisQ20/Lib/ClassField/GaloisCohomology/ContinuousCocycles.lean
+--- a/FormalConjecturesUtil/AegisQ20/Lib/ClassField/GaloisCohomology/ContinuousCocycles.lean
++++ b/FormalConjecturesUtil/AegisQ20/Lib/ClassField/GaloisCohomology/ContinuousCocycles.lean
+@@ -308,6 +308,7 @@
+ section LocalDefs
+ 
+ open NumberField Units
++
+ 
+ namespace New
+ 
 diff --git a/FormalConjecturesUtil/AegisQ20/Lib/ClassField/Global/ArtinMap.lean b/FormalConjecturesUtil/AegisQ20/Lib/ClassField/Global/ArtinMap.lean
 --- a/FormalConjecturesUtil/AegisQ20/Lib/ClassField/Global/ArtinMap.lean
 +++ b/FormalConjecturesUtil/AegisQ20/Lib/ClassField/Global/ArtinMap.lean
@@ -1323,7 +1335,15 @@ diff --git a/FormalConjecturesUtil/AegisQ20/Lib/ClassField/HeckeL/IdelicThetaSum
 diff --git a/FormalConjecturesUtil/AegisQ20/Lib/ClassField/Local/ArtinMap.lean b/FormalConjecturesUtil/AegisQ20/Lib/ClassField/Local/ArtinMap.lean
 --- a/FormalConjecturesUtil/AegisQ20/Lib/ClassField/Local/ArtinMap.lean
 +++ b/FormalConjecturesUtil/AegisQ20/Lib/ClassField/Local/ArtinMap.lean
-@@ -395,7 +395,7 @@
+@@ -232,6 +232,7 @@
+ 
+ open Filter WithZero Units Module LinearMap Subgroup Cohomology DFunLike QZChar
+   IsProGalois Valued
++
+ 
+ variable {Γ K : Type} [Group Γ] [TopologicalSpace Γ] [Field K] [NumberField K] {w : FinPlace K}
+ 
+@@ -394,7 +395,7 @@
      (mulLeft (𝔸f k) (locIdele w y).val).baseChange V
    have one_tmul_surj : Function.Surjective (TensorProduct.mk (𝔸f k) V (𝔸f K) 1) :=
      TensorProduct.mk_surjective (R := 𝔸f k) (S := V) (M := 𝔸f K) fun x ↦
@@ -1332,7 +1352,7 @@ diff --git a/FormalConjecturesUtil/AegisQ20/Lib/ClassField/Local/ArtinMap.lean b
    have fixes_ker : ∀ x ∈ π.ker, M x = x := by
      refine one_tmul_surj.forall.mpr fun z hz ↦ ?_
      -- `z` has component `0` at `w`, and `locIdele w y` has component `1` at the other places
-@@ -723,7 +723,7 @@
+@@ -722,7 +723,7 @@
      rw [exp_neg, exp_log (by simp), mul_inv_cancel₀ (by simp)]
    have mem_E (x : (LocField w)ˣ) : x ∈ E :=
      (mul_mem_cancel_right (zpow_mem unif_mem (v x.val).log)).mp
