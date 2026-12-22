@@ -1,7 +1,9 @@
-# Left-closedness of the Weil windows — partial (W1316-04)
+# Left-closedness of the Weil windows (W1316-04 … W1316-07)
 
 Local `lean --trust=0`, Lean 4.33.1, Mathlib `0df444a3`. Every theorem below uses only
-`[propext, Classical.choice, Quot.sound]`. No CI run.
+`[propext, Classical.choice, Quot.sound]`. No CI run. All logs here are from one environment
+built only from Mathlib and the #92 sources listed in `ENV_SOURCES.txt` (27-module chain to
+`WeilWindowExhaustionV1`, the moment-killer modules, `WindowFirstFallV1`).
 
 | File | Result |
 |---|---|
@@ -13,7 +15,9 @@ Local `lean --trust=0`, Lean 4.33.1, Mathlib `0df444a3`. Every theorem below use
 | `DilationBoundsV1.lean` | `momentKiller (u ↦ ψ (u/s)) = dil ψ s` (explicit form); for `ψ` vanishing outside `[a, b]`, `a ≤ 0 ≤ b`, and `s ∈ [1/2, 1]`: `dil ψ s` vanishes outside `[a, b]` with one sup bound and one Lipschitz constant (`dil_uniform`); `dil ψ (s n) → momentKiller ψ` as `s n → 1`; `mulPacket` keeps the bound and is Lipschitz with constant `L·e^{-a}`. |
 | `DilationConvergenceV1.lean` | `tendsto_explicit_dilated`: for the complex tests `g_s = mulPacket (dil ψr s) + mulPacket (dil ψi s)·I`, `s n ∈ [1/2,1]`, `s n → 1`, the explicit side of `AC g_{s n}` converges to the explicit side of `AC g_1`. |
 
-OPEN (not proved here): the assembly of `WindowApproxAt Ls`: package `g_s` as `WeilCompactSmoothGV1` with
-both moments zero (moment-killer moments transported by `integral_inv_mul_comp_log`,
-`integral_comp_log`), show `LogWindowContainsV1 g_s (s·Ls)`, and identify `g_1` with `g` via
-`exists_momentKiller_packet`. The analytic convergence is proved (`tendsto_explicit_dilated`).
+| `WindowApproxV1.lean` | **`windowApprox : ∀ Ls, WindowApproxAt Ls`**: an admissible test `g` of window `Ls > 0` is approximated by the moment-zero tests `g_{s_n}` (moment-killer dilations of `g` itself, `s_n = 1 - 1/(n+2)`) in windows `s_n·Ls < Ls`, with convergence of the arithmetic side; `Ls ≤ 0` is the empty window. **`leftClosedAt_all : ∀ Ls, LeftClosedAt Ls`**. `first_fall_attained`: from any good window `L0`, either all windows hold or there is a largest good window `Ls ≥ L0` and every window above it fails. |
+
+STATUS: left-closedness is proved for every window. With W1316-02 (`L0 = 13/16`) this gives:
+RH ⇔ all windows hold; otherwise the set of good windows is exactly `(-∞, Ls]` for one
+`Ls ≥ 13/16`. NOT proved: any window above 13/16 (equivalent to RH). Not checked: joining this
+environment with the W1316-02 environment in one kernel run.
