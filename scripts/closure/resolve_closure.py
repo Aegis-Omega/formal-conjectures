@@ -48,7 +48,7 @@ def header_imports(text: str) -> list[str]:
                 elif text.startswith('-/', i): depth -= 1; i += 2
                 else: i += 1
         else:
-            m = re.match(r'(?:(?:public|private|meta)\s+)*import\s+(?:runtime\s+)?((?:[A-Za-z_][\w]*|«[^»]*»)(?:\.(?:[A-Za-z_][\w]*|«[^»]*»))*)', text[i:])
+            m = re.match(r'(?:(?:public|private|meta)\s+)*import\s+(?:(?:runtime|all)\s+)?((?:[A-Za-z_][\w]*|«[^»]*»)(?:\.(?:[A-Za-z_][\w]*|«[^»]*»))*)', text[i:])
             if m:
                 out.append(m.group(1).replace("«", "").replace("»", "")); i += m.end()
             elif re.match(r'(?:prelude|module)\b', text[i:]):

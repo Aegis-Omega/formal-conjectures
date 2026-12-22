@@ -1044,9 +1044,11 @@ jobs:
           git fetch --no-tags --depth=1 origin "$fc33"
           test "$(git rev-parse "$fc33:FormalConjecturesForMathlib")" = "$fc33_tree"
           test "$(git rev-parse "$fc33:FormalConjecturesForMathlib.lean")" = "$fc33_root"
-          # The utility library is identical apart from the preserved AEGIS bridge.
+          # Check the unchanged legacy support and bind the new Q20 inputs separately.
+          test "$(git rev-parse HEAD:FormalConjecturesUtil/AegisQ20)" = "89dcf4b153c38b8f05fb7b6cf59c821e4b91e5fd"
           git diff --quiet "$fc33" HEAD -- FormalConjecturesUtil.lean FormalConjecturesUtil/ \
-            ':(exclude)FormalConjecturesUtil/FixedWindowLimitBridge.lean'
+            ':(exclude)FormalConjecturesUtil/FixedWindowLimitBridge.lean' \
+            ':(exclude)FormalConjecturesUtil/AegisQ20/'
           git diff --quiet HEAD -- "$target" FormalConjecturesUtil.lean FormalConjecturesUtil/
           test -z "$(git status --porcelain --untracked-files=all -- FormalConjecturesForMathlib.lean FormalConjecturesForMathlib/)"
           # Fail closed if the support package was already built before this step.
@@ -1087,7 +1089,11 @@ jobs:
           pathlib.Path("evidence-cofinal/fc33-source-compat.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
           print("FC33_SUPPORT_SOURCE_VERIFIED", compat, len(expected))
           PY
-          lake build FormalConjecturesUtil
+          support=$(mktemp -d "$RUNNER_TEMP/q20-support.XXXXXXXX")
+          bash ci/lean-4.33.1/q20-support.sh "$support" | tee evidence-cofinal/q20-support.log
+          (cd "$support" && lake build FormalConjecturesUtil)
+          git diff --quiet HEAD -- "$target" FormalConjecturesUtil.lean FormalConjecturesUtil/
+          test -s .lake/build/lib/lean/FormalConjecturesUtil/AegisQ20/AegisFixedRiemannV1.olean
           mkdir -p .lake/build/lib/lean/FormalConjectures/Millennium
           lake env lean \
             -o .lake/build/lib/lean/FormalConjectures/Millennium/RiemannHypothesis.olean \
