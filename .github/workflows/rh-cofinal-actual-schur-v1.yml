@@ -1045,7 +1045,7 @@ jobs:
           test "$(git rev-parse "$fc33:FormalConjecturesForMathlib")" = "$fc33_tree"
           test "$(git rev-parse "$fc33:FormalConjecturesForMathlib.lean")" = "$fc33_root"
           # Check the unchanged legacy support and bind the new Q20 inputs separately.
-          test "$(git rev-parse HEAD:FormalConjecturesUtil/AegisQ20)" = "89dcf4b153c38b8f05fb7b6cf59c821e4b91e5fd"
+          test "$(git rev-parse HEAD:FormalConjecturesUtil/AegisQ20)" = "e0def5f65f126923de59f05c754f9565915d5e92"
           git diff --quiet "$fc33" HEAD -- FormalConjecturesUtil.lean FormalConjecturesUtil/ \
             ':(exclude)FormalConjecturesUtil/FixedWindowLimitBridge.lean' \
             ':(exclude)FormalConjecturesUtil/AegisQ20/'
