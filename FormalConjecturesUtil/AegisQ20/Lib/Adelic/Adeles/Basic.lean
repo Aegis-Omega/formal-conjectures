@@ -28,6 +28,7 @@ public import FormalConjecturesUtil.AegisQ20.Lib.Base
 
 set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
+set_option linter.style.openClassical false
 
 /-!
 # Finite adeles of number fields: topology, idempotents, functoriality and base change

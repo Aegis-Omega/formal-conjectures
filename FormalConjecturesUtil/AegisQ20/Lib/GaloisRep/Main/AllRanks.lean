@@ -29,6 +29,7 @@ public import FormalConjecturesUtil.AegisQ20.Lib.GaloisRep.Main.ThetaLift
 
 set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
+set_option linter.style.openClassical false
 
 /-!
 # Isotypic spaces of eigenforms and attached Galois representations in every positive rank

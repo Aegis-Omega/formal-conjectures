@@ -28,6 +28,7 @@ public import FormalConjecturesUtil.AegisQ20.Lib.Analytic.EntireLFunction
 
 set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
+set_option linter.style.openClassical false
 
 /-!
 # Growth of Dirichlet L-functions near the line `re s = 1`

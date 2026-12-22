@@ -29,6 +29,7 @@ public import FormalConjecturesUtil.AegisQ20.New.Spanning.Unfolding.MomentBounds
 
 set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
+set_option linter.style.openClassical false
 
 /-!
 # The second moments of the operators `P* s P`, and good forms

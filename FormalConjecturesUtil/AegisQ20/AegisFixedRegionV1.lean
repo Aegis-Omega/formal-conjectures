@@ -35,6 +35,7 @@ public import FormalConjecturesUtil.AegisQ20.Lib.Analytic.PrimeNumberTheorem.Zer
 
 set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
+set_option linter.style.openClassical false
 
 /-!
 # Fixed conductor. Keep the constants instead of paying powers of the logarithm.

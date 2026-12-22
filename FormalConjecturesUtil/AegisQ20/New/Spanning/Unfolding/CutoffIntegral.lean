@@ -29,6 +29,7 @@ public import FormalConjecturesUtil.AegisQ20.New.Spanning.Unfolding.Packing
 
 set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
+set_option linter.style.openClassical false
 
 /-!
 # The Bessel kernel and the integral of a class cutoff over the real unipotent group

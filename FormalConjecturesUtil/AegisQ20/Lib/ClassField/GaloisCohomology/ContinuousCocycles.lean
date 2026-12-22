@@ -28,6 +28,7 @@ public import FormalConjecturesUtil.AegisQ20.Lib.ClassField.Places.GaloisDefs
 
 set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
+set_option linter.style.openClassical false
 
 /-!
 # Continuous cohomology of discrete modules: cocycles, H², cyclic classes, local Artin map

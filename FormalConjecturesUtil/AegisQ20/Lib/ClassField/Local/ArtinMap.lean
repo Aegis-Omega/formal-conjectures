@@ -30,6 +30,7 @@ public import FormalConjecturesUtil.AegisQ20.Lib.ClassField.Places.TameInertia
 
 set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
+set_option linter.style.openClassical false
 
 /-!
 # Local and global Artin maps, algebraic Hecke characters and tame inertia

@@ -30,6 +30,7 @@ public import FormalConjecturesUtil.AegisQ20.Lib.Weil.Fock.Basic
 
 set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
+set_option linter.style.openClassical false
 
 /-!
 # The adelic Weil representation on 𝒮(V) and its theta functional
