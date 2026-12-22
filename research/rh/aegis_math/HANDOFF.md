@@ -330,6 +330,20 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * The definitions are written to match grh-lean's `lambdaKResidueClass`, `lambdaKSum`, `primeRemainder` and the statement of `integral_primeRemainder`. That is a textual match only: there is no Lean proof of equality. No Alpöge input, no grh-lean code, no Weil form.
   * OPEN: the one-sided bound on `R_q` needed to apply ZL-06, and the transfer from it to the zeros. RH is not declared proved. Files in this repository: `research/rh/aegis_math/evidence/zl01/AegisGqSeriesV1.lean` and `AegisGqLaplaceV1.lean`. The replay workflow now also binds, compiles and audits them. Its import whitelist adds only the AEGIS modules `AegisIntegralLandauV1`, `AegisGqAnalyticV1` and `AegisGqSeriesV1`.
 
+* ZL-09 (2026-12-22, Claude; local `lean --trust=0`, CI replay pending). Scope: a CONDITIONAL theorem. A one-sided bound on `R_q` continues `G_q(s)/s` analytically to the left. Evidence kind: lean_kernel, as a local compile only; the hypotheses are not proved.
+  * LOCAL RC=0 (VERIFIED on this machine): `AegisOmega.GqAnalytic.continuation_of_lower_bound`. RC=0, no `sorry`, axioms [propext, Classical.choice, Quot.sound], no errors and no warnings in the log. File `AegisGqContinuationV1.lean` (sha256 `1e4b081f…8c05`) imports only `AegisGqLaplaceV1` (Mathlib and AEGIS modules). Its dependencies were compiled from bytes identical to this repository.
+  * Statement: let `d` be an odd prime, `q` coprime to `d` and `−1 < β < 1`. The hypotheses are:
+    * (hlow) `−C e^{βv} ≤ R_q(e^v)` for all `v > 0`;
+    * (hreal) `Im G_q(1) = 0`;
+    * (hzero) no `entL ψ` and no `entL (ψ (·/d))` vanishes at a real point of `(1+β, 1)`.
+    Then `(R_q(e^v) + C e^{βv}) e^{−σv}` is integrable on `v > 0` for every `σ > β`, and some `F` is analytic on `Re z > β` with `F z = G_q(z+1)/(z+1)` for `Re z > 1`. So `G_q(s)/s` continues analytically to `Re s > 1 + β`.
+  * Proof:
+    * the infimum `a` of the integrable abscissae; if `a > β`, take `H z = dslope Φ 0 z + C/(z−β)` with `Φ z = G_q(z+1)/(z+1) − Re G_q(1)`;
+    * `H` is analytic on the real segment `[a, 2]`: Mathlib nonvanishing for `Re ≥ 1`, (hzero) below, and (hreal) for the removable point `z = 0`;
+    * `H` equals the Laplace transform for `Re z > 1` (ZL-08b), hence on a convex neighbourhood of the segment (identity theorem, `IsCompact.exists_thickening_subset_open`);
+    * ZL-06 gives integrability left of `a`, a contradiction.
+  * The hypotheses are OPEN and not proved here: (hlow) is the real content; (hreal) is expected from conjugate symmetry but has no proof; (hzero) is a no-real-zero (Siegel-type) condition. The theorem does not say that the L-functions have no zeros: `G_q` is the log-derivative of a ratio, so it only shows that zeros of the numerator and the denominator cancel there. No Alpöge input, no grh-lean code, no Weil form. UNKNOWN: independent replay (not done). RH is not declared proved. File in this repository: `research/rh/aegis_math/evidence/zl01/AegisGqContinuationV1.lean`. The replay workflow now also binds, compiles and audits it. Its import whitelist adds only the AEGIS module `AegisGqLaplaceV1`.
+
 ## 6. Standing constraints
 
 Reply in BHS, briefly. No sorry, axioms, fake modules or duplicates; change existing proofs only
