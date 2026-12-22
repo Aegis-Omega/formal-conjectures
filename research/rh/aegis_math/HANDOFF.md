@@ -350,6 +350,12 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * Proof: an L-series with real coefficients is real at a real point; for real `x > 1`, `G_q(x) = L(λ, x) − x/(φ(q)(x−1))` (ZL-08a `LSeries_lamK`) is real; `G_q` is analytic at `1` (ZL-07 `analyticAt_Gq`), so `Im G_q(1)` is the limit `x → 1⁺` of `0`.
   * The workflow `rh-zl01-independent-replay.yml` now binds the sha256 of this fourteenth source, compiles it last and audits `Gq_one_im`; expected marker `RH_ZL01_INDEPENDENT_REPLAY_PASS 20`.
   * Status of ZL-09 hypotheses after ZL-10: (hreal) PROVED (AEGIS-independent). (hlow) for `β < 0` and (hzero) remain OPEN; no declaration on any of the 114 branches proves them unconditionally (`exists_entireL_quadTwist_ne_zero` gives the twisted half of (hzero) only for some `d`, and is Alpöge-derived). RH is not proved.
+* ZL-11 (2026-12-22, Claude; local `lean --trust=0`, CI replay pending). Scope: removes (hreal) and the principal-character part of (hzero) from ZL-09, over AEGIS definitions. Evidence kind: lean_kernel, as a local compile only.
+  * LOCAL RC=0 (VERIFIED on this machine): `research/rh/aegis_math/evidence/zl01/AegisGqPrincipalV1.lean` (imports `ZetaRealNegV1`, `AegisGqContinuationV1`, `AegisGqRealV1`). `entL_one_ofReal_ne_zero` and `continuation_of_lower_bound_v2`: no `sorry`, axioms [propext, Classical.choice, Quot.sound].
+  * `entL_one_ofReal_ne_zero`: for real `0 < x < 1`, `entL 1 x = (x−1) ∏_{p∣N} (1 − p^{−x}) ζ(x)` (Mathlib `LFunctionTrivChar_eq_mul_riemannZeta`); each factor is nonzero, `ζ(x) ≠ 0` by `ZetaRealNegV1.riemannZeta_ofReal_ne_zero`.
+  * `continuation_of_lower_bound_v2`: ZL-09 with (hreal) discharged by ZL-10 and (hzero) required only for non-principal `ψ` and for the twists `ψ (·/d)`.
+  * The workflow binds the fifteenth source, compiles it last, whitelists the AEGIS imports `AegisGqContinuationV1` and `AegisGqRealV1`, and audits both declarations; expected marker `RH_ZL01_INDEPENDENT_REPLAY_PASS 22`.
+  * OPEN: (hlow); real zeros in `(1+β, 1)` of non-principal `L(s, ψ)` and of the twists (Siegel-zero territory). RH is not proved.
 
 ## 6. Standing constraints
 
