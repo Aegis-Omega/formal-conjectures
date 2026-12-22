@@ -119,6 +119,94 @@ def classify(source: str, log: str, lean_exit: int, axioms_log: str | None = Non
         return "OFFICIAL_RH_KERNEL_UNVERIFIED", []
     return "FORMAL_RH_CLOSED", []
 
+# External probe: the official file stays the reviewed upstream bytes, and a
+# separate Lean file checks a named term against Mathlib's RiemannHypothesis.
+UPSTREAM_TARGET_BLOB = "d61564428c03040e5d0161bc03721333dabdea19"
+EXTERNAL_TYPE_CHECK = "RH_EXTERNAL_TERM_TYPE_AND_OWNER=PASS"
+LEAN_NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9.']*")
+
+
+def git_blob(data: bytes) -> str:
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def external_probe(module: str, term: str) -> str:
+    if not (LEAN_NAME.fullmatch(module) and LEAN_NAME.fullmatch(term)):
+        raise ValueError("invalid Lean module or term name")
+    return f"""import Lean
+import Mathlib.NumberTheory.LSeries.RiemannZeta
+import {module}
+
+example : _root_.RiemannHypothesis := {term}
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let some (.thmInfo thm) := env.find? `{term}
+    | throwError "missing external theorem"
+  unless thm.type.isConstOf `RiemannHypothesis do
+    throwError "external theorem has the wrong type"
+  for (decl, owner) in [(`RiemannHypothesis, `Mathlib.NumberTheory.LSeries.RiemannZeta),
+                        (`{term}, `{module})] do
+    let some idx := env.getModuleIdxFor? decl
+      | throwError "missing module for {{decl}}"
+    unless env.header.moduleNames[idx.toNat]! == owner do
+      throwError "unexpected module for {{decl}}"
+  IO.println "{EXTERNAL_TYPE_CHECK}"
+#print axioms {term}
+"""
+
+
+def classify_external(source: bytes, term: str, log: str, lean_exit: int,
+                      kernel_log: str | None) -> str:
+    if git_blob(source) != UPSTREAM_TARGET_BLOB:
+        return "OFFICIAL_RH_TARGET_SOURCE_DRIFT"
+    if lean_exit != 0 or LEAN_ERROR.findall(log) or "sorryAx" in log:
+        return "EXTERNAL_TERM_COMPILE_FAILED"
+    if EXTERNAL_TYPE_CHECK not in log.splitlines():
+        return "EXTERNAL_TERM_TYPE_UNVERIFIED"
+    name = re.escape(term)
+    reports = re.findall(r"'" + name + r"' depends on axioms:\s*\[([^]]*)\]", log, re.S)
+    free = re.findall(r"'" + name + r"' does not depend on any axioms", log)
+    if len(reports) + len(free) != 1:
+        return "AXIOM_AUDIT_MISSING" if not (reports or free) else "AXIOM_AUDIT_FAILED"
+    if reports and not {a.strip() for a in reports[0].split(",")} <= ALLOWED_AXIOMS:
+        return "AXIOM_AUDIT_FAILED"
+    if (kernel_log is None or KERNEL_CHECK not in kernel_log.splitlines()
+            or re.search(r"(?m)\berror(?:\([^)]*\))?:", kernel_log)):
+        return "EXTERNAL_TERM_KERNEL_UNVERIFIED"
+    return "EXTERNAL_RH_TERM_KERNEL_AND_AXIOM_PASS"
+
+
+def external_main(args: argparse.Namespace, original: bytes) -> int:
+    data = {
+        "schema": "aegis.rh.external-term-gate.v1",
+        "file": OFFICIAL, "term": args.external_term, "module": args.external_module,
+        "head_sha": os.environ.get("RH_EXACT_HEAD", "UNVERIFIED"),
+        "source_git_blob": git_blob(original),
+        "upstream_target_blob": UPSTREAM_TARGET_BLOB,
+        # A kernel pass is evidence for review, not a promotion by itself.
+        "rh_proven_unconditionally": None,
+    }
+    if args.write_external_probe:
+        status = ("EXTERNAL_PROBE_WRITTEN" if data["source_git_blob"] == UPSTREAM_TARGET_BLOB
+                  else "OFFICIAL_RH_TARGET_SOURCE_DRIFT")
+        if status == "EXTERNAL_PROBE_WRITTEN":
+            args.write_external_probe.write_text(
+                external_probe(args.external_module, args.external_term), encoding="utf-8")
+        ok = status == "EXTERNAL_PROBE_WRITTEN"
+    else:
+        log = args.log.read_text(encoding="utf-8")
+        kernel = args.axioms_log.read_text(encoding="utf-8") if args.axioms_log else None
+        status = classify_external(original, args.external_term, log, args.lean_exit, kernel)
+        ok = status == "EXTERNAL_RH_TERM_KERNEL_AND_AXIOM_PASS"
+    data["disposition"] = status
+    args.receipt.parent.mkdir(parents=True, exist_ok=True)
+    args.receipt.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"RH_EXTERNAL_TERM_DISPOSITION={status}")
+    return 0 if ok else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--source", type=Path, required=True)
@@ -130,10 +218,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--receipt", type=Path, required=True)
     p.add_argument("--axioms-log", type=Path)
     p.add_argument("--write-audit", type=Path, help="write the Lean audit after a successful compile")
+    p.add_argument("--external-term", help="term checked against _root_.RiemannHypothesis")
+    p.add_argument("--external-module", help="module that declares --external-term")
+    p.add_argument("--write-external-probe", type=Path)
     args = p.parse_args(argv)
     if not args.source.as_posix().endswith(OFFICIAL):
         p.error("--source must be the actual official RH file")
     original = args.source.read_bytes()
+    if args.external_term or args.external_module or args.write_external_probe:
+        if not (args.external_term and args.external_module):
+            p.error("--external-term and --external-module go together")
+        if args.direct_source_preflight or args.source_preflight or args.write_audit:
+            p.error("external probe mode does not mix with official-target modes")
+        if not args.write_external_probe and (args.log is None or args.lean_exit is None):
+            p.error("--log and --lean-exit are required for external classification")
+        return external_main(args, original)
     if args.direct_source_preflight or args.source_preflight:
         if any(x is not None for x in (args.log, args.lean_exit, args.axioms_log, args.write_audit)):
             p.error("source preflight does not accept compile or axiom results")

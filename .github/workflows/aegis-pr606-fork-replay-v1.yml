@@ -17,6 +17,7 @@ on:
       - 'scripts/test_rh_pr63_sources.py'
       - 'scripts/rh_pr63_lean_tests.py'
       - 'scripts/rh_official_target_gate.py'
+      - 'scripts/rh_external_term_probe.sh'
       - 'scripts/test_rh_official_target_gate.py'
       - 'scripts/verify_rh_overlay_axioms.py'
       - 'AegisRH/SmallWindow/**'
@@ -34,6 +35,7 @@ on:
       - 'scripts/test_rh_pr63_sources.py'
       - 'scripts/rh_pr63_lean_tests.py'
       - 'scripts/rh_official_target_gate.py'
+      - 'scripts/rh_external_term_probe.sh'
       - 'scripts/test_rh_official_target_gate.py'
       - 'scripts/verify_rh_overlay_axioms.py'
       - 'AegisRH/SmallWindow/**'
@@ -306,19 +308,24 @@ jobs:
           lean_rc=$?
           set -e
           cat "$EVIDENCE/target-compile.log"
+          # The official file stays the upstream statement and is only recorded.
+          # The external term probe below decides this step.
+          official_rc=0
           python3 scripts/rh_official_target_gate.py \
             --source "$TARGET" --log "$EVIDENCE/target-compile.log" \
             --lean-exit "$lean_rc" --receipt "$EVIDENCE/receipt.json" \
-            --write-audit "$EVIDENCE/DeepMindRHTargetAudit.lean"
-
-          export LEAN_PATH="$GITHUB_WORKSPACE/.lake/build/lib/lean:$LEAN_PATH"
-          lean --trust=0 "$EVIDENCE/DeepMindRHTargetAudit.lean" 2>&1 | tee "$EVIDENCE/target-axioms.log"
-          leanchecker FormalConjectures.Millennium.RiemannHypothesis 2>&1 | tee -a "$EVIDENCE/target-axioms.log"
-          echo 'RH_KERNEL_REPLAY=PASS' | tee -a "$EVIDENCE/target-axioms.log"
-          python3 scripts/rh_official_target_gate.py \
-            --source "$TARGET" --log "$EVIDENCE/target-compile.log" \
-            --lean-exit 0 --axioms-log "$EVIDENCE/target-axioms.log" \
-            --receipt "$EVIDENCE/receipt.json"
+            --write-audit "$EVIDENCE/DeepMindRHTargetAudit.lean" || official_rc=$?
+          if [ "$official_rc" -eq 0 ]; then
+            export LEAN_PATH="$GITHUB_WORKSPACE/.lake/build/lib/lean:$LEAN_PATH"
+            lean --trust=0 "$EVIDENCE/DeepMindRHTargetAudit.lean" 2>&1 | tee "$EVIDENCE/target-axioms.log"
+            leanchecker FormalConjectures.Millennium.RiemannHypothesis 2>&1 | tee -a "$EVIDENCE/target-axioms.log"
+            echo 'RH_KERNEL_REPLAY=PASS' | tee -a "$EVIDENCE/target-axioms.log"
+            python3 scripts/rh_official_target_gate.py \
+              --source "$TARGET" --log "$EVIDENCE/target-compile.log" \
+              --lean-exit 0 --axioms-log "$EVIDENCE/target-axioms.log" \
+              --receipt "$EVIDENCE/receipt.json"
+          fi
+          bash scripts/rh_external_term_probe.sh "$EVIDENCE"
 
       - name: Upload exact RH target evidence
         if: always()
