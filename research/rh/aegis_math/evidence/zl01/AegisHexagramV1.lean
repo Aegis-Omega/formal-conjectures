@@ -15,7 +15,7 @@ limitations under the License.
 -/
 
 import AegisLevelTwoV1
-import Mathlib.NumberTheory.LegendreSymbol.ZModChar
+import Mathlib
 
 /-!
 # ZL-17: hexagram (Walsh) masks mod 64 and the characters mod 8
