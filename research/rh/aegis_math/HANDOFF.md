@@ -292,6 +292,20 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * MATHEMATICS: the bound is a one-sided power saving `≤ x^{−2/B}` (with `x = e^t`) at some point of every window. It uses only analyticity of `G_q(s)/s` on `Re s ≥ 1`, through one fixed disk around 5 (compactness), plus the moment/Taylor-coefficient identity from `integral_primeRemainder`. It excludes no zeros and gives no zero-free region.
   * LIMITS: not AEGIS-independent. The 15 base modules adapt `lsernau/grh-lean` @ `72fead10` (Alpöge et al. line), and nonvanishing on `Re s = 1` comes from them; the package's `ATTRIBUTION.md` says so. The check is one machine only, not a CI replay and not `--fresh` over Mathlib. RH is not declared proved, and `DOKAZ.md` does not claim it.
 
+* ZL-06 (2026-12-22, Claude; local `lean --trust=0`, CI replay pending). Scope: Landau's theorem for Laplace integrals of nonnegative functions. This is the bridge named as missing in ZL-01: smoothed prime sums (for example the remainder in CL-01, where `integral_primeRemainder` yields an integral) need it, not the series form `landau`. Evidence kind: lean_kernel, as a local compile only.
+  * LOCAL RC=0 (VERIFIED on this machine): `AegisOmega.IntegralLandau.integral_landau`. Assume:
+    * `g ≥ 0`, measurable;
+    * `g(v) e^{−σ v}` is integrable on `(0, ∞)` for every `σ > a`;
+    * `H` is analytic at the real point `a`;
+    * near `a`, `H z = ∫_{v>0} g(v) e^{−z v} dv` whenever `Re z > a`.
+    Then `g(v) e^{−y v}` is integrable for some `y < a`. RC=0, no `sorry`, axioms [propext, Classical.choice, Quot.sound], no errors and no warnings in the log. File `AegisIntegralLandauV1.lean` (sha256 `a36cb345…4fc7`) imports only Mathlib.
+  * Proof:
+    * differentiation under the integral (`hasDerivAt_integral_of_dominated_loc_of_deriv_le`, with domination by `v^m ≤ m!/η^m e^{ηv}`) gives `(−1)^n L^{(n)}(x) = ∫ v^n g e^{−xv} ≥ 0`;
+    * truncate `g` at `T`; Mathlib's `nonneg_of_iteratedDeriv_nonneg` gives `∫_0^T g e^{−yv} ≤ Re H(y)` uniformly in `T`;
+    * `integrableOn_Ioi_of_intervalIntegral_norm_bounded` concludes.
+    * `nonneg_left` is copied from `AegisZetaLandauV1` (private there).
+  * No Alpöge input, no grh-lean code, no Weil form. OPEN: applying it to the smoothed `R_q` needs the grh-lean identity and analyticity, which are not AEGIS-independent, plus a one-sided bound that is not proved. UNKNOWN: independent replay (not done). RH is not declared proved. File in this repository: `research/rh/aegis_math/evidence/zl01/AegisIntegralLandauV1.lean`; the replay workflow now also binds, compiles and audits it.
+
 ## 6. Standing constraints
 
 Reply in BHS, briefly. No sorry, axioms, fake modules or duplicates; change existing proofs only
