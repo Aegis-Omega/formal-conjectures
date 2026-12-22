@@ -307,6 +307,16 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * INDEPENDENT REPLAY (VERIFIED): run 50935375191, job 157237876382, success at PR head `ed623f27` (2026-12-22 00:32–00:34 UTC, fresh `ubuntu-24.04`). The run checked the sha256 of all nine sources (OK), compiled them with `lean --trust=0` (Lean 4.33.1, Mathlib `0df444a3` from cache) and passed the axiom audit of fourteen end declarations, `integral_landau` included: `RH_ZL01_INDEPENDENT_REPLAY_PASS 14`. Logs are in artifact id 17495559393 (`sha256:766cfc88…e2e6`); the job log sha256 is `1e5cd247…5149`. Mathlib oleans come from the cache and were not rebuilt.
   * No Alpöge input, no grh-lean code, no Weil form. OPEN: applying it to the smoothed `R_q` needs the grh-lean identity and analyticity, which are not AEGIS-independent, plus a one-sided bound that is not proved. RH is not declared proved. File in this repository: `research/rh/aegis_math/evidence/zl01/AegisIntegralLandauV1.lean`; the replay workflow now also binds, compiles and audits it.
 
+* ZL-07 (2026-12-22, Claude; local `lean --trust=0`, CI replay pending). Scope: analyticity of `G_q(s)/s` on `Re s ≥ 1`, with AEGIS's own definitions over Mathlib. Evidence kind: lean_kernel, as a local compile only.
+  * LOCAL RC=0 (VERIFIED on this machine): `AegisOmega.GqAnalytic.analyticAt_Gq` and `analyticAt_Gq_div`. RC=0, no `sorry`, axioms [propext, Classical.choice, Quot.sound], no errors and no warnings in the log. File `AegisGqAnalyticV1.lean` (sha256 `cd0ec44b…85fd`) imports only Mathlib.
+  * Definitions (AEGIS's own, Mathlib only):
+    * `entL χ` is `LFunctionTrivChar₁ N` for `χ = 1`, otherwise `LFunction χ`;
+    * `chiK d = quadraticChar (ZMod d)` for a prime `d`;
+    * `quadTwist ψ d = ψ.changeLevel · (chiK d)` at level `q d`;
+    * `Gq d q s = (∑_ψ (logDeriv (entL (quadTwist ψ d)) s − logDeriv (entL ψ) s) − 1) / φ(q)`.
+  * Proof: `entL` is entire (`differentiable_LFunctionTrivChar₁`, `differentiable_LFunction`) and nonzero on `Re s ≥ 1` (`LFunction_ne_zero_of_one_le_re`, `LFunctionTrivChar₁_apply_one_ne_zero`), so `deriv/entL` is analytic there; then the finite sum, the constant and the division by `s ≠ 0`.
+  * The definitions are written to match grh-lean's `entireL`, `quadTwist` and `logDerivMean`. That is a textual match only: no Lean proof of equality (one would need a grh-lean import), so it is not replayed. No Alpöge input, no grh-lean code, no Weil form. OPEN: the integral identity for the smoothed `R_q` (grh-lean `integral_primeRemainder`) and a one-sided bound. UNKNOWN: independent replay (not done). RH is not declared proved. File in this repository: `research/rh/aegis_math/evidence/zl01/AegisGqAnalyticV1.lean`; the replay workflow now also binds, compiles and audits it (two declarations).
+
 ## 6. Standing constraints
 
 Reply in BHS, briefly. No sorry, axioms, fake modules or duplicates; change existing proofs only
