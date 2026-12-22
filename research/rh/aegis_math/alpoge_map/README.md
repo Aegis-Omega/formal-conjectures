@@ -4,6 +4,12 @@ Built 2026-12-22 by Claude from the import closure of
 `FormalConjecturesUtil.AegisQ20.AegisFixedRiemannV1` at PR head `460cbb64` (854 modules, the same
 sources as the local replay recorded in HANDOFF §5). Lean 4.33.1, Mathlib `0df444a3`.
 
+Scope: this map covers only the import closure of the one theorem
+`AegisOmega.fixed_riemannHypothesis`. The 58 AEGIS modules below are the AEGIS part of that closure,
+not the size of the AEGIS work. The AEGIS RH work outside it (`research/rh`, `AegisRH`,
+`AEGISOverlay`: about 1,020 Lean files and 196,000 lines, with no grh-lean imports outside
+`aegis_math` and `aegis_rh_weil`) is mapped in `../rh_map`.
+
 ## Split of the closure
 
 | Part | Modules | Lines | Header |
@@ -41,8 +47,10 @@ The heaviest AEGIS users are `AegisSquareArchV1` (163), `AegisThinLiftV1` (155),
 
 ## Reading
 
-* An AEGIS-independent proof needs a replacement for every row of `interface.tsv`, through
-  their own closure. That closure is the whole grh-lean part, since all 796 modules are reached.
+* For this theorem, an AEGIS-independent proof needs a replacement for every row of
+  `interface.tsv`, through their own closure. That closure is the whole grh-lean part, since all
+  796 modules are reached. The Weil route in `../rh_map` is a separate approach and does not need
+  this replacement.
 * Most of the interface is not analytic. `New.Reduction`, `New.UpperBound`, `Lib.Adelic` and
   `New.OneLift` (about 500 of the 688) are the arithmetic and automorphic construction of the
   proof.
