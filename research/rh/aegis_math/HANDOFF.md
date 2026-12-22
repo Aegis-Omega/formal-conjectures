@@ -273,6 +273,18 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * Proof: the series is `b n = C n^β + ψ(n, χ) ≥ 0`, with `L(Λχ, s) = −L′/L(s, χ)` (Mathlib `LSeries_twist_vonMangoldt_eq`, plus `χ(n)` real for quadratic χ). With `a` the abscissa of `L(b)`, there are three cases: (i) `a ≤ β+1`: a zero gives `(y−ρ)L′/L → m ≥ 1` against `→ 0`; (ii) `a > β+1`, `L(a−1) ≠ 0`: `landau`; (iii) `a > β+1`, `L(a−1) = 0`: for real `t ↓ a`, `(t−a)(t−1)L(b, t) ≥ 0` but it tends to `−m < 0` (sign step). Case (iii) is what excludes a Siegel zero under a LOWER bound.
   * INDEPENDENT REPLAY (VERIFIED): run 50929722764, job 157218717842, success at PR head `74b97ebd` (2026-12-21 23:54–23:57 UTC, fresh `ubuntu-24.04`). The run checked the sha256 of all seven sources (OK), compiled them with `lean --trust=0` (Lean 4.33.1, Mathlib `0df444a3` from cache) and passed the axiom audit of eleven end declarations, `quadLowerBridge` included: `RH_ZL01_INDEPENDENT_REPLAY_PASS 11`. Logs are in artifact id 17493551429 (`sha256:e871dd91…15c1`); the job log sha256 is `8aeffa0a…ef71`. Mathlib oleans come from the cache and were not rebuilt. OPEN: the lower bound itself; `QuadUpperBridge` (not proved); the residue-class and smoothing bridges (not stated). RH is not declared proved. Files in this repository: `research/rh/aegis_math/evidence/zl01/AegisQuadBridgeStmtV1.lean` and `AegisQuadLowerV1.lean`. The replay workflow `rh-zl01-independent-replay.yml` now binds, compiles and audits both (whitelist extended by `AegisQuadBridgeStmtV1`).
 
+* ZL-05 (2026-12-22, Claude; local `lean --trust=0`, CI replay pending). Scope: the quadratic-character bridge for an upper bound, for L(s, χ) alone, without residue classes or smoothing. Evidence kind: lean_kernel, as a local compile only.
+  * LOCAL RC=0 (VERIFIED on this machine): `AegisOmega.QuadBridge.Upper.quadUpperBridge : QuadUpperBridge` and `quadUpperBridgeNoReal : QuadUpperBridgeNoReal`, the Props of `AegisQuadBridgeStmtV1.lean` (sha256 `5d3d9361…7b85`).
+    * Under `ψ(x, χ) ≤ C x^β` (1/2 < β < 1), every zero ρ with `Re ρ > β` has a real zero `σ₀` of `L(s, χ)` with `Re ρ ≤ σ₀ < 1`. The proof does not use `Im ρ ≠ 0`, so this also holds for real ρ.
+    * Together with the absence of real zeros on (β, 1), there is no zero with `Re ρ > β`.
+    * RC=0, no `sorry`, axioms [propext, Classical.choice, Quot.sound], no errors in the log (2 lint warnings). File `AegisQuadUpperV1.lean` (sha256 `b676ee0b…e172`) imports only `AegisQuadLowerV1`.
+  * Proof: the series is `b n = C n^β − ψ(n, χ) ≥ 0` with abscissa `a`, giving three cases:
+    * `a ≤ β+1`: there is no zero right of β;
+    * `a > β+1`, `L(a−1) ≠ 0`: contradicts `landau`;
+    * `a > β+1`, `L(a−1) = 0`: `σ₀ = a−1` is a real zero, `σ₀ < 1` because `L(1, χ) ≠ 0`, and zeros right of σ₀ are excluded as in ZL-01.
+  * It reuses `residue`, `ach_series`, `RA` and `step_ach` from ZL-04. A Siegel zero is not excluded and the bridge does not claim to exclude it.
+  * UNKNOWN: independent replay (not done). OPEN: the upper bound itself; the residue-class and smoothing bridges (not stated). RH is not declared proved. File in this repository: `research/rh/aegis_math/evidence/zl01/AegisQuadUpperV1.lean`; the replay workflow now also binds, compiles and audits it (whitelist extended by `AegisQuadLowerV1`).
+
 ## 6. Standing constraints
 
 Reply in BHS, briefly. No sorry, axioms, fake modules or duplicates; change existing proofs only
