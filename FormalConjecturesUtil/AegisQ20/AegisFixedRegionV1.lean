@@ -47,12 +47,12 @@ gives linear growth, and the derivative then costs only two powers.
 noncomputable section
 open New Complex Real Set Filter Topology MeasureTheory Metric Asymptotics DirichletCharacter
   HadamardThreeLines
-open scoped Classical
 namespace AegisOmega.FixedRegion
 variable {N : ℕ} [NeZero N]
 section
 variable (χ : DirichletCharacter ℂ N) {s : ℂ} {l : ℝ}
 
+open scoped Classical in
 lemma growth (hl : 10 ^ 10 ≤ l) (hN : N ≤ rexp l) (h_re : 1 - 1 / l ≤ s.re)
     (h_norm : ‖s‖ ≤ 3 * rexp l) : ‖regularL χ s‖ ≤ 2000000000 * l := by
   -- Apply the three-lines theorem to `g(z) = 𝖿_χ(z) / (z - s + 2)` on the strip
@@ -183,6 +183,7 @@ lemma product341 (χ : DirichletCharacter ℂ N) {s : ℂ} {l : ℝ}
         grw [← trivial_char_le, ← char_le, ← sq_char_le, ← product, mul_one]
     _ = (256 * T ^ 5 * 2000000000) * l * ‖regularL χ s‖ ^ 4 := by field
 
+open scoped Classical in
 /-- A fixed constant K, any larger constant, or even K = l, is permitted. -/
 theorem regular_lower (χ : DirichletCharacter ℂ N) {s : ℂ} {l T K : ℝ}
     (hl : 10 ^ 10 ≤ l) (hN : N ≤ rexp l) (hT : 1 ≤ T)
@@ -258,6 +259,7 @@ lemma regular (χ : DirichletCharacter ℂ N) {s : ℂ} {l : ℝ}
     _ = (K * l ^ 9) / 4 := by field
     _ ≤ (K * l ^ 9) := div_le_self (by positivity) (by norm_num)
 
+open scoped Classical in
 lemma entire (χ : DirichletCharacter ℂ N) {s : ℂ} {l : ℝ}
     (hl : 10 ^ 10 ≤ l) (hN : N ≤ rexp l)
     {T K : ℝ} (hT : 1 ≤ T)

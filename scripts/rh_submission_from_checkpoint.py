@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 OFFICIAL_MODULE = "FormalConjectures.Millennium.RiemannHypothesis"
@@ -18,6 +19,7 @@ DEEP_MIND_REPOSITORY = "google-deepmind/formal-conjectures"
 DEEP_MIND_BASELINE_COMMIT = "a7b87c8d0bb60e73782045d614d4a24907b87b8a"
 DEEP_MIND_TARGET_BLOB = "5b1dcd5c46ab4a5f449d7d4a5c5ddce7c89c3542"
 DEEP_MIND_PROOFS_POLICY_BLOB = "edf4eb1afdbf0182fd9ac603d0f23adf97003d4c"
+FORK_TARGET_BLOB = "b276e96f7a532565ba4bf6dff73f10538766f132"
 CHECKPOINTS = {
     "pr91_headers_ancestor": "d6dc5256a0a73773438cad49da222ff239b3aaf6",
     "pr89_proof_ancestor": "5d7425dcc6f4137b2cf3f57bc953504135a388e6",
@@ -27,6 +29,59 @@ CHECKPOINTS = {
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_official_inputs(root: Path, head: str) -> bytes:
+    """Match both the recorded commit and unfiltered bytes to the fork pin and policy pin."""
+    for path, expected, label in (
+        (OFFICIAL_SOURCE, FORK_TARGET_BLOB, "OFFICIAL_RH_TARGET_SOURCE"),
+        ("PROOFS.md", DEEP_MIND_PROOFS_POLICY_BLOB, "UPSTREAM_PROOFS_POLICY"),
+    ):
+        source = root / path
+        if not source.is_file() or source.is_symlink():
+            raise RuntimeError(f"{label}_MISSING")
+        committed = subprocess.run(
+            ["git", "rev-parse", "--verify", f"{head}:{path}"],
+            cwd=root, text=True, capture_output=True)
+        working = subprocess.check_output(
+            ["git", "hash-object", "--no-filters", "--", path], cwd=root, text=True).strip()
+        if committed.returncode or committed.stdout.strip() != expected or working != expected:
+            raise RuntimeError(f"{label}_DRIFT")
+    return upstream_bytes(root, (root / OFFICIAL_SOURCE).read_bytes())
+
+
+def upstream_bytes(root: Path, local: bytes) -> bytes:
+    """Undo only the reviewed fork edits. Require the exact upstream blob including whitespace."""
+    source = local
+    for edit, original in (
+        (b'import FormalConjecturesUtil.AegisQ20.AegisFixedRiemannV1\n',
+         b''),
+        (b'  exact AegisOmega.fixed_riemannHypothesis\n',
+         b'  sorry\n'),
+        (b'@[category research solved, AMS 11]\ntheorem riemannHypothesis',
+         b'@[category research open, AMS 11]\ntheorem riemannHypothesis'),
+    ):
+        if source.count(edit) != 1:
+            raise RuntimeError("UPSTREAM_PROJECTION_DRIFT")
+        source = source.replace(edit, original)
+    original_blob = subprocess.check_output(
+        ["git", "hash-object", "--stdin"], input=source, cwd=root).decode().strip()
+    if original_blob != DEEP_MIND_TARGET_BLOB:
+        raise RuntimeError("UPSTREAM_PROJECTION_DRIFT")
+    return source
+
+
+def check_upstream_patch(source: bytes, patch: str) -> None:
+    """The patch targets the pinned statement repository, never the fork's proof body."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        name = root / OFFICIAL_SOURCE
+        name.parent.mkdir(parents=True, exist_ok=True)
+        name.write_bytes(source)
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(["git", "add", "--", OFFICIAL_SOURCE], cwd=root, check=True)
+        subprocess.run(["git", "apply", "--check", "--index", "-"], cwd=root, text=True,
+                       input=patch, capture_output=True, check=True)
 
 
 def closed_candidates(rows: list[dict]) -> list[dict]:
@@ -113,13 +168,7 @@ def main() -> int:
     passport = json.loads((out / "RH_EVIDENCE_PASSPORT.json").read_text())
     if passport.get("exact_replay_sha") != head:
         raise RuntimeError("REPLAY_HEAD_DRIFT")
-    official_source = root / OFFICIAL_SOURCE
-    if not official_source.is_file():
-        raise RuntimeError("OFFICIAL_RH_TARGET_SOURCE_MISSING")
-    official_blob = subprocess.check_output(
-        ["git", "hash-object", OFFICIAL_SOURCE], cwd=root, text=True).strip()
-    if official_blob != DEEP_MIND_TARGET_BLOB:
-        raise RuntimeError("OFFICIAL_RH_TARGET_SOURCE_DRIFT")
+    upstream = verify_official_inputs(root, head)
     by_module = {row["module"]: row for row in manifest}
     # The canonical theorem is itself an admissible proof if the Lean kernel
     # verifies its body and axioms. Do not reject it merely by declaration name.
@@ -143,6 +192,9 @@ def main() -> int:
         "upstream_target_source_blob": DEEP_MIND_TARGET_BLOB,
         "upstream_proofs_policy_blob": DEEP_MIND_PROOFS_POLICY_BLOB,
         "upstream_target_source_verified": True,
+        "upstream_target_verification": "exact_git_blob_after_reversing_reviewed_fork_edits",
+        "fork_target_source_blob": FORK_TARGET_BLOB,
+        "fork_target_sha256": sha256(root / OFFICIAL_SOURCE),
         "formal_proof_kind": "lean4",
         "upstream_category_if_ready": "research solved",
         "scan_scope": census.get("inspected_count"),
@@ -194,6 +246,7 @@ def main() -> int:
                 or "category research solved" not in patch
                 or "formal_proof using lean4 at" not in patch):
             raise RuntimeError("UPSTREAM_FORMAL_PROOF_PATCH_CONTRACT_FAILED")
+        check_upstream_patch(upstream, patch)
         (out / "upstream-formal-proof.patch").write_text(patch)
         break
 

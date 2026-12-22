@@ -545,9 +545,9 @@ end New.Filling
 
 namespace New.Filling
 open MulAction Matrix Fin Set MeasureTheory
-open scoped Classical
 open NumberField (InfinitePlace)
 
+open scoped Classical in
 /-- Let `a x • x` be a chosen representative of the orbit of `x` under the group `H`. A sum over
 `u : H` that is restricted to those `u` for which `u • x` is the representative is a sum over the
 stabilizer of the representative, shifted by `a x`. -/
@@ -753,7 +753,6 @@ matrices.
 
 namespace New.Filling
 open Matrix Fin Set
-open scoped Classical
 
 variable {E : Type} [Field E] [CMType E] {𝔰 : Shape} {S : Filling E 𝔰} {γ : S.G E}
 
@@ -925,6 +924,7 @@ lemma reduceAboveM_star (q : Σ i : Fin 2, S.chosenPlaces i) (b : Bool) (z : Ô 
     S.reduceAboveM (q, b) (star z) = S.reduceAboveM (q, !b) z := by
   cases b <;> simp [reduceAboveM, starRingEnd_apply]
 
+open scoped Classical in
 /-- Let `w` be a place above `M`, the product of the two level primes: a chosen place, or its
 conjugate if the Boolean is true. Residues at `w` lift to integral adeles, `0` to `0`, that vanish
 at all other places above `M`. -/
@@ -1084,6 +1084,7 @@ lemma exists_pairOccursInColumnsAt_top_of_meetsAt {k : S.latticeStabilizer}
     PairOccursInColumnsAt.of_le (pairOccursInColumnsAt_succ_of_agree hk w)
     ⟨x, y, hxy, rfl, rfl, h_top.1⟩ j.le_last⟩
 
+open scoped Classical in
 /-- Let `s : S.ResidueGL` be a tuple of invertible matrices over the residue fields at the places
 `S.chosenPlaces i` (of norm p₀ or p₁). Let `δ : Ô E` have conjugate a unit of `𝔸f E`, and let
 `S.reduceAboveM w δ = 0` (reduction modulo `w`, after conjugation if the Boolean of `w` is true) at
@@ -1223,7 +1224,6 @@ end New.Filling
 
 namespace New.Filling
 open Matrix Fin Set
-open scoped Classical
 
 variable {E : Type} [Field E] [CMType E] {𝔰 : Shape} {S : Filling E 𝔰} {γ : S.G E}
 
@@ -1289,6 +1289,7 @@ lemma CharsAgree.leadingMinor_ne_zero (h_agree : S.CharsAgree γ) {j : Fin (𝔰
   obtain ⟨l, hl, -, hyl⟩ := h_agree.exists_coords_ne_zero_of_common_vector h_least hxy hx
   exact hyl (h_above l hl)
 
+open scoped Classical in
 /-- Let the characters of `γ` agree, and let `S.termDisc γ = 0`, which says that the spans of the
 frame `f` and of `γ f` share a nonzero vector. Then `γ` has a cell rank `j`. That is, for one `ζ`
 with `ζ ζ̄ = 1` the flags of `f` and of `γ f` share a vector with coefficients `ζ`, `1` at each

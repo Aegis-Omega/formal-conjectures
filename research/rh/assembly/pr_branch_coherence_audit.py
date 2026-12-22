@@ -14,6 +14,8 @@ import datetime
 import hashlib
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -50,11 +52,14 @@ class GitHub:
                 time.sleep(2 ** attempt)
         raise RuntimeError("Unreachable HTTP retry state")
 
-    def pages(self, path):
+    def pages(self, path, *, fresh=False):
         rows = []
         for page in range(1, 101):
             separator = "&" if "?" in path else "?"
-            part = self.get(path + separator + "per_page=100&page=" + str(page))
+            suffix = path + separator + "per_page=100&page=" + str(page)
+            if fresh:
+                self._cache.pop(suffix, None)
+            part = self.get(suffix)
             if not isinstance(part, list):
                 raise ValueError("Pagination returned non-list for " + path)
             rows.extend(part)
@@ -112,14 +117,66 @@ def successors(edges, node):
     return sorted(seen)
 
 
-def build_report(client, repo, target_pr, workers=5):
+def snapshot_mismatches(prs, branches):
+    live = {b["name"]: b["commit"]["sha"] for b in branches}
+    return [{"pr": p["number"], "expected": p["head"]["sha"],
+             "observed": live.get(p["head"]["ref"])}
+            for p in prs if p["state"] == "open" and
+            live.get(p["head"]["ref"]) != p["head"]["sha"]]
+
+
+def event_pr(repo, target_pr, expected, event, actual):
+    """A pull request run audits the event's Git object, never the synthetic merge."""
+    pr = event["pull_request"]
+    if (not re.fullmatch("[0-9a-f]{40}", expected) or actual != expected or
+            event["repository"]["full_name"] != repo or
+            event["number"] != target_pr or pr["number"] != target_pr or
+            pr["head"]["sha"] != expected):
+        raise RuntimeError("TARGET_CHECKOUT_HEAD_MISMATCH")
+    return pr
+
+
+def handoff_only(client, before, after):
+    """Permit a later documentation note only. Fail closed on any other diff."""
+    if not all(re.fullmatch("[0-9a-f]{40}", s) for s in (before, after)):
+        return False
+    delta = client.get("/compare/" + before + "..." + after)
+    files = delta.get("files", [])
+    return (delta.get("status") == "ahead" and not delta.get("too_large") and
+            not delta.get("truncated") and
+            delta.get("base_commit", {}).get("sha") == before and
+            delta.get("merge_base_commit", {}).get("sha") == before and
+            len(files) == 1 and files[0]["status"] == "modified" and
+            files[0]["filename"] == "research/rh/aegis_math/HANDOFF.md")
+
+
+def build_report(client, repo, target_pr, workers=5, expected_target_sha=None,
+                 event_target=None):
     all_prs = client.pages("/pulls?state=all")
     branches = client.pages("/branches")
+    initial_mismatches = snapshot_mismatches(all_prs, branches)
+    if initial_mismatches:
+        # Both lists describe mutable state. Refresh both once, before any
+        # immutable tree reads, without treating a persistent mismatch as OK.
+        all_prs = client.pages("/pulls?state=all", fresh=True)
+        branches = client.pages("/branches", fresh=True)
+    live_mismatches = snapshot_mismatches(all_prs, branches)
+    live = [p for p in all_prs if p["number"] == target_pr]
+    if len(live) != 1:
+        raise ValueError("TARGET_PR_NOT_FOUND_OR_AMBIGUOUS:" + str(target_pr))
+    observed = live[0]["head"]["sha"]
+    # The target in an event graph is the PR object delivered by GitHub.
+    # Retain the separate live branch inventory, checks and trees at both SHAs.
+    if event_target is not None and observed != expected_target_sha:
+        if (event_target["number"] != target_pr or
+                event_target["head"]["sha"] != expected_target_sha or
+                event_target["head"]["ref"] != live[0]["head"]["ref"] or
+                event_target["base"]["ref"] != live[0]["base"]["ref"] or
+                live[0]["state"] != "open" or
+                not handoff_only(client, expected_target_sha, observed)):
+            raise RuntimeError("TARGET_CHANGED_OUTSIDE_HANDOFF")
+        all_prs = [event_target if p["number"] == target_pr else p for p in all_prs]
     by_ref = {p["head"]["ref"]: p for p in all_prs}
-    live_heads = {b["name"]: b["commit"]["sha"] for b in branches}
-    pr_numbers = {p["number"] for p in all_prs}
-    if target_pr not in pr_numbers:
-        raise ValueError("TARGET_PR_NOT_FOUND:" + str(target_pr))
     by_number = {p["number"]: p for p in all_prs}
     nodes = [{
         "number": p["number"], "state": p["state"], "draft": p["draft"],
@@ -131,11 +188,17 @@ def build_report(client, repo, target_pr, workers=5):
         "from_pr": by_ref[p["base"]["ref"]]["number"],
         "to_pr": p["number"], "kind": "github_base_ref"
     } for p in all_prs if p["base"]["ref"] in by_ref]
-    live_mismatches = [{
-        "pr": n["number"], "expected": n["head_sha"],
-        "observed": live_heads.get(n["head_ref"])
-    } for n in nodes if n["state"] == "open" and
-        live_heads.get(n["head_ref"]) != n["head_sha"]]
+    target_sha = by_number[target_pr]["head"]["sha"]
+    if expected_target_sha and target_sha != expected_target_sha:
+        return {
+            "repository": repo, "target_pr": target_pr,
+            "target_exact_sha": target_sha, "counts": {},
+            "initial_open_head_mismatches": initial_mismatches,
+            "open_head_mismatches": live_mismatches,
+            "errors": [{"stage": "target_head", "expected": expected_target_sha,
+                        "observed": target_sha}],
+            "inventory_complete": False, "formal_kernel_coherence_verified": None,
+        }
 
     sha_set = sorted({n["head_sha"] for n in nodes} |
                      {b["commit"]["sha"] for b in branches})
@@ -150,7 +213,10 @@ def build_report(client, repo, target_pr, workers=5):
             except Exception as exc:
                 errors.append({"stage": "rh_tree", "sha": sha, "error": str(exc)})
 
-    base_sources = tree_by_sha.get(by_number[target_pr]["head"]["sha"], {}).get("sources", {})
+    base_sources = tree_by_sha.get(target_sha, {}).get("sources", {})
+    if (target_sha != observed and
+            tree_by_sha.get(observed, {}).get("sources") != base_sources):
+        errors.append({"stage": "handoff_source_drift", "sha": observed})
     grafts = []
     for n in sorted(nodes, key=lambda x: x["number"]):
         src = tree_by_sha.get(n["head_sha"], {}).get("sources")
@@ -183,6 +249,8 @@ def build_report(client, repo, target_pr, workers=5):
     } for path, variants in sorted(sources.items()) if len(variants) > 1]
     checks_by_sha = {}
     open_sha = sorted({n["head_sha"] for n in nodes if n["state"] == "open"})
+    if target_sha != observed:
+        open_sha = sorted(set(open_sha) | {observed})
     # Serial historical check-run reads avoid GitHub's intermittent concurrent
     # HTTP 500 errors. Missing or incomplete data still fails closed.
     for sha in open_sha:
@@ -200,7 +268,9 @@ def build_report(client, repo, target_pr, workers=5):
         "schema": "aegis.rh.all-pr-source-paths.v1",
         "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "repository": repo, "target_pr": target_pr,
-        "target_exact_sha": by_number[target_pr]["head"]["sha"],
+        "target_exact_sha": target_sha,
+        "live_target_head_sha": observed,
+        "target_snapshot": "pull_request_event_before_handoff" if target_sha != observed else "current",
         "scope": {"all_prs": True, "all_live_branches": True,
                   "all_pr_head_sha_including_deleted_branches": True,
                   "compared_source_prefix": "research/rh/",
@@ -225,6 +295,7 @@ def build_report(client, repo, target_pr, workers=5):
         } for b in branches],
         "branches_without_pr_head": no_pr_head,
         "branches_not_head_or_base": unused_branches,
+        "initial_open_head_mismatches": initial_mismatches,
         "open_head_mismatches": live_mismatches,
         "tree_by_sha": tree_by_sha,
         "source_graft_candidates_by_pr": grafts,
@@ -246,7 +317,7 @@ def fake_test():
          "base": {"ref": "alpha", "sha": "shaA"}, "state": "open",
          "draft": True, "merged_at": None, "title": "second"}
     class Fake:
-        def pages(self, url):
+        def pages(self, url, *, fresh=False):
             return [a, b] if url.startswith("/pulls") else [
                 {"name": n, "commit": {"sha": s}} for n, s in
                 [("main", "shaM"), ("alpha", "shaA"), ("beta", "shaB")]]
@@ -283,13 +354,82 @@ def fake_test():
     assert candidate["reused_exact_count"] == 1
     assert candidate["absent_on_target_count"] == 1
     assert candidate["divergent_same_path_count"] == 0
-    print("SELF_TEST_PASS")
+    class Moving(Fake):
+        def __init__(self, persistent=False):
+            self.persistent = persistent
+            self.refreshes = []
+        def pages(self, url, *, fresh=False):
+            rows = super().pages(url, fresh=fresh)
+            if fresh:
+                self.refreshes.append(url)
+            if url.startswith("/pulls") and (not fresh or self.persistent):
+                return [rows[0], {**rows[1], "head": {**rows[1]["head"], "sha": "shaM"}}]
+            return rows
+
+    moving = Moving()
+    recovered = build_report(moving, "example/repo", 1, expected_target_sha="shaA")
+    assert recovered["initial_open_head_mismatches"] == [
+        {"pr": 2, "expected": "shaM", "observed": "shaB"}]
+    assert moving.refreshes == ["/pulls?state=all", "/branches"]
+    assert recovered["inventory_complete"] and not recovered["open_head_mismatches"]
+    persistent = build_report(Moving(persistent=True), "example/repo", 1)
+    assert not persistent["inventory_complete"] and persistent["open_head_mismatches"]
+    wrong_target = build_report(Moving(), "example/repo", 2, expected_target_sha="shaM")
+    assert not wrong_target["inventory_complete"]
+    assert wrong_target["errors"] == [
+        {"stage": "target_head", "expected": "shaM", "observed": "shaB"}]
+    old, new = "1" * 40, "2" * 40
+    path = "research/rh/aegis_math/HANDOFF.md"
+    class Notes(Fake):
+        def __init__(self, changed):
+            self.changed = changed
+
+        def pages(self, url, **kwargs):
+            items = [dict(p) for p in super().pages(url)]
+            for p in items:
+                if p.get("number") == 1:
+                    p["head"] = {**p["head"], "sha": new}
+                if p.get("name") == "alpha":
+                    p["commit"]["sha"] = new
+            return items
+
+        def get(self, url):
+            if url == "/compare/" + old + "..." + new:
+                return {"status": "ahead", "base_commit": {"sha": old},
+                        "merge_base_commit": {"sha": old},
+                        "files": [{"status": "modified", "filename": p} for p in self.changed]}
+            return super().get(url.replace(old, "shaA").replace(new, "shaA"))
+
+    ev = {"repository": {"full_name": "example/repo"}, "number": 1,
+          "pull_request": {**a, "head": {"ref": "alpha", "sha": old}}}
+    pr = event_pr("example/repo", 1, old, ev, old)
+    pinned = build_report(Notes([path]), "example/repo", 1,
+                          expected_target_sha=old, event_target=pr)
+    assert pinned["inventory_complete"] and pinned["target_exact_sha"] == old
+    assert pinned["live_target_head_sha"] == new
+    assert {old, new} <= set(pinned["tree_by_sha"]) & set(pinned["checks_by_exact_sha"])
+    assert not handoff_only(Notes([path, "Proof.lean"]), old, new)
+    try:
+        build_report(Notes(["Proof.lean"]), "example/repo", 1,
+                     expected_target_sha=old, event_target=pr)
+    except RuntimeError as exc:
+        assert str(exc) == "TARGET_CHANGED_OUTSIDE_HANDOFF"
+    else:
+        raise AssertionError("source change accepted as a handoff")
+    try:
+        event_pr("example/repo", 1, old, ev, new)
+    except RuntimeError as exc:
+        assert str(exc) == "TARGET_CHECKOUT_HEAD_MISMATCH"
+    else:
+        raise AssertionError("wrong checkout accepted")
+    print("SELF_TEST_PASS (baseline, moved branch, persistent mismatch, stale target, event binding)")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=os.getenv("GITHUB_REPOSITORY", ""))
     ap.add_argument("--target-pr", type=int)
+    ap.add_argument("--expected-target-sha", default=os.getenv("EXPECTED_TARGET_SHA"))
     ap.add_argument("--output")
     ap.add_argument("--workers", type=int, default=5)
     ap.add_argument("--self-test", action="store_true")
@@ -302,13 +442,24 @@ def main():
     token = os.getenv("GITHUB_TOKEN")
     if not token:
         ap.error("GITHUB_TOKEN missing; refusing unauthenticated partial inventory")
+    candidate = None
+    if os.getenv("GITHUB_EVENT_NAME") == "pull_request" and args.expected_target_sha:
+        with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+            event = json.load(f)
+        actual = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        candidate = event_pr(args.repo, args.target_pr, args.expected_target_sha, event, actual)
     report = build_report(GitHub(args.repo, token), args.repo,
-                          args.target_pr, workers=args.workers)
+                          args.target_pr, workers=args.workers,
+                          expected_target_sha=args.expected_target_sha, event_target=candidate)
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, ensure_ascii=False, sort_keys=True)
         f.write("\n")
     print(json.dumps({"counts": report["counts"], "inventory_complete":
                       report["inventory_complete"],
+                      "candidate": report.get("target_exact_sha"),
+                      "observed": report.get("live_target_head_sha"),
+                      "target_snapshot": report.get("target_snapshot"),
+                      "open_head_mismatches": report["open_head_mismatches"][:10],
                       "errors": report["errors"][:10]}, indent=2))
     if not report["inventory_complete"]:
         raise SystemExit("INCOMPLETE_SOURCE_GRAPH_FAIL_CLOSED")

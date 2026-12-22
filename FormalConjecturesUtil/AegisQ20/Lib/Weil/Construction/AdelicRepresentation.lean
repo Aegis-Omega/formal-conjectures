@@ -262,7 +262,6 @@ namespace New
 
 open NumberField Matrix WeilData Filter Finset Heisenberg Fock IsVacuum Space Equiv Circle
   Complex
-open scoped Classical
 
 variable {E : Type*} [Field E] [CMType E] [WeilData E]
   {n : Type _} [Fintype n] [DecidableEq n]
@@ -346,6 +345,7 @@ lemma adelicHeisenberg_beta_eq_prod :
   simp [adelicHeisenberg, stdForm, dotProduct, mulVec_diagonal, mul_sum, AddChar.map_sum_eq_prod,
     Circle.coe_prod]
 
+open scoped Classical in
 omit [DecidableEq n] in
 /-- The vacuum function of `𝔸^n` is the product, over the coordinates, of the vacuum functions of
 the lines. -/
@@ -825,7 +825,6 @@ namespace New
 
 open NumberField Matrix WeilData Filter Finset Heisenberg Fock IsVacuum Space Equiv Circle
   Complex
-open scoped Classical
 
 variable {E : Type*} [Field E] [CMType E] [WeilData E]
   {n : Type _} [Fintype n] [DecidableEq n] {s : n → ℤˣ} (V : Space E n s)
@@ -838,6 +837,7 @@ def lineTheta (c : ℤˣ) (a : 𝔸 E) : ℂ :=
   (signedSpace E fun _ ↦ c).exists_isThetaFunctional.choose
     (heisenbergOp (fun () ↦ a) IsVacuum.vacElem)
 
+open scoped Classical in
 /-- The standard space `signedSpace E s` has a theta functional θ with θ(ϱ(x)vac) = ∏_i
 θ_i(ϱ(x_i)vac) for all x in 𝔸^n. Here θ is a bounded functional on the Heisenberg model
 `Model (adelicHeisenberg E s)`, invariant under the rational Heisenberg operators and with mean of
@@ -944,6 +944,7 @@ lemma IsThetaFunctional.comp {V₁ : Space E n' s'} {θ : Model (adelicHeisenber
 
 /-! ### The choice of the theta functional of `V` -/
 
+open scoped Classical in
 /-- The functional θ₀ = θ_s ∘ ω(g) on 𝒮(V), where θ_s is the theta functional of the standard space
 of signs s chosen in `New.exists_isThetaFunctional_signedSpace`, and g is a chosen element carrying
 the rational vectors of V to those of the standard space. Such a g exists by Landherr's theorem
@@ -963,6 +964,7 @@ lemma theta_eq_rawTheta : V.θ = V.rawTheta := by
   ext
   simp [θ]
 
+open scoped Classical in
 /-- The functional `V.rawTheta` is a theta functional of `V`: it is invariant under the rational
 points, and |θ(ϱ(x)vac)|² has mean 1 over adelic vectors x modulo these. -/
 lemma isThetaFunctional_rawTheta : V.IsThetaFunctional V.rawTheta := by

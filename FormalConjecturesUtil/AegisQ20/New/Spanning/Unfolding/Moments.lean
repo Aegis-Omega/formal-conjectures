@@ -699,7 +699,6 @@ end Moments
 section BesselTrace
 
 open NumberField Pi MeasureTheory Floors IntegralPlace Finset ENNReal Complex
-open scoped Classical
 
 open scoped BigOperators
 
@@ -751,6 +750,7 @@ lemma mem_besselU_of_reduction_eq_one {c : S.Classes} {γ : S.G E} {j : Fin 2}
   -- Now `δ = 1`, hence `y = 1` and `k = k y⁻¹`.
   simpa [y] using hy
 
+open scoped Classical in
 /-- The character `ψ_U` on the image `Ū₀` of the integral unipotent elements in the finite group
 `S.ResidueGL`, extended by `0`. Its value at `s` is `S.unipotentChar k` for a unipotent `k` that
 reduces to `s`; the choice does not matter (`extendedBesselChar_toPlaces_eq_reducedChar`). -/
@@ -772,6 +772,7 @@ lemma reducedCharMean_conj (g s : S.ResidueGL) :
     S.reducedCharMean (g * s * g⁻¹) = S.reducedCharMean s :=
   expect_equiv (.mulRight g) (by simp) fun t _ ↦ by simp [mul_assoc]
 
+open scoped Classical in
 /-- Let `S` be admissible filling data over a CM field `E` with Weil data, and let `s` in
 `S.ResidueGL` be `1` above the level prime `p_j`. The trace of `r_ψ(s) = S.besselTranslate s`, the
 translation of the source by `s` twisted by the Bessel character, is `D_X ψ_U(s)`. Here
@@ -802,6 +803,7 @@ lemma trace_besselTranslate_eq_mul_reducedChar {j : Fin 2} {s : S.ResidueGL} (hs
       exact h ⟨k⁻¹, inv_mem hk_unip, by simp [hk_red]⟩
     simp [amplitudeSum, tsum_empty]
 
+open scoped Classical in
 omit ok [WeilData E] in
 /-- Let `S` be filling data for a unitary group `G` over the CM field `E`, with level primes `p₀`,
 `p₁`, and let `Ḡ = S.ResidueGL` be the product of the general linear groups over the residue fields
@@ -1050,6 +1052,7 @@ theorem sum_norm_reducedCharMean_sq_le [ok : S.IsAdmissible] :
         (T := T) subset_rfl hF h_inj
   exact le_of_mul_le_mul_left h_sq (pow_pos hK_pos 2)
 
+open scoped Classical in
 attribute [local instance low] Fintype.ofFinite in
 /-- **The trace.** Let `S` be admissible filling data for a unitary group `G` over the CM field `E`,
 which carries Weil data, and let `Ḡ = S.ResidueGL` be the product of the general linear groups over

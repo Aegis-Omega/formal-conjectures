@@ -7,8 +7,9 @@ import unittest
 from pathlib import Path
 
 from rh_submission_from_checkpoint import (
+    DEEP_MIND_TARGET_BLOB, check_upstream_patch, upstream_bytes,
     ALLOWED_AXIOMS, audited_axioms, closed_candidates, make_probe,
-    sha256, tracked_source,
+    OFFICIAL_SOURCE, sha256, tracked_source, verify_official_inputs,
 )
 
 
@@ -53,6 +54,45 @@ class SubmissionCheckpointTests(unittest.TestCase):
         self.assertIn("#print axioms AEGIS.RealProof", s)
         with self.assertRaises(ValueError):
             make_probe("AEGISOverlay.Valid\naxiom False", "AEGIS.RealProof")
+
+    def test_official_source_and_policy_require_commit_and_worktree_match(self):
+        repo = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            for name in (OFFICIAL_SOURCE, "PROOFS.md"):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_bytes((repo / name).read_bytes())
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            pinned = subprocess.check_output(["git", "write-tree"], cwd=root, text=True).strip()
+            verify_official_inputs(root, pinned)
+            for name, error in ((OFFICIAL_SOURCE, "OFFICIAL_RH_TARGET_SOURCE_DRIFT"),
+                                ("PROOFS.md", "UPSTREAM_PROOFS_POLICY_DRIFT")):
+                file = root / name
+                original = file.read_bytes()
+                file.write_bytes(original + b"\n")
+                with self.assertRaisesRegex(RuntimeError, error):
+                    verify_official_inputs(root, pinned)
+                subprocess.run(["git", "add", "."], cwd=root, check=True)
+                altered = subprocess.check_output(["git", "write-tree"], cwd=root, text=True).strip()
+                file.write_bytes(original)
+                with self.assertRaisesRegex(RuntimeError, error):
+                    verify_official_inputs(root, altered)
+
+    def test_project_only_reviewed_edits_and_check_patch(self):
+        repo = Path(__file__).resolve().parents[1]
+        source = (repo / OFFICIAL_SOURCE).read_bytes()
+        original = upstream_bytes(repo, source)
+        self.assertEqual(subprocess.check_output(
+            ["git", "hash-object", "--stdin"], cwd=repo, input=original
+        ).decode().strip(), DEEP_MIND_TARGET_BLOB)
+        for drift in (source + b" ", original, source.replace(b"fixed_riemann", b"split_riemann")):
+            with self.assertRaisesRegex(RuntimeError, "UPSTREAM_PROJECTION_DRIFT"):
+                upstream_bytes(repo, drift)
+        template = (repo / "research/rh/assembly/upstream-formal-proof.patch.in").read_text()
+        check_upstream_patch(original, template)
+        with self.assertRaises(subprocess.CalledProcessError):
+            check_upstream_patch(source, template)
 
     def test_tracked_source_requires_exact_head_blob(self):
         # A changed source whose manifest was also updated is NOT an

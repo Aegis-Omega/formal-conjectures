@@ -125,7 +125,6 @@ section SphericalAllRanks
 
 open New NumberField Matrix Polynomial Filter Fintype Finset AlgHeckeChar AutChar Metric
   Units
-open scoped Classical
 
 /-- The character of the finite ideles of an algebraic Hecke character `ω = (θ, n)`: its first
 component `θ`. -/
@@ -384,6 +383,7 @@ lemma New.GaloisRep.Attached.twistByChar_of_scaleRoots_eq {ℓ : ℕ} {E m : Typ
   simpa [← hQ_scale, Units.smul_def, charpoly_smul_coeff, hQ_monic.natDegree_eq, ← hν_val,
     mul_comm (ιℓ _), ← mul_sub, hν_norm] using hy_frob
 
+open scoped Classical in
 /-- Let `μ` be a character of `U(1)(𝔸)` with trivial tame part and weight `c ≤ κ.2`, and let `f` be
 an eigenform of weight `κ` on the standard definite space of rank `card n`, with Hecke polynomials
 `P`. Let `t > card n` with `card n + t` odd, and let `R v` be the product of the `X - z`, where `z`
@@ -571,7 +571,6 @@ of the finite adelic group on it by right translation, and `New.heckeSplit` the 
 namespace New.Patching
 
 open NumberField Filter Submodule Set Gf GaloisRep Algebra Fintype
-open scoped Classical
 
 section
 
