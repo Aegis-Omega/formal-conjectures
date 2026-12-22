@@ -61,6 +61,7 @@ jobs:
           6c584d83315949758453eb8c973d97f6cb5d7985599936d1365ad9a8f3f44b9a  AegisOddLevelV1.lean
           adefcfe15fecde2c0511b0e8f9cebe24ce1dfd69a1ab86a085d51d6a8e4c70bd  AegisHexagramV1.lean
           5efd38770c37ed0f4be90ab7a735d6bf108ea93b0f2fb3f28d7072cea7088429  AegisRieszV1.lean
+          d06eda5c7f09cbb3e3a0d1deb8ed5b6fd838b1fd9b003fb2beab0c43d0784f43  AegisInversionV1.lean
           SUMS
       - name: Install pinned Lean and restore Mathlib
         shell: bash
@@ -83,7 +84,7 @@ jobs:
           if grep -nE '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^axiom |implemented_by|@\[extern' "$D"/*.lean; then exit 1; fi
           if grep -nE '^import ' "$D"/*.lean | grep -vE ':import (Mathlib|AegisDiscreteV1|ZetaRealNegV1|AegisZetaLandauV1|AegisQuadBridgeStmtV1|AegisQuadLowerV1|AegisIntegralLandauV1|AegisGqAnalyticV1|AegisGqSeriesV1|AegisGqLaplaceV1|AegisGqContinuationV1|AegisGqRealV1|AegisGqPrincipalV1|AegisRealZeroFreeV1|AegisFeketeV1|AegisEvenObstructionV1|AegisLevelTwoV1|AegisHexagramV1)$'; then exit 1; fi
           export LEAN_PATH="$OUT/lib:$(lake env printenv LEAN_PATH)"
-          for m in AegisDiscreteV1 ZetaRealNegV1 AegisZetaLandauV1 AegisMertensLandauV1 AegisPrimeLandauV1 AegisQuadBridgeStmtV1 AegisQuadLowerV1 AegisQuadUpperV1 AegisIntegralLandauV1 AegisGqAnalyticV1 AegisGqSeriesV1 AegisGqLaplaceV1 AegisGqContinuationV1 AegisGqRealV1 AegisGqPrincipalV1 AegisRealZeroFreeV1 AegisChiMinus7V1 AegisFeketeV1 AegisLevelTwoV1 AegisEvenObstructionV1 AegisOddLevelV1 AegisHexagramV1 AegisRieszV1; do
+          for m in AegisDiscreteV1 ZetaRealNegV1 AegisZetaLandauV1 AegisMertensLandauV1 AegisPrimeLandauV1 AegisQuadBridgeStmtV1 AegisQuadLowerV1 AegisQuadUpperV1 AegisIntegralLandauV1 AegisGqAnalyticV1 AegisGqSeriesV1 AegisGqLaplaceV1 AegisGqContinuationV1 AegisGqRealV1 AegisGqPrincipalV1 AegisRealZeroFreeV1 AegisChiMinus7V1 AegisFeketeV1 AegisLevelTwoV1 AegisEvenObstructionV1 AegisOddLevelV1 AegisHexagramV1 AegisRieszV1 AegisInversionV1; do
             lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 -o "$OUT/lib/$m.olean" "$D/$m.lean" > "$OUT/logs/$m.log" 2>&1 || { cat "$OUT/logs/$m.log"; exit 1; }
             cat "$OUT/logs/$m.log"
           done
@@ -104,6 +105,7 @@ jobs:
           import AegisOddLevelV1
           import AegisHexagramV1
           import AegisRieszV1
+          import AegisInversionV1
           #print axioms AegisOmega.ZetaReal.riemannZeta_ofReal_ne_zero
           #print axioms AegisOmega.ZetaLandau.abscissa_le
           #print axioms AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound
@@ -155,6 +157,13 @@ jobs:
           #print axioms AegisOmega.Riesz.cesaro_chi8
           #print axioms AegisOmega.Riesz.L_chi8_ne_zero
           #print axioms AegisOmega.Riesz.lower_trigram_L_half_ne_zero
+          #print axioms AegisOmega.Inversion.walsh_neg
+          #print axioms AegisOmega.Inversion.inversion
+          #print axioms AegisOmega.Inversion.difference
+          #print axioms AegisOmega.Inversion.difference_split
+          #print axioms AegisOmega.Inversion.obs_gap
+          #print axioms AegisOmega.Inversion.obs_bands
+          #print axioms AegisOmega.Inversion.obs_difference
           #check @AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound
           #check @AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_bound
           LEAN
@@ -164,7 +173,7 @@ jobs:
           import re,sys
           log=open(sys.argv[1]).read()
           allow={'propext','Classical.choice','Quot.sound'}
-          names=['AegisOmega.ZetaReal.riemannZeta_ofReal_ne_zero','AegisOmega.ZetaLandau.abscissa_le','AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_bound','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_le','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_le_mertens','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_signed_psi_bound','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_psi_lower','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_lower','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_upper','AegisOmega.QuadBridge.quadLowerBridge','AegisOmega.QuadBridge.Upper.quadUpperBridge','AegisOmega.QuadBridge.Upper.quadUpperBridgeNoReal','AegisOmega.IntegralLandau.integral_landau','AegisOmega.GqAnalytic.analyticAt_Gq','AegisOmega.GqAnalytic.analyticAt_Gq_div','AegisOmega.GqAnalytic.LSeries_lamK','AegisOmega.GqAnalytic.integral_primeRem','AegisOmega.GqAnalytic.continuation_of_lower_bound','AegisOmega.GqAnalytic.Gq_one_im','AegisOmega.GqAnalytic.entL_one_ofReal_ne_zero','AegisOmega.GqAnalytic.continuation_of_lower_bound_v2','AegisOmega.RealZeroFree.LFunction_ofReal_ne_zero','AegisOmega.ChiMinus7.entL_twist7_ne_zero','AegisOmega.ChiMinus7.continuation_q1_d7','AegisOmega.Fekete.entL_twist_ne_zero','AegisOmega.Fekete.continuation_q1','AegisOmega.Fekete.continuation_q1_d23','AegisOmega.Fekete.continuation_q1_d31','AegisOmega.LevelTwo.partial_bounds','AegisOmega.LevelTwo.continuation_q2','AegisOmega.LevelTwo.check_19','AegisOmega.EvenObstruction.even_partial_sum','AegisOmega.EvenObstruction.not_nonneg_of_even','AegisOmega.EvenObstruction.twist_even','AegisOmega.OddLevel.exists_odd','AegisOmega.OddLevel.exists_twist_not_nonneg','AegisOmega.Hexagram.lower_trigram_multiplicative','AegisOmega.Hexagram.upper_not_multiplicative','AegisOmega.Hexagram.walsh_two','AegisOmega.Hexagram.walsh_four','AegisOmega.Hexagram.walsh_six','AegisOmega.Hexagram.L_chi4_ne_zero',"AegisOmega.Hexagram.L_chi8'_ne_zero",'AegisOmega.Hexagram.L_half_ne_zero','AegisOmega.Riesz.H_bounds','AegisOmega.Riesz.ibp','AegisOmega.Riesz.LFunction_ofReal_ne_zero_riesz','AegisOmega.Riesz.cesaro_chi8','AegisOmega.Riesz.L_chi8_ne_zero','AegisOmega.Riesz.lower_trigram_L_half_ne_zero']
+          names=['AegisOmega.ZetaReal.riemannZeta_ofReal_ne_zero','AegisOmega.ZetaLandau.abscissa_le','AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_bound','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_le','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_le_mertens','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_signed_psi_bound','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_psi_lower','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_lower','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_upper','AegisOmega.QuadBridge.quadLowerBridge','AegisOmega.QuadBridge.Upper.quadUpperBridge','AegisOmega.QuadBridge.Upper.quadUpperBridgeNoReal','AegisOmega.IntegralLandau.integral_landau','AegisOmega.GqAnalytic.analyticAt_Gq','AegisOmega.GqAnalytic.analyticAt_Gq_div','AegisOmega.GqAnalytic.LSeries_lamK','AegisOmega.GqAnalytic.integral_primeRem','AegisOmega.GqAnalytic.continuation_of_lower_bound','AegisOmega.GqAnalytic.Gq_one_im','AegisOmega.GqAnalytic.entL_one_ofReal_ne_zero','AegisOmega.GqAnalytic.continuation_of_lower_bound_v2','AegisOmega.RealZeroFree.LFunction_ofReal_ne_zero','AegisOmega.ChiMinus7.entL_twist7_ne_zero','AegisOmega.ChiMinus7.continuation_q1_d7','AegisOmega.Fekete.entL_twist_ne_zero','AegisOmega.Fekete.continuation_q1','AegisOmega.Fekete.continuation_q1_d23','AegisOmega.Fekete.continuation_q1_d31','AegisOmega.LevelTwo.partial_bounds','AegisOmega.LevelTwo.continuation_q2','AegisOmega.LevelTwo.check_19','AegisOmega.EvenObstruction.even_partial_sum','AegisOmega.EvenObstruction.not_nonneg_of_even','AegisOmega.EvenObstruction.twist_even','AegisOmega.OddLevel.exists_odd','AegisOmega.OddLevel.exists_twist_not_nonneg','AegisOmega.Hexagram.lower_trigram_multiplicative','AegisOmega.Hexagram.upper_not_multiplicative','AegisOmega.Hexagram.walsh_two','AegisOmega.Hexagram.walsh_four','AegisOmega.Hexagram.walsh_six','AegisOmega.Hexagram.L_chi4_ne_zero',"AegisOmega.Hexagram.L_chi8'_ne_zero",'AegisOmega.Hexagram.L_half_ne_zero','AegisOmega.Riesz.H_bounds','AegisOmega.Riesz.ibp','AegisOmega.Riesz.LFunction_ofReal_ne_zero_riesz','AegisOmega.Riesz.cesaro_chi8','AegisOmega.Riesz.L_chi8_ne_zero','AegisOmega.Riesz.lower_trigram_L_half_ne_zero','AegisOmega.Inversion.walsh_neg','AegisOmega.Inversion.inversion','AegisOmega.Inversion.difference','AegisOmega.Inversion.difference_split','AegisOmega.Inversion.obs_gap','AegisOmega.Inversion.obs_bands','AegisOmega.Inversion.obs_difference']
           for full in names:
               m=re.search("'"+re.escape(full)+"' depends on axioms: \\[([^\\]]*)\\]",log)
               if not m: raise SystemExit('MISSING_AXIOM_AUDIT '+full)
