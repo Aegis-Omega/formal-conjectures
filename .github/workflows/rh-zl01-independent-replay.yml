@@ -1,0 +1,145 @@
+name: RH ZL-01 independent replay
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/rh-zl01-independent-replay.yml'
+      - 'research/rh/aegis_math/evidence/zl01/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rh-zl01-replay-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
+  MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
+
+jobs:
+  replay:
+    if: github.event.pull_request.number == 92
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact source head
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Bind exact head, toolchain and source hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
+          grep -F "$MATHLIB_SHA" lake-manifest.json
+          cd research/rh/aegis_math/evidence/zl01
+          sha256sum -c - <<'SUMS'
+          3310cee27698e82cf41c2cf15223352c8362b85784e4b9d353839f0a42d76c74  AegisDiscreteV1.lean
+          ca843bd58526cb041fb9418143977dc56fea0bfd48ad2ec9559e1287c130a2bb  ZetaRealNegV1.lean
+          148793681db194ef85b3943d4e6629c92187c597cbcf5429d3868715882692f9  AegisZetaLandauV1.lean
+          ab9d53664592c4e300a4469640e4f97332394516dace09d098840dc72ddc3707  AegisMertensLandauV1.lean
+          6403f20dc5cb318925407a998cc9a894cbce30f0dfb5aa8f933f7605566ac445  AegisPrimeLandauV1.lean
+          5d3d9361634e8661398b63da39bc460e0da377286d7289085c545c7dc2467b85  AegisQuadBridgeStmtV1.lean
+          a366c4458d3a97f24bdb9395089e079b6d547db8efba64a1e140fa376c4b51b6  AegisQuadLowerV1.lean
+          b676ee0b1f3413e24a80eae2055e73a871b17608476e99c7b4d9db607741e172  AegisQuadUpperV1.lean
+          a36cb34521fa74e18524d6e6891c7abe5fe5ca565dcd2da23344795b7f304fc7  AegisIntegralLandauV1.lean
+          cd0ec44bce1abfbe19eec3da1f32c6bec31b36ac2ce1f3207005043e6dbc85fd  AegisGqAnalyticV1.lean
+          7cf4a806865a5f51888dacf766bcfdc450222fe5f59496d76f389aa567f4471e  AegisGqSeriesV1.lean
+          96f837f17d70ca4efa09fce64a1bd6b9d865e9932f689023661d9ddc00af384d  AegisGqLaplaceV1.lean
+          1e4b081fd844bb615e76f774b287d0b0fd858ce63185a493aaac3d7bbd068c05  AegisGqContinuationV1.lean
+          a8b709fe292c40de74016f4cad134b1d4b51bc0930806b1aa9d49dbd5aba655d  AegisGqRealV1.lean
+          88200bb305f4976a8fddfe541609bcf23ae819288eac92f5689366858aaa5d4a  AegisGqPrincipalV1.lean
+          9b225c858f6824c5506d20e6bfb4370259c4be79b9c5544396ed015aafbe5f1b  AegisRealZeroFreeV1.lean
+          1aff5a435e15824ada70691586c1365b411a121812815518cc7ff49ad48144fe  AegisChiMinus7V1.lean
+          SUMS
+      - name: Install pinned Lean and restore Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$MATHLIB_SHA"
+          lean --version
+      - name: Compile the three modules with trust zero and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          D=research/rh/aegis_math/evidence/zl01
+          OUT="$RUNNER_TEMP/zl01"; mkdir -p "$OUT/lib" "$OUT/logs"
+          if grep -nE '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^axiom |implemented_by|@\[extern' "$D"/*.lean; then exit 1; fi
+          if grep -nE '^import ' "$D"/*.lean | grep -vE ':import (Mathlib|AegisDiscreteV1|ZetaRealNegV1|AegisZetaLandauV1|AegisQuadBridgeStmtV1|AegisQuadLowerV1|AegisIntegralLandauV1|AegisGqAnalyticV1|AegisGqSeriesV1|AegisGqLaplaceV1|AegisGqContinuationV1|AegisGqRealV1|AegisGqPrincipalV1|AegisRealZeroFreeV1)$'; then exit 1; fi
+          export LEAN_PATH="$OUT/lib:$(lake env printenv LEAN_PATH)"
+          for m in AegisDiscreteV1 ZetaRealNegV1 AegisZetaLandauV1 AegisMertensLandauV1 AegisPrimeLandauV1 AegisQuadBridgeStmtV1 AegisQuadLowerV1 AegisQuadUpperV1 AegisIntegralLandauV1 AegisGqAnalyticV1 AegisGqSeriesV1 AegisGqLaplaceV1 AegisGqContinuationV1 AegisGqRealV1 AegisGqPrincipalV1 AegisRealZeroFreeV1 AegisChiMinus7V1; do
+            lean --trust=0 -DautoImplicit=false -DmaxHeartbeats=4000000 -o "$OUT/lib/$m.olean" "$D/$m.lean" > "$OUT/logs/$m.log" 2>&1 || { cat "$OUT/logs/$m.log"; exit 1; }
+            cat "$OUT/logs/$m.log"
+          done
+          cat > "$OUT/Audit.lean" <<'LEAN'
+          import AegisMertensLandauV1
+          import AegisPrimeLandauV1
+          import AegisQuadUpperV1
+          import AegisIntegralLandauV1
+          import AegisGqAnalyticV1
+          import AegisGqLaplaceV1
+          import AegisGqContinuationV1
+          import AegisGqRealV1
+          import AegisGqPrincipalV1
+          import AegisChiMinus7V1
+          #print axioms AegisOmega.ZetaReal.riemannZeta_ofReal_ne_zero
+          #print axioms AegisOmega.ZetaLandau.abscissa_le
+          #print axioms AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound
+          #print axioms AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_bound
+          #print axioms AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_le
+          #print axioms AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_le_mertens
+          #print axioms AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_signed_psi_bound
+          #print axioms AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_psi_lower
+          #print axioms AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_lower
+          #print axioms AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_upper
+          #print axioms AegisOmega.QuadBridge.quadLowerBridge
+          #print axioms AegisOmega.QuadBridge.Upper.quadUpperBridge
+          #print axioms AegisOmega.QuadBridge.Upper.quadUpperBridgeNoReal
+          #print axioms AegisOmega.IntegralLandau.integral_landau
+          #print axioms AegisOmega.GqAnalytic.analyticAt_Gq
+          #print axioms AegisOmega.GqAnalytic.analyticAt_Gq_div
+          #print axioms AegisOmega.GqAnalytic.LSeries_lamK
+          #print axioms AegisOmega.GqAnalytic.integral_primeRem
+          #print axioms AegisOmega.GqAnalytic.continuation_of_lower_bound
+          #print axioms AegisOmega.GqAnalytic.Gq_one_im
+          #print axioms AegisOmega.GqAnalytic.entL_one_ofReal_ne_zero
+          #print axioms AegisOmega.GqAnalytic.continuation_of_lower_bound_v2
+          #print axioms AegisOmega.RealZeroFree.LFunction_ofReal_ne_zero
+          #print axioms AegisOmega.ChiMinus7.entL_twist7_ne_zero
+          #print axioms AegisOmega.ChiMinus7.continuation_q1_d7
+          #check @AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound
+          #check @AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_bound
+          LEAN
+          lean --trust=0 "$OUT/Audit.lean" > "$OUT/logs/Audit.log" 2>&1 || { cat "$OUT/logs/Audit.log"; exit 1; }
+          cat "$OUT/logs/Audit.log"
+          python3 - "$OUT/logs/Audit.log" <<'PY'
+          import re,sys
+          log=open(sys.argv[1]).read()
+          allow={'propext','Classical.choice','Quot.sound'}
+          names=['AegisOmega.ZetaReal.riemannZeta_ofReal_ne_zero','AegisOmega.ZetaLandau.abscissa_le','AegisOmega.ZetaLandau.riemannZeta_ne_zero_of_psi_bound','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_bound','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_mertens_le','AegisOmega.ZetaLandau.Mertens.riemannZeta_ne_zero_of_le_mertens','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_signed_psi_bound','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_psi_lower','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_lower','AegisOmega.ZetaLandau.Signed.riemannZeta_ne_zero_of_theta_upper','AegisOmega.QuadBridge.quadLowerBridge','AegisOmega.QuadBridge.Upper.quadUpperBridge','AegisOmega.QuadBridge.Upper.quadUpperBridgeNoReal','AegisOmega.IntegralLandau.integral_landau','AegisOmega.GqAnalytic.analyticAt_Gq','AegisOmega.GqAnalytic.analyticAt_Gq_div','AegisOmega.GqAnalytic.LSeries_lamK','AegisOmega.GqAnalytic.integral_primeRem','AegisOmega.GqAnalytic.continuation_of_lower_bound','AegisOmega.GqAnalytic.Gq_one_im','AegisOmega.GqAnalytic.entL_one_ofReal_ne_zero','AegisOmega.GqAnalytic.continuation_of_lower_bound_v2','AegisOmega.RealZeroFree.LFunction_ofReal_ne_zero','AegisOmega.ChiMinus7.entL_twist7_ne_zero','AegisOmega.ChiMinus7.continuation_q1_d7']
+          for full in names:
+              m=re.search("'"+re.escape(full)+"' depends on axioms: \\[([^\\]]*)\\]",log)
+              if not m: raise SystemExit('MISSING_AXIOM_AUDIT '+full)
+              found={a.strip() for a in m.group(1).split(',') if a.strip()}
+              if not found.issubset(allow): raise SystemExit('UNEXPECTED_AXIOM '+full+' '+str(found))
+          print('RH_ZL01_INDEPENDENT_REPLAY_PASS',len(names))
+          PY
+          lean --version > "$OUT/logs/lean-version.txt"
+          git -C .lake/packages/mathlib rev-parse HEAD > "$OUT/logs/mathlib-sha.txt"
+          (cd "$OUT/lib" && sha256sum *.olean) > "$OUT/logs/olean-sha256.txt"
+      - name: Upload replay logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zl01-replay-logs
+          path: ${{ runner.temp }}/zl01/logs

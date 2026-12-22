@@ -1,0 +1,69 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0. See LICENSE in the parent project.
+-/
+import AegisFixedRiemannV1
+import AegisNinthRootsV1
+
+/-!
+Q20. Inspect exactly which in-family terms use the level interval. This file is
+an observer. No theorem imports it. New and AegisOmega edges only.
+-/
+open Lean Elab Command
+namespace Q20Window
+
+private def inFamily (n : Name) := (`New).isPrefixOf n || (`AegisOmega).isPrefixOf n
+private def direct (c : ConstantInfo) : Array Name :=
+  let vs := match c with
+    | .thmInfo t => t.value.getUsedConstants
+    | .defnInfo d => d.value.getUsedConstants
+    | .opaqueInfo o => o.value.getUsedConstants
+    | _ => #[]
+  (c.type.getUsedConstants ++ vs).filter inFamily
+
+private def scan (r : Name) : CommandElabM Unit := do
+  let env ← getEnv
+  let mut parents : Std.HashMap Name Name := ∅
+  let mut todo := #[r]
+  parents := parents.insert r r
+  while !todo.isEmpty do
+    let a := todo.back!
+    todo := todo.pop
+    let some c := env.find? a | throwError "missing {a}"
+    for d in direct c do
+      if !parents.contains d then
+        parents := parents.insert d a
+        todo := todo.push d
+  logInfo m!"ROOT {r} New+AegisOmega={parents.size}"
+  for d in [`New.Data.log_N_mem,`New.Data.log_N_mem_Icc_logLevelTarget,`New.Data.log_N_mem_Icc,
+      `New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue,
+      `New.Data.level_cost,`New.Data.N_le_pow,`New.IsAdmissible.mul_identitySecondMoment_le,
+      `New.Filling.IsAdmissible.mul_identitySecondMoment_le] do
+    if !parents.contains d then
+      logInfo m!"ABSENT {d}"
+      continue
+    let mut fromHere := d
+    let mut names := #[d]
+    for _ in [:parents.size] do
+      if fromHere == r then break
+      fromHere := parents[fromHere]!
+      names := names.push fromHere
+    let mut users := #[]
+    for (k,_) in parents do
+      if let some c := env.find? k then
+        if (direct c).contains d then users := users.push k
+    logInfo m!"USES {d} {users.toList.mergeSort Name.quickLt}"
+    logInfo m!"PATH {names.reverse.toList}"
+end Q20Window
+run_cmd do
+  for r in [`AegisOmega.FixedRegion.tail,`AegisOmega.Ninth.tail,`AegisOmega.Ninth.both,
+    `AegisOmega.FibreFee.fixed_tail,`AegisOmega.FibreFee.fee_scaled,
+    `AegisOmega.fixed_riemannHypothesis,`AegisOmega.Sharp.sharp_riemannHypothesis,
+    `AegisOmega.Ninth.ninth_riemannHypothesis] do
+    Q20Window.scan r
+#check @New.Data.log_N_mem
+#print New.Data.log_N_mem_Icc_logLevelTarget
+#print New.Data.log_N_mem_Icc
+#print New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue
+#print New.Data.level_cost
+#print New.Data.N_le_pow

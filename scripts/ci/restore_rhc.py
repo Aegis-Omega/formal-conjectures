@@ -28,7 +28,27 @@ def checked(raw, digest):
     return raw
 
 
+def replay_archive():
+    """Rebuild the byte-exact 14 ZIPs of the successful replay from an older release."""
+    pin = LOCK["replay"]
+    tag = pin["dictionary_tag"]
+    source = subprocess.check_output([
+        "gh", "release", "download", tag, "--repo", REPO,
+        "--pattern", pin["dictionary_asset"], "--output", "-",
+    ])
+    patch = Path(__file__).with_name(pin["delta_file"]).read_bytes()
+    with tempfile.TemporaryDirectory() as tmp:
+        dictionary = Path(tmp) / "reference.zip"
+        dictionary.write_bytes(checked(source, pin["dictionary_sha256"]))
+        raw = subprocess.check_output(
+            ["zstd", "-q", "-d", "-c", f"--patch-from={dictionary}"],
+            input=checked(patch, pin["delta_sha256"]),
+        )
+    return checked(raw, pin["backup"])
+
+
 def inputs(names, archive):
+    pin = LOCK
     if archive is None:
         path = f"repos/{REPO}/actions/runs/{LOCK['run']}/artifacts?per_page=100"
         data = json.loads(subprocess.check_output(["gh", "api", path]))
@@ -36,20 +56,33 @@ def inputs(names, archive):
         if all(available.get(LOCK["archives"][n][0]) == n for n in names):
             print("RHC_SOURCE=actions", LOCK["run"])
             for name in names:
-                aid = LOCK["archives"][name][0]
-                yield name, subprocess.check_output(
+                aid, digest = LOCK["archives"][name]
+                raw = subprocess.check_output(
                     ["gh", "api", f"repos/{REPO}/actions/artifacts/{aid}/zip"])
+                yield name, checked(raw, digest)
             return
-        # Optional read-only mirror of the exact original ZIP after Actions expiry.
-        print("RHC_SOURCE=release", BACKUP)
-        raw = subprocess.check_output(["gh", "release", "download", f"rhc-{LOCK['run']}",
-                                       "--repo", REPO, "--pattern", BACKUP, "--output", "-"])
+        # Preserve the original mirror. Never turn a digest error into a retry.
+        tag = f"rhc-{LOCK['run']}"
+        found = subprocess.run(["gh", "release", "view", tag, "--repo", REPO,
+                                "--json", "tagName"], capture_output=True)
+        if found.returncode == 0:
+            print("RHC_SOURCE=release", BACKUP)
+            raw = subprocess.check_output(["gh", "release", "download", tag, "--repo", REPO,
+                                           "--pattern", BACKUP, "--output", "-"])
+        elif found.stderr.strip() == b"release not found":
+            pin = LOCK["replay"]
+            print("RHC_SOURCE=delta", pin["run"], pin["head"], pin["dictionary_tag"])
+            raw = replay_archive()
+        else:
+            found.check_returncode()
     else:
         print("RHC_SOURCE=local", archive)
         raw = archive.read_bytes()
-    with ZipFile(io.BytesIO(checked(raw, LOCK["backup"]))) as bundle:
+        if hashlib.sha256(raw).hexdigest() == LOCK["replay"]["backup"]:
+            pin = LOCK["replay"]
+    with ZipFile(io.BytesIO(checked(raw, pin["backup"]))) as bundle:
         for name in names:
-            yield name, bundle.read(name + ".zip")
+            yield name, checked(bundle.read(name + ".zip"), pin["archives"][name][1])
 
 
 def verify_context(count):
@@ -102,7 +135,7 @@ def restore(count, dest, archive=None):
         expected.add("rhc-checkpoint-final.json")
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         for name, raw in inputs(sorted(names), archive):
-            with ZipFile(io.BytesIO(checked(raw, LOCK["archives"][name][1]))) as z:
+            with ZipFile(io.BytesIO(raw)) as z:
                 for member in z.infolist():
                     key = member.filename
                     if key.startswith("rhc-checkpoint-") and key != "rhc-checkpoint-final.json":

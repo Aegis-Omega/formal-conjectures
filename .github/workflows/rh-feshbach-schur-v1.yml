@@ -152,7 +152,6 @@ jobs:
               'pack_eq', 'packDot_core', 'packDot_eq', 'gramEntry_eq', 'rowErr_eq', 'rowsOk_spec',
               'check_spec', 'quad_lower', 'quad_lower_complex', 'hilbIv_mem', 'hilb8_check',
               'hilbert8_posDef', 'hilb_check']]
-          names += ['RHKreinHatAtV1.hatAt_fourier_re', 'RHKreinHatAtV1.hatAt_zero', 'RHKreinHatAtV1.hatAt_fourier_integrable']
           for name in names:
               m = re.search(r"'AEGIS\." + re.escape(name) +
                             r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
@@ -277,6 +276,7 @@ jobs:
               'blockFn_diag', 'blockFn_off', 'cosB_diag', 'cosB_off', 'blockFn_at_L', 'cosB_bounds',
               'cosB_integrable', 'cos_cosB', 'hplus_cosB_integrable', 'hplus_cosB_diag', 'hplus_cosB_off',
               'qsym_cosB_integrable', 'qsym_cosB_integral', 'quad_trigPoly']]
+          # This is the only job that imports RHKreinHatAtV1 and prints these axioms.
           names += ['RHKreinHatAtV1.hatAt_fourier_re', 'RHKreinHatAtV1.hatAt_zero', 'RHKreinHatAtV1.hatAt_fourier_integrable']
           for name in names:
               m = re.search(r"'AEGIS\." + re.escape(name) +
@@ -436,7 +436,6 @@ jobs:
               'AEGIS.CvSSinFourthAtomV1.fiveStencil_sum_zero',
               'AEGIS.CvSSinFourthAtomV1.fiveStencil_firstMoment_zero',
           ]
-          names += ['RHKreinHatAtV1.hatAt_fourier_re', 'RHKreinHatAtV1.hatAt_zero', 'RHKreinHatAtV1.hatAt_fourier_integrable']
           for name in names:
               m = re.search(r"'" + re.escape(name) + r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
               if m:
@@ -470,7 +469,6 @@ jobs:
               'AEGIS.CvSK3FourierMinorV2.moment_conds70',
           ]
           permitted = {'propext', 'Classical.choice', 'Quot.sound'}
-          names += ['RHKreinHatAtV1.hatAt_fourier_re', 'RHKreinHatAtV1.hatAt_zero', 'RHKreinHatAtV1.hatAt_fourier_integrable']
           for name in names:
               m = re.search(r"'" + re.escape(name) + r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
               if m:
@@ -618,7 +616,6 @@ jobs:
               names += [mod['name'] + '.' + n for n in mod['audit']]
           names += ['CvSK3PR90InteropV1.augmented_trace_family',
                     'CvSCheckedLowBridgeV1.hlow_of_checked_projected_source']
-          names += ['RHKreinHatAtV1.hatAt_fourier_re', 'RHKreinHatAtV1.hatAt_zero', 'RHKreinHatAtV1.hatAt_fourier_integrable']
           for name in names:
               m = re.search(r"'AEGIS\." + re.escape(name) +
                             r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
