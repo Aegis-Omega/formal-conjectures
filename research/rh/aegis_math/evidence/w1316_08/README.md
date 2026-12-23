@@ -30,7 +30,14 @@ is NOT RH.
     `research/rh/checkpoints/20261202_window_l138_claude_v1`;
   * `manifest:` and `blob:` = git blobs named by the checkpoint manifests, sha256 checked against
     them;
-  * `ai2` = `CvSL138AnalyticInputsV1`, `CvSWindowL138ProbeV1` from Drive.
+  * `ai2` = `CvSL138AnalyticInputsV1`, `CvSWindowL138ProbeV1` from Drive;
+  * `extra:` = git blobs of branch `claude/prime-only-rh-derivation-b8tazu`:
+    `CvSL138CentreJoinV1` (`a177c973`) and `CvSL138CentreUpperBaseV1` (`6a6be94c`) from
+    `research/rh/checkpoints/20261216_l138_centre_ci_v1/`, `CvSL138ModelCacheV1` (`151c38aa`) from
+    `research/rh/checkpoints/20261206_l138_models_ci_v1/candidate/`;
+  * `quirky-babbage:427326eb` = git blob `427326eb` of
+    `codex_l138/hb/CvSL138ChecksV1.lean.src` (branches `codex/l138-hb`, `claude/quirky-babbage-cnneem`;
+    the file is not in commit `c5fa2ebc`). Not a swap: no other version was compiled.
 * One source swap: `CvSL138ActualGapV1` uses `codex_l138/codex_patches/CvSL138ActualGapV1.lean.src`
   (sha256 `853d239a…e17e32b`), as in the earlier `hb_replay`. The `codex_l138/lean/` version
   (sha256 `596bbf25…`) fails here with RC 1.
@@ -48,18 +55,34 @@ is NOT RH.
     `CvSL138CentreIntervalsV1` (`centre-kernel-receipt.json`).
   These objects were kernel-checked by those CI runs, not again here: a local `leanchecker` costs
   about 460 s per module (865 modules), so it was not repeated.
+  Both runs built commits whose `lean-toolchain` and `lake-manifest.json` pin Lean 4.33.1 and Mathlib
+  `0df444a3` (run 47645691140 at `0f63645b`, run 49840303685 at `05242179`), and their workflows
+  `test` the Mathlib commit after `lake exe cache get`. Mathlib's own `.olean` files come from the
+  Mathlib cache, here and in CI, and were not re-checked.
 * Consistency of the mixed environment: the CI objects import only themselves, Mathlib and three
   modules built here (`CvSL138CentreJoinV1`, `CvSL138CentreUpperBaseV1`, `CvSL138ModelCacheV1`).
   All 377 modules of the closure of those three were compared with the oleans of the same releases:
   376 are byte-identical; `CvSL138GramFormV1` differs in bytes but has the same imports and the same
   26 constants with identical types and identical non-theorem values (`gramform_const_diff.txt`,
-  tool `ConstDiff.lean.txt`), so only theorem proofs differ and the CI objects type-check against
-  this environment as they did against theirs.
+  tool `ConstDiff.lean.txt`), so only proofs of propositions differ. Its 22 theorems are referenced
+  only by modules compiled here; the one reference from a CI object is to the definition `form`
+  (from `CvSL138CentreIntervalsV1`), which is identical (`gramform_refs.txt`, tool
+  `GramRefs.lean.txt`).
 * Third-party input: 27 modules of the Drive package (`Hadamard.*`, `Lc.*`,
   `FunctionsOfOneComplexVariable.*`, Hadamard factorization and Li criterion; copyright Nicholas
-  Bulka, Apache 2.0) are in the import closure of `TransportWindow`.
-* No module imports `New.*` or any Alpöge module; no source contains `sorry`, `native_decide`,
-  `axiom`, `implemented_by` or `extern` outside comments.
+  Bulka, Apache 2.0) are in the import closure of `TransportWindow`. Compared with
+  `nicholasbulka/li-criterion-rh-equivalence-lean` at `35df682f`: 26 are byte-identical;
+  `Hadamard/General/Factorization.lean` differs only by the three proof lines that
+  `.github/actions/l138-close-setup` patches (`ite_eq_right`/`ite_eq_left` to `if_neg`/`simp`).
+* What the statement means: the definitions in the type of `arithmetic_wide`, unfolded
+  transitively (5189 constants), come from Mathlib and three AEGIS modules only,
+  `WeilCriterionCompactSmoothV1`, `WeilLogCoordinateIsometryV21`, `WeilWindowExhaustionV1`
+  (`defcone.txt`, tool `DefCone.lean.txt`), byte-identical to `AegisRH/PR606/` and
+  `AegisRH/SmallWindow/` on this branch.
+* No module imports `New.*` or any Alpöge module; no source contains `sorry`, `admit`,
+  `native_decide`, `axiom`, `opaque`, `unsafe`, `implemented_by`, `extern`, `run_cmd`, `elab`,
+  `macro`, `syntax`, `initialize`, `#eval` or `set_option debug.` outside comments; two modules
+  (`CvSL138IntegerCheckV1`, `CvSL138BoxDataV1`) `import Lean` and use none of these.
 
 ## Classification
 

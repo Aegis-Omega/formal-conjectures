@@ -1,0 +1,24 @@
+command: lean --run GramRefs.lean out/CvSL138GramFormV1.olean <all 866 ci/*.olean> <all 1017 other out/*.olean> (Lean 4.33.1)
+GramForm constants 26, theorems 22
+files scanned 1883, refs to GramForm 125, refs to its theorems 18
+references to GramForm theorems:
+  AEGIS.CvSL138GramFormV1.compress_gram <- AEGIS.CvSL138CentreGramV1.far_frobenius in out/CvSL138CentreGramV1.olean
+  AEGIS.CvSL138GramFormV1.compress_gram <- AEGIS.CvSL138CentreGramV1.lowerForm_eval in out/CvSL138CentreGramV1.olean
+  AEGIS.CvSL138GramFormV1.form_sub <- AEGIS.CvSL138MarginV1.scaled_margin in out/CvSL138MarginV1.olean
+  AEGIS.CvSL138GramFormV1.form_conj_first <- AEGIS.CvSL138MarginV1.scaled_margin in out/CvSL138MarginV1.olean
+  AEGIS.CvSL138GramFormV1.form_compress <- AEGIS.CvSWeightedTransferV1.exact_gap in out/CvSWeightedTransferV1.olean
+  AEGIS.CvSL138GramFormV1.form_compress <- AEGIS.CvSL138ActualGapV1.gap_eq in out/CvSL138ActualGapV1.olean
+  AEGIS.CvSL138GramFormV1.tail.eq_1 <- AEGIS.CvSL138ActualGapV1.compressedGap_eq in out/CvSL138ActualGapV1.olean
+  AEGIS.CvSL138GramFormV1.form_tail <- AEGIS.CvSL138ActualGapV1.tail_eq in out/CvSL138ActualGapV1.olean
+  AEGIS.CvSL138GramFormV1.form_conj_first <- AEGIS.CvSL138ChecksV1.compressedGap_nonneg_of_checks in out/CvSL138ChecksV1.olean
+  AEGIS.CvSL138GramFormV1.form_error_le <- AEGIS.CvSL138GapBoundV1.box_gap_lower in out/CvSL138GapBoundV1.olean
+  AEGIS.CvSL138GramFormV1.form_sub <- AEGIS.CvSL138GapBoundV1.box_gap_lower in out/CvSL138GapBoundV1.olean
+  AEGIS.CvSL138GramFormV1.form_sub <- AEGIS.CvSL138GapBoundV1.gap_form in out/CvSL138GapBoundV1.olean
+  AEGIS.CvSL138GramFormV1.form_gram <- AEGIS.CvSL138GapBoundV1.gap_form in out/CvSL138GapBoundV1.olean
+  AEGIS.CvSL138GramFormV1.compress_gram <- AEGIS.CvSL138GapBoundV1.compress_gap in out/CvSL138GapBoundV1.olean
+  AEGIS.CvSL138GramFormV1.compress_error <- AEGIS.CvSL138CentredTransferV1.lower_bound in out/CvSL138CentredTransferV1.olean
+  AEGIS.CvSL138GramFormV1.projection_error <- AEGIS.CvSL138CentredTransferV1.lower_bound in out/CvSL138CentredTransferV1.olean
+  AEGIS.CvSL138GramFormV1.tail_entry_error <- AEGIS.CvSL138CentredTransferV1.lower_bound in out/CvSL138CentredTransferV1.olean
+  AEGIS.CvSL138GramFormV1.divided_difference_error <- AEGIS.CvSL138BoxPremisesV1.entry_mem in out/CvSL138BoxPremisesV1.olean
+references from CI objects (ci/):
+  DEF AEGIS.CvSL138GramFormV1.form <- AEGIS.CvSL138CentreUpperV1.compressedGap_nonneg in ci/CvSL138CentreIntervalsV1.olean

@@ -1,0 +1,25 @@
+import Lean
+open Lean
+def main (args : List String) : IO Unit := do
+  let gf := args[0]!
+  let (g, _) ← readModuleData gf
+  let mut thms : NameSet := {}
+  let mut all : NameSet := {}
+  for c in g.constants do
+    all := all.insert c.name
+    if c matches .thmInfo _ then thms := thms.insert c.name
+  IO.println s!"GramForm constants {all.size}, theorems {thms.size}"
+  let mut hitsAll := 0; let mut hitsThm := 0; let mut files := 0
+  for p in args.drop 1 do
+    if p == gf then continue
+    files := files + 1
+    let (md, _) ← readModuleData p
+    for c in md.constants do
+      let used := c.type.getUsedConstants ++ (match c.value? (allowOpaque := true) with | some v => v.getUsedConstants | none => #[])
+      for u in used do
+        if all.contains u then
+          hitsAll := hitsAll + 1
+          let k := if thms.contains u then "THM" else "DEF"
+          IO.println s!"REF {k} {u} <- {c.name} in {p}"
+          if thms.contains u then hitsThm := hitsThm + 1
+  IO.println s!"files scanned {files}, refs to GramForm {hitsAll}, refs to its theorems {hitsThm}"
