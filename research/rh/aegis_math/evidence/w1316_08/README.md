@@ -17,7 +17,7 @@ is NOT RH.
 ## Environment
 
 * 1018 modules (`ORDER.txt`) compiled here from source with `lean --trust=0 --tstack=65536`,
-  `LEAN_NUM_THREADS=1`, one at a time in dependency order: 1018 of 1018 RC 0 (`STATUS.txt`, last
+  `LEAN_NUM_THREADS=1`, in dependency order with at most two workers (one after the first OOM): 1018 of 1018 RC 0 (`STATUS.txt`, last
   status per module; `logs.tar.gz`). OOM retries are recorded in `STATUS.txt`.
 * `ORIGIN.tsv` gives the origin and sha256 of every source (all 1018 sources:
   `cd src; find . -name '*.lean' | sort | xargs sha256sum | sha256sum` = `6125f214bf66e3c80bbefd25b3b7d577ef25bb590ab92525e8ca710692ee668b`;
@@ -48,10 +48,21 @@ is NOT RH.
     `CvSL138CentreIntervalsV1` (`centre-kernel-receipt.json`).
   These objects were kernel-checked by those CI runs, not again here: a local `leanchecker` costs
   about 460 s per module (865 modules), so it was not repeated.
+* Consistency of the mixed environment: the CI objects import only themselves, Mathlib and three
+  modules built here (`CvSL138CentreJoinV1`, `CvSL138CentreUpperBaseV1`, `CvSL138ModelCacheV1`).
+  All 377 modules of the closure of those three were compared with the oleans of the same releases:
+  376 are byte-identical; `CvSL138GramFormV1` differs in bytes but has the same imports and the same
+  26 constants with identical types and identical non-theorem values (`gramform_const_diff.txt`,
+  tool `ConstDiff.lean.txt`), so only theorem proofs differ and the CI objects type-check against
+  this environment as they did against theirs.
+* Third-party input: 27 modules of the Drive package (`Hadamard.*`, `Lc.*`,
+  `FunctionsOfOneComplexVariable.*`, Hadamard factorization and Li criterion; copyright Nicholas
+  Bulka, Apache 2.0) are in the import closure of `TransportWindow`.
 * No module imports `New.*` or any Alpöge module; no source contains `sorry`, `native_decide`,
   `axiom`, `implemented_by` or `extern` outside comments.
 
 ## Classification
 
 lean_kernel for the declarations above, with the scope just stated: 1018 modules checked here,
-865 objects checked by the named CI runs and bound by sha256. Alpöge-free. RH is not claimed.
+865 objects checked by the named CI runs and bound by sha256. Inputs: Mathlib and the Hadamard / Li
+criterion modules of Nicholas Bulka named above; no Alpöge input. RH is not claimed.

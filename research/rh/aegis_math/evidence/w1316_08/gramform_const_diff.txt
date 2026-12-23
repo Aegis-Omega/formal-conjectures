@@ -1,0 +1,7 @@
+A = tw/out/CvSL138GramFormV1.olean (built here, sha256 08fc1f22c8a73a27cc24063ae91ee9f15127260808d68eedd1f3da59f6003ea7)
+B = l138-models-run-47645691140-base release-base.tar.gz base/olean/CvSL138GramFormV1.olean (sha256 6c7a0ca176ce137a090d3e588b1db32ba16a0e2feb43f4782e93bef0126ba0a8)
+command: lean --run ConstDiff.lean A B (Lean 4.33.1)
+imports A: #[Init, Init, CvSL138PerturbationV1, CvSFiniteCongruenceV1]
+imports B: #[Init, Init, CvSL138PerturbationV1, CvSFiniteCongruenceV1]
+constants A 26 B 26
+SUMMARY onlyA=0 onlyB=0 typeDiff=0 nonThmValueDiff=0
