@@ -1,0 +1,57 @@
+# W1316-08: kernel replay of `AEGIS.MeasuredWindow.Transport.arithmetic_wide`
+
+Local replay, 2026-12-23, Lean 4.33.1 (commit `819816b2`), Mathlib `0df444a3`. No CI run.
+
+```lean
+theorem arithmetic_wide {L : ℝ} (hL : L ≤ 13/16 + 1/(2*10^12)) :
+    WindowArithmeticNonpositiveV1 L
+```
+
+`#print axioms` (in `TransportWindow.log`): `arithmetic_wide`, `window_transport`,
+`transport_arithmetic_gap`, `packet_transport`, `mira53_window`, `gap_rough`, `gap_wide` all
+depend on [propext, Classical.choice, Quot.sound] only.
+
+This reaches windows up to 13/16 + 5·10⁻¹³. RH needs every window above 13/16 (W1316-02), so this
+is NOT RH.
+
+## Environment
+
+* 1018 modules (`ORDER.txt`) compiled here from source with `lean --trust=0 --tstack=65536`,
+  `LEAN_NUM_THREADS=1`, one at a time in dependency order: 1018 of 1018 RC 0 (`STATUS.txt`, last
+  status per module; `logs.tar.gz`). OOM retries are recorded in `STATUS.txt`.
+* `ORIGIN.tsv` gives the origin and sha256 of every source (all 1018 sources:
+  `cd src; find . -name '*.lean' | sort | xargs sha256sum | sha256sum` = `6125f214bf66e3c80bbefd25b3b7d577ef25bb590ab92525e8ca710692ee668b`;
+  `TransportWindow.lean` `4bece2ec…3a2089`):
+  * `zip:` = the `proof/` tree of the Drive package `AEGIS-nastavak-1812.zip`
+    (sha256 `a1d41c384103b0949ae14f8f24899f22d8d49bf713daab481322ef40badaabaf`), 215 modules,
+    `TransportWindow` among them;
+  * `c5fa:` = commit `c5fa2ebc105e376f7835573c1cf38e68980d4c70` of this repository
+    (branch `claude/prime-only-rh-derivation-b8tazu`), checkpoint
+    `research/rh/checkpoints/20261202_window_l138_claude_v1`;
+  * `manifest:` and `blob:` = git blobs named by the checkpoint manifests, sha256 checked against
+    them;
+  * `ai2` = `CvSL138AnalyticInputsV1`, `CvSWindowL138ProbeV1` from Drive.
+* One source swap: `CvSL138ActualGapV1` uses `codex_l138/codex_patches/CvSL138ActualGapV1.lean.src`
+  (sha256 `853d239a…e17e32b`), as in the earlier `hb_replay`. The `codex_l138/lean/` version
+  (sha256 `596bbf25…`) fails here with RC 1.
+* 865 more objects were NOT compiled here: the L138 certificate modules `CvSL138CentreUpper*` (269),
+  `CvSL138CentreIntervalsV1`, `CvSL138ModelCheck*` (546), `CvSL138Model{Near,Far}Sum*` (46),
+  `CvSL138ModelRowsV1`, `CvSL138ModelCacheChecksV1`, `CvSL138AllowanceModelsClosedV2`.
+  Their `.olean` files are sha256-equal (`ci_oleans.sha256`, `CI_OLEANS.tsv`) to release assets of
+  this repository, and each release asset matches its GitHub digest (`RELEASES.tsv`):
+  * 595 from `l138-models-run-47645691140-shard-*` (the directory also holds
+    `CvSL138ModelCacheDataV1`, same release, not imported); each has `leanchecker exit=0` in the
+    `.leanchecker.log` shipped next to it, and the final receipt (`models-kernel-receipt.json`)
+    reports `lean_trust0` and `leanchecker` PASS for 868 modules;
+  * 270 equal to `CENTRE_FINAL_OLEANS.sha256` from `l138-centre-run-49840303685-final`, whose job
+    checked `leanchecker exit=0` for all 269 centre modules before compiling
+    `CvSL138CentreIntervalsV1` (`centre-kernel-receipt.json`).
+  These objects were kernel-checked by those CI runs, not again here: a local `leanchecker` costs
+  about 460 s per module (865 modules), so it was not repeated.
+* No module imports `New.*` or any Alpöge module; no source contains `sorry`, `native_decide`,
+  `axiom`, `implemented_by` or `extern` outside comments.
+
+## Classification
+
+lean_kernel for the declarations above, with the scope just stated: 1018 modules checked here,
+865 objects checked by the named CI runs and bound by sha256. Alpöge-free. RH is not claimed.

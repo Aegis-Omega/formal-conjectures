@@ -3,7 +3,10 @@
 Local `lean --trust=0`, Lean 4.33.1, Mathlib `0df444a3` (the pin of this branch). The modules import
 Mathlib and each other only: no `New.*`, no Alpöge module, no other AEGIS module. `#print axioms` for every theorem:
 `[propext, Classical.choice, Quot.sound]`. `leanchecker` RC 0 for every module. No `sorry`.
-NOT checked: the pin of `main` (Lean 4.34.1, Mathlib `d13f23b7`). No CI run.
+No CI run. Independent check (2026-12-23, a separate Claude session, its own report, logs in that
+session's scratch only): `sha256sum -c SOURCES.sha256` OK; all four modules `lean --trust=0` RC 0
+and `leanchecker --fresh` RC 0 with the same axioms, on this pin AND on the pin of `main` (Lean
+4.34.1, Mathlib `d13f23b7`), sources unchanged.
 
 | File | Result |
 |---|---|
@@ -24,3 +27,15 @@ the error is `O(1-s)` times the log-energy). Not yet done: the identification of
 `f(e^u) = e^{-u/2} ac G u`, prime term `Λ(m) m^{-1/2} · 2 Re ac G (log m)`, archimedean term
 `-archE G + c · ‖G‖²`). R4 restores the two moment conditions after the contraction at cost `O(1-s)`. OPEN: R5 (assembly against `WeilExplicitRightSideV1`), R6 (real induction).
 The premise of R6 is RH-strength. RH is not claimed.
+
+## Review by the independent session (reading, not Lean)
+
+Confirmed: `L` in `LogWindowContainsV1` is the half support; the hypotheses of R1 to R4 are
+satisfiable and not vacuous; `archE_dil_le` points in the direction the right-openness step needs
+(`s·Q(G) = Q(G_s) - [archE G_s - s·archE G] + [P(G_s) - s·P(G)]`); `mom (±1/2)` are exactly the two
+Weil moments for `G = logLift g`; `φp`, `φm` and the contraction stay in `WeilCompactSmoothGV1` when
+written as `x^{-1/2}·φ(log x)`. OPEN, all for R5: the identity of `WeilExplicitRightSideV1
+(WeilAutocorrelationV1 g)` with `-archE G + c·‖G‖² - Σ Λ(m) m^{-1/2}·2 Re ac G (log m)` (constant and
+sign to be derived); the Lean links for the moments and for the class; `|Q(G)| ≤ C(L)·N²`;
+`|ac G u|² ≤ m_R·m_L` near the window edge; the averaging interval must be `[ε/L, √ε]`, not
+`[ε, √ε]`. R6 and the premise `λ(L) > 0` (RH-strength) remain open.
