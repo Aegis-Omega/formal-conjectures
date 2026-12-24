@@ -62,10 +62,15 @@ is still OPEN.
 
 `ExplicitLogV1`, `ExplicitBoundV1`, `ClassLinkV1`: `lean --trust=0` RC 0 (`*.log`), `leanchecker` RC 0
 (`*.leanchecker.log`), axioms [propext, Classical.choice, Quot.sound] for every printed theorem, no
-`sorry`, Lean 4.33.1 + Mathlib `0df444a3`. Their 27 repository imports (`R5.closure.tsv`) are the
+`sorry`, Lean 4.33.1 + Mathlib `0df444a3`. `leanchecker` was run without `--fresh`: it replays the
+declarations of these three modules; the objects they import (R1 to R4, the W1316-08 repository
+objects, the Mathlib cache) are not re-checked by it. Their 27 repository imports (`R5.closure.tsv`) are the
 objects compiled with `lean --trust=0` in W1316-08; 26 sources are byte-identical to `AegisRH/PR606/`
 or `AegisRH/SmallWindow/` on this branch, and `WeilThreeBlockTranslatedPacketsV22` (source from the
 Drive zip, W1316-08 `ORIGIN.tsv`) differs from `AegisRH/PR606/` only by the missing final newline.
+Replay from the pushed blobs (commit `497c87a8`, `sha256sum -c` OK, fresh output directory, same
+R1 to R4 objects): `lean --trust=0` and `leanchecker` RC 0, logs identical to those here, `.olean`
+files byte-identical to the first build.
 
 Constant and sign, derived in Lean: `Re WeilExplicitRightSideV1 (WeilAutocorrelationV1 g) =
 Σ Λ(m) m^{-1/2} · 2 Re ac G (log m) + (log 8π + γ + π/2) · ‖G‖² - archE G`. The prime sum enters with
@@ -80,6 +85,11 @@ and the corrected contraction of R4 (`dil_admissible`, `kill_admissible`, with `
 R5e (paper, no Lean change): `exists_le_of_log_average` and `integral_defect_comp_le` are stated for
 any `0 < ε ≤ η` (and `u η ≤ 1`), so the corrected interval `[ε/L, √ε]` is an instance; its conditions
 `ε/L ≤ √ε` and `u √ε ≤ 1` are to be checked where R6 uses it.
+
+Next Lean step (not done): discharge the three integrability hypotheses of `archE_dil_le` for
+`G = logLift g.1`. `h1` is `integrableOn_kappa_defect`; `h3` should follow from `Bk w ≤ C/w` on `(0,1]`,
+exponential decay of `Bk` beyond `1`, `defect ≤ 4‖G‖²` and `integrableOn_defect_div`; `h2` from
+`h1` for the contraction (an `ofLog` test) with `defect_dil` and the change `w = s y`.
 
 OPEN: R6 (the real induction) and its premise `λ(L) > 0` at every good window (RH-strength).
 RH is not claimed.
