@@ -1,8 +1,8 @@
-# Lemma R, steps R1 to R5 (right-openness of the Weil windows without a uniform margin)
+# Lemma R, steps R1 to R5 (right-openness of the Weil windows without a uniform margin), and the dyadic three-point atoms
 
 Local `lean --trust=0`, Lean 4.33.1, Mathlib `0df444a3` (the pin of this branch). R1 to R4 and
 `MomentBridgeV1` import Mathlib and each other only: no `New.*`, no Alpöge module, no other AEGIS module.
-`MomentBridgeRepoV1` and the R5 modules also import repository modules (listed in the closure tables; no `New.*`). `#print axioms` for every theorem:
+`MomentBridgeRepoV1`, the R5 modules and the two dyadic modules also import repository modules (listed in the closure tables; no `New.*`). `#print axioms` for every theorem:
 `[propext, Classical.choice, Quot.sound]`. `leanchecker` RC 0 for every module. No `sorry`.
 No CI run. Independent check (2026-12-23, a separate Claude session, its own report, logs in that
 session's scratch only): `sha256sum -c SOURCES.sha256` OK; all four modules `lean --trust=0` RC 0
@@ -20,6 +20,8 @@ and `leanchecker --fresh` RC 0 with the same axioms, on this pin AND on the pin 
 | `ExplicitLogV1.lean` | R5a. Imports `ArchDilationV1`, `WeilWidthArchIntegralV27`, `WeilAutocorrelationRealityV1`. For `g : WeilCompactSmoothGV1`, `G = logLift g.1`: `ac G u = logCorrelationV25 g u` (`rfl`); `re_ac`: `Re ac G u = energy g - defect G u / 2`; `primeTerm_re`: `Re WeilPrimeTermV1 (WeilAutocorrelationV1 g) n = 2 Λ(n+1) (n+1)^{-1/2} Re ac G (log (n+1))`; `arch_integrand_eq`: for `u > 0`, `widthArchLogIntegrandV26 g u = energy g · k0 u - κ u · defect G u` with `k0 u = 2e^u/((e^{u/2}+1)(e^u+1)) = (e^{u/2}-1)/sinh u`; `integrableOn_kappa_defect`; `integral_k0`: `∫_{u>0} k0 = log 2 + π/2`. `explicit_re_eq'`: `Re WeilExplicitRightSideV1 (WeilAutocorrelationV1 g) = Re WeilPrimeSumV1 (WeilAutocorrelationV1 g) + (log 8π + γ + π/2) · energy g - archE G`. No moment condition, no window. |
 | `ExplicitBoundV1.lean` | R5b, R5c. Imports `ExplicitLogV1`, `WeilWindowExhaustionV1`. `Q L G = archE G - c1 · E G - Σ_{n < ⌊e^{2L}⌋₊} 2 Λ(n+1) (n+1)^{-1/2} Re ac G (log (n+1))`, `c1 = log 8π + γ + π/2`, `E G = ∫ ‖G‖²`. `explicit_window`: if `LogWindowContainsV1 g L`, then `Re WeilExplicitRightSideV1 (WeilAutocorrelationV1 g) = -Q L (logLift g.1)` (the prime terms beyond `2L` vanish). `Q_abs_le`: `|Q L G| ≤ CL L · N2 G` with `N2 G = E G + ∫_{(0,1]} defect G h / h`, `CL L = 12 + c1 + Σ_{n < ⌊e^{2L}⌋₊} 2 Λ(n+1) (n+1)^{-1/2}`, for every `g` (`integrableOn_defect_div`: `N2` is finite). `norm_ac_sq_le`: for `G` continuous with compact support, `support G ⊆ [-L, L]`, `u ≤ 2L`: `‖ac G u‖² ≤ (∫_{u-L}^{L} ‖G‖²) · (∫_{-L}^{L-u} ‖G‖²)`; `norm_logCorrelation_sq_le`: the same for `logCorrelationV25 g u`. |
 | `ClassLinkV1.lean` | R5d. Imports `ExplicitBoundV1`, `MomentBridgeRepoV1`. `ofLog φ`: the repository test `x ↦ x^{-1/2} φ(log x)` (`0` for `x ≤ 0`) for smooth `φ : ℝ → ℂ` vanishing for `\|u\| ≥ R`; `logLift_ofLog`: `logLift (ofLog φ).1 = φ`; `ofLog_moments`, `ofLog_window`. `window_iff`: `WindowArithmeticNonpositiveV1 L ↔ ∀ φ` smooth with `tsupport φ ⊆ [-L, L]`, `mom (-1/2) φ = 0`, `mom (1/2) φ = 0`: `0 ≤ Q L φ`. `dil_admissible`: `v ↦ φ (v/s)` is smooth with support in `[-sL, sL]` (`s > 0`). `kill_admissible`: `kill G φp φm` (R4) is smooth with support in `[-L, L]` when `G`, `φp`, `φm` are. |
+| `DyadicAtomTowerV1.lean` | Imports `ClassLinkV1`, `CvSAtomInversionV1`. Log coordinates, `sh φ k v = φ (v - k log 2)`, `tower N b φ = Σ_{k ∈ [-N, N]} b k · sh φ k`, `atom φ = φ/2 - φ(· - log 2)/4 - φ(· + log 2)/4` (the stencil of `CvSAtomInversionV1.momentAtom`). `tower_eq_atomTower`: if `Σ b = 0` and `Σ k b k = 0`, the tower equals `Σ_i alpha N b (i+1) · sh (atom φ) (i+1-N)`, with `alpha`, `shift_sum`, `dsum_*` of `CvSAtomInversionV1` used as imported. `mom_tr`: `mom c (φ (· - d)) = e^{c d} mom c φ`. `mom_atom`: `mom c (atom φ) = -sinh²(c log 2 / 2) · mom c φ`; `integral_atom`, `first_moment_atom`: integral and first moment `0`. `atom_test`: for a moment-zero repository test `g` of window `L`, `atom (logLift g.1)` is the log-lift of a moment-zero repository test of window `L + log 2`. |
+| `DyadicWeilAtomV1.lean` | Imports `ClassLinkV1` only (it repeats `sh`, `tower`, `mom_tr`, `integrable_tr_mul` and `sum_Icc_eq_range`). Weil atom `watom φ = φ (· - log 2) + φ (· + log 2) - w0 φ`, `w0 = 2^{1/2} + 2^{-1/2}`. `mom_watom`: `mom c (watom φ) = (2^c + 2^{-c} - w0) · mom c φ`, zero at `c = ±1/2`. `watom_test`: for every smooth `φ` with `tsupport φ ⊆ [-L, L]`, without a moment hypothesis, `watom φ` is the log-lift of a moment-zero repository test of window `L + log 2`; `watom_logLift_test`: the same for `logLift g.1` of any repository test. `mom_tower`: `mom c (tower N b φ) = (Σ_k b k 2^{c k}) · mom c φ`. `tower_test`: if `Σ_k b k 2^{k/2} = 0` and `Σ_k b k 2^{-k/2} = 0`, the tower of any such `φ` is the log-lift of a moment-zero repository test of window `L + N log 2`. `tower_eq_watomTower` (`1 ≤ N`, same two conditions): the tower equals `Σ_i dsumW (i+1) · sh (watom φ) (i+1-N)`, `dsumW p = Σ_{j<p} V(p-j) b (j-N)`, `V n = (2^{n/2} - 2^{-n/2})/(2^{1/2} - 2^{-1/2})`; the analogue of `atom_sum` of `CvSAtomInversionV1` at the two Weil moments. |
 
 ## Role in Lemma R (paper; not in Lean)
 
@@ -90,6 +92,34 @@ Next Lean step (not done): discharge the three integrability hypotheses of `arch
 `G = logLift g.1`. `h1` is `integrableOn_kappa_defect`; `h3` should follow from `Bk w ≤ C/w` on `(0,1]`,
 exponential decay of `Bk` beyond `1`, `defect ≤ 4‖G‖²` and `integrableOn_defect_div`; `h2` from
 `h1` for the contraction (an `ofLog` test) with `defect_dil` and the change `w = s y`.
+
+## Dyadic three-point atoms in Lean (2026-12-24, this session)
+
+`DyadicAtomTowerV1`, `DyadicWeilAtomV1`: `lean --trust=0` RC 0 (`*.log`), `leanchecker` RC 0 without
+`--fresh` (`*.leanchecker.log`; imported objects not re-checked), axioms [propext, Classical.choice,
+Quot.sound] for every printed theorem, no `sorry`, no `native_decide`, Lean 4.33.1 + Mathlib `0df444a3`.
+A second build of `DyadicAtomTowerV1` gave a byte-identical `.olean`. No replay from the pushed
+blobs yet.
+
+Import cones. `DyadicWeilAtomV1` has the 27 repository imports of `R5.closure.tsv` (same module
+list). `DyadicAtomTowerV1` imports `CvSAtomInversionV1`, whose chain brings 132 repository modules
+(`DyadicAtomTowerV1.closure.tsv`): 85 byte-identical to `AegisRH/PR606/`, `AegisRH/SmallWindow/` or
+`research/rh/feshbach_lean_v1/` on this branch (`WeilThreeBlockTranslatedPacketsV22` without its
+final newline), 47 not on this branch, each with the sha256 of its W1316-08 `ORIGIN.tsv` source
+(among them the Hadamard and Li-criterion modules of Bulka, an input, and the Krein modules).
+
+What is new. The stencil `(-1/4, 1/2, -1/4)` of the CvS atoms has symbol `-sinh²(c log 2 / 2)`,
+which vanishes only at `c = 0`: it preserves the Weil moment conditions but does not create them.
+The Weil stencil `(1, -w0, 1)` has symbol `2^c + 2^{-c} - w0`, which vanishes exactly at `c = ±1/2`.
+So every smooth profile gives a moment-zero test (`watom_test`), a dyadic tower is a moment-zero
+test as soon as its coefficients satisfy `Σ b k 2^{±k/2} = 0` (`tower_test`), and such a tower is a
+tower of Weil atoms (`tower_eq_watomTower`).
+
+Not done. The dyadic tower of `RHDyadicTowerV13` (`towerPacket`, translates in `x`) is not
+identified here with `tower` in log coordinates. Its sign bound needs a moment-zero mother packet
+of half-width `2^{-m}`, `m ≥ max 10 (N+2)`, and its cross terms use that moment condition, so it
+does not transfer to `watom φ` (width at least `log 2`) or to towers of profiles that are not
+moment-zero. No positivity of the Weil form is claimed for these towers. RH is not claimed.
 
 OPEN: R6 (the real induction) and its premise `λ(L) > 0` at every good window (RH-strength).
 RH is not claimed.
