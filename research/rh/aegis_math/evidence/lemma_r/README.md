@@ -15,6 +15,7 @@ and `leanchecker --fresh` RC 0 with the same axioms, on this pin AND on the pin 
 | `ArchDilationV1.lean` | Archimedean energy in log coordinates, `archE G = ∫_{w>0} κ w · defect G w`, `κ w = e^{-w/2}/(1 - e^{-2w}) = e^{w/2}/(2 sinh w)`. `defect_dil`: `defect (G (·/s)) u = s · defect G (u/s)`. `archE_dil`: `archE (G (·/s)) = s · ∫_{w>0} s κ(s w) · defect G w`. `kernel_diff_le`: `s κ(s w) - κ w ≤ (1-s) · Bk w` for `1/2 ≤ s ≤ 1`, `w > 0`, with `Bk w = e^{-w/4}(w/2 + 1/2) + (1+w)(1+2w) e^{-3w/2}/w` (only `e^t ≥ 1 + t` is used). `archE_dil_le`: `archE (G (·/s)) - s · archE G ≤ s (1-s) ∫_{w>0} Bk w · defect G w`, one-sided, under three integrability hypotheses stated explicitly. |
 | `MomentKillV1.lean` | Mathlib only. `mom c G = ∫ G v · e^{c v}`; the two Weil moments of `g` are `mom (±1/2) G` for `G v = g (e^v) e^{v/2}` (paper identification; Lean: `MomentBridgeV1`). `mom_dil`: `mom c (G (·/s)) = s · mom (c s) G`. `mom_dil_le`: if `G` vanishes for `\|v\| > M` and `mom c G = 0`, then `‖mom c (G (·/s))‖ ≤ s (1-s) · \|c\| M e^{\|c\| M} · ∫ ‖G‖` for `0 < s ≤ 1`. `exists_biorthogonal`: for every `r > 0`, smooth `φp`, `φm` with compact support in `(-r, r)` and `∫ φ e^{±v/2}` equal to the identity matrix (two `ContDiffBump`s at `±r/2`). `kill_moments`: `G - mom (1/2) G · φp - mom (-1/2) G · φm` has both moments zero. `norm_kill_sub_le`: pointwise size of that correction. `dil_kill`: contraction then correction, both moments zero, both coefficients at most `s (1-s) (M/2) e^{M/2} ∫ ‖G‖`. |
 | `MomentBridgeV1.lean` | Imports `MomentKillV1` only. `logLift g t = e^{t/2} g (e^t)` (same body as `WeilLogCoordinateIsometryV21.logLift`). `integral_Ioi_eq_integral_exp`: `∫_{x>0} f x = ∫ e^v f (e^v)` for every `f : ℝ → ℂ` (Bochner, no integrability hypothesis). `mom_half_logLift`: `mom (1/2) (logLift g) = ∫_{x>0} g x`. `mom_neg_half_logLift`: `mom (-1/2) (logLift g) = ∫_{x>0} g x / x`. `weilMoments_iff_mom`: the body of `WeilMomentConditionsV1 g`, stated verbatim, holds iff both moments of `logLift g` vanish. Same checks on both pins (4.33.1 `0df444a3` and 4.34.1 `d13f23b7`). Not yet linked to the repo definitions by import (a one-line `rfl` wrapper, needs the repo build). |
+| `MomentBridgeRepoV1.lean` | Imports `MomentBridgeV1`, `WeilLogCoordinateIsometryV21`, `WeilCriterionCompactSmoothV1`. `logLift_eq`: `WeilLogCoordinateIsometryV21.logLift g = MomentBridgeV1.logLift g` (`rfl`). `weilMomentConditions_iff_mom`: for `g : WeilCompactSmoothGV1`, `WeilMomentConditionsV1 g ↔ mom (-1/2) (logLift g.1) = 0 ∧ mom (1/2) (logLift g.1) = 0`, with the repository `logLift`. Its 9 repository imports are byte-identical to `AegisRH/PR606/` on this branch (`MomentBridgeRepoV1.closure.tsv`); their objects are those compiled with `lean --trust=0` in W1316-08. |
 
 ## Role in Lemma R (paper; not in Lean)
 
@@ -37,6 +38,16 @@ satisfiable and not vacuous; `archE_dil_le` points in the direction the right-op
 Weil moments for `G = logLift g`; `φp`, `φm` and the contraction stay in `WeilCompactSmoothGV1` when
 written as `x^{-1/2}·φ(log x)`. OPEN, all for R5: the identity of `WeilExplicitRightSideV1
 (WeilAutocorrelationV1 g)` with `-archE G + c·‖G‖² - Σ Λ(m) m^{-1/2}·2 Re ac G (log m)` (constant and
-sign to be derived); the Lean link for the class (the moments are done in `MomentBridgeV1`, up to the repo wrapper); `|Q(G)| ≤ C(L)·N²`;
+sign to be derived); the Lean link for the class (the moments are done: `MomentBridgeV1`, on the repository types `MomentBridgeRepoV1`); `|Q(G)| ≤ C(L)·N²`;
 `|ac G u|² ≤ m_R·m_L` near the window edge; the averaging interval must be `[ε/L, √ε]`, not
 `[ε, √ε]`. R6 and the premise `λ(L) > 0` (RH-strength) remain open.
+
+
+## Local re-check of `MomentBridgeV1` and the wrapper (2026-12-24, this session)
+
+`MomentBridgeV1.lean` (sha256 `11187b39…`, as sent and as on the branch): `lean --trust=0` RC 0,
+`leanchecker` RC 0, the same four axiom lines, Lean 4.33.1 + Mathlib `0df444a3`.
+`MomentBridgeRepoV1.lean`: `lean --trust=0` RC 0 (`MomentBridgeRepoV1.log`), `leanchecker` RC 0
+(`MomentBridgeRepoV1.leanchecker.log`), axioms [propext, Classical.choice, Quot.sound]. The class
+link for the corrected tests (`φp`, `φm` and the contraction as members of `WeilCompactSmoothGV1`)
+is still OPEN.
