@@ -1,0 +1,48 @@
+import CvSL138AllowanceNearTauBlock00V1
+import CvSL138AllowanceNearTauBlock01V1
+import CvSL138AllowanceNearTauBlock02V1
+import CvSL138AllowanceNearDiagBlock00V1
+import CvSL138AllowanceNearDiagBlock01V1
+import CvSL138AllowanceNearDiagBlock02V1
+import CvSL138AllowanceNearInvBlock00V1
+import CvSL138AllowanceNearInvBlock01V1
+import CvSL138AllowanceNearInvBlock02V1
+import CvSL138AllowanceNearUnit0Block00V1
+import CvSL138AllowanceNearUnit0Block01V1
+import CvSL138AllowanceNearUnit0Block02V1
+import CvSL138AllowanceNearUnit0Block03V1
+import CvSL138AllowanceNearUnit1Block00V1
+import CvSL138AllowanceNearUnit1Block01V1
+import CvSL138AllowanceNearUnit1Block02V1
+import CvSL138AllowanceNearUnit1Block03V1
+open AEGIS.CvSL138AllowanceNearRadiusV1 AEGIS.CvSL138AllowanceRangeV1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+namespace AEGIS.CvSL138AllowanceNearChecksV1
+
+theorem tau_all : checkRange (tauCheck) 0 721 = true := by
+  rw [← show checkRanges (tauCheck) 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 17] = checkRange (tauCheck) 0 721 from
+    checkRanges_eq (tauCheck) 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 17]]
+  simp only [checkRanges, Nat.reduceAdd, tau_0, tau_64, tau_128, tau_192, tau_256, tau_320, tau_384, tau_448, tau_512, tau_576, tau_640, tau_704, Bool.and_self]
+
+theorem diag_all : checkRange (diagCheck) 0 721 = true := by
+  rw [← show checkRanges (diagCheck) 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 17] = checkRange (diagCheck) 0 721 from
+    checkRanges_eq (diagCheck) 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 17]]
+  simp only [checkRanges, Nat.reduceAdd, diag_0, diag_64, diag_128, diag_192, diag_256, diag_320, diag_384, diag_448, diag_512, diag_576, diag_640, diag_704, Bool.and_self]
+
+theorem inv_all : checkRange (invCheck) 0 721 = true := by
+  rw [← show checkRanges (invCheck) 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 17] = checkRange (invCheck) 0 721 from
+    checkRanges_eq (invCheck) 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 17]]
+  simp only [checkRanges, Nat.reduceAdd, inv_0, inv_64, inv_128, inv_192, inv_256, inv_320, inv_384, inv_448, inv_512, inv_576, inv_640, inv_704, Bool.and_self]
+
+theorem unit0_all : checkRange (unitBoundCheck false) 0 721 = true := by
+  rw [← show checkRanges (unitBoundCheck false) 0 [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 17] = checkRange (unitBoundCheck false) 0 721 from
+    checkRanges_eq (unitBoundCheck false) 0 [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 17]]
+  simp only [checkRanges, Nat.reduceAdd, unit0_0, unit0_32, unit0_64, unit0_96, unit0_128, unit0_160, unit0_192, unit0_224, unit0_256, unit0_288, unit0_320, unit0_352, unit0_384, unit0_416, unit0_448, unit0_480, unit0_512, unit0_544, unit0_576, unit0_608, unit0_640, unit0_672, unit0_704, Bool.and_self]
+
+theorem unit1_all : checkRange (unitBoundCheck true) 0 721 = true := by
+  rw [← show checkRanges (unitBoundCheck true) 0 [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 17] = checkRange (unitBoundCheck true) 0 721 from
+    checkRanges_eq (unitBoundCheck true) 0 [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 17]]
+  simp only [checkRanges, Nat.reduceAdd, unit1_0, unit1_32, unit1_64, unit1_96, unit1_128, unit1_160, unit1_192, unit1_224, unit1_256, unit1_288, unit1_320, unit1_352, unit1_384, unit1_416, unit1_448, unit1_480, unit1_512, unit1_544, unit1_576, unit1_608, unit1_640, unit1_672, unit1_704, Bool.and_self]
+
+end AEGIS.CvSL138AllowanceNearChecksV1

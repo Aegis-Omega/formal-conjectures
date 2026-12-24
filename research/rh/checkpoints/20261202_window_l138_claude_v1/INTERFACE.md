@@ -59,3 +59,91 @@ the same for `CvSTauV2InclL138V1`, `CvSDiagL138V1`. Every source is SHA-checked 
   which differs from v2 only by hi+1 at k = 1295, 1304. `--trust=0` rc=0, `leanchecker` 0.
 * diagonal: `CvSDiagL138V1.diag_mem_v2` data (`CvSDiagL138DataV1`) equal the final table's 361 diagonal boxes.
 * `binding/check_table_binding.py` re-checks both equalities from the table bytes (`binding/binding_receipt.txt`).
+
+## Codex handoff for the conditional row bound
+
+The matrix witness is for SHA-256
+`fc21715829d5cf135cb49a5e6ba9f937ffabf4e307654e277e390bf023f7624b`.
+The bounds use the same `boxes_l138.json` identified above.
+
+```lean
+def AEGIS.CvSL138ChecksV1.CentreIntervals : Prop :=
+  ∀ i j : Fin AEGIS.CvSL138IntegerCheckV1.dim,
+    let e := (AEGIS.CvSL138IntegerCheckV1.witness i).entries.getD j.val ⟨0, 0⟩
+    |AEGIS.CvSL138CentredMatrixV1.lowerForm i j -
+      (e.mid : ℝ) / 2 ^ AEGIS.CvSL138IntegerCheckV1.matrixBits| ≤
+      (e.rad : ℝ) / 2 ^ AEGIS.CvSL138IntegerCheckV1.matrixBits
+
+theorem AEGIS.CvSL138HBV1.hB_of_checks
+    (hCentre : AEGIS.CvSL138ChecksV1.CentreIntervals)
+    (hAllowance : AEGIS.CvSL138AllowanceEvalV1.checkAllowance = true) :
+    ∀ c : Fin 719 → ℂ,
+      AEGIS.CvSWindowL138GramV1.rowBudget AEGIS.CvSL138ProjectorV1.lam c ≤
+        63 * AEGIS.CvSWindowL138GramV1.lowForm c
+```
+
+The checkpoint replay at `1d297248e18ce5d622fa1f55d77c75be464f2b57`
+checks `hB_of_checks` with both analytic enclosures and applies it to
+`window_13_16_of_hB` on the same projector. Both finite checks remain open.
+
+Run `bash codex_l138/replay-hb.sh EXISTING_OLEANS OUTPUT_DIR` with the verified
+projector, analytic inputs and certificate oleans on the import path.
+
+## Perturbation allowance
+
+`CvSL138AllowanceNearClosedV1.allowance_ok_of_models` proves the original
+`CvSL138AllowanceEvalV1.checkAllowance = true` from two interval equalities.
+The names below are in `CvSL138AllowancePartsV1`, `CvSL138CentreEvalV1`
+and `CvSL138AllowanceNumeralsV1`.
+
+```lean
+(hNearModel : nearModelSum normNearIv nearDenomIv = values.nearModelSquares)
+(hFarModel : farModelSum farBaseIv = values.farModelSquares)
+```
+
+The low-row, far-row, far-column and tail-row maxima and the final integer
+comparison are proved. The tail maximum is at index 635 (mode 277).
+`CvSL138AllowanceNearClosedV1.nearErrorSum_eq` proves
+`nearErrorSum = values.nearErrorSquares`. It checks 361 rows per family and
+derives the other 360 by exact reflection.
+Module exit codes and axiom reports are in `codex_l138/evidence/hb/`.
+
+Run `bash codex_l138/replay-allowance.sh EXISTING_OLEANS OUTPUT_DIR` with the
+checkpoint numerical oleans and pinned Mathlib on the import path. Each
+Lean and leanchecker process is limited to 120 seconds and 12 GiB.
+
+## Margin in the original coordinates
+
+`CvSL138MatrixMarginV1.centre_margin` proves
+`realMargin * energy z ≤ form lowerForm z` from `CentreIntervals` for
+each complex vector `z : Fin 719 → ℂ`. The certified value is
+`realMargin = 931886896865896160406158794 / 2^128`.
+`centre_scaled_margin` retains each coordinate's diagonal multiplier.
+Both statements use the same certificate rows and matrix intervals.
+
+## Reflecting the model caches
+
+`CvSL138CentreReflectionV1.reflect n` sends frequency `n` to `-n` in the
+721-mode band. The following fixed-point identities recover the other side
+of a cache from values at 361 modes, including zero.
+
+```lean
+moment_even_reflect (p : ℕ) (hp : p = 0 ∨ p = 2) (n : Band) :
+  momentIv p (reflect n) = (momentIv p n).neg
+moment_one_reflect (n : Band) :
+  momentIv 1 (reflect n) = momentIv 1 n
+farDiag_reflect (n : Band) :
+  farDiagIv (reflect n) = farDiagIv n
+farBase_reflect (n m : Band) :
+  farBaseIv (reflect n) (reflect m) = farBaseIv n m
+nearNumer_false_reflect (n : Band) :
+  nearNumerIv false (reflect n) = nearNumerIv false n
+nearNumer_true_reflect (n : Band) :
+  nearNumerIv true (reflect n) = (nearNumerIv true n).neg
+```
+
+The companion `entry_reflect` states `entryIv (-n) (-m) = entryIv n m`.
+These are equalities of both endpoints at precision 224. The `normNearIv`
+cache can use the recovered near numerators before applying its usual
+column stencil. `CvSL138AllowanceNearDenomV1.denomData_eq` supplies both
+checked values of `nearDenomIv`.
