@@ -1,0 +1,166 @@
+test_check_and_audit_refuse_stale_objects (test_build_closure.SchedulerTests.test_check_and_audit_refuse_stale_objects) ... BUILD selected=4 todo=4 skip_fresh=0
+ok   D
+ok   A
+ok   B
+ok   C
+ok
+test_empty_or_invalid_selection (test_build_closure.SchedulerTests.test_empty_or_invalid_selection) ... ok
+test_external_context_change_during_build (test_build_closure.SchedulerTests.test_external_context_change_during_build) ... BUILD built=4 failed=0
+LEANCHECKER C rc=0
+STALE_CHECK_TARGET C
+AXIOM_AUDIT_FAIL A: stale or unsealed build
+AXIOM_AUDIT_FAIL B: stale or unsealed build
+AXIOM_AUDIT_FAIL C: stale or unsealed build
+AXIOM_AUDIT_FAIL audit inputs changed
+AXIOM_AUDIT modules=4 probes=1 failures=4
+BUILD selected=4 todo=4 skip_fresh=0
+ok   D
+ok   A
+ok   B
+ok   C
+ok
+test_external_context_change_during_check (test_build_closure.SchedulerTests.test_external_context_change_during_check) ... BUILD_EXTERNAL_CONTEXT_CHANGED
+BUILD selected=4 todo=4 skip_fresh=0
+ok   A
+ok   D
+ok   B
+ok   C
+ok
+test_external_context_change_rebuilds_all (test_build_closure.SchedulerTests.test_external_context_change_rebuilds_all) ... BUILD built=4 failed=0
+CHECK_INPUT_CHANGED
+LEANCHECKER C rc=1
+BUILD selected=4 todo=4 skip_fresh=0
+ok   A
+ok   B
+ok   D
+ok   C
+BUILD built=4 failed=0
+AXIOM_AUDIT_FAIL A: stale or unsealed build
+AXIOM_AUDIT_FAIL B: stale or unsealed build
+AXIOM_AUDIT_FAIL C: stale or unsealed build
+AXIOM_AUDIT_FAIL D: stale or unsealed build
+AXIOM_AUDIT_FAIL audit inputs changed
+AXIOM_AUDIT modules=4 probes=0 failures=5
+STALE_CHECK_TARGET C
+BUILD selected=4 todo=4 skip_fresh=0
+ok   A
+ok   D
+ok   B
+ok   C
+ok
+test_failed_compilation_clears_old_success (test_build_closure.SchedulerTests.test_failed_compilation_clears_old_success) ... BUILD built=4 failed=0
+BUILD selected=4 todo=4 skip_fresh=0
+ok   A
+ok   D
+ok   B
+ok   C
+BUILD built=4 failed=0
+BUILD selected=4 todo=2 skip_fresh=2
+FAIL B
+ok
+test_non_topological_order (test_build_closure.SchedulerTests.test_non_topological_order) ... ok
+test_rebuild_only_affected_subgraph (test_build_closure.SchedulerTests.test_rebuild_only_affected_subgraph) ... 'B.thm' depends on axioms: [propext]
+
+BUILD_STALE_OUTPUT
+BUILD selected=4 todo=4 skip_fresh=0
+ok   A
+ok   B
+ok   D
+ok   C
+BUILD built=4 failed=0
+BUILD selected=4 todo=0 skip_fresh=4
+BUILD built=4 failed=0
+BUILD selected=4 todo=3 skip_fresh=1
+ok   A
+ok   B
+ok   C
+ok
+test_stale_import_blocks_partial_build (test_build_closure.SchedulerTests.test_stale_import_blocks_partial_build) ... BUILD built=4 failed=0
+AXIOM_AUDIT modules=4 probes=4 failures=0
+BUILD selected=4 todo=4 skip_fresh=0
+ok   D
+ok   A
+ok   B
+ok   C
+ok
+test_zero_exit_without_object_is_failure (test_build_closure.SchedulerTests.test_zero_exit_without_object_is_failure) ... BUILD built=4 failed=0
+MISSING_DEPENDENCY B (needed by C)
+BUILD selected=4 todo=4 skip_fresh=0
+FAIL A
+MISSING_OR_UNSAFE_FILE /tmp/aegis-public-2122/v34/tmpyyfetp8e/A.olean
+ok   D
+ok
+test_absent_root_becomes_present (test_closure_context_cli.ContextCLI.test_absent_root_becomes_present) ... ok
+test_changed_external_private_part (test_closure_context_cli.ContextCLI.test_changed_external_private_part) ... ok
+test_cli_process_entrypoint (test_closure_context_cli.ContextCLI.test_cli_process_entrypoint) ... ok
+test_empty_search_entry_rejected (test_closure_context_cli.ContextCLI.test_empty_search_entry_rejected) ... ok
+test_import_search_order_bound (test_closure_context_cli.ContextCLI.test_import_search_order_bound) ... ok
+test_legacy_receipts_rebuild (test_closure_context_cli.ContextCLI.test_legacy_receipts_rebuild) ... ok
+test_local_root_not_an_external_import (test_closure_context_cli.ContextCLI.test_local_root_not_an_external_import) ... ok
+test_mid_build_mutation_rejects_receipts (test_closure_context_cli.ContextCLI.test_mid_build_mutation_rejects_receipts) ... ok
+test_mid_check_mutation_rejects_pass (test_closure_context_cli.ContextCLI.test_mid_check_mutation_rejects_pass) ... ok
+test_new_separate_output_root (test_closure_context_cli.ContextCLI.test_new_separate_output_root) ... ok
+test_repeated_resolved_root_scanned_once_but_slots_preserved (test_closure_context_cli.ContextCLI.test_repeated_resolved_root_scanned_once_but_slots_preserved) ... ok
+test_tool_binary_change_bound (test_closure_context_cli.ContextCLI.test_tool_binary_change_bound) ... ok
+test_unknown_local_object_cannot_shadow_external (test_closure_context_cli.ContextCLI.test_unknown_local_object_cannot_shadow_external) ... ok
+test_changed_dependency_during_build (test_closure_integrity.IntegrityTests.test_changed_dependency_during_build) ... ok
+test_changed_log (test_closure_integrity.IntegrityTests.test_changed_log) ... ok
+test_changed_object (test_closure_integrity.IntegrityTests.test_changed_object) ... ok
+test_changed_private_part (test_closure_integrity.IntegrityTests.test_changed_private_part) ... ok
+test_clean (test_closure_integrity.IntegrityTests.test_clean) ... ok
+test_context_change_invalidates_all (test_closure_integrity.IntegrityTests.test_context_change_invalidates_all) ... ok
+test_corrupt_receipt (test_closure_integrity.IntegrityTests.test_corrupt_receipt) ... ok
+test_failure_clears_evidence (test_closure_integrity.IntegrityTests.test_failure_clears_evidence) ... ok
+test_legacy_stamp_is_not_a_receipt (test_closure_integrity.IntegrityTests.test_legacy_stamp_is_not_a_receipt) ... ok
+test_missing_private_part (test_closure_integrity.IntegrityTests.test_missing_private_part) ... ok
+test_rebuilt_dependency_requires_new_consumer (test_closure_integrity.IntegrityTests.test_rebuilt_dependency_requires_new_consumer) ... ok
+test_source_change_propagates (test_closure_integrity.IntegrityTests.test_source_change_propagates) ... ok
+test_symlink_object_rejected (test_closure_integrity.IntegrityTests.test_symlink_object_rejected) ... ok
+test_unexpected_server_part (test_closure_integrity.IntegrityTests.test_unexpected_server_part) ... ok
+test_all_does_not_mask_an_unresolved_module (test_header_imports.ImportModifiers.test_all_does_not_mask_an_unresolved_module) ... ok
+test_all_preserves_target_and_following_edges (test_header_imports.ImportModifiers.test_all_preserves_target_and_following_edges) ... ok
+test_existing_modifiers_and_identifiers (test_header_imports.ImportModifiers.test_existing_modifiers_and_identifiers) ... ok
+BUILD_STALE_OUTPUT
+KREIN_SHARD_RECEIPT shard=0/8 checked=45 graph=2c8bcee1b62711731f32ae23a5b03a0e76b78a1ec40771dd2aee2627038f0ab9
+KREIN_SHARD_RECEIPT shard=1/8 checked=45 graph=2c8bcee1b62711731f32ae23a5b03a0e76b78a1ec40771dd2aee2627038f0ab9
+KREIN_SHARD_RECEIPT shard=2/8 checked=45 graph=2c8bcee1b62711731f32ae23a5b03a0e76b78a1ec40771dd2aee2627038f0ab9
+KREIN_SHARD_RECEIPT shard=3/8 checked=44 graph=2c8bcee1b62711731f32ae23a5b03a0e76b78a1ec40771dd2aee2627038f0ab9
+KREIN_SHARD_RECEIPT shard=4/8 checked=44 graph=2c8bcee1b62711731f32ae23a5b03a0e76b78a1ec40771dd2aee2627038f0ab9
+KREIN_SHARD_RECEIPT shard=5/8 checked=43 graph=2c8bcee1b62711731f32ae23a5b03a0e76b78a1ec40771dd2aee2627038f0ab9
+KREIN_SHARD_RECEIPT shard=6/8 checked=43 graph=2c8bcee1b62711731f32ae23a5b03a0e76b78a1ec40771dd2aee2627038f0ab9
+KREIN_SHARD_RECEIPT shard=7/8 checked=43 graph=2c8bcee1b62711731f32ae23a5b03a0e76b78a1ec40771dd2aee2627038f0ab9
+test_01_success_full_353_module_partition (test_krein_receipts.ReceiptTests.test_01_success_full_353_module_partition) ... KREIN_RECEIPTS_VERIFIED checked=352 core=133 batches=219 graph=2c8bcee1b62711731f32ae23a5b03a0e76b78a1ec40771dd2aee2627038f0ab9 fresh_environment=NOT_RUN
+ok
+test_02_wrong_head (test_krein_receipts.ReceiptTests.test_02_wrong_head) ... ok
+test_03_wrong_attempt (test_krein_receipts.ReceiptTests.test_03_wrong_attempt) ... ok
+test_04_wrong_run (test_krein_receipts.ReceiptTests.test_04_wrong_run) ... ok
+test_05_import_binary_drift (test_krein_receipts.ReceiptTests.test_05_import_binary_drift) ... ok
+test_06_missing_coverage (test_krein_receipts.ReceiptTests.test_06_missing_coverage) ... ok
+test_07_duplicate_coverage (test_krein_receipts.ReceiptTests.test_07_duplicate_coverage) ... ok
+test_08_core_olean_drift (test_krein_receipts.ReceiptTests.test_08_core_olean_drift) ... ok
+test_09_core_private_part_drift (test_krein_receipts.ReceiptTests.test_09_core_private_part_drift) ... ok
+test_10_bad_batch_object (test_krein_receipts.ReceiptTests.test_10_bad_batch_object) ... ok
+test_11_bad_batch_private_part (test_krein_receipts.ReceiptTests.test_11_bad_batch_private_part) ... ok
+test_12_extra_file (test_krein_receipts.ReceiptTests.test_12_extra_file) ... ok
+test_13_missing_file (test_krein_receipts.ReceiptTests.test_13_missing_file) ... ok
+test_14_modified_source (test_krein_receipts.ReceiptTests.test_14_modified_source) ... ok
+test_15_failed_checker_even_with_rehashed_log (test_krein_receipts.ReceiptTests.test_15_failed_checker_even_with_rehashed_log) ... ok
+test_16_bad_checker_summary (test_krein_receipts.ReceiptTests.test_16_bad_checker_summary) ... ok
+test_17_stale_stamp_even_with_rehashed_receipt (test_krein_receipts.ReceiptTests.test_17_stale_stamp_even_with_rehashed_receipt) ... ok
+test_18_escape_transfer_path (test_krein_receipts.ReceiptTests.test_18_escape_transfer_path) ... ok
+test_19_missing_shard (test_krein_receipts.ReceiptTests.test_19_missing_shard) ... ok
+test_20_duplicate_order (test_krein_receipts.ReceiptTests.test_20_duplicate_order) ... ok
+test_21_wrong_batch_set (test_krein_receipts.ReceiptTests.test_21_wrong_batch_set) ... ok
+test_22_checker_process_nonzero (test_krein_receipts.ReceiptTests.test_22_checker_process_nonzero) ... failureok
+test_23_object_changed_during_check (test_krein_receipts.ReceiptTests.test_23_object_changed_during_check) ... ok
+test_24_local_git_transport (test_krein_receipts.ReceiptTests.test_24_local_git_transport) ... KREIN_RECEIPTS_VERIFIED checked=352 core=133 batches=219 graph=2c8bcee1b62711731f32ae23a5b03a0e76b78a1ec40771dd2aee2627038f0ab9 fresh_environment=NOT_RUN
+ok
+test_25_graph_ignores_only_absolute_origin_path (test_krein_receipts.ReceiptTests.test_25_graph_ignores_only_absolute_origin_path) ... ok
+test_26_existing_destination_is_not_overwritten (test_krein_receipts.ReceiptTests.test_26_existing_destination_is_not_overwritten) ... ok
+test_27_external_import_fingerprint (test_krein_receipts.ReceiptTests.test_27_external_import_fingerprint) ... ok
+test_28_build_receipt_transport_tamper (test_krein_receipts.ReceiptTests.test_28_build_receipt_transport_tamper) ... ok
+
+----------------------------------------------------------------------
+Ran 68 tests in 36.360s
+
+OK

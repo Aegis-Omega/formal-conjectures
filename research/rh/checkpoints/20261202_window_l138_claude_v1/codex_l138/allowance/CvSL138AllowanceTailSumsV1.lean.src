@@ -1,0 +1,79 @@
+import CvSL138AllowanceTailBlock83_00V1
+import CvSL138AllowanceTailBlock83_12V1
+import CvSL138AllowanceTailBlock83_24V1
+import CvSL138AllowanceTailBlock83_36V1
+import CvSL138AllowanceTailBlock83_48V1
+import CvSL138AllowanceTailBlock179_00V1
+import CvSL138AllowanceTailBlock179_12V1
+import CvSL138AllowanceTailBlock179_24V1
+import CvSL138AllowanceTailBlock179_36V1
+import CvSL138AllowanceTailBlock179_48V1
+import CvSL138AllowanceTailBlock287_00V1
+import CvSL138AllowanceTailBlock287_12V1
+import CvSL138AllowanceTailBlock287_24V1
+import CvSL138AllowanceTailBlock287_36V1
+import CvSL138AllowanceTailBlock287_48V1
+import CvSL138AllowanceTailBlock431_00V1
+import CvSL138AllowanceTailBlock431_12V1
+import CvSL138AllowanceTailBlock431_24V1
+import CvSL138AllowanceTailBlock431_36V1
+import CvSL138AllowanceTailBlock431_48V1
+import CvSL138AllowanceTailBlock539_00V1
+import CvSL138AllowanceTailBlock539_12V1
+import CvSL138AllowanceTailBlock539_24V1
+import CvSL138AllowanceTailBlock539_36V1
+import CvSL138AllowanceTailBlock539_48V1
+import CvSL138AllowanceTailBlock635_00V1
+import CvSL138AllowanceTailBlock635_12V1
+import CvSL138AllowanceTailBlock635_24V1
+import CvSL138AllowanceTailBlock635_36V1
+import CvSL138AllowanceTailBlock635_48V1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+open AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138AllowanceTailEvalV1
+open AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138FixedPointV1
+namespace AEGIS.CvSL138AllowanceTailSumsV1
+
+theorem row83 : Iv.sum Finset.univ (tailErrorIv 83) = ⟨19966943672123661647355112744318711051816717797850915686, 19966943672123661647355112744318711051816717797850917857⟩ := by
+  rw [← show tailErrorFast 83 = tailErrorIv 83 from funext (tailErrorFast_eq 83)]
+  rw [← sumBlocks_all (tailErrorFast 83) [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block_83_0, block_83_12, block_83_24, block_83_36, block_83_48, block_83_60, block_83_72, block_83_84, block_83_96, block_83_108, block_83_120, block_83_132, block_83_144, block_83_156, block_83_168, block_83_180, block_83_192, block_83_204, block_83_216, block_83_228, block_83_240, block_83_252, block_83_264, block_83_276, block_83_288, block_83_300, block_83_312, block_83_324, block_83_336, block_83_348, block_83_360, block_83_372, block_83_384, block_83_396, block_83_408, block_83_420, block_83_432, block_83_444, block_83_456, block_83_468, block_83_480, block_83_492, block_83_504, block_83_516, block_83_528, block_83_540, block_83_552, block_83_564, block_83_576, block_83_588, block_83_600, block_83_612, block_83_624, block_83_636, block_83_648, block_83_660, block_83_672, block_83_684, block_83_696, block_83_708]
+  decide +kernel
+
+theorem row179 : Iv.sum Finset.univ (tailErrorIv 179) = ⟨19074168828527306032708867161157894737865491757706056521, 19074168828527306032708867161157894737865491757706058705⟩ := by
+  rw [← show tailErrorFast 179 = tailErrorIv 179 from funext (tailErrorFast_eq 179)]
+  rw [← sumBlocks_all (tailErrorFast 179) [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block_179_0, block_179_12, block_179_24, block_179_36, block_179_48, block_179_60, block_179_72, block_179_84, block_179_96, block_179_108, block_179_120, block_179_132, block_179_144, block_179_156, block_179_168, block_179_180, block_179_192, block_179_204, block_179_216, block_179_228, block_179_240, block_179_252, block_179_264, block_179_276, block_179_288, block_179_300, block_179_312, block_179_324, block_179_336, block_179_348, block_179_360, block_179_372, block_179_384, block_179_396, block_179_408, block_179_420, block_179_432, block_179_444, block_179_456, block_179_468, block_179_480, block_179_492, block_179_504, block_179_516, block_179_528, block_179_540, block_179_552, block_179_564, block_179_576, block_179_588, block_179_600, block_179_612, block_179_624, block_179_636, block_179_648, block_179_660, block_179_672, block_179_684, block_179_696, block_179_708]
+  decide +kernel
+
+theorem row287 : Iv.sum Finset.univ (tailErrorIv 287) = ⟨19415610845465868263669740125681198032163017341916766054, 19415610845465868263669740125681198032163017341916768247⟩ := by
+  rw [← show tailErrorFast 287 = tailErrorIv 287 from funext (tailErrorFast_eq 287)]
+  rw [← sumBlocks_all (tailErrorFast 287) [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block_287_0, block_287_12, block_287_24, block_287_36, block_287_48, block_287_60, block_287_72, block_287_84, block_287_96, block_287_108, block_287_120, block_287_132, block_287_144, block_287_156, block_287_168, block_287_180, block_287_192, block_287_204, block_287_216, block_287_228, block_287_240, block_287_252, block_287_264, block_287_276, block_287_288, block_287_300, block_287_312, block_287_324, block_287_336, block_287_348, block_287_360, block_287_372, block_287_384, block_287_396, block_287_408, block_287_420, block_287_432, block_287_444, block_287_456, block_287_468, block_287_480, block_287_492, block_287_504, block_287_516, block_287_528, block_287_540, block_287_552, block_287_564, block_287_576, block_287_588, block_287_600, block_287_612, block_287_624, block_287_636, block_287_648, block_287_660, block_287_672, block_287_684, block_287_696, block_287_708]
+  decide +kernel
+
+theorem row431 : Iv.sum Finset.univ (tailErrorIv 431) = ⟨19415615790329344531297174238853990262910153615144706744, 19415615790329344531297174238853990262910153615144708939⟩ := by
+  rw [← show tailErrorFast 431 = tailErrorIv 431 from funext (tailErrorFast_eq 431)]
+  rw [← sumBlocks_all (tailErrorFast 431) [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block_431_0, block_431_12, block_431_24, block_431_36, block_431_48, block_431_60, block_431_72, block_431_84, block_431_96, block_431_108, block_431_120, block_431_132, block_431_144, block_431_156, block_431_168, block_431_180, block_431_192, block_431_204, block_431_216, block_431_228, block_431_240, block_431_252, block_431_264, block_431_276, block_431_288, block_431_300, block_431_312, block_431_324, block_431_336, block_431_348, block_431_360, block_431_372, block_431_384, block_431_396, block_431_408, block_431_420, block_431_432, block_431_444, block_431_456, block_431_468, block_431_480, block_431_492, block_431_504, block_431_516, block_431_528, block_431_540, block_431_552, block_431_564, block_431_576, block_431_588, block_431_600, block_431_612, block_431_624, block_431_636, block_431_648, block_431_660, block_431_672, block_431_684, block_431_696, block_431_708]
+  decide +kernel
+
+theorem row539 : Iv.sum Finset.univ (tailErrorIv 539) = ⟨19074180871201891845985220760411558386803160583220025103, 19074180871201891845985220760411558386803160583220027285⟩ := by
+  rw [← show tailErrorFast 539 = tailErrorIv 539 from funext (tailErrorFast_eq 539)]
+  rw [← sumBlocks_all (tailErrorFast 539) [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block_539_0, block_539_12, block_539_24, block_539_36, block_539_48, block_539_60, block_539_72, block_539_84, block_539_96, block_539_108, block_539_120, block_539_132, block_539_144, block_539_156, block_539_168, block_539_180, block_539_192, block_539_204, block_539_216, block_539_228, block_539_240, block_539_252, block_539_264, block_539_276, block_539_288, block_539_300, block_539_312, block_539_324, block_539_336, block_539_348, block_539_360, block_539_372, block_539_384, block_539_396, block_539_408, block_539_420, block_539_432, block_539_444, block_539_456, block_539_468, block_539_480, block_539_492, block_539_504, block_539_516, block_539_528, block_539_540, block_539_552, block_539_564, block_539_576, block_539_588, block_539_600, block_539_612, block_539_624, block_539_636, block_539_648, block_539_660, block_539_672, block_539_684, block_539_696, block_539_708]
+  decide +kernel
+
+theorem row635 : Iv.sum Finset.univ (tailErrorIv 635) = ⟨19966963103102917549127159116490869059375907174010605972, 19966963103102917549127159116490869059375907174010608149⟩ := by
+  rw [← show tailErrorFast 635 = tailErrorIv 635 from funext (tailErrorFast_eq 635)]
+  rw [← sumBlocks_all (tailErrorFast 635) [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block_635_0, block_635_12, block_635_24, block_635_36, block_635_48, block_635_60, block_635_72, block_635_84, block_635_96, block_635_108, block_635_120, block_635_132, block_635_144, block_635_156, block_635_168, block_635_180, block_635_192, block_635_204, block_635_216, block_635_228, block_635_240, block_635_252, block_635_264, block_635_276, block_635_288, block_635_300, block_635_312, block_635_324, block_635_336, block_635_348, block_635_360, block_635_372, block_635_384, block_635_396, block_635_408, block_635_420, block_635_432, block_635_444, block_635_456, block_635_468, block_635_480, block_635_492, block_635_504, block_635_516, block_635_528, block_635_540, block_635_552, block_635_564, block_635_576, block_635_588, block_635_600, block_635_612, block_635_624, block_635_636, block_635_648, block_635_660, block_635_672, block_635_684, block_635_696, block_635_708]
+  decide +kernel
+
+end AEGIS.CvSL138AllowanceTailSumsV1
+#print axioms AEGIS.CvSL138AllowanceTailSumsV1.row83
+#print axioms AEGIS.CvSL138AllowanceTailSumsV1.row179
+#print axioms AEGIS.CvSL138AllowanceTailSumsV1.row287
+#print axioms AEGIS.CvSL138AllowanceTailSumsV1.row431
+#print axioms AEGIS.CvSL138AllowanceTailSumsV1.row539
+#print axioms AEGIS.CvSL138AllowanceTailSumsV1.row635

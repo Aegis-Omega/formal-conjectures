@@ -1,0 +1,120 @@
+import CvSL138IntegerCheckV1
+import CvSResidualCertificateV1
+import Mathlib.Tactic.Positivity
+
+open scoped BigOperators ComplexConjugate
+open Finset
+
+noncomputable section
+
+namespace AEGIS.CvSL138CertificateScaleV1
+
+open AEGIS.CvSL138IntegerCheckV1
+open AEGIS.CvSResidualCertificateV1
+
+/-- The enclosure stored in the pinned matrix uses denominator 2^112. The
+certificate rows treat 2^128 times the diagonally scaled matrix. -/
+theorem entry_scale (e : Entry) (a : ℝ) (u v : ℕ)
+    (h : u + v ≤ gramBits - matrixBits)
+    (hbox : |a - (e.mid : ℝ) / 2 ^ matrixBits| ≤ (e.rad : ℝ) / 2 ^ matrixBits)
+    (g : ℝ) :
+    |(2 : ℝ) ^ gramBits * (a / ((2 : ℝ) ^ u * (2 : ℝ) ^ v)) - g| ≤
+      |(2 : ℝ) ^ (gramBits - matrixBits - u - v) * e.mid - g| +
+        (2 : ℝ) ^ (gramBits - matrixBits - u - v) * e.rad := by
+  let s : ℝ := (2 : ℝ) ^ (gramBits - matrixBits - u - v)
+  have hs : 0 ≤ s := by dsimp [s]; positivity
+  have hpow : gramBits = (gramBits - matrixBits - u - v) + matrixBits + (u + v) := by
+    dsimp [gramBits, matrixBits] at *
+    omega
+  have hd : (2 : ℝ) ^ gramBits / ((2 : ℝ) ^ u * (2 : ℝ) ^ v) =
+      s * (2 : ℝ) ^ matrixBits := by
+    rw [← pow_add, div_eq_iff (by positivity : (2 : ℝ) ^ (u + v) ≠ 0)]
+    conv_lhs => rw [hpow, pow_add, pow_add]
+  have hterm : (2 : ℝ) ^ gramBits * (a / ((2 : ℝ) ^ u * (2 : ℝ) ^ v)) - g =
+      s * (2 : ℝ) ^ matrixBits * (a - (e.mid : ℝ) / 2 ^ matrixBits) +
+        (s * (e.mid : ℝ) - g) := by
+    rw [mul_div_assoc', ← div_mul_eq_mul_div, hd]
+    have hn : (2 : ℝ) ^ matrixBits ≠ 0 := by positivity
+    field_simp
+    ring
+  rw [hterm]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul, abs_of_nonneg (mul_nonneg hs (by positivity))]
+  have he : s * (2 : ℝ) ^ matrixBits * ((e.rad : ℝ) / 2 ^ matrixBits) =
+      s * (e.rad : ℝ) := by
+    field_simp
+  have herr := mul_le_mul_of_nonneg_left hbox (mul_nonneg hs (show 0 ≤ (2 : ℝ) ^ matrixBits by positivity))
+  rw [he] at herr
+  simpa only [s, add_comm] using add_le_add_right herr |s * (e.mid : ℝ) - g|
+
+variable {ι : Type*} [Fintype ι]
+
+/-- A real factor provides a lower bound on the exact real Gram form. -/
+theorem gram_quadratic_nonneg (D : ι → ι → ℝ) (x : ι → ℝ) :
+    0 ≤ ∑ i, ∑ j, x i * x j * ∑ k, D i k * D j k := by
+  have hsum :
+      (∑ i, ∑ j, x i * x j * ∑ k, D i k * D j k) =
+        ∑ k, (∑ i, x i * D i k) ^ 2 := by
+    simp_rw [mul_sum]
+    rw [sum_comm]
+    -- Sum over the factor columns first.
+    rw [show (∑ j : ι, ∑ i : ι, ∑ k : ι, x i * x j * (D i k * D j k)) =
+        ∑ k : ι, ∑ i : ι, ∑ j : ι, x i * x j * (D i k * D j k) by
+      rw [sum_comm]
+      simp_rw [sum_comm (s := (univ : Finset ι)) (t := (univ : Finset ι))
+        (f := fun j k => x _ * x j * (D _ k * D j k))]
+      rw [sum_comm]]
+    refine sum_congr rfl fun k _ => ?_
+    rw [sq, sum_mul_sum]
+    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
+  rw [hsum]
+  exact sum_nonneg fun _ _ => sq_nonneg _
+
+/-- Apply the residual certificate to a complex vector with the inverse
+diagonal scaling. The integer margin is used in the certificate's units. -/
+theorem hermitian_nonneg [DecidableEq ι] (A D R : ι → ι → ℝ) (u : ι → ℕ)
+    (hR : ∀ i j, R i j = R j i)
+    (hrow : ∀ i, ∑ j, R i j ≤ (eta : ℝ))
+    (hentry : ∀ i j,
+      |(2 : ℝ) ^ gramBits * (A i j / ((2 : ℝ) ^ u i * (2 : ℝ) ^ u j)) -
+        ((∑ k, D i k * D j k) + if i = j then (shift : ℝ) else 0)| ≤ R i j)
+    (z : ι → ℂ) :
+    0 ≤ (∑ i, ∑ j, conj (z i) * z j * (A i j : ℂ)).re := by
+  classical
+  let A' : ι → ι → ℝ := fun i j => (2 : ℝ) ^ gramBits *
+    (A i j / ((2 : ℝ) ^ u i * (2 : ℝ) ^ u j))
+  let G : ι → ι → ℝ := fun i j => (∑ k, D i k * D j k) +
+    if i = j then (shift : ℝ) else 0
+  let w : ι → ℂ := fun i => ((2 : ℝ) ^ u i : ℝ) * z i
+  have hmargin : (eta : ℝ) ≤ shift := by norm_num [eta, shift]
+  have hg (x : ι → ℝ) : (eta : ℝ) * ∑ i, x i ^ 2 ≤ ∑ i, ∑ j, x i * x j * G i j := by
+    have hdiag : (∑ i, ∑ j, x i * x j * (if i = j then (shift : ℝ) else 0)) =
+        (shift : ℝ) * ∑ i, x i ^ 2 := by
+      rw [mul_sum]
+      refine sum_congr rfl fun i _ => ?_
+      rw [sum_eq_single i]
+      · simp
+        ring
+      · intro j _ hj
+        simp [Ne.symm hj]
+      · simp
+    simp only [G, mul_add, sum_add_distrib]
+    rw [hdiag]
+    have hn : 0 ≤ ∑ i, x i ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
+    linarith [gram_quadratic_nonneg D x, mul_le_mul_of_nonneg_right hmargin hn]
+  have hw := actual_hermitian_nonneg A' G R (eta : ℝ) hentry hR hrow hg w
+  have hscale :
+      (∑ i, ∑ j, conj (w i) * w j * (A' i j : ℂ)) =
+        ((2 : ℝ) ^ gramBits : ℝ) * ∑ i, ∑ j, conj (z i) * z j * (A i j : ℂ) := by
+    simp only [mul_sum]
+    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+    simp only [w, A', map_mul, Complex.conj_ofReal]
+    push_cast
+    field_simp
+  rw [hscale, Complex.re_ofReal_mul] at hw
+  exact nonneg_of_mul_nonneg_right hw (by positivity)
+
+end AEGIS.CvSL138CertificateScaleV1
+
+#print axioms AEGIS.CvSL138CertificateScaleV1.entry_scale
+#print axioms AEGIS.CvSL138CertificateScaleV1.hermitian_nonneg

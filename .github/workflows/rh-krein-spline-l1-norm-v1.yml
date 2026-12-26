@@ -36,6 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          bash "$GITHUB_WORKSPACE/scripts/ci/pin_lean_4_33_1.sh"
           test "$(cat lean-toolchain)" = "$LEAN_TOOLCHAIN"
           test "$(git hash-object scripts/verify_rh_overlay_axioms.py)" = 77be75a3bb9f4e155e2b3ba71295d6a5f36ce907
           curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
@@ -109,7 +110,8 @@ jobs:
                    for p in sorted(root.rglob('*')) if p.is_file()}
           receipt = {
               'schema': 'aegis.rh.spline-l1-norm.v1', 'status': 'PASS',
-              'authority_effect': 'NONE', 'rh_proven': False,
+              'authority_effect': 'NONE', 'rh_proven': None,
+              'rh_admission_source': 'L1 norm lane cannot assess canonical RH; use exact-head proof type and axiom audit',
               'source_sha': os.environ['SOURCE_SHA'], 'baseline_sha': os.environ['BASELINE_SHA'],
               'actual_checkout': subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
               'lean_toolchain': os.environ['LEAN_TOOLCHAIN'], 'mathlib_sha': os.environ['MATHLIB_SHA'],

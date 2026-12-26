@@ -1,0 +1,153 @@
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.Tactic
+
+open MeasureTheory Set Filter
+open scoped Topology
+
+set_option autoImplicit false
+
+namespace AEGIS.RHGaussianMeshBoundV1
+
+/-- Normalized Gaussian with center d and precision b. -/
+noncomputable def density (d b s : ℝ) : ℝ :=
+  (Real.sqrt (Real.pi / b))⁻¹ * Real.exp (-b * (s - d) ^ 2)
+
+theorem density_nonneg (d b s : ℝ) : 0 ≤ density d b s := by
+  unfold density
+  positivity
+
+theorem density_integrable (d : ℝ) {b : ℝ} (hb : 0 < b) :
+    Integrable (density d b) := by
+  unfold density
+  exact ((integrable_exp_neg_mul_sq hb).comp_sub_right d).const_mul _
+
+theorem density_mass (d : ℝ) {b : ℝ} (hb : 0 < b) : ∫ s, density d b s = 1 := by
+  have hpos : 0 < Real.sqrt (Real.pi / b) :=
+    Real.sqrt_pos.2 (div_pos Real.pi_pos hb)
+  simp only [density, integral_const_mul]
+  rw [integral_sub_right_eq_self (fun x : ℝ => Real.exp (-b * x ^ 2)) d,
+    integral_gaussian, inv_mul_cancel₀ hpos.ne']
+
+/-- Truncation is to the interval as a set, also when that set is empty. -/
+noncomputable def band (P : ℝ → ℝ) (d b : ℝ) : ℝ :=
+  ∫ s in Icc (d / 2) (2 * d), density d b s * P s
+
+theorem band_lower_of_pointwise_lower
+    (P : ℝ → ℝ) {d b C : ℝ} (hb : 0 < b) (hC : 0 ≤ C)
+    (hint : IntegrableOn (fun s => density d b s * P s) (Icc (d / 2) (2 * d)))
+    (hP : ∀ s ∈ Icc (d / 2) (2 * d), -C ≤ P s) :
+    -C ≤ band P d b := by
+  have hfi := density_integrable d hb
+  have hmass : (∫ s in Icc (d / 2) (2 * d), density d b s) ≤ 1 := by
+    rw [← density_mass d hb]
+    exact setIntegral_le_integral hfi (ae_of_all _ (density_nonneg d b))
+  calc
+    -C = -C * 1 := by ring
+    _ ≤ -C * (∫ s in Icc (d / 2) (2 * d), density d b s) :=
+      mul_le_mul_of_nonpos_left hmass (neg_nonpos.mpr hC)
+    _ = ∫ s in Icc (d / 2) (2 * d), -C * density d b s := by rw [integral_const_mul]
+    _ ≤ band P d b := by
+      apply setIntegral_mono_on (hfi.const_mul (-C)).integrableOn hint measurableSet_Icc
+      intro s hs
+      simpa only [mul_comm (-C)] using
+        mul_le_mul_of_nonneg_left (hP s hs) (density_nonneg d b s)
+
+theorem mesh_centers_tendsto {H : ℝ} (hH : 0 < H) :
+    Tendsto (fun n : ℕ => (n : ℝ) / (4 * H)) atTop atTop := by
+  exact (tendsto_natCast_atTop_atTop (R := ℝ)).atTop_div_const (mul_pos (by norm_num) hH)
+
+/-- A fixed eventual lower bound on the orbit suffices on every receding
+mesh, uniformly in the positive precision chosen at each sample. -/
+theorem mesh_lower_of_orbit_lower
+    (P : ℝ → ℝ) (d b : ℕ → ℕ → ℝ)
+    (hd : ∀ j, Tendsto (d j) atTop atTop)
+    (hb : ∀ j, ∀ᶠ n in atTop, 0 < b j n)
+    (hint : ∀ j n, IntegrableOn (fun s => density (d j n) (b j n) s * P s)
+      (Icc (d j n / 2) (2 * d j n)))
+    {T C : ℝ} (hC : 0 ≤ C) (hP : ∀ s ≥ T, -C ≤ P s) :
+    ∀ j : ℕ, ∃ N : ℕ, ∀ n ≥ N, -C ≤ band P (d j n) (b j n) := by
+  intro j
+  have hlate : ∀ᶠ n : ℕ in atTop, 2 * T ≤ d j n :=
+    (hd j).eventually (eventually_ge_atTop (2 * T))
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hlate.and (hb j))
+  refine ⟨N, fun n hn => band_lower_of_pointwise_lower P (hN n hn).2 hC (hint j n) ?_⟩
+  intro s hs
+  exact hP s (by linarith [(hN n hn).1, hs.1])
+
+/-- The sign is insensitive to the choice of the real-part convention for
+the underlying complex prime orbit. -/
+theorem mesh_lower_of_orbit_norm
+    (O : ℝ → ℂ) (d b : ℕ → ℕ → ℝ)
+    (hd : ∀ j, Tendsto (d j) atTop atTop)
+    (hb : ∀ j, ∀ᶠ n in atTop, 0 < b j n)
+    (hint : ∀ j n, IntegrableOn (fun s => density (d j n) (b j n) s * (O s).re)
+      (Icc (d j n / 2) (2 * d j n)))
+    (hO : ∃ T C : ℝ, ∀ s ≥ T, ‖O s‖ ≤ C) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ j : ℕ, ∃ N : ℕ,
+      ∀ n ≥ N, -C ≤ band (fun s => (O s).re) (d j n) (b j n) := by
+  obtain ⟨T, C, hC⟩ := hO
+  have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC T le_rfl)
+  refine ⟨C, hC0, mesh_lower_of_orbit_lower _ d b hd hb hint (T := T) hC0 ?_⟩
+  intro s hs
+  exact (abs_le.mp ((Complex.abs_re_le_norm (O s)).trans (hC s hs))).1
+
+/-- If the real spectral exponents are nonpositive, the entire orbit
+has a fixed norm bound supplied by the absolutely summable coefficients. -/
+theorem spectral_orbit_norm_le {ι : Type*} (c exponent : ι → ℂ)
+    (hc : Summable fun i => ‖c i‖) (hexponent : ∀ i, (exponent i).re ≤ 0)
+    {s : ℝ} (hs : 0 ≤ s) :
+    ‖∑' i, c i * Complex.exp (exponent i * (s : ℂ))‖ ≤ ∑' i, ‖c i‖ := by
+  have hbound (i : ι) : ‖c i * Complex.exp (exponent i * (s : ℂ))‖ ≤ ‖c i‖ := by
+    rw [norm_mul, Complex.norm_exp, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      mul_zero, sub_zero]
+    apply mul_le_of_le_one_right (norm_nonneg _)
+    rw [← Real.exp_zero]
+    exact Real.exp_le_exp.mpr (mul_nonpos_of_nonpos_of_nonneg (hexponent i) hs)
+  have hsum : Summable (fun i => ‖c i * Complex.exp (exponent i * (s : ℂ))‖) :=
+    hc.of_nonneg_of_le (fun i => norm_nonneg _) hbound
+  exact (norm_tsum_le_tsum_norm hsum).trans (hsum.tsum_le_tsum hbound hc)
+
+theorem gaussian_rate_nonpos_on_critical_line {z : ℂ} {σ : ℝ}
+    (hz : z.re = 0) (hσ : 0 ≤ σ) :
+    (z + (σ : ℂ) * z ^ 2).re ≤ 0 := by
+  simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+    pow_two, hz, zero_mul, mul_zero, sub_zero, zero_add, zero_sub]
+  exact mul_nonpos_of_nonneg_of_nonpos hσ (neg_nonpos.mpr (mul_self_nonneg _))
+
+/-- A direct reverse transfer using the very same sign convention P + Re K
+as the Gaussian terminal. The lower constant is uniform across meshes. -/
+theorem mesh_lower_of_spectral_bounded_remainder {ι : Type*}
+    (P : ℝ → ℝ) (K : ℝ → ℂ) (c exponent : ι → ℂ)
+    (hc : Summable fun i => ‖c i‖) (hexponent : ∀ i, (exponent i).re ≤ 0)
+    (hK : ∀ s ≥ 0, K s = ∑' i, c i * Complex.exp (exponent i * (s : ℂ)))
+    (d b : ℕ → ℕ → ℝ) (hd : ∀ j, Tendsto (d j) atTop atTop)
+    (hb : ∀ j, ∀ᶠ n in atTop, 0 < b j n)
+    (hint : ∀ j n, IntegrableOn (fun s => density (d j n) (b j n) s * P s)
+      (Icc (d j n / 2) (2 * d j n)))
+    {T D : ℝ} (hD : 0 ≤ D)
+    (hcompare : ∀ s ≥ T, |P s + (K s).re| ≤ D) :
+    ∀ j : ℕ, ∃ N : ℕ, ∀ n ≥ N, -(D + ∑' i, ‖c i‖) ≤ band P (d j n) (b j n) := by
+  have hC : 0 ≤ D + ∑' i, ‖c i‖ := add_nonneg hD (tsum_nonneg fun _ => norm_nonneg _)
+  refine mesh_lower_of_orbit_lower P d b hd hb hint (T := max T 0) hC ?_
+  intro s hs
+  have hs₀ : 0 ≤ s := (le_max_right _ _).trans hs
+  have hnorm : ‖K s‖ ≤ ∑' i, ‖c i‖ := by
+    rw [hK s hs₀]
+    exact spectral_orbit_norm_le c exponent hc hexponent hs₀
+  have hlow := (abs_le.mp (hcompare s ((le_max_left _ _).trans hs))).1
+  linarith [(Complex.re_le_norm (K s)).trans hnorm]
+
+end AEGIS.RHGaussianMeshBoundV1
+
+#check AEGIS.RHGaussianMeshBoundV1.mesh_lower_of_spectral_bounded_remainder
+#print axioms AEGIS.RHGaussianMeshBoundV1.density_mass
+#print axioms AEGIS.RHGaussianMeshBoundV1.band_lower_of_pointwise_lower
+#print axioms AEGIS.RHGaussianMeshBoundV1.mesh_centers_tendsto
+#print axioms AEGIS.RHGaussianMeshBoundV1.mesh_lower_of_orbit_lower
+#print axioms AEGIS.RHGaussianMeshBoundV1.mesh_lower_of_orbit_norm
+#print axioms AEGIS.RHGaussianMeshBoundV1.spectral_orbit_norm_le
+#print axioms AEGIS.RHGaussianMeshBoundV1.gaussian_rate_nonpos_on_critical_line
+#print axioms AEGIS.RHGaussianMeshBoundV1.mesh_lower_of_spectral_bounded_remainder

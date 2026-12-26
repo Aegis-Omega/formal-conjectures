@@ -1,0 +1,56 @@
+import CvSL138AllowanceHarmonicDataV1
+import CvSL138AllowanceBlocksV1
+
+/-! Reuse each certified harmonic prefix when checking the tail perturbation. -/
+
+namespace AEGIS.CvSL138AllowanceTailEvalV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceHarmonicDataV1
+open AEGIS.CvSL138AllowanceEvalV1
+open AEGIS.CvSL138CentreEvalV1 (c1Iv psiIv tailGramIv harmonicIv)
+open AEGIS.CvSL138CentreScalarsV1 (precision tIv invInt)
+open AEGIS.CvSL138CentredMatrixV1 (Band)
+open AEGIS.CvSL138FrequencyBasisV1 (modes)
+
+local notation "P" => precision
+local infixl:65 " +ᵢ " => Iv.add
+local infixl:65 " -ᵢ " => Iv.sub
+local infixl:70 " *ᵢ " => Iv.mul P
+
+def fastH (k : ℤ) : Iv := harmonicAt k.toNat
+
+theorem fastH_eq (k : ℤ) (h₀ : 0 ≤ k) (h₁ : k ≤ 1860) : fastH k = harmonicIv k := by
+  have ht : ((k.toNat : ℕ) : ℤ) = k := Int.toNat_of_nonneg h₀
+  unfold fastH
+  rw [harmonicAt_eq (show k.toNat ≤ 1860 by omega), ht]
+
+def tailGramFast (n m : Band) : Iv :=
+  if n.val = m.val then psiIv (1500 - n.val + 1) +ᵢ psiIv (1500 + n.val + 1)
+  else (fastH (1500 - m.val) -ᵢ fastH (1500 - n.val) +ᵢ
+      (fastH (1500 + n.val) -ᵢ fastH (1500 + m.val))) *ᵢ invInt (n.val - m.val)
+
+theorem tailGramFast_eq (n m : Band) : tailGramFast n m = tailGramIv n m := by
+  have hn := n.property
+  have hm := m.property
+  simp only [modes, mem_Icc] at hn hm
+  unfold tailGramFast tailGramIv
+  rw [fastH_eq _ (by omega) (by omega), fastH_eq _ (by omega) (by omega),
+    fastH_eq _ (by omega) (by omega), fastH_eq _ (by omega) (by omega)]
+
+def tailRadiusUsing (G : Band → Band → Iv) (n m : Band) : Iv :=
+  c1Iv *ᵢ (G n m).abs *ᵢ
+    ((tIv n).abs *ᵢ tauRadiusIv m +ᵢ (tIv m).abs *ᵢ tauRadiusIv n +ᵢ
+      tauRadiusIv n *ᵢ tauRadiusIv m)
+
+def tailErrorFast (i j : Fin 719) : Iv :=
+  compressAbs (tailRadiusUsing tailGramFast) i j
+
+theorem tailErrorFast_eq (i j : Fin 719) : tailErrorFast i j = tailErrorIv i j := by
+  have h : tailGramFast = tailGramIv := funext fun n => funext (tailGramFast_eq n)
+  rw [tailErrorFast, h]
+  rfl
+
+end AEGIS.CvSL138AllowanceTailEvalV1
+
+#print axioms AEGIS.CvSL138AllowanceTailEvalV1.tailErrorFast_eq

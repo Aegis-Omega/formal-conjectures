@@ -1,0 +1,11 @@
+import CvSL138AllowanceBlocksV1
+
+namespace AEGIS.CvSL138AllowanceFarEndsV1
+
+open AEGIS.CvSL138CentredMatrixV1 (Far)
+open AEGIS.CvSL138FrequencyBasisV1 (modes)
+
+def left : Far := ⟨-361, by norm_num [modes]⟩
+def right : Far := ⟨361, by norm_num [modes]⟩
+
+end AEGIS.CvSL138AllowanceFarEndsV1

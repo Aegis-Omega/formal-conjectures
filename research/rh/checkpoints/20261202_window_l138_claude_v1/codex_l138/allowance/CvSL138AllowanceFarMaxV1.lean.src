@@ -1,0 +1,234 @@
+import CvSL138AllowanceLowMaxV1
+import CvSL138AllowanceFarEndSumsV1
+import CvSL138AllowanceNumeralsV1
+
+/-! The maximum far row comes from the nearest positive mode outside the band. -/
+
+namespace AEGIS.CvSL138AllowanceFarMaxV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceUpperV1
+open AEGIS.CvSL138AllowanceRadiusBoundV1
+open AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138AllowanceFarEndsV1
+open AEGIS.CvSL138AllowanceFarEndSumsV1 AEGIS.CvSL138AllowanceWeightSumsV1
+open AEGIS.CvSL138AllowanceHarmonicDataV1 (harmonicAt harmonicAt_eq)
+open AEGIS.CvSL138AllowanceNumeralsV1 (values)
+open AEGIS.CvSL138AllowanceLowMaxV1 (maxLowRows_eq)
+open AEGIS.CvSL138AllowanceLowRow359V1 (row359)
+open AEGIS.CvSL138CentreEvalV1 (col0 col1 harmonicIv mem_harmonic)
+open AEGIS.CvSL138CentreScalarsV1 (precision twoPiIv)
+open AEGIS.CvSL138CentreGramV1 (pivot0 pivot1 bandMode)
+open AEGIS.CvSL138CentredMatrixV1 (Band Far)
+open AEGIS.CvSL138FrequencyBasisV1 (modes mode_image mode_injective)
+
+set_option maxRecDepth 12000
+
+local notation "P" => precision
+local notation "U" => upper P
+local notation "D" => ((10 : ℝ) ^ 15)
+
+def cross (m : Far) (n : Band) : Iv :=
+  twoPiIv.mul P (entryRadiusIv m n)
+
+private theorem bandBounds (n : Band) : -360 ≤ n.val ∧ n.val ≤ 360 := by
+  simpa only [modes, mem_Icc] using n.property
+
+private theorem farBounds (m : Far) :
+    (-1500 ≤ m.val ∧ m.val ≤ -361) ∨ (361 ≤ m.val ∧ m.val ≤ 1500) := by
+  have h := m.property
+  simp only [modes, mem_sdiff, mem_Icc] at h
+  omega
+
+private theorem pi_nonneg : Nonnegative twoPiIv := by
+  unfold Nonnegative
+  decide +kernel
+
+private theorem pi_cap : U twoPiIv ≤ 63 / 10 := by
+  have h : 10 * twoPiIv.hi ≤ (63 : ℤ) * 2 ^ P := by decide +kernel
+  have hc : 10 * (twoPiIv.hi : ℝ) ≤ 63 * 2 ^ P := by exact_mod_cast h
+  unfold upper
+  apply (div_le_iff₀ (two_pow_pos P)).mpr
+  apply (mul_le_mul_iff_left₀ (by norm_num : (0 : ℝ) < 10)).mp
+  convert hc using 1 <;> first | rfl | ring
+
+theorem cross_nonnegative (m : Far) (n : Band) : Nonnegative (cross m n) :=
+  nonnegative_mul P pi_nonneg (entryRadius_nonnegative m.val n.val)
+
+theorem cross_upper (m : Far) (n : Band) :
+    U (cross m n) ≤ (57 / D) / ((m.val - n.val).natAbs : ℝ) := by
+  have hm := farBounds m
+  have hn := bandBounds n
+  let d := (m.val - n.val).natAbs
+  have hd : d ≤ 1860 := by dsimp [d]; omega
+  have hdR : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by dsimp [d]; omega)
+  have hdU : (d : ℝ) ≤ 1860 := by exact_mod_cast hd
+  have hR := entryRadius_nonnegative m.val n.val
+  have hRcap := upper_entryRadius_off_far m.val n.val (by omega) hd
+  calc
+    _ ≤ U twoPiIv * U (entryRadiusIv m n) + 1 / 2 ^ P := upper_mul_le P pi_nonneg hR
+    _ ≤ (63 / 10) * ((9 / D) / (d : ℝ)) + 1 / 2 ^ P :=
+      add_le_add (mul_le_mul pi_cap hRcap (upper_nonneg P hR) (by norm_num)) le_rfl
+    _ ≤ _ := by
+      rw [le_div_iff₀ hdR]
+      calc
+        _ = (63 / 10) * (9 / D) + (d : ℝ) / 2 ^ P := by field_simp
+        _ ≤ (63 / 10) * (9 / D) + 1860 / 2 ^ P :=
+          add_le_add le_rfl (div_le_div_of_nonneg_right hdU (two_pow_pos P).le)
+        _ ≤ _ := by norm_num [precision]
+
+private theorem harmonic722_cap :
+    (∑ k ∈ (range 722).erase 0, (1 : ℝ) / (k + 1)) ≤ 25 / 4 := by
+  have h : 4 * (harmonicAt 722).hi ≤ (29 : ℤ) * 2 ^ P := by decide +kernel
+  have hc : 4 * ((harmonicAt 722).hi : ℝ) ≤ 29 * 2 ^ P := by exact_mod_cast h
+  have hu : U (harmonicAt 722) ≤ 29 / 4 := by
+    unfold upper
+    apply (div_le_iff₀ (two_pow_pos P)).mpr
+    apply (mul_le_mul_iff_left₀ (by norm_num : (0 : ℝ) < 4)).mp
+    convert hc using 1 <;> first | rfl | ring
+  have hm := (mem_harmonic 722).2
+  rw [harmonicAt_eq (by decide : 722 ≤ 1860)] at hu
+  have he : (∑ k ∈ range 722, (1 : ℝ) / (k + 1)) = (harmonic 722 : ℝ) := by
+    simp only [harmonic, Rat.cast_sum, Rat.cast_inv, Rat.cast_add, Rat.cast_natCast,
+      Rat.cast_one, one_div, Nat.cast_add, Nat.cast_one]
+  have ht := hm.trans hu
+  change (harmonic 722 : ℝ) ≤ 29 / 4 at ht
+  rw [← he, ← sum_erase_add _ _ (by decide : 0 ∈ range 722)] at ht
+  simp only [Nat.cast_zero, zero_add, div_one] at ht
+  linarith only [ht]
+
+private theorem distance_cap (m : Far) (hm : m.val ≤ -362 ∨ 362 ≤ m.val) :
+    (∑ n ∈ modes, (1 : ℝ) / ((m.val - n).natAbs : ℝ)) ≤ 25 / 4 := by
+  let d (n : ℤ) := if m.val < 0 then 362 + n else 362 - n
+  let f (n : ℤ) := (d n - 1).toNat
+  have hd (n : ℤ) (hn : n ∈ modes) : 2 ≤ d n ∧ d n ≤ 722 := by
+    simp only [modes, mem_Icc] at hn
+    dsimp [d]
+    split_ifs <;> omega
+  have hf (n : ℤ) (hn : n ∈ modes) : (f n : ℤ) + 1 = d n := by
+    have := hd n hn
+    dsimp [f]
+    omega
+  have hfI : Set.InjOn f (modes : Set ℤ) := by
+    intro n hn k hk he
+    have h₁ := hf n hn
+    have h₂ := hf k hk
+    dsimp [d] at h₁ h₂
+    split_ifs at h₁ h₂ <;> omega
+  have hsub : modes.image f ⊆ (range 722).erase 0 := by
+    intro k hk
+    obtain ⟨n, hn, rfl⟩ := mem_image.mp hk
+    have := hf n hn
+    have := hd n hn
+    simp only [mem_erase, mem_range]
+    omega
+  calc
+    _ ≤ ∑ n ∈ modes, (1 : ℝ) / (f n + 1) := by
+      refine sum_le_sum fun n hn => ?_
+      have hn' : -360 ≤ n ∧ n ≤ 360 := by simpa only [modes, mem_Icc] using hn
+      have hnD := hf n hn
+      have hdist : ((f n + 1 : ℕ) : ℤ) ≤ (m.val - n).natAbs := by
+        dsimp [d] at hnD
+        split_ifs at hnD <;> omega
+      have hH : (f n : ℝ) + 1 ≤ ((m.val - n).natAbs : ℝ) := by exact_mod_cast hdist
+      exact div_le_div_of_nonneg_left zero_le_one (by positivity) hH
+    _ = ∑ k ∈ modes.image f, (1 : ℝ) / (k + 1) := by rw [sum_image hfI]
+    _ ≤ _ := (sum_le_sum_of_subset_of_nonneg hsub (fun k _ _ => by positivity)).trans harmonic722_cap
+
+private theorem cross_sum_le (m : Far) (hm : m.val ≤ -362 ∨ 362 ≤ m.val) :
+    (∑ i : Fin 719, U (cross m (bandMode i))) ≤ (57 / D) * (25 / 4) := by
+  let f (n : ℤ) := (1 : ℝ) / ((m.val - n).natAbs : ℝ)
+  have hsub : (modes.erase 0).erase 1 ⊆ modes :=
+    (erase_subset _ _).trans (erase_subset _ _)
+  calc
+    _ ≤ ∑ i : Fin 719, (57 / D) * f (bandMode i).val := by
+      refine sum_le_sum fun i _ => ?_
+      simpa only [f, mul_one_div] using cross_upper m (bandMode i)
+    _ = (57 / D) * ∑ n ∈ (modes.erase 0).erase 1, f n := by
+      rw [mul_sum, ← mode_image, sum_image mode_injective.injOn]
+      rfl
+    _ ≤ _ := mul_le_mul_of_nonneg_left
+      ((sum_le_sum_of_subset_of_nonneg hsub (fun n _ _ => by dsimp [f]; positivity)).trans
+        (distance_cap m hm)) (by positivity)
+
+private theorem otherFarRow (m : Far) (hm : m.val ≤ -362 ∨ 362 ≤ m.val) :
+    U (Iv.sum univ (farErrorIv m)) ≤ 360 / D := by
+  change U (Iv.sum univ (applyAbs (cross m))) ≤ _
+  refine (upper_row_applyAbs_le (cross m) (cross_nonnegative m)).trans ?_
+  have h0 : (∑ i : Fin 719, U (col0 i).abs) ≤ 1 := by
+    rw [← upper_sum, weightSum0]
+    norm_num [upper, precision]
+  have h1 : (∑ i : Fin 719, U (col1 i).abs) ≤ 13 := by
+    rw [← upper_sum, weightSum1]
+    norm_num [upper, precision]
+  have hpivot (n : Band) (hn : n.val = 0 ∨ n.val = 1) :
+      U (cross m n) ≤ (57 / D) / 361 := by
+    refine (cross_upper m n).trans ?_
+    have hdist : (361 : ℝ) ≤ ((m.val - n.val).natAbs : ℝ) := by
+      exact_mod_cast (by omega : 361 ≤ (m.val - n.val).natAbs)
+    exact div_le_div_of_nonneg_left (by positivity) (by norm_num) hdist
+  have hP0 := hpivot pivot0 (.inl rfl)
+  have hP1 := hpivot pivot1 (.inr rfl)
+  have hA := mul_le_mul hP0 h0 (sum_nonneg fun i _ => upper_nonneg P (nonnegative_col0 i))
+    (by positivity : (0 : ℝ) ≤ (57 / D) / 361)
+  have hB := mul_le_mul hP1 h1 (sum_nonneg fun i _ => upper_nonneg P (nonnegative_col1 i))
+    (by positivity : (0 : ℝ) ≤ (57 / D) / 361)
+  have hr : (1438 : ℝ) / 2 ^ P ≤ 1 / D := by norm_num [precision]
+  linarith only [hA, hB, cross_sum_le m hm, hr]
+
+private theorem interval_ordered (m : Far) :
+    (Iv.sum univ (farErrorIv m)).lo ≤ (Iv.sum univ (farErrorIv m)).hi := by
+  apply ordered_of_mem P (x := ∑ i, AEGIS.CvSL138CentredMatrixV1.farError m i)
+  exact Iv.mem_sum P univ _ _ fun i _ => mem_farError m i
+
+theorem sup_eq_at {ι : Type*} [Fintype ι] [Nonempty ι] (rows : ι → Iv) (k : ι)
+    (hLo : ∀ i, (rows i).lo ≤ (rows k).lo) (hHi : ∀ i, (rows i).hi ≤ (rows k).hi) :
+    Iv.sup univ univ_nonempty rows = rows k := by
+  unfold Iv.sup
+  have lo_eq : univ.sup' univ_nonempty (fun i => (rows i).lo) = (rows k).lo :=
+    le_antisymm ((sup'_le_iff _ _).mpr fun i _ => hLo i)
+      (le_sup' (fun i => (rows i).lo) (mem_univ k))
+  have hi_eq : univ.sup' univ_nonempty (fun i => (rows i).hi) = (rows k).hi :=
+    le_antisymm ((sup'_le_iff _ _).mpr fun i _ => hHi i)
+      (le_sup' (fun i => (rows i).hi) (mem_univ k))
+  rw [lo_eq, hi_eq]
+
+private theorem edge_cap (m : Far) (hm : m ≠ right) :
+    (Iv.sum univ (farErrorIv m)).hi ≤ (Iv.sum univ (farErrorIv right)).lo := by
+  by_cases hl : m = left
+  · subst m
+    rw [sum_left, sum_right]
+    decide
+  have hM := farBounds m
+  have hN : m.val ≤ -362 ∨ 362 ≤ m.val := by
+    have h₁ : m.val ≠ -361 := fun h => hl (Subtype.ext h)
+    have h₂ : m.val ≠ 361 := fun h => hm (Subtype.ext h)
+    omega
+  have h := otherFarRow m hN
+  have hr : (360 : ℝ) / D ≤ ((Iv.sum univ (farErrorIv right)).lo : ℝ) / 2 ^ P := by
+    rw [sum_right]
+    norm_num [precision]
+  exact_mod_cast (div_le_div_iff_of_pos_right (two_pow_pos P)).mp (h.trans hr)
+
+theorem farRows_eq : maxRowIv farErrorIv = values.farErrorRows := by
+  trans Iv.sum univ (farErrorIv right)
+  · unfold maxRowIv
+    refine sup_eq_at (fun m => Iv.sum univ (farErrorIv m)) right ?_ ?_
+    · intro m
+      by_cases h : m = right
+      · subst m; exact le_rfl
+      · exact (interval_ordered m).trans (edge_cap m h)
+    · intro m
+      by_cases h : m = right
+      · subst m; exact le_rfl
+      · exact (edge_cap m h).trans (interval_ordered right)
+  · rw [sum_right]
+    rfl
+
+theorem lowRows_eq : maxRowIv lowErrorIv = values.lowRows := by
+  rw [maxLowRows_eq, row359]
+  rfl
+
+end AEGIS.CvSL138AllowanceFarMaxV1
+
+#print axioms AEGIS.CvSL138AllowanceFarMaxV1.farRows_eq
+#print axioms AEGIS.CvSL138AllowanceFarMaxV1.lowRows_eq

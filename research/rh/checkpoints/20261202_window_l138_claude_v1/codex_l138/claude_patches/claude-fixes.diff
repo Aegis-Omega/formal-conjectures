@@ -1,0 +1,242 @@
+--- a/lean/CvSL138ProjectorV1.lean
++++ b/lean/CvSL138ProjectorV1.lean
+@@ -17,6 +17,8 @@
+ 
+ namespace AEGIS.CvSL138ProjectorV1
+ 
++set_option maxRecDepth 100000
++
+ open AEGIS.CvSL138AtomInverseV1
+ open AEGIS.CvSMomentBasisV1 AEGIS.CvSLowBlockMatrixV1
+ open AEGIS.CvSCrossCertV1 AEGIS.CvSGramTail2V1
+@@ -252,13 +254,17 @@
+       (‖inner (yrow c) g₀‖ ^ 2 / sqSum g₀ + ‖inner (yrow c) g₁‖ ^ 2 / sqSum g₁)) +
+       gramTail2 5 L F (acoef c) 19 (7 / 5) 1500 := by
+   have hc : AEGIS.CvSWindowL138ProbeV1.center = center := rfl
++  have hO : Finset.Icc (-((1500 : ℕ) : ℤ)) ((1500 : ℕ) : ℤ) = O := by norm_num
++  have hy : ∀ n, crossRow 5 L (lowFreq fun i => sinSqSupport (center i))
++      (lowCoeff L (fun i => sinSqSupport (center i)) (fun i => sinSqWeight (center i)) c) n =
++      yrow c n := by
++    intro n; rw [lowFreq_eq]; rfl
+   unfold AEGIS.CvSWindowL138GramV1.rowBudget
+-  simp only [hc, lowFreq_eq]
+-  change (∑ n ∈ O, ‖yrow c n -
+-    ∑ i, lam c i * atomRow L (fun i => sinSqSupport (center i))
+-      (fun i => sinSqWeight (center i)) i n‖ ^ 2) + _ = _
++  rw [hO]
++  simp only [hc, hy]
+   simp_rw [residual_eq]
+-  congr 1
++  rw [lowFreq_eq, show lowCoeff (13 / 8) (fun i => sinSqSupport (center i))
++    (fun i => sinSqWeight (center i)) c = acoef c from rfl, add_left_inj]
+   have hsub : F ⊆ O := by
+     intro n hn
+     simp only [F, Finset.mem_Icc] at *
+@@ -266,7 +272,7 @@
+   have hsplit := Finset.sum_sdiff hsub (f := fun n =>
+     ‖if n ∈ F then perp (yrow c) n else yrow c n‖ ^ 2)
+   rw [← hsplit]
+-  congr 1
++  refine congrArg₂ (· + ·) ?_ ?_
+   · apply Finset.sum_congr rfl
+     intro n hn
+     rw [if_neg (Finset.mem_sdiff.mp hn).2]
+--- a/lean/CvSL138AnalyticInputsV1.lean
++++ b/lean/CvSL138AnalyticInputsV1.lean
+@@ -16,15 +16,127 @@
+ 
+ set_option maxHeartbeats 0 in
+ set_option maxRecDepth 100000 in
+-private theorem diagonal_data : (List.range 361).all diagMatch = true := by decide +kernel
++private theorem diagonal_data_0 : (List.range' 0 100).all diagMatch = true := by decide +kernel
+ 
+ set_option maxHeartbeats 0 in
+ set_option maxRecDepth 100000 in
+-private theorem tau_data : (List.range' 1 1500).all tauMatch = true := by decide +kernel
++private theorem diagonal_data_100 : (List.range' 100 100).all diagMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem diagonal_data_200 : (List.range' 200 100).all diagMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem diagonal_data_300 : (List.range' 300 61).all diagMatch = true := by decide +kernel
++
++private theorem diagonal_data_mem {n : ℕ} (h1 : 0 ≤ n) (h2 : n ≤ 360) : diagMatch n = true := by
++  by_cases c0 : n < 100
++  · exact List.all_eq_true.mp diagonal_data_0 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c100 : n < 200
++  · exact List.all_eq_true.mp diagonal_data_100 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c200 : n < 300
++  · exact List.all_eq_true.mp diagonal_data_200 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c300 : n < 361
++  · exact List.all_eq_true.mp diagonal_data_300 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  omega
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_1 : (List.range' 1 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_101 : (List.range' 101 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_201 : (List.range' 201 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_301 : (List.range' 301 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_401 : (List.range' 401 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_501 : (List.range' 501 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_601 : (List.range' 601 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_701 : (List.range' 701 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_801 : (List.range' 801 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_901 : (List.range' 901 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_1001 : (List.range' 1001 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_1101 : (List.range' 1101 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_1201 : (List.range' 1201 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_1301 : (List.range' 1301 100).all tauMatch = true := by decide +kernel
++
++set_option maxHeartbeats 0 in
++set_option maxRecDepth 100000 in
++private theorem tau_data_1401 : (List.range' 1401 100).all tauMatch = true := by decide +kernel
++
++private theorem tau_data_mem {n : ℕ} (h1 : 1 ≤ n) (h2 : n ≤ 1500) : tauMatch n = true := by
++  by_cases c1 : n < 101
++  · exact List.all_eq_true.mp tau_data_1 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c101 : n < 201
++  · exact List.all_eq_true.mp tau_data_101 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c201 : n < 301
++  · exact List.all_eq_true.mp tau_data_201 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c301 : n < 401
++  · exact List.all_eq_true.mp tau_data_301 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c401 : n < 501
++  · exact List.all_eq_true.mp tau_data_401 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c501 : n < 601
++  · exact List.all_eq_true.mp tau_data_501 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c601 : n < 701
++  · exact List.all_eq_true.mp tau_data_601 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c701 : n < 801
++  · exact List.all_eq_true.mp tau_data_701 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c801 : n < 901
++  · exact List.all_eq_true.mp tau_data_801 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c901 : n < 1001
++  · exact List.all_eq_true.mp tau_data_901 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c1001 : n < 1101
++  · exact List.all_eq_true.mp tau_data_1001 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c1101 : n < 1201
++  · exact List.all_eq_true.mp tau_data_1101 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c1201 : n < 1301
++  · exact List.all_eq_true.mp tau_data_1201 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c1301 : n < 1401
++  · exact List.all_eq_true.mp tau_data_1301 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  by_cases c1401 : n < 1501
++  · exact List.all_eq_true.mp tau_data_1401 n (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
++  omega
+ 
+ private theorem tauData_eq (n : ℕ) (hn₁ : 1 ≤ n) (hn₂ : n ≤ 1500) :
+     tauData[n]?.getD (0, 0) = (v2Lo n, hi n) := by
+-  have h := (List.all_eq_true.mp tau_data) n (List.mem_range'.mpr (by omega))
++  have h := tau_data_mem hn₁ hn₂
+   exact of_decide_eq_true h
+ 
+ theorem tauBoxes : TauBoxes := by
+@@ -33,21 +145,26 @@
+   unfold signedLo signedHi at h
+   by_cases hz : k = 0
+   · subst k
+-    simpa [Mem, tauBox] using h
++    have h0 : tauData[(0 : ℤ).natAbs]?.getD (0, 0) = (0, 0) := by decide +kernel
++    unfold Mem tauBox
++    rw [h0]
++    simpa using h
+   have hn : 1 ≤ k.natAbs := by omega
+   unfold Mem tauBox
+   rw [tauData_eq _ hn hk]
+   by_cases hs : k < 0
+   · simp only [if_pos hs] at h ⊢
++    simp only [S48] at h
+     push_cast at h ⊢
+-    simpa only [S48, neg_div] using h
++    simpa only [neg_div] using h
+   · simp only [if_neg hs, if_neg hz] at h ⊢
++    simp only [S48] at h
+     push_cast at h ⊢
+-    simpa only [S48] using h
++    exact h
+ 
+ theorem diagonalBoxes : DiagonalBoxes := by
+   intro n hn
+-  have h := (List.all_eq_true.mp diagonal_data) n.natAbs (List.mem_range.mpr (by omega))
++  have h := diagonal_data_mem (n := n.natAbs) (by omega) (by omega)
+   have hmatch :
+       diagData[n.natAbs]?.getD (0, 0) =
+         ((dLoN.getD n.natAbs 0 : ℤ) - 2 ^ 56, (dHiN.getD n.natAbs 0 : ℤ) - 2 ^ 56) :=
+@@ -56,8 +173,8 @@
+   rw [hmatch]
+   have hm := diag_mem_v2 (M := 5) le_rfl hn
+   unfold dLo dHi at hm
+-  push_cast at hm
+-  exact hm
++  push_cast at hm ⊢
++  simpa using hm
+ 
+ end AEGIS.CvSL138AnalyticInputsV1
+ 
+--- a/lean/CvSL138BoxPremisesV1.lean
++++ b/lean/CvSL138BoxPremisesV1.lean
+@@ -17,10 +17,10 @@
+   Mem (diagonalBox n) (cvsEntry 5 (13 / 8) n n)
+ 
+ theorem abs_midpoint_le (b : ℤ × ℤ) (x : ℝ) (h : Mem b x) :
+-    |x - midpoint b| ≤ radius b := by
++    |x - CvSL138CentredMatrixV1.midpoint b| ≤ radius b := by
+   obtain ⟨hlo, hhi⟩ := h
+   rw [abs_le]
+-  constructor <;> unfold midpoint radius <;> linarith
++  constructor <;> unfold CvSL138CentredMatrixV1.midpoint radius <;> linarith
+ 
+ theorem entry_mem (hτ : TauBoxes) (hd : DiagonalBoxes) (m : ℤ) (n : Band)
+     (hm : m ∈ Icc (-1500 : ℤ) 1500) :
+@@ -39,7 +39,7 @@
+       (abs_midpoint_le _ _ (hτ m hmAbs)) (abs_midpoint_le _ _ (hτ n.val (by omega)))
+ 
+ theorem tau_error (hτ : TauBoxes) (n : Band) :
+-    |tau 5 (13 / 8) n - midpoint (tauBox n)| ≤ radius (tauBox n) := by
++    |tau 5 (13 / 8) n - CvSL138CentredMatrixV1.midpoint (tauBox n)| ≤ radius (tauBox n) := by
+   have hn := n.property
+   simp only [modes, mem_Icc] at hn
+   exact abs_midpoint_le _ _ (hτ n.val (by omega))

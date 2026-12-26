@@ -1,0 +1,7 @@
+import CvSL138AllowanceTailDataV1
+open AEGIS.CvSL138AllowanceTailDataV1 AEGIS.CvSL138AllowanceRangeV1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+namespace AEGIS.CvSL138AllowanceTailChecksV1
+theorem slopeCheck288 : checkRange slopeCheck 288 48 = true := by decide +kernel
+end AEGIS.CvSL138AllowanceTailChecksV1

@@ -1,0 +1,38 @@
+import CvSL138AllowanceTailTCapCheck000V1
+import CvSL138AllowanceTailTCapCheck064V1
+import CvSL138AllowanceTailTCapCheck128V1
+import CvSL138AllowanceTailTCapCheck192V1
+import CvSL138AllowanceTailTCapCheck256V1
+import CvSL138AllowanceTailTCapCheck320V1
+import CvSL138AllowanceTailTCapCheck384V1
+import CvSL138AllowanceTailTCapCheck448V1
+import CvSL138AllowanceTailTCapCheck512V1
+import CvSL138AllowanceTailTCapCheck576V1
+import CvSL138AllowanceTailTCapCheck640V1
+import CvSL138AllowanceTailTCapCheck704V1
+import CvSL138AllowanceTailRowCapCheck000V1
+import CvSL138AllowanceTailRowCapCheck064V1
+import CvSL138AllowanceTailRowCapCheck128V1
+import CvSL138AllowanceTailRowCapCheck192V1
+import CvSL138AllowanceTailRowCapCheck256V1
+import CvSL138AllowanceTailRowCapCheck320V1
+import CvSL138AllowanceTailRowCapCheck384V1
+import CvSL138AllowanceTailRowCapCheck448V1
+import CvSL138AllowanceTailRowCapCheck512V1
+import CvSL138AllowanceTailRowCapCheck576V1
+import CvSL138AllowanceTailRowCapCheck640V1
+import CvSL138AllowanceTailRowCapCheck704V1
+open AEGIS.CvSL138AllowanceTailRowDataV1 AEGIS.CvSL138AllowanceRangeV1
+namespace AEGIS.CvSL138AllowanceTailRowChecksV1
+
+theorem tCapCheck_all : checkRange tCapCheck 0 721 = true := by
+  rw [← show checkRanges tCapCheck 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 17] = checkRange tCapCheck 0 721
+    from checkRanges_eq tCapCheck 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 17]]
+  simp only [checkRanges, Nat.reduceAdd, tCapCheck0, tCapCheck64, tCapCheck128, tCapCheck192, tCapCheck256, tCapCheck320, tCapCheck384, tCapCheck448, tCapCheck512, tCapCheck576, tCapCheck640, tCapCheck704, Bool.and_self]
+
+theorem rowCapCheck_all : checkRange rowCapCheck 0 719 = true := by
+  rw [← show checkRanges rowCapCheck 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 15] = checkRange rowCapCheck 0 719
+    from checkRanges_eq rowCapCheck 0 [64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 15]]
+  simp only [checkRanges, Nat.reduceAdd, rowCapCheck0, rowCapCheck64, rowCapCheck128, rowCapCheck192, rowCapCheck256, rowCapCheck320, rowCapCheck384, rowCapCheck448, rowCapCheck512, rowCapCheck576, rowCapCheck640, rowCapCheck704, Bool.and_self]
+
+end AEGIS.CvSL138AllowanceTailRowChecksV1

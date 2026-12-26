@@ -1,0 +1,199 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0. See LICENSE in the parent project.
+-/
+import Lean.Replay
+import Lean.Util.FoldConsts
+
+/-!
+Check a locally built official target and the pure Mathlib statement separately.
+The graph walker derives from the audit in the Q20 evidence. It is not a proof import.
+-/
+open Lean
+private def deps (c : ConstantInfo) : List Name :=
+  let extra := match c with
+    | .inductInfo i => i.all
+    | .ctorInfo k => [k.induct]
+    | .recInfo r => r.rules.flatMap (fun u => u.rhs.getUsedConstantsAsSet.toList)
+    | .quotInfo _ => [`Eq]
+    | _ => []
+  extra ++ c.getUsedConstantsAsSet.toList
+
+private abbrev Graph := Std.HashMap Name (ConstantInfo × List Name)
+
+private partial def graphOf (env : Environment) (queue : List Name) (seen : Graph) :
+    IO Graph := do
+  match queue with
+  | [] => return seen
+  | n :: ns =>
+    if seen.contains n then return ← graphOf env ns seen
+    let some ci := env.constants.map₁[n]? | throw <| IO.userError s!"missing {n}"
+    if ci.isUnsafe || ci.isPartial then throw <| IO.userError s!"unsafe or partial {n}"
+    let out := deps ci
+    return ← graphOf env (out ++ ns) (seen.insert n (ci,out))
+
+private partial def visit (g : Graph) (todo : List Name) (seen : Std.HashSet Name) :
+    IO (Std.HashSet Name) := do
+  match todo with
+  | [] => return seen
+  | n :: todo =>
+    if seen.contains n then return ← visit g todo seen
+    let some (_,out) := g[n]? | throw <| IO.userError s!"unbound {n}"
+    return ← visit g (out ++ todo) (seen.insert n)
+
+private def owner (env : Environment) (n : Name) : IO Name := do
+  let some i := env.getModuleIdxFor? n | throw <| IO.userError s!"unknown owner {n}"
+  return env.header.moduleNames[i.toNat]!
+
+private def kind (c : ConstantInfo) : String :=
+  match c with
+  | .axiomInfo _ => "axiom"
+  | .defnInfo _ => "def"
+  | .thmInfo _ => "thm"
+  | .opaqueInfo _ => "opaque"
+  | .inductInfo _ => "inductive"
+  | .ctorInfo _ => "ctor"
+  | .recInfo _ => "rec"
+  | .quotInfo _ => "quot"
+
+private def same (x y : ConstantInfo) : Bool :=
+  x.name == y.name && x.levelParams == y.levelParams && x.type.equal y.type &&
+    match x,y with
+    | .axiomInfo a,.axiomInfo b => a == b
+    | .defnInfo a,.defnInfo b => a == b && a.value.equal b.value
+    | .thmInfo a,.thmInfo b => a == b && a.value.equal b.value
+    | .opaqueInfo a,.opaqueInfo b => a == b && a.value.equal b.value
+    | .inductInfo a,.inductInfo b =>
+      a.numParams == b.numParams && a.numIndices == b.numIndices &&
+      a.all == b.all && a.ctors == b.ctors && a.numNested == b.numNested &&
+      a.isRec == b.isRec && a.isUnsafe == b.isUnsafe && a.isReflexive == b.isReflexive
+    | .ctorInfo a,.ctorInfo b => a == b
+    | .recInfo a,.recInfo b =>
+      a == b && (a.rules.zip b.rules).all (fun (c,d) => c.rhs.equal d.rhs)
+    | .quotInfo a,.quotInfo b => a.kind.ctorIdx == b.kind.ctorIdx
+    | _,_ => false
+
+private def allowed (n : Name) : Bool :=
+  [`propext, `Classical.choice, `Quot.sound].contains n
+
+private def savePart (out : String) (ar : Array ConstantInfo) (input : Array Import) : IO Unit := do
+  let path := out ++ ".olean"
+  let data : ModuleData := {
+    isModule := false, imports := input, constNames := ar.map (·.name),
+    constants := ar, extraConstNames := #[], entries := #[] }
+  saveModuleData path out.toName data
+  let (back,_) ← readModuleData path
+  unless !back.isModule && back.constNames == data.constNames && back.imports == input &&
+      back.entries.isEmpty && back.extraConstNames.isEmpty && back.constants.size == ar.size do
+    throw <| IO.userError s!"bad serialization for {out}"
+  for x in ar, y in back.constants do
+    unless same x y do throw <| IO.userError s!"changed term {x.name}"
+
+private def std := `Mathlib.NumberTheory.LSeries.RiemannZeta
+private def official := `FormalConjectures.Millennium.RiemannHypothesis
+private def target := `RiemannHypothesis.riemannHypothesis
+private def q := `AegisOmega.fixed_riemannHypothesis
+private def mesh := `AegisOmega.Discrete.Lift.rh_of_samples
+private def feed := `AegisOmega.Discrete.Lift.fixed_samples
+private def pow := `AegisOmega.Discrete.Lift.fixed_power
+private def bound := `AegisOmega.FibreFee.fixed_real
+
+private def statement (env : Environment) : IO Unit := do
+  unless (← owner env `RiemannHypothesis) == std do throw <| IO.userError "wrong Mathlib owner"
+  let g ← graphOf env [`RiemannHypothesis] {}
+  let ar := (g.toList.map (fun a => a.2.1)).toArray.qsort (fun x y => x.name.quickCmp y.name == .lt)
+  for a in ar do
+    if a matches .axiomInfo _ then
+      unless allowed a.name do throw <| IO.userError s!"unexpected mathlib axiom {a.name}"
+  savePart "MathlibStatement" ar #[]
+  IO.println s!"MATHLIB_ONLY {ar.size} owner={std}"
+
+private def audit (env : Environment) : IO Unit := do
+  unless (← owner env `RiemannHypothesis) == std &&
+         (← owner env target) == official &&
+         (← owner env q) == `FormalConjecturesUtil.AegisQ20.AegisFixedRiemannV1 do
+    throw <| IO.userError "wrong module"
+  let g ← graphOf env [target] {}
+  let st ← visit g [`RiemannHypothesis] {}
+  let (reference,_) ← readModuleData "MathlibStatement.olean"
+  unless st.size == reference.constants.size && st.size > 0 do
+    throw <| IO.userError "statement size changed"
+  for a in reference.constants do
+    let some (c,_) := g[a.name]? | throw <| IO.userError s!"missing {a.name}"
+    unless st.contains a.name && same a c do throw <| IO.userError s!"changed Mathlib term {a.name}"
+  IO.println s!"STATEMENT_EQUAL {st.size} mismatch=0"
+  let ar := (g.toList.map (fun a => a.2.1)).toArray.qsort (fun x y => x.name.quickCmp y.name == .lt)
+  let mut ax : List Name := []
+  let mut roots : List Name := []
+  let names ← IO.FS.Handle.mk "proof-owners.tsv" .write
+  let edges ← IO.FS.Handle.mk "proof-edges.tsv" .write
+  -- One-based row numbers in proof-owners.tsv encode the complete edge list.
+  -- Each row of proof-edges.tsv gives the direct dependencies of the same row.
+  let mut index : Std.HashMap Name String := {}
+  for i in [:ar.size] do
+    index := index.insert ar[i]!.name (toString (i+1))
+  unless index.size == ar.size do throw <| IO.userError "duplicate entry"
+  let mut total := 0
+  let mut labels : Std.HashMap Name String := {}
+  for a in ar do
+    let m ← owner env a.name
+    let tag := match labels[m]? with | some tag => tag | none => toString m
+    labels := labels.insert m tag
+    names.putStrLn s!"{tag}\t{kind a}\t{a.name}"
+    if a matches .axiomInfo _ then
+      unless allowed a.name do throw <| IO.userError s!"unapproved axiom {a.name}"
+      ax := a.name :: ax
+    if [`OAI,`sorryAx,`Lean.ofReduceBool,`Lean.ofReduceNat,`Lean.trustCompiler].any
+        (fun k => k.isPrefixOf a.name) then throw <| IO.userError s!"forbidden {a.name}"
+    unless [`Init,`Std,`Batteries,`Qq,`Aesop,`ProofWidgets,`Lean,`Mathlib,`ImportGraph,
+        `Plausible,`LeanSearchClient,`Cli,`FormalConjecturesUtil.AegisQ20].any
+          (fun k => k.isPrefixOf m) || m == official do
+      throw <| IO.userError s!"unexpected source {m} {a.name}"
+    if [`FormalConjecturesUtil.AegisQ20.Main,`FormalConjecturesUtil.AegisQ20.Statements,
+        `FormalConjecturesUtil.AegisQ20.AegisAlpogeBridgeV1,`FormalConjecturesUtil.AegisQ20.OAI,
+        `FormalConjecturesUtil.AegisQ20.New.Reduction.MainInequality,
+        `FormalConjecturesUtil.AegisQ20.New.Reduction.Criterion,
+        `FormalConjecturesUtil.AegisQ20.New.Reduction.OneSidedBound,
+        `FormalConjecturesUtil.AegisQ20.New.Reduction.Zeros.OneSidedBound,
+        `FormalConjecturesUtil.AegisQ20.New.Reduction.Zeros.Criterion].any
+        (fun k => k.isPrefixOf m) then throw <| IO.userError s!"forbidden {m} {a.name}"
+    if a.type.getUsedConstantsAsSet.contains `RiemannHypothesis then
+      roots := a.name :: roots
+      unless [target,q,mesh].contains a.name do
+        throw <| IO.userError s!"unexpected RH-typed dependency {a.name}"
+    let some (_,children) := g[a.name]? | throw <| IO.userError "missing adjacency"
+    let mut ids : List String := []
+    for n in children do
+      let some id := index[n]? | throw <| IO.userError s!"unknown edge target {n}"
+      ids := id :: ids
+      total := total + 1
+    edges.putStrLn (String.intercalate "\t" ids.reverse)
+  IO.println s!"EDGES {total}"
+  names.flush
+  edges.flush
+  for n in [target,q] do
+    let some (.thmInfo thm,_) := g[n]? | throw <| IO.userError s!"not a theorem {n}"
+    unless thm.levelParams.isEmpty && thm.type.equal (mkConst `RiemannHypothesis) do
+      throw <| IO.userError s!"wrong type {n}"
+    if n == target then
+      unless thm.value.consumeMData.isConstOf q do
+        throw <| IO.userError s!"official root not a direct reference to {q}"
+  for n in [target,q,mesh,feed,pow,bound] do
+    let sub ← visit g [n] {}
+    IO.println s!"NODE {n} owner={← owner env n} size={sub.size}"
+    if n == target && !sub.contains q then throw <| IO.userError "missing fixed dependency"
+    if n == q && (!(sub.contains mesh && sub.contains feed && sub.contains bound) || sub.contains target) then
+      throw <| IO.userError "unexpected fixed chain"
+    if [feed,pow,bound].contains n && sub.contains `RiemannHypothesis then
+      throw <| IO.userError "arithmetic contains RH"
+  IO.println s!"TYPE {target} : _root_.RiemannHypothesis"
+  IO.println s!"RH_IN_TYPE {roots}"
+  IO.println s!"AXIOMS {ax}"
+  IO.println s!"CLOSED {ar.size}"
+
+unsafe def main (args : List String) : IO Unit := do
+  initSearchPath (← findSysroot)
+  match args with
+  | ["reference"] => withImportModules #[{module := std}] {} fun env => statement env
+  | ["official"] => withImportModules #[{module := official}] {} fun env => audit env
+  | _ => throw <| IO.userError "reference or official"

@@ -1,0 +1,17 @@
+import CvSL138AllowanceNearDataV1
+
+/-! The squared near errors evaluated from the checked raw-row table. -/
+
+namespace AEGIS.CvSL138AllowanceNearSquaresV1
+
+open Finset
+open AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138AllowanceNearDataV1
+open AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138CentredMatrixV1 (Band)
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+
+def rawAt (b : Bool) (n : Band) : Iv := raw b (bandIndex.symm n)
+
+def nearSquare (b : Bool) (i : Fin 719) : Iv := (applyAbs (rawAt b) i).square precision
+
+end AEGIS.CvSL138AllowanceNearSquaresV1

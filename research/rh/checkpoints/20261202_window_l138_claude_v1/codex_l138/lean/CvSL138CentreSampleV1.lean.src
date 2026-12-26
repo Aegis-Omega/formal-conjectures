@@ -1,0 +1,19 @@
+import CvSL138CentreIntervalV1
+import CvSL138Rows000V1
+
+namespace AEGIS.CvSL138CentreIntervalV1
+
+open AEGIS.CvSL138CentreEvalV1 (lowerIv)
+open AEGIS.CvSL138CentredMatrixV1 (lowerForm)
+open AEGIS.CvSL138IntegerCheckV1
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 1000000 in
+theorem centre_entry_0_1 :
+    let e := entries000.getD 1 ⟨0, 0⟩
+    |lowerForm 0 1 - (e.mid : ℝ) / 2 ^ matrixBits| ≤ (e.rad : ℝ) / 2 ^ matrixBits := by
+  exact lower_mem_entry 0 1 _ (by decide +kernel)
+
+end AEGIS.CvSL138CentreIntervalV1
+
+#print axioms AEGIS.CvSL138CentreIntervalV1.centre_entry_0_1
