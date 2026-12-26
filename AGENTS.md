@@ -43,6 +43,9 @@ canonical theorem term, audited axioms, and reproducible kernel evidence.
 No protected-main merge, production change, credential access, or new spending
 without explicit authorization. Never stop at a status report when an
 authorized, executable source composition remains available.
+Stop and report instead of producing a new package when the open goal
+(`checks/Remaining.log`) is byte-identical to an earlier one, or is shown to
+imply a zero-free half-plane or RH.
 
 ## Start with existing code
 
