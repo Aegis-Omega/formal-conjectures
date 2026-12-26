@@ -1,0 +1,6 @@
+.closure/src/WeilPairedHadamardTsumFusionV1.lean:46:4: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'riemannXi_weighted_hadamard_term_summable_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'riemannXi_paired_kernel_summable_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'riemannXi_paired_hadamard_tsum_v1' depends on axioms: [propext, Classical.choice, Quot.sound]

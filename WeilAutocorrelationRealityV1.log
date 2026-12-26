@@ -1,0 +1,16 @@
+.closure/src/WeilAutocorrelationRealityV1.lean:58:24: warning: This simp argument is unused:
+  ← mul_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [div_eq_mul_inv, hxC]
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'weil_autocorrelation_reciprocal_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'weil_autocorrelation_one_real_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'weil_prime_term_conj_of_reciprocal_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'weil_archimedean_integrand_conj_of_reciprocal_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'weil_explicit_right_side_real_of_reciprocal_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'weil_autocorrelation_explicit_right_side_real_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'weil_compact_smooth_negativity_iff_real_inequality_v1' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,10 @@
+NontrivialZeroHeightFinsetV1 (T : ℝ) : Finset ℂ
+HeightZeroMultiplicityV1 (s : ℂ) : ℕ
+height_zero_multiplicity_pos_v1 {T : ℝ} {s : ℂ} (hs : s ∈ NontrivialZeroHeightFinsetV1 T) :
+  0 < HeightZeroMultiplicityV1 s
+height_zero_multiplicity_cast_eq_order_v1 {T : ℝ} {s : ℂ} (hs : s ∈ NontrivialZeroHeightFinsetV1 T) :
+  ↑(HeightZeroMultiplicityV1 s) = analyticOrderAt riemannZeta s
+WeilZeroHeightSummandV1 (f : ℝ → ℂ) (s : ℂ) : ℂ
+WeilZeroHeightTruncatedSumV1 (f : ℝ → ℂ) (T : ℝ) : ℂ
+'height_zero_multiplicity_pos_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'height_zero_multiplicity_cast_eq_order_v1' depends on axioms: [propext, Classical.choice, Quot.sound]

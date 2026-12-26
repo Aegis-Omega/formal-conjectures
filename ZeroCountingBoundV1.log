@@ -1,0 +1,38 @@
+.closure/src/ZeroCountingBoundV1.lean:162:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+.closure/src/ZeroCountingBoundV1.lean:258:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+.closure/src/ZeroCountingBoundV1.lean:279:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+HasQuadraticShellMultiplicityBoundV1 : Prop
+li_xi_zeta_multiplicity_eq_v1 (rho : LiCriterion.NontrivialZero) :
+  analyticOrderNatAt LiCriterion.riemannXi ↑rho = analyticOrderNatAt riemannZeta ↑rho
+li_zeta_cumulative_quadratic_multiplicity_bound_v1 :
+  ∃ R0 C,
+    0 ≤ C ∧
+      ∀ (r : ℝ),
+        R0 ≤ r →
+          (∑ᶠ (rho : LiCriterion.NontrivialZero), if ‖↑rho‖ ≤ r then ↑(analyticOrderNatAt riemannZeta ↑rho) else 0) ≤
+            C * r ^ 2
+riemann_zeta_has_quadratic_shell_multiplicity_bound_v1 : HasQuadraticShellMultiplicityBoundV1
+'li_xi_zeta_multiplicity_eq_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'li_zeta_cumulative_quadratic_multiplicity_bound_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'riemann_zeta_has_quadratic_shell_multiplicity_bound_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
