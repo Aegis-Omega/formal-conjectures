@@ -1,0 +1,271 @@
+import CvSShiftedTauV1
+import CvSWindowCertV1
+
+/-! The continuous prime-density main term in the shifted CvS matrix is
+annihilated by the SAME two moment conditions. No prime-error estimate
+is contained in this module. -/
+
+open Set MeasureTheory Complex Filter
+open scoped BigOperators ComplexConjugate Convolution
+set_option autoImplicit false
+noncomputable section
+namespace AEGIS.CvSShiftedTrendV1
+
+open AEGIS.CvSPrimeBlockV1 AEGIS.CvSMassV1 AEGIS.CvSQuadV1
+open AEGIS.CvSRoughV1 AEGIS.CvSShiftedTauV1
+
+def expWeight (c : ℝ) (G : ℝ → ℂ) (x : ℝ) : ℂ :=
+  (Real.exp (c*x) : ℂ) * G x
+
+/-- Multiplicative exponential twisting converts the autocorrelation to the
+convolution of two differently weighted copies of the SAME profile. -/
+theorem exp_weight_autocorr (G : ℝ → ℂ) (c y : ℝ) :
+    (Real.exp (c*y) : ℂ) * autocorr G y =
+      (expWeight c G ⋆[ContinuousLinearMap.mul ℂ ℂ] conjRefl (expWeight (-c) G)) y := by
+  rw [autocorr, ← integral_const_mul, convolution_def,
+    ← integral_add_right_eq_self (fun t => (ContinuousLinearMap.mul ℂ ℂ)
+      (expWeight c G t) (conjRefl (expWeight (-c) G) (y-t))) y]
+  congr 1
+  funext x
+  simp only [ContinuousLinearMap.mul_apply', conjRefl, neg_sub, add_sub_cancel_right,
+    expWeight, map_mul, Complex.conj_ofReal]
+  have he : (Real.exp (c*(x+y)) : ℂ) * (Real.exp (-c*x) : ℂ) =
+      (Real.exp (c*y) : ℂ) := by
+    rw [← Complex.ofReal_mul, ← Real.exp_add, show c*(x+y)+(-c)*x=c*y by ring]
+  rw [← he]
+  ring
+
+theorem exp_weight_autocorr_integrable (G : ℝ → ℂ) (c : ℝ)
+    (hp : Integrable (expWeight c G)) (hn : Integrable (expWeight (-c) G)) :
+    Integrable (fun y => (Real.exp (c*y) : ℂ) * autocorr G y) := by
+  simp_rw [exp_weight_autocorr]
+  exact hp.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) (conjRefl_integrable hn)
+
+/-- Exact rank-one factorization for each exponential moment. -/
+theorem exp_weight_autocorr_integral (G : ℝ → ℂ) (c : ℝ)
+    (hp : Integrable (expWeight c G)) (hn : Integrable (expWeight (-c) G)) :
+    (∫ y, (Real.exp (c*y) : ℂ) * autocorr G y) =
+      (∫ x, expWeight c G x) * conj (∫ x, expWeight (-c) G x) := by
+  simp_rw [exp_weight_autocorr]
+  rw [integral_convolution (ContinuousLinearMap.mul ℂ ℂ) hp (conjRefl_integrable hn)]
+  simp only [ContinuousLinearMap.mul_apply', conjRefl, integral_conj,
+    integral_neg_eq_self (expWeight (-c) G) volume]
+
+theorem expWeight_trigPoly_integrable (L c : ℝ) (F : Finset ℤ) (v : ℤ → ℂ) :
+    Integrable (expWeight c (trigPoly L F v)) := by
+  unfold expWeight trigPoly
+  simp_rw [Finset.mul_sum]
+  refine integrable_finsetSum _ fun n _ => ?_
+  have h : (fun x : ℝ => (Real.exp (c*x) : ℂ) * (v n * trigAtom L n x)) =
+      Set.indicator (Icc 0 L) (fun x : ℝ => (Real.exp (c*x) : ℂ) *
+        (v n * Complex.exp (2*Real.pi*I*n*x/L))) := by
+    funext x
+    by_cases hx : x ∈ Icc 0 L <;> simp [trigAtom,hx]
+  rw [h]
+  exact (by fun_prop : Continuous fun x : ℝ => (Real.exp (c*x) : ℂ) *
+    (v n * Complex.exp (2*Real.pi*I*n*x/L))).integrableOn_Icc.integrable_indicator measurableSet_Icc
+
+def plusMoment (G : ℝ → ℂ) : ℂ := ∫ x, expWeight (1/2) G x
+def minusMoment (G : ℝ → ℂ) : ℂ := ∫ x, expWeight (-1/2) G x
+
+/-- The rank-two continuous main term is a sum of products of the two moments. -/
+theorem cosh_autocorr_rank_two (G : ℝ → ℂ)
+    (hp : Integrable (expWeight (1/2) G)) (hn : Integrable (expWeight (-1/2) G)) :
+    (∫ y, (Real.cosh (y/2) : ℂ) * autocorr G y) =
+      (plusMoment G * conj (minusMoment G) + minusMoment G * conj (plusMoment G))/2 := by
+  have hfun : (fun y => (Real.cosh (y/2) : ℂ) * autocorr G y) = fun y =>
+      (1/2 : ℂ) * ((Real.exp ((1/2)*y) : ℂ) * autocorr G y +
+        (Real.exp ((-1/2)*y) : ℂ) * autocorr G y) := by
+    funext y
+    rw [Real.cosh_eq]
+    push_cast
+    rw [show y/2=(1/2)*y by ring, show -(1/2*y)=(-1/2)*y by ring]
+    ring
+  have hm : -(1/2 : ℝ) = -1/2 := by ring
+  have hp' := exp_weight_autocorr_integrable G (1/2) hp (by simpa only [hm] using hn)
+  have hn' := exp_weight_autocorr_integrable G (-1/2) hn (by simpa using hp)
+  rw [hfun, integral_const_mul, integral_add hp' hn',
+    exp_weight_autocorr_integral G (1/2) hp (by simpa only [hm] using hn),
+    exp_weight_autocorr_integral G (-1/2) hn (by simpa using hp)]
+  simp only [plusMoment, minusMoment, hm, neg_div, neg_neg] <;> ring
+
+/-- On the original moment-zero profile, including the fixed detector, the
+main term cancels before any estimate on the discrete arithmetic residual. -/
+theorem cosh_autocorr_zero (G : ℝ → ℂ) (hm : MomentZero G)
+    (hp : Integrable (expWeight (1/2) G)) (hn : Integrable (expWeight (-1/2) G)) :
+    (∫ y, (Real.cosh (y/2) : ℂ) * autocorr G y) = 0 := by
+  have hplus : plusMoment G = 0 := by
+    simpa [plusMoment, expWeight, show ∀ x : ℝ, (1/2)*x=x/2 by intro x; ring] using hm.2
+  have hminus : minusMoment G = 0 := by
+    simpa [minusMoment, expWeight, show ∀ x : ℝ, (-1/2)*x= -x/2 by intro x; ring] using hm.1
+  rw [cosh_autocorr_rank_two G hp hn, hplus, hminus]
+  simp
+
+open AEGIS.RHKreinZetaBridgeV1 AEGIS.RHDyadicDiagonalV13 in
+/-- Direct cancellation on a genuine Weil packet, not an assumed finite proxy. -/
+theorem actual_Gm_cosh_zero (g : WeilCompactSmoothGV1) (hm : WeilMomentConditionsV1 g)
+    (r a : ℝ) (hw : HalfWidthAt g r a) :
+    (∫ y, (Real.cosh (y/2) : ℂ) * autocorr (Gm g) y) = 0 := by
+  have hcs : HasCompactSupport (Gm g) :=
+    HasCompactSupport.of_support_subset_isCompact isCompact_Icc
+      (fun x hx => Gm_tsupport g r a hw (subset_tsupport _ hx))
+  have hi (c : ℝ) : Integrable (expWeight c (Gm g)) := by
+    unfold expWeight
+    exact ((by fun_prop : Continuous fun x : ℝ => (Real.exp (c*x) : ℂ)).mul
+      (Gm_contDiff g).continuous).integrable_of_hasCompactSupport hcs.mul_left
+  exact cosh_autocorr_zero (Gm g) ⟨Gm_moment_minus g hm, Gm_moment_plus g hm⟩ (hi _) (hi _)
+
+/-- The corresponding exact cancellation for every moment-zero CvS trig polynomial. -/
+theorem trigPoly_cosh_zero (L : ℝ) (F : Finset ℤ) (v : ℤ → ℂ)
+    (hm : MomentZero (trigPoly L F v)) :
+    (∫ y, (Real.cosh (y/2) : ℂ) * autocorr (trigPoly L F v) y) = 0 :=
+  cosh_autocorr_zero _ hm (expWeight_trigPoly_integrable L _ F v)
+    (expWeight_trigPoly_integrable L _ F v)
+
+/-- Integrability of the two-sided trend on a finite CvS polynomial. -/
+theorem trigPoly_cosh_integrable (L : ℝ) (F : Finset ℤ) (v : ℤ → ℂ) :
+    Integrable (fun y => (Real.cosh (y/2) : ℂ) * autocorr (trigPoly L F v) y) := by
+  let G := trigPoly L F v
+  have hp := exp_weight_autocorr_integrable G (1/2)
+    (expWeight_trigPoly_integrable L _ F v) (expWeight_trigPoly_integrable L _ F v)
+  have hn := exp_weight_autocorr_integrable G (-1/2)
+    (expWeight_trigPoly_integrable L _ F v) (expWeight_trigPoly_integrable L _ F v)
+  refine ((hp.add hn).const_mul (1/2 : ℂ)).congr (Eventually.of_forall fun y => ?_)
+  change (1/2 : ℂ) * ((Real.exp ((1/2)*y) : ℂ)*autocorr G y +
+    (Real.exp ((-1/2)*y) : ℂ)*autocorr G y) = (Real.cosh (y/2) : ℂ)*autocorr G y
+  rw [Real.cosh_eq]
+  push_cast
+  rw [show y/2=(1/2)*y by ring, show -(1/2*y)=(-1/2)*y by ring]
+  ring
+
+/-- The existing compact-support fold, now with the even hyperbolic weight. -/
+theorem trigPoly_cosh_fold {L : ℝ} (hL : 0 < L) (F : Finset ℤ) (v : ℤ → ℂ) :
+    (∫ y, (Real.cosh (y/2) : ℂ) * autocorr (trigPoly L F v) y) =
+      ∫ y in (0 : ℝ)..L, (Real.cosh (y/2) : ℂ) *
+        (autocorr (trigPoly L F v) y + autocorr (trigPoly L F v) (-y)) := by
+  set A := autocorr (trigPoly L F v)
+  set f : ℝ → ℂ := fun y => (Real.cosh (y/2) : ℂ) * A y
+  have hf : Integrable f := trigPoly_cosh_integrable L F v
+  have hsplit := integral_add_compl (s := Ioi (0 : ℝ)) measurableSet_Ioi hf
+  have hI : (∫ y in Iic (0 : ℝ), f y) = ∫ y in Ioi (0 : ℝ), f (-y) := by
+    have := integral_comp_neg_Iic 0 (fun y => f (-y))
+    simp at this ⊢
+  rw [compl_Ioi, hI, ← integral_add (hf.integrableOn) (hf.comp_neg.integrableOn)] at hsplit
+  rw [← hsplit]
+  have hzero : ∀ y ∈ Ioi L, f y + f (-y) = 0 := by
+    intro y hy
+    have h1 : L < |y| := by rw [abs_of_pos (hL.trans hy)]; exact hy
+    have h2 : L < |-y| := by rwa [abs_neg]
+    simp only [f,A,autocorr_trigPoly_eq_zero F v h1,autocorr_trigPoly_eq_zero F v h2,mul_zero,add_zero]
+  have hIoi : Ioi (0 : ℝ) = Ioc 0 L ∪ Ioi L := (Ioc_union_Ioi_eq_Ioi hL.le).symm
+  have hg : Integrable fun y => f y + f (-y) := hf.add hf.comp_neg
+  rw [hIoi, setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi
+    hg.integrableOn hg.integrableOn, setIntegral_congr_fun measurableSet_Ioi hzero,
+    integral_zero, add_zero, intervalIntegral.integral_of_le hL.le]
+  refine setIntegral_congr_fun measurableSet_Ioc fun y _ => ?_
+  simp only [f, show -y/2= -(y/2) by ring, Real.cosh_neg]
+  ring
+
+/-- Continuous main-term matrix with the same CvS block normalization. -/
+def trendEntry (L : ℝ) (n m : ℤ) : ℝ :=
+  ∫ y in (0 : ℝ)..L, Real.cosh (y/2) * blockFn L n m y
+
+/-- Exact contraction identity, including diagonal entries. -/
+theorem trend_quad_eq {L : ℝ} (hL : 0 < L) (F : Finset ℤ) (v : ℤ → ℂ) :
+    (∫ y, (Real.cosh (y/2) : ℂ) * autocorr (trigPoly L F v) y) =
+      ∑ n ∈ F, ∑ m ∈ F, v n * conj (v m) * (trendEntry L n m : ℂ) := by
+  rw [trigPoly_cosh_fold hL F v]
+  have hb : ∀ y ∈ uIcc (0 : ℝ) L, (Real.cosh (y/2) : ℂ) *
+      (autocorr (trigPoly L F v) y + autocorr (trigPoly L F v) (-y)) =
+        ∑ n ∈ F, ∑ m ∈ F, v n * conj (v m) *
+          ((Real.cosh (y/2)*blockFn L n m y : ℝ) : ℂ) := by
+    intro y hy
+    rw [uIcc_of_le hL.le] at hy
+    have hneg : autocorr (trigPoly L F v) (-y) =
+        ∫ x, trigPoly L F v (x-y)*conj (trigPoly L F v x) := by
+      simp only [autocorr, ← sub_eq_add_neg]
+    rw [hneg,autocorr,trigPoly_prime_block hL hy.1 hy.2,Finset.mul_sum]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    simp only [blockFn]
+    push_cast
+    ring
+  have hc (n m : ℤ) : Continuous (fun y : ℝ =>
+      ((Real.cosh (y/2)*blockFn L n m y : ℝ) : ℂ)) := by
+    have := blockFn_continuous L n m
+    fun_prop
+  rw [intervalIntegral.integral_congr hb, intervalIntegral.integral_finsetSum]
+  · refine Finset.sum_congr rfl fun n _ => ?_
+    rw [intervalIntegral.integral_finsetSum]
+    · refine Finset.sum_congr rfl fun m _ => ?_
+      rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_ofReal] <;> rfl
+    · intro m _
+      exact ((hc n m).intervalIntegrable _ _).const_mul _
+  · intro n _
+    refine Continuous.intervalIntegrable ?_ _ _
+    exact continuous_finsetSum _ fun m _ => continuous_const.mul (hc n m)
+
+theorem trend_quad_zero {L : ℝ} (hL : 0 < L) (F : Finset ℤ) (v : ℤ → ℂ)
+    (hm : MomentZero (trigPoly L F v)) :
+    (∑ n ∈ F, ∑ m ∈ F, v n * conj (v m) * (trendEntry L n m : ℂ)) = 0 := by
+  rw [← trend_quad_eq hL F v, trigPoly_cosh_zero L F v hm]
+
+/-- Exact subtraction of the NEGATIVE continuous prime-density main term. -/
+def renormalizedEntry (M : ℕ) (L d : ℝ) (n m : ℤ) : ℝ :=
+  shiftedEntry M L d n m + Real.exp (d/2)*trendEntry L n m
+
+theorem renormalized_quad_eq {L : ℝ} (hL : 0 < L) (M : ℕ) (d : ℝ)
+    (F : Finset ℤ) (v : ℤ → ℂ) (hm : MomentZero (trigPoly L F v)) :
+    (∑ n ∈ F, ∑ m ∈ F, v n * conj (v m) * (renormalizedEntry M L d n m : ℂ)) =
+      ∑ n ∈ F, ∑ m ∈ F, v n * conj (v m) * (shiftedEntry M L d n m : ℂ) := by
+  have he : (∑ n ∈ F, ∑ m ∈ F, v n * conj (v m) * (renormalizedEntry M L d n m : ℂ)) =
+      (∑ n ∈ F, ∑ m ∈ F, v n * conj (v m) * (shiftedEntry M L d n m : ℂ)) +
+        (Real.exp (d/2) : ℂ) *
+          (∑ n ∈ F, ∑ m ∈ F, v n * conj (v m) * (trendEntry L n m : ℂ)) := by
+    simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    refine Finset.sum_congr rfl fun m _ => ?_
+    simp only [renormalizedEntry, Complex.ofReal_add, Complex.ofReal_mul]
+    ring
+  rw [he, trend_quad_zero hL F v hm, mul_zero, add_zero]
+
+/-- The renormalized divided differences use the true sine transform of
+continuous prime density. No bound on the new tau is presumed. -/
+def trendSine (L : ℝ) (n : ℤ) : ℝ :=
+  ∫ y in (0 : ℝ)..L, Real.cosh (y/2)*Real.sin (2*Real.pi*n*y/L)
+
+def renormalizedTau (M : ℕ) (L d : ℝ) (n : ℤ) : ℝ :=
+  shiftedTau M L d n - 2*Real.pi*Real.exp (d/2)*trendSine L n
+
+theorem trendEntry_off {L : ℝ} (n m : ℤ) (hnm : n ≠ m) :
+    trendEntry L n m = L/(Real.pi*(n-m))*(trendSine L m-trendSine L n) := by
+  unfold trendEntry trendSine
+  have h (j : ℤ) : IntervalIntegrable (fun y : ℝ => Real.cosh (y/2)*Real.sin (2*Real.pi*j*y/L)) volume 0 L :=
+    (by fun_prop : Continuous (fun y : ℝ => Real.cosh (y/2)*Real.sin (2*Real.pi*j*y/L))).intervalIntegrable _ _
+  rw [← intervalIntegral.integral_sub (h m) (h n), ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro y _
+  simp only [blockFn, if_neg hnm]
+  ring
+
+theorem renormalizedEntry_off {L : ℝ} (hL : 0 < L) (M : ℕ) (d : ℝ)
+    {n m : ℤ} (hnm : n ≠ m) :
+    renormalizedEntry M L d n m = L/(2*Real.pi^2)*
+      ((renormalizedTau M L d n-renormalizedTau M L d m)/(n-m)) := by
+  have hnm' : ((n : ℝ)-m) ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hnm)
+  unfold renormalizedEntry renormalizedTau
+  rw [shiftedEntry_off hL M d hnm, trendEntry_off n m hnm]
+  field_simp [Real.pi_ne_zero,hnm'] <;> ring
+
+end AEGIS.CvSShiftedTrendV1
+
+#print axioms AEGIS.CvSShiftedTrendV1.exp_weight_autocorr_integral
+#print axioms AEGIS.CvSShiftedTrendV1.cosh_autocorr_rank_two
+#print axioms AEGIS.CvSShiftedTrendV1.actual_Gm_cosh_zero
+#print axioms AEGIS.CvSShiftedTrendV1.trigPoly_cosh_zero
+
+#print axioms AEGIS.CvSShiftedTrendV1.trend_quad_eq
+#print axioms AEGIS.CvSShiftedTrendV1.trend_quad_zero
+#print axioms AEGIS.CvSShiftedTrendV1.renormalized_quad_eq
+#print axioms AEGIS.CvSShiftedTrendV1.renormalizedEntry_off

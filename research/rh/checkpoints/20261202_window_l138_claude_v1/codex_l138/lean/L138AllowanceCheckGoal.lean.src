@@ -1,0 +1,8 @@
+import CvSL138AllowanceEvalV1
+
+open AEGIS.CvSL138CentredMatrixV1
+open AEGIS.CvSL138AllowanceEvalV1
+
+set_option pp.fullNames true in
+example : requiredAllowance ≤ allowance :=
+  allowance_of_check (by done)

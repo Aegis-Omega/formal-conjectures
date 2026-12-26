@@ -1,0 +1,11 @@
+@AEGIS.CvSFiniteCongruenceV1.quadratic_form_finite_congruence : ∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι]
+  [inst_1 : Fintype κ] (A : κ → κ → ℂ) (X : κ → ι → ℂ) (v : ι → ℂ),
+  ∑ i, ∑ j, v i * (starRingEnd ℂ) (v j) * ∑ k, ∑ l, X k i * (starRingEnd ℂ) (X l j) * A k l =
+    ∑ k, ∑ l, (∑ i, X k i * v i) * (starRingEnd ℂ) (∑ j, X l j * v j) * A k l
+'AEGIS.CvSFiniteCongruenceV1.rotate_four_sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSFiniteCongruenceV1.quadratic_form_finite_congruence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.CvSFiniteCongruenceV1.transformed_coeff_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.CvSFiniteCongruenceV1.quadratic_form_real_congruence' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean --trust=0 exit=0

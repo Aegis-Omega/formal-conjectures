@@ -1,0 +1,119 @@
+import CvSResidualCertificateV1
+import Mathlib.Tactic.Positivity
+import Mathlib.Analysis.Complex.Norm
+
+open scoped BigOperators ComplexConjugate
+open Finset
+
+noncomputable section
+
+namespace AEGIS.CvSL138PerturbationV1
+
+variable {ι κ : Type*} [Fintype ι] [Fintype κ]
+
+def rowEval (A : κ → ι → ℝ) (z : ι → ℂ) (i : κ) : ℂ :=
+  ∑ j, (A i j : ℂ) * z j
+
+def energy (y : κ → ℂ) : ℝ := ∑ i, ‖y i‖ ^ 2
+
+omit [Fintype κ] in
+/-- Weighted Cauchy–Schwarz, including weights that vanish. -/
+theorem row_energy_le (A : κ → ι → ℝ) (z : ι → ℂ) (i : κ) (R : ι → ℝ)
+    (hR : ∀ j, |A i j| ≤ R j) :
+    ‖rowEval A z i‖ ^ 2 ≤ (∑ j, R j) * ∑ j, R j * ‖z j‖ ^ 2 := by
+  have hn (j : ι) : 0 ≤ R j := (abs_nonneg _).trans (hR j)
+  have htri : ‖rowEval A z i‖ ≤ ∑ j, R j * ‖z j‖ := by
+    unfold rowEval
+    refine (norm_sum_le _ _).trans (sum_le_sum fun j _ => ?_)
+    rw [Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_right (hR j) (norm_nonneg _)
+  refine (pow_le_pow_left₀ (norm_nonneg _) htri 2).trans ?_
+  exact sum_sq_le_sum_mul_sum_of_sq_le_mul univ (fun j _ => hn j)
+    (fun j _ => mul_nonneg (hn j) (sq_nonneg _))
+    (fun j _ => by ring_nf; exact le_rfl)
+
+/-- A rectangular entry bound with maximum row and column sums controls the
+entire complex row energy. -/
+theorem row_col_bound (A : κ → ι → ℝ) (z : ι → ℂ) (R : κ → ι → ℝ) {r c : ℝ}
+    (hR : ∀ i j, |A i j| ≤ R i j) (hr : ∀ i, ∑ j, R i j ≤ r)
+    (hc : ∀ j, ∑ i, R i j ≤ c) (hr0 : 0 ≤ r) :
+    energy (rowEval A z) ≤ r * c * energy z := by
+  calc
+    energy (rowEval A z) ≤ ∑ i, r * ∑ j, R i j * ‖z j‖ ^ 2 := by
+      refine sum_le_sum fun i _ => (row_energy_le A z i (R i) (hR i)).trans ?_
+      exact mul_le_mul_of_nonneg_right (hr i)
+        (sum_nonneg fun j _ => mul_nonneg ((abs_nonneg _).trans (hR i j)) (sq_nonneg _))
+    _ = r * ∑ j, (∑ i, R i j) * ‖z j‖ ^ 2 := by
+      calc
+        _ = r * ∑ i, ∑ j, R i j * ‖z j‖ ^ 2 := by rw [mul_sum]
+        _ = r * ∑ j, ∑ i, R i j * ‖z j‖ ^ 2 := by
+          congr 1
+          exact Finset.sum_comm
+        _ = _ := by simp_rw [sum_mul]
+    _ ≤ r * ∑ j, c * ‖z j‖ ^ 2 :=
+      mul_le_mul_of_nonneg_left
+        (sum_le_sum fun j _ => mul_le_mul_of_nonneg_right (hc j) (sq_nonneg _)) hr0
+    _ = r * c * energy z := by rw [← mul_sum, mul_assoc, energy]
+
+/-- Squared Frobenius norm bounds the complex row energy. -/
+theorem frobenius_bound (A : κ → ι → ℝ) (z : ι → ℂ) :
+    energy (rowEval A z) ≤ (∑ i, ∑ j, A i j ^ 2) * energy z := by
+  rw [sum_mul]
+  refine sum_le_sum fun i _ => ?_
+  have htri : ‖rowEval A z i‖ ≤ ∑ j, |A i j| * ‖z j‖ := by
+    simpa [rowEval, Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs] using
+      (norm_sum_le (s := (univ : Finset ι)) (fun j => (A i j : ℂ) * z j))
+  refine (pow_le_pow_left₀ (norm_nonneg _) htri 2).trans ?_
+  simpa [sq_abs, energy] using
+    sum_mul_sq_le_sq_mul_sq univ (fun j => |A i j|) (fun j => ‖z j‖)
+
+/-- Bound the cross term and the square of the perturbation in the Gram energy. -/
+theorem energy_add_le (x d : κ → ℂ) {s b e : ℝ}
+    (hs : 0 ≤ s) (hb : 0 ≤ b) (he : 0 ≤ e)
+    (hx : energy x ≤ b ^ 2 * s) (hd : energy d ≤ e ^ 2 * s) :
+    energy (fun i => x i + d i) ≤ energy x + (2 * b * e + e ^ 2) * s := by
+  let mixed := ∑ i, ‖x i‖ * ‖d i‖
+  have hcs : mixed ^ 2 ≤ energy x * energy d :=
+    sum_mul_sq_le_sq_mul_sq univ (fun i => ‖x i‖) (fun i => ‖d i‖)
+  have hprod := mul_le_mul hx hd
+    (show 0 ≤ energy d from sum_nonneg fun _ _ => sq_nonneg _) (by positivity)
+  have hsquare : mixed ^ 2 ≤ (b * e * s) ^ 2 := by
+    calc
+      mixed ^ 2 ≤ energy x * energy d := hcs
+      _ ≤ (b ^ 2 * s) * (e ^ 2 * s) := hprod
+      _ = (b * e * s) ^ 2 := by ring
+  have hm : mixed ≤ b * e * s := le_of_pow_le_pow_left₀ (by decide : 2 ≠ 0)
+    (by positivity) hsquare
+  have hsum : energy (fun i => x i + d i) ≤ energy x + 2 * mixed + energy d := by
+    unfold energy mixed
+    simp only [mul_sum, ← sum_add_distrib]
+    refine sum_le_sum fun i _ => ?_
+    calc
+      ‖x i + d i‖ ^ 2 ≤ (‖x i‖ + ‖d i‖) ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) (norm_add_le _ _) 2
+      _ = ‖x i‖ ^ 2 + 2 * (‖x i‖ * ‖d i‖) + ‖d i‖ ^ 2 := by ring
+  nlinarith only [hsum, hm, hd]
+
+/-- The two first-order terms and their product all enter the tail radius. -/
+theorem product_error (x y x₀ y₀ r s : ℝ)
+    (hx : |x - x₀| ≤ r) (hy : |y - y₀| ≤ s) :
+    |x * y - x₀ * y₀| ≤ |x₀| * s + |y₀| * r + r * s := by
+  have hr : 0 ≤ r := (abs_nonneg _).trans hx
+  have hsplit : x * y - x₀ * y₀ =
+      x₀ * (y - y₀) + y₀ * (x - x₀) + (x - x₀) * (y - y₀) := by ring
+  rw [hsplit]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul]
+  refine add_le_add ?_ (mul_le_mul hx hy (abs_nonneg _) hr)
+  refine (abs_add_le _ _).trans ?_
+  simp only [abs_mul]
+  exact add_le_add
+    (mul_le_mul_of_nonneg_left hy (abs_nonneg _))
+    (mul_le_mul_of_nonneg_left hx (abs_nonneg _))
+
+end AEGIS.CvSL138PerturbationV1
+
+#print axioms AEGIS.CvSL138PerturbationV1.row_col_bound
+#print axioms AEGIS.CvSL138PerturbationV1.frobenius_bound
+#print axioms AEGIS.CvSL138PerturbationV1.energy_add_le
+#print axioms AEGIS.CvSL138PerturbationV1.product_error
