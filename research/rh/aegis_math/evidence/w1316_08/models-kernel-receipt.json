@@ -1,0 +1,23 @@
+{
+  "lean_trust0": "PASS",
+  "leanchecker": "PASS",
+  "modules": 868,
+  "axioms": {
+    "nearModelSum_eq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "farModelSum_eq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "allowance_ok": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "CentreIntervals": "OPEN"
+}

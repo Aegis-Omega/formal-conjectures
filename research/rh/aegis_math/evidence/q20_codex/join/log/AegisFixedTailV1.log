@@ -1,0 +1,10 @@
+eb20354c726503830a8fd20a7cbcb89284f23a469a53186420353beb3b97dfc6  AegisFixedTailV1.lean
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o ../obj/AegisFixedTailV1.olean AegisFixedTailV1.lean
+'AegisOmega.FixedRegion.region' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.FixedRegion.fixed_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.FixedRegion.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_RC=0
+leanchecker -v AegisFixedTailV1
+replaying AegisFixedTailV1
+LEANCHECKER_RC=0

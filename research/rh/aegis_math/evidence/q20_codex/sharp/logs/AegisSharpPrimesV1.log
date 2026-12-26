@@ -1,0 +1,9 @@
+160a211833e3722d6086b51966ff5b5b1d239fd9a9f7855f7de63c44c7b3f13e  AegisSharpPrimesV1.lean
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o /dev/shm/aegis-atoms21/obj/AegisSharpPrimesV1.olean AegisSharpPrimesV1.lean
+'AegisOmega.Sharp.sharp_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Sharp.price_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_RC=0
+leanchecker -v AegisSharpPrimesV1
+replaying AegisSharpPrimesV1
+LEANCHECKER_RC=0

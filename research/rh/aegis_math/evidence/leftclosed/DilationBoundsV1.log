@@ -1,0 +1,23 @@
+DilationBoundsV1.lean:133:0: warning: automatically included section variable(s) unused in theorem `AEGIS.DilationBoundsV1.hasCompactSupport_of_vanish`:
+  hψ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hψ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+DilationBoundsV1.lean:142:0: warning: automatically included section variable(s) unused in theorem `AEGIS.DilationBoundsV1.dil_zero_left`:
+  hr
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hr in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+DilationBoundsV1.lean:151:0: warning: automatically included section variable(s) unused in theorem `AEGIS.DilationBoundsV1.dil_zero_right`:
+  hl
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hl in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'AEGIS.DilationBoundsV1.packet_lip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.DilationBoundsV1.momentKiller_dil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.DilationBoundsV1.dil_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.DilationBoundsV1.dil_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0

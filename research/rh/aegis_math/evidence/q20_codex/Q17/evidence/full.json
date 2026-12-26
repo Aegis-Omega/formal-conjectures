@@ -1,0 +1,49 @@
+{
+  "cmd": [
+    "stdbuf",
+    "-oL",
+    "-eL",
+    "./Full",
+    "/tmp/aegis-lean-replay/lean-4.33.1-linux",
+    "/dev/shm/q16/slice",
+    "/dev/shm/q16/obj/Lib/PadicComparison/Primitive/PeriodCoefficients.olean"
+  ],
+  "exe_sha": "b694f77874b9fe16335eeb95b90655e9dfffe80e69e9f1e486ec796af434de6f",
+  "time_utc": "2026-12-21T13:56:40Z",
+  "env": {
+    "PATH": "/tmp/aegis-lean-replay/lean-4.33.1-linux/bin:/usr/bin:/bin",
+    "LEAN_NUM_THREADS": "1",
+    "LEAN_PATH": "",
+    "MIMALLOC_PURGE_DELAY": "0",
+    "TMPDIR": "/dev/shm/q16",
+    "LC_ALL": "C.UTF-8"
+  },
+  "before": {
+    "low": "0",
+    "high": "0",
+    "max": "884268",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "cap_bytes": 16236150784,
+  "input_sha": "250854d7a281f8d68490ab370508ceb94b9de2361a35bf20b79a53c47a171685",
+  "input_after": "250854d7a281f8d68490ab370508ceb94b9de2361a35bf20b79a53c47a171685",
+  "elapsed_s": 3236.601,
+  "user_s": 3016.9034,
+  "system_s": 172.152238,
+  "peak_rss_kib": 3797416,
+  "peak_anon_observed_kib": 895632,
+  "peak_risk_bytes": 8605458432,
+  "stop": null,
+  "rc": 0,
+  "after": {
+    "low": "0",
+    "high": "0",
+    "max": "884268",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "log_sha": "a2e7315570b6a2a4eaf5fa26232fda67b3934cc93e26990f371b04d06a644bd1"
+}

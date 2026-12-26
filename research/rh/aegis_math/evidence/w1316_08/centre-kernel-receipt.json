@@ -1,0 +1,24 @@
+{
+  "lean_trust0": "PASS",
+  "leanchecker": "PASS",
+  "centre_modules": 269,
+  "axioms": {
+    "upper_all": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "centreIntervals": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "compressedGap_nonneg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "CentreIntervals": "PROVED",
+  "window_13_16": "OPEN (needs hB chain)"
+}

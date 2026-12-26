@@ -1,0 +1,11 @@
+--- a/Lean4Lean/TypeChecker.lean
++++ b/Lean4Lean/TypeChecker.lean
+@@ -879,7 +879,7 @@
+ 
+ @[inherit_doc isDefEqCore]
+ def isDefEqCore' (t s : Expr) : RecM Bool := do
+-  let r ← quickIsDefEq t s (useHash := true)
++  let r ← quickIsDefEq t s (useHash := false)
+   if r != .undef then return r == .true
+ 
+   if (!t.hasFVar || (← readThe Context).eagerReduce) && s.isConstOf ``true then
