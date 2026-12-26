@@ -1,0 +1,11 @@
+QuadraticShellReferenceV1 (C : ℝ) (n : ℕ) : ℝ
+HasQuadraticShellMassBoundV1 (f : ℝ → ℂ) : Prop
+quadratic_shell_bound_implies_summable_v1 {f : ℝ → ℂ} (h : HasQuadraticShellMassBoundV1 f) :
+  Summable (ZeroHeightShellMassV1 f)
+quadratic_shell_bound_implies_zero_summable_v1 {f : ℝ → ℂ} (h : HasQuadraticShellMassBoundV1 f) :
+  Summable (WeilZeroIndexSummandV1 f)
+quadratic_shell_bound_implies_height_limit_v1 {f : ℝ → ℂ} (h : HasQuadraticShellMassBoundV1 f) :
+  WeilZeroHeightLimitExistsV1 f
+'quadratic_shell_bound_implies_summable_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'quadratic_shell_bound_implies_zero_summable_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'quadratic_shell_bound_implies_height_limit_v1' depends on axioms: [propext, Classical.choice, Quot.sound]

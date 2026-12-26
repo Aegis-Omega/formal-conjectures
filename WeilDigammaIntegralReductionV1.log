@@ -1,0 +1,26 @@
+.closure/src/WeilDigammaIntegralReductionV1.lean:130:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+.closure/src/WeilDigammaIntegralReductionV1.lean:163:53: warning: Variable name `hu` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hu
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'AEGIS.WeilDigammaIntegralReductionV1.integral_kernelTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.WeilDigammaIntegralReductionV1.norm_exp_diff_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.WeilDigammaIntegralReductionV1.norm_kernelTerm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.WeilDigammaIntegralReductionV1.integral_norm_kernelTerm_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilDigammaIntegralReductionV1.summable_integral_norm_kernelTerm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilDigammaIntegralReductionV1.tsum_kernelTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.WeilDigammaIntegralReductionV1.tsum_seriesTerm_eq_integral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
