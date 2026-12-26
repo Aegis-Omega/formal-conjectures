@@ -1,0 +1,18 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+'AEGIS.WeilDigammaSeriesRealV1.summable_norm_seriesTerm_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.WeilDigammaSeriesRealV1.digamma_ofReal_eq_logGamma_deriv_v1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.WeilDigammaSeriesRealV1.0.AEGIS.WeilDigammaSeriesRealV1.logGamma_deriv_shift_v1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.WeilDigammaSeriesRealV1.0.AEGIS.WeilDigammaSeriesRealV1.logGamma_deriv_shift_sub_log_tendsto_zero_v1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilDigammaSeriesRealV1.real_digamma_series_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.WeilDigammaSeriesRealV1.digamma_series_ofReal_v1' depends on axioms: [propext, Classical.choice, Quot.sound]

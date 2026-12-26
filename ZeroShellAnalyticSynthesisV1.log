@@ -1,0 +1,17 @@
+.closure/src/ZeroShellAnalyticSynthesisV1.lean:76:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+.closure/src/ZeroShellAnalyticSynthesisV1.lean:125:6: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+ZeroHeightShellMultiplicityMassV1 (n : ℕ) : ℝ
+HasLinearShellMultiplicityBoundV1 : Prop
+HasCubicShellMellinDecayV1 (f : ℝ → ℂ) : Prop
+shell_count_and_mellin_decay_imply_quadratic_bound_v1 {f : ℝ → ℂ} (hcount : HasLinearShellMultiplicityBoundV1)
+  (hdecay : HasCubicShellMellinDecayV1 f) : HasQuadraticShellMassBoundV1 f
+'shell_count_and_mellin_decay_imply_quadratic_bound_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
