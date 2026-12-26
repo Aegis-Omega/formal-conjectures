@@ -1,0 +1,6 @@
+WeilCompactSmoothGV1 : Type
+WeilMomentConditionsV1 (g : WeilCompactSmoothGV1) : Prop
+WeilAutocorrelationV1 (g : WeilCompactSmoothGV1) (x : ℝ) : ℂ
+WeilPrimeTermV1 (f : ℝ → ℂ) (n : ℕ) : ℂ
+WeilExplicitRightSideV1 (f : ℝ → ℂ) : ℂ
+WeilCompactSmoothNegativityV1 : Prop

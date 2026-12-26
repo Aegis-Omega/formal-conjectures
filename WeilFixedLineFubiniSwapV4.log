@@ -1,0 +1,9 @@
+.closure/src/WeilFixedLineFubiniSwapV4.lean:145:12: warning: This simp argument is unused:
+  norm_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [mul_assoc]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'riemannXi_paired_kernel_integral_tsum_v4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'riemannXi_paired_logDeriv_fixed_line_integral_v4' depends on axioms: [propext, Classical.choice, Quot.sound]

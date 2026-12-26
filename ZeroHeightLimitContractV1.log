@@ -1,0 +1,5 @@
+HasWeilZeroHeightLimitV1 (f : ℝ → ℂ) (L : ℂ) : Prop
+WeilZeroHeightLimitExistsV1 (f : ℝ → ℂ) : Prop
+weil_zero_height_limit_unique_v1 {f : ℝ → ℂ} {L M : ℂ} (hL : HasWeilZeroHeightLimitV1 f L)
+  (hM : HasWeilZeroHeightLimitV1 f M) : L = M
+'weil_zero_height_limit_unique_v1' depends on axioms: [propext, Classical.choice, Quot.sound]

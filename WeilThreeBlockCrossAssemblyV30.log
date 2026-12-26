@@ -1,0 +1,36 @@
+.closure/src/WeilThreeBlockCrossAssemblyV30.lean:73:64: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.closure/src/WeilThreeBlockCrossAssemblyV30.lean:78:14: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.closure/src/WeilThreeBlockCrossAssemblyV30.lean:82:70: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'AEGIS.WeilThreeBlockCrossAssemblyV30.three_cross_bounds_of_arch' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilThreeBlockCrossAssemblyV30.three_block_bound_of_arch' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilThreeBlockCrossAssemblyV30.adjacent_arch_integral_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilThreeBlockCrossAssemblyV30.three_cross_bounds_of_two_arch' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilThreeBlockCrossAssemblyV30.three_block_bound_of_two_arch' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilThreeBlockCrossAssemblyV30.arch_kernel_sub_rank_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilThreeBlockCrossAssemblyV30.arch_rank_one_moment_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilThreeBlockCrossAssemblyV30.arch_exp_difference_moment_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilThreeBlockCrossAssemblyV30.arch_remainder_le_at_gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
