@@ -1,0 +1,3 @@
+riemann_zeta_nontrivial_zero_critical_strip_v1 {s : ℂ} (hz : riemannZeta s = 0)
+  (hnontrivial : ¬∃ n, s = -2 * (↑n + 1)) : 0 < s.re ∧ s.re < 1
+'riemann_zeta_nontrivial_zero_critical_strip_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
