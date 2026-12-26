@@ -1,0 +1,15 @@
+.closure/src/WeilFixedLineGammaFubiniV10.lean:85:35: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.closure/src/WeilFixedLineGammaFubiniV10.lean:85:35: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+'AEGIS.WeilFixedLineGammaFubiniV10.gauss_fixed_line_norm_le_v10' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilFixedLineGammaFubiniV10.weil_gauss_fixed_line_kernel_integrable_v10' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilFixedLineGammaFubiniV10.weil_gauss_fixed_line_fubini_v10' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

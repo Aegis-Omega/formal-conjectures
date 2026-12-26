@@ -1,0 +1,10 @@
+.closure/src/WeilAutocorrelationPoleAggregationV1.lean:56:29: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.closure/src/WeilAutocorrelationPoleAggregationV1.lean:214:44: warning: This simp argument is unused:
+  one_smul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero_sub, sub_self, cpow_zero, Complex.cpow_neg_one, smul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

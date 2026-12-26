@@ -1,0 +1,11 @@
+RiemannNontrivialZeroIndexV2 : Type
+NontrivialZeroHeightIndexFinsetV1 (T : ℝ) : Finset RiemannNontrivialZeroIndexV2
+tendsto_nontrivial_zero_height_index_finset_atTop_v1 : Tendsto NontrivialZeroHeightIndexFinsetV1 atTop atTop
+WeilZeroIndexSummandV1 (f : ℝ → ℂ) (rho : RiemannNontrivialZeroIndexV2) : ℂ
+nontrivial_zero_height_index_sum_eq_truncated_v1 (f : ℝ → ℂ) (T : ℝ) :
+  (NontrivialZeroHeightIndexFinsetV1 T).sum (WeilZeroIndexSummandV1 f) = WeilZeroHeightTruncatedSumV1 f T
+hasSum_implies_height_limit_v1 {f : ℝ → ℂ} {L : ℂ} (hsum : HasSum (WeilZeroIndexSummandV1 f) L) :
+  HasWeilZeroHeightLimitV1 f L
+'tendsto_nontrivial_zero_height_index_finset_atTop_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'nontrivial_zero_height_index_sum_eq_truncated_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'hasSum_implies_height_limit_v1' depends on axioms: [propext, Classical.choice, Quot.sound]

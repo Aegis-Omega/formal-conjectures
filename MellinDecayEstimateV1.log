@@ -1,0 +1,15 @@
+.closure/src/MellinDecayEstimateV1.lean:292:51: warning: This simp argument is unused:
+  Real.norm_natCast
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [norm_mul, Complex.norm_natCast]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+HasUniformMellinVerticalCubicDecayV1 (f : ℝ → ℂ) : Prop
+weil_compact_smooth_mellin_vertical_cubic_decay_v1 (g : WeilCompactSmoothGV1) : HasUniformMellinVerticalCubicDecayV1 ↑g
+uniform_mellin_vertical_cubic_decay_implies_shell_decay_v1 {f : ℝ → ℂ} (h : HasUniformMellinVerticalCubicDecayV1 f) :
+  HasCubicShellMellinDecayV1 f
+weil_compact_smooth_has_cubic_shell_mellin_decay_v1 (g : WeilCompactSmoothGV1) : HasCubicShellMellinDecayV1 ↑g
+'weil_compact_smooth_mellin_vertical_cubic_decay_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'uniform_mellin_vertical_cubic_decay_implies_shell_decay_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'weil_compact_smooth_has_cubic_shell_mellin_decay_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
