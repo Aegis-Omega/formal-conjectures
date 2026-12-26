@@ -135,6 +135,10 @@ jobs:
           lean -o "$OUT/RHSmallWindowProducerV1.olean" "$FROOT/RHSmallWindowProducerV1.lean" 2>&1 |
             tee evidence/RHSmallWindowProducerV1.log
 
+          echo "=== FORK WindowPropagationV1 ==="
+          lean -o "$OUT/WindowPropagationV1.olean" "$FROOT/WindowPropagationV1.lean" 2>&1 |
+            tee evidence/WindowPropagationV1.log
+
       - name: Audit producer axioms
         shell: bash
         run: |
@@ -147,11 +151,13 @@ jobs:
 
           cat > /tmp/RHSmallWindowProducerAudit.lean <<'EOF'
           import RHSmallWindowProducerV1
+          import WindowPropagationV1
           #print axioms AEGIS.RHSmallWindowProducerV1.window_one_over_64_implies_retained_v1
           #print axioms AEGIS.RHSmallWindowProducerV1.middle_three_block_eq_base_v1
           #print axioms AEGIS.RHSmallWindowProducerV1.windowArithmeticNonpositive_one_over_64_v1
           #print axioms AEGIS.RHSmallWindowProducerV1.windowArithmeticNonpositive_of_nonneg_le_one_over_64_v1
           #print axioms AEGIS.RHSmallWindowProducerV1.windowArithmeticNonpositive_one_over_128_v1
+          #print axioms AEGIS.WindowPropagationV1.negativity_of_propagation_from_one_over_64
           EOF
           lean /tmp/RHSmallWindowProducerAudit.lean 2>&1 | tee evidence/small-window-axioms.log
           ! grep -F 'sorryAx' evidence/small-window-axioms.log

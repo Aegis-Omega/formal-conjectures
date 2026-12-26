@@ -493,6 +493,7 @@ jobs:
           lean -DwarningAsError=true -o "$RING/CvSRelativeBudgetL12V1.olean" research/rh/feshbach_lean_v1/CvSRelativeBudgetL12V1.lean 2>&1 | tee -a ring.log
           lean -DwarningAsError=true -o "$RING/CvSWindowL12V1.olean" research/rh/feshbach_lean_v1/CvSWindowL12V1.lean 2>&1 | tee -a ring.log
           lean -DwarningAsError=true -o "$RING/CvSTauFarL12V1.olean" research/rh/feshbach_lean_v1/CvSTauFarL12V1.lean 2>&1 | tee -a ring.log
+          lean -DwarningAsError=true -o "$RING/CvSSegmentTauV1.olean" research/rh/feshbach_lean_v1/CvSSegmentTauV1.lean 2>&1 | tee -a ring.log
           lean -DwarningAsError=true -o "$RING/CvSGramTailV1.olean" research/rh/feshbach_lean_v1/CvSGramTailV1.lean 2>&1 | tee -a ring.log
           lean -DwarningAsError=true -o "$RING/CvSWindowGramL12V1.olean" research/rh/feshbach_lean_v1/CvSWindowGramL12V1.lean 2>&1 | tee -a ring.log
           lean -DwarningAsError=true -o "$RING/CvSHplusBoundsV1.olean" research/rh/feshbach_lean_v1/CvSHplusBoundsV1.lean 2>&1 | tee -a ring.log
@@ -686,6 +687,8 @@ jobs:
               'lt_log_of_three_le', 'atomCenter_range', 'window_L12']]
           names += ['CvSTauFarL12V1.' + n for n in [
               'sum_width_le_inv', 'source_integral_abs_le_inv', 'tau_abs_le_far']]
+          names += ['CvSSegmentTauV1.' + n for n in [
+              'clipped_zero', 'prime_part_le', 'uniform_k']]
           names += ['CvSGramTailV1.' + n for n in [
               'gram_tail_le', 'rows_gram_le', 'window_of_certificate_gram']]
           names += ['CvSWindowGramL12V1.' + n for n in ['tau_far_rows', 'window_L12_gram']]
