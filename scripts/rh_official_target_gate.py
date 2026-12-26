@@ -201,6 +201,10 @@ def external_main(args: argparse.Namespace, original: bytes) -> int:
         status = classify_external(original, args.external_term, log, args.lean_exit, kernel)
         ok = status == "EXTERNAL_RH_TERM_KERNEL_AND_AXIOM_PASS"
     data["disposition"] = status
+    # True only after the full external pass: the Lean kernel accepted the term for
+    # Mathlib's RiemannHypothesis with standard axioms. Community acceptance of the
+    # mathematics is a separate question, so rh_proven_unconditionally stays None.
+    data["formal_lean_proof"] = status == "EXTERNAL_RH_TERM_KERNEL_AND_AXIOM_PASS"
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     args.receipt.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"RH_EXTERNAL_TERM_DISPOSITION={status}")

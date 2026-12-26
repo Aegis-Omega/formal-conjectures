@@ -195,6 +195,22 @@ class TargetGateTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertTrue(probe.is_file())
             self.assertIsNone(json.loads(receipt.read_text())["rh_proven_unconditionally"])
+            self.assertIs(json.loads(receipt.read_text())["formal_lean_proof"], False)
+            log = Path(d) / "probe.log"
+            kernel = Path(d) / "kernel.log"
+            term = "AegisOmega.fixed_riemannHypothesis"
+            log.write_text(f"{EXTERNAL_TYPE_CHECK}\n'{term}' depends on axioms: "
+                           "[propext, Classical.choice, Quot.sound]\n")
+            kernel.write_text(f"{KERNEL_CHECK}\n")
+            args = ["--source", OFFICIAL, "--external-term", term,
+                    "--external-module", "FormalConjecturesUtil.AegisQ20.AegisFixedRiemannV1",
+                    "--receipt", str(receipt), "--log", str(log), "--axioms-log", str(kernel)]
+            self.assertEqual(main(args + ["--lean-exit", "0"]), 0)
+            data = json.loads(receipt.read_text())
+            self.assertIs(data["formal_lean_proof"], True)
+            self.assertIsNone(data["rh_proven_unconditionally"])
+            self.assertEqual(main(args + ["--lean-exit", "1"]), 1)
+            self.assertIs(json.loads(receipt.read_text())["formal_lean_proof"], False)
 
 if __name__ == "__main__":
     unittest.main()
