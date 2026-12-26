@@ -1,0 +1,16 @@
+.closure/src/WeilPairedHadamardFixedLineV1.lean:132:5: warning: Variable name `hs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+.closure/src/WeilPairedHadamardFixedLineV1.lean:133:5: warning: Variable name `h1s` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h1s
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'riemannXi_hadamard_logDeriv_with_multiplicity_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'riemannXi_logDeriv_one_sub_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'paired_hadamard_partial_fraction_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'riemannXi_paired_hadamard_difference_v1' depends on axioms: [propext, Classical.choice, Quot.sound]

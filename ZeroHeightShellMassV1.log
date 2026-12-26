@@ -1,0 +1,30 @@
+.closure/src/ZeroHeightShellMassV1.lean:50:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+.closure/src/ZeroHeightShellMassV1.lean:116:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+ZeroHeightShellIndexV1 (rho : RiemannNontrivialZeroIndexV2) : ℕ
+ZeroHeightShellSetV1 (n : ℕ) : Set RiemannNontrivialZeroIndexV2
+zero_height_shell_finite_v1 (n : ℕ) : (ZeroHeightShellSetV1 n).Finite
+ZeroHeightShellMassV1 (f : ℝ → ℂ) (n : ℕ) : ℝ
+zero_norm_summable_iff_shell_mass_v1 (f : ℝ → ℂ) :
+  (Summable fun rho => ‖WeilZeroIndexSummandV1 f rho‖) ↔ Summable (ZeroHeightShellMassV1 f)
+zero_summable_of_shell_mass_v1 {f : ℝ → ℂ} (h : Summable (ZeroHeightShellMassV1 f)) :
+  Summable (WeilZeroIndexSummandV1 f)
+shell_mass_implies_height_limit_exists_v1 {f : ℝ → ℂ} (h : Summable (ZeroHeightShellMassV1 f)) :
+  WeilZeroHeightLimitExistsV1 f
+'zero_height_shell_finite_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_norm_summable_iff_shell_mass_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_summable_of_shell_mass_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'shell_mass_implies_height_limit_exists_v1' depends on axioms: [propext, Classical.choice, Quot.sound]

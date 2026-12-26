@@ -1,0 +1,9 @@
+.closure/src/RHKreinFifteenthCellDirectCorrectionV1.lean:250:35: warning: Variable name `hv0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hv0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'AEGIS.RHKreinFifteenthCellDirectCorrectionV1.correction_lower_direct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

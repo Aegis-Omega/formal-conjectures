@@ -1,0 +1,12 @@
+.closure/src/WeilAutocorrelationMellinV11.lean:152:32: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.closure/src/WeilAutocorrelationMellinV11.lean:152:32: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+'AEGIS.WeilAutocorrelationMellinV11.centered_correlation_transform_factorization_v11' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.WeilAutocorrelationMellinV11.weil_autocorrelation_mellin_factorization_v11' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
