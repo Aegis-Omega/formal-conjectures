@@ -13,7 +13,7 @@ check_tree() {
     find "$sub" -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1
 }
 current=$(check_tree)
-test "$current" = "9c2292352f5a1c3f51c2ab7063a387e361221cd3683402f092889020a7eec215"
+test "$current" = "9aa62957a3e0e240f4e6ae2fc5c24f0fbc9af33e69da7e7aa6fd5bad47e1cab5"
 cp -a lakefile.toml lake-manifest.json lean-toolchain \
    FormalConjecturesUtil.lean FormalConjecturesUtil \
    FormalConjecturesForMathlib.lean FormalConjecturesForMathlib "$stage/"
@@ -25,7 +25,7 @@ printf '%s  %s\n' '7eb928be18b434093fd3ba3c41b5f8fd67b5ce0db42de5440aa30e98a4c9f
 git apply --no-index --check "$patch"
 git apply --no-index "$patch"
 compat=$(check_tree)
-test "$compat" = "fd8d62fb97c86860bc53b292cc98f20fe9858c71dd245b1ec9dc18cc227ffb2a"
+test "$compat" = "d66b7f4edb5cfda329f3d6c58add13c04b90ee1c9c5f8dfbe9cfa911af938c1c"
 test "$(find "$sub" -type f -name '*.lean' | wc -l)" = 855
 # Use the same disposable runner's 4.33.1 packages and build output.
 ln -s "$root/.lake" .lake

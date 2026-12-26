@@ -42,12 +42,14 @@ namespace New.Data
 open Finset Module Real Submodule
 variable {P : Parameters} (D : Data P)
 
-theorem two_log_square_cover :
+/-- Transfer to the ramified family without changing the price C.
+Its rank loss is paid out of the fixed reserve of good_cover_at. -/
+theorem square_cover_at {C : ℝ} (hC : 0 ≤ C) (hmax : C ≤ 2 * D.logB) :
     ∃ t : Finset D.chosenGL,
-      #t * (finrank ℂ D.SourceForm : ℝ) ≤ 2 * D.logB * D.targetDim ∧
-      (1 - 4 / D.b ^ 2) * D.targetDim ≤
+      #t * (finrank ℂ D.SourceForm : ℝ) ≤ C * D.targetDim ∧
+      (1 - 4 / exp C) * D.targetDim ≤
         finrank ℂ ↥(⨆ s ∈ t, (D.squarePoincare s).range) := by
-  obtain ⟨t,ht,hs⟩ := D.two_log_good_cover
+  obtain ⟨t,ht,hs⟩ := D.good_cover_at hC hmax
   refine ⟨t,ht,?_⟩
   have h_codim : (finrank ℂ D.SourceForm - finrank ℂ D.ramifiedSourceForms : ℝ) ≤
       (D.b ^ 8)⁻¹ * finrank ℂ D.SourceForm :=
@@ -63,11 +65,22 @@ theorem two_log_square_cover :
         mul_le_mul_of_nonneg_left h_codim (by positivity)
       _ ≤ (D.b ^ 8)⁻¹ * (2 * D.logB * D.targetDim) := by
         rw [mul_left_comm]
-        exact mul_le_mul_of_nonneg_left ht (by positivity)
+        exact mul_le_mul_of_nonneg_left (ht.trans (mul_le_mul_of_nonneg_right hmax
+          (Nat.cast_nonneg _))) (by positivity)
       _ ≤ _ := by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hz (by positivity)
   rw [iSup_congr fun s ↦ iSup_congr fun _ ↦ D.range_squarePoincare s]
   linarith only [hs, loss, finrank_biSup_range_le D.goodPoincare t D.ramifiedSourceForms]
 
+theorem two_log_square_cover :
+    ∃ t : Finset D.chosenGL,
+      #t * (finrank ℂ D.SourceForm : ℝ) ≤ 2 * D.logB * D.targetDim ∧
+      (1 - 4 / D.b ^ 2) * D.targetDim ≤
+        finrank ℂ ↥(⨆ s ∈ t, (D.squarePoincare s).range) := by
+  have hp : 0 < D.logB := HasLogBound.pos D
+  have hscale : exp (2 * D.logB) = D.b ^ 2 := by rw [two_mul, exp_add]; exact (sq _).symm
+  simpa only [hscale] using D.square_cover_at (C := 2 * D.logB) (by positivity) le_rfl
+
+#print axioms square_cover_at
 #print axioms two_log_square_cover
 end New.Data
 end

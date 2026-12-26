@@ -35,7 +35,7 @@ set_option maxSynthPendingDepth 3
 set_option maxHeartbeats 4000000
 
 /-!
-# Nonsplit fees on the two-log cover, at the actual second scale
+# Nonsplit fees with the actual rank deficit and dyadic rounding
 
 Modified 21 Dec 2026 from Split 87 SplitIndexFeeV1, SplitIndexRankV1
 and the AEGIS weighted proof AegisWeightedPrimeV1. The geometric input
@@ -147,16 +147,24 @@ theorem rank_charge {κ : ℝ} (hk₀ : 0 ≤ κ) (hcap : FeeCap D κ) :
     ∃ n : ℕ, 0 < n ∧ n ≤ D.targetDim ∧
       (n:ℝ) * (D.m * D.totalRemainder) +
         (D.targetDim - (n:ℝ)) * (D.mainAmount + 5 * D.squareUnit) ≤
-          D.targetDim * ((27 + 4 * κ) * D.squareUnit) := by
-  obtain ⟨t,hi,hf⟩ := D.two_log_square_cover
+          D.targetDim * ((D.liftRate + 6 + 2 * κ) * D.squareUnit) := by
+  have hx₁ : 0 < D.logX₁ := HasLogBound.pos D
+  have hL : 0 < D.logB := HasLogBound.pos D
+  let C := D.logB + 2 * D.logX₁
+  have hmax : C ≤ 2 * D.logB := by unfold C; linarith only [D.logX₁_le_logB, hx₁]
+  obtain ⟨t,hi,hf⟩ := D.square_cover_at (by unfold C; positivity) hmax
+  have hscale : exp C = D.b * D.x₁ ^ 2 := by
+    unfold C
+    rw [exp_add, two_mul, exp_add, sq]
+  rw [hscale] at hf
   let price : ℝ := D.mainAmount - D.m * D.totalRemainder + 5 * D.squareUnit
   let short : Set D.ramifiedSourceForms :=
     {v ∈ D.integralRamified | ∀ (i : D.chosenGL) (σ : ℂ ≃+* ℂ),
       (D.Θ 1 (D.squarePoincare i v)).normSqAt σ ≤ exp price}
   have hs : Submodule.span ℂ short = ⊤ := D.square_span
-  let τ := (1 - 4 / D.b ^ 2) * D.targetDim
+  let τ := (1 - 4 / (D.b * D.x₁ ^ 2)) * D.targetDim
   have ht : 0 < τ := by
-    have h : 4 / D.b ^ 2 ≤ 2⁻¹ := D.le_of_hasLogBound
+    have h : 4 / (D.b * D.x₁ ^ 2) ≤ 2⁻¹ := D.le_of_hasLogBound
     exact mul_pos (by linarith only [h]) (Nat.cast_pos.mpr D.targetDim_pos)
   obtain ⟨k,u,he,hfree,hn,hmem⟩ :=
     @pick_images ↥D.ramifiedSourceForms ↥D.targetForms D.chosenGL
@@ -167,7 +175,15 @@ theorem rank_charge {κ : ℝ} (hk₀ : 0 ≤ κ) (hcap : FeeCap D κ) :
   refine ⟨k,Nat.cast_pos.mp (ht.trans_le hlarge),?_,?_⟩
   · change k ≤ finrank ℂ ↥D.targetForms
     exact_mod_cast hn
-  have hindex := family_index D hcap t (y:=u) (by
+  let κ' := min κ 31
+  have hcap' : FeeCap D κ' := by
+    unfold κ'
+    rcases le_total κ 31 with h | h
+    · rw [min_eq_left h]
+      exact hcap
+    · rw [min_eq_right h]
+      exact D.levelFee_sum
+  have hindex := family_index D hcap' t (y:=u) (by
     intro j
     obtain ⟨i,hj,v,hv,e⟩ := hmem j
     exact ⟨i,hj,v,hv.1,e⟩)
@@ -176,39 +192,63 @@ theorem rank_charge {κ : ℝ} (hk₀ : 0 ≤ κ) (hcap : FeeCap D κ) :
     obtain ⟨i,_,v,hv,e⟩ := hmem j
     rw [New.Data.normSqAt_targetLattice, ← e]
     exact hv.2 i σ
-  have hlong := New.Data.square_long (D := D) hfree hlarge hindex hcov
-  have hx₁ : 0 < D.logX₁ := HasLogBound.pos D
-  have hbill := mul_le_mul_of_nonneg_right hi (show 0 ≤ (κ * (D.f * D.a) * (D.logX₁ + Real.exp 1000)) by positivity)
+  have hlong := New.Data.adaptive_long (D := D) hfree hlarge hindex hcov
+  have hk' : 0 ≤ κ' := le_min hk₀ (by norm_num)
+  have hbill := mul_le_mul_of_nonneg_right hi
+    (show 0 ≤ κ' * (D.f * D.a) * (D.logX₁ + Real.exp 1000) by positivity)
+  have hprice : 2 * C * κ' ≤ (1/2 + 2 * κ) * D.logB := by
+    have ht : κ' ≤ 31 := min_le_right _ _
+    have hu : κ' ≤ κ := min_le_left _ _
+    unfold C
+    linarith only [mul_le_mul_of_nonneg_right ht hx₁.le,
+      mul_le_mul_of_nonneg_right hu hL.le,D.logX₁_le_logB,hx₁]
+  have htotal := mul_le_mul_of_nonneg_right hprice
+    (show 0 ≤ (D.targetDim : ℝ) * (D.f * D.a) * (D.logX₁ + Real.exp 1000) by positivity)
   unfold price at hlong
   unfold squareUnit at hlong ⊢
-  linarith only [hbill,hlong]
+  linarith only [hbill,hlong,htotal]
 
-theorem signed_cost {κ : ℝ} (hk₀ : 0 ≤ κ) (h₃₁ : κ ≤ 31) (hcap : FeeCap D κ) : D.m * D.totalRemainder ≤ (27 + 4 * κ) * (D.f * D.a * (D.logB * (D.logX₁ + Real.exp 1000))) := by
+theorem signed_cost {κ : ℝ} (hk₀ : 0 ≤ κ) (h₃₁ : κ ≤ 31) (hcap : FeeCap D κ) : D.m * D.totalRemainder ≤ (D.liftRate + 6 + 2 * κ) * (D.f * D.a * (D.logB * (D.logX₁ + Real.exp 1000))) := by
   obtain ⟨k,hk,hn,hbal⟩ := rank_charge D hk₀ hcap
   have hn' : (k:ℝ) ≤ D.targetDim := by exact_mod_cast hn
   have hL : 0 < D.logB := HasLogBound.pos D
   have hx₁ : 0 < D.logX₁ := HasLogBound.pos D
   have hu : 0 ≤ D.squareUnit := by unfold squareUnit; positivity
-  have hh : (27 + 4 * κ) * D.squareUnit ≤ D.mainAmount := by
+  have hh : (D.liftRate + 6 + 2 * κ) * D.squareUnit ≤ D.mainAmount := by
     have ho : 275 * D.squareUnit ≤ D.mainAmount :=
       le_trans (show 275 * D.squareUnit ≤ D.x^4 * D.f * D.a by
         unfold squareUnit
         exact D.le_of_hasLogBound) D.le_mainAmount
-    exact (mul_le_mul_of_nonneg_right (by linarith only [h₃₁] : 27 + 4 * κ ≤ 275) hu).trans ho
-  have hc : (27 + 4 * κ) * D.squareUnit ≤ D.mainAmount + 5 * D.squareUnit := by
+    exact (mul_le_mul_of_nonneg_right (by linarith only [h₃₁,D.liftRate_le] : D.liftRate + 6 + 2 * κ ≤ 275) hu).trans ho
+  have hc : (D.liftRate + 6 + 2 * κ) * D.squareUnit ≤ D.mainAmount + 5 * D.squareUnit := by
     linarith only [hh,hu]
-  change D.m * D.totalRemainder ≤ (27 + 4 * κ) * D.squareUnit
+  change D.m * D.totalRemainder ≤ (D.liftRate + 6 + 2 * κ) * D.squareUnit
   apply le_of_mul_le_mul_left _ (show (0:ℝ) < k by exact_mod_cast hk)
   linarith only [hbal,mul_le_mul_of_nonneg_left hc (sub_nonneg.mpr hn')]
 
 
+/-- Normalize the charge by the very same m that entered the determinant. -/
+theorem root_cost {κ : ℝ} (hk₀ : 0 ≤ κ) (h₃₁ : κ ≤ 31) (hcap : FeeCap D κ) :
+    √D.x * D.totalRemainder ≤ (18 + 2 * κ) * D.squareUnit := by
+  have hm : √D.x ≤ D.m := sqrt_le_iff.mpr ⟨by positivity, D.m_sq_mem_Icc.1⟩
+  have hu : 0 ≤ D.squareUnit := by unfold squareUnit; exact (HasLogBound.pos D).le
+  have hc : (D.liftRate + 6 + 2 * κ) * √D.x ≤ (18 + 2 * κ) * D.m := by
+    linarith only [D.liftRate_scaled, mul_le_mul_of_nonneg_left hm
+      (show 0 ≤ 6 + 2 * κ by positivity)]
+  apply le_of_mul_le_mul_left _ (show (0:ℝ) < D.m from HasLogBound.pos D)
+  have h := signed_cost D hk₀ h₃₁ hcap
+  change D.m * D.totalRemainder ≤ (D.liftRate + 6 + 2 * κ) * D.squareUnit at h
+  linarith only [mul_le_mul_of_nonneg_right h (sqrt_nonneg D.x),
+    mul_le_mul_of_nonneg_right hc hu]
+
 theorem fee_places {P : Parameters} (D : Data P)
     {κ : ℝ} (hk₀ : 0 ≤ κ) (h₃₁ : κ ≤ 31) (hcap : FeeCap D κ) :
-    (D.m:ℝ) * (#D.bPlaces * (primeRemainder P.d P.q₀ D.x -
+    √D.x * (#D.bPlaces * (primeRemainder P.d P.q₀ D.x -
         primeRemainder P.d P.q₀ (exp D.logX₁)) +
         #D.aPlaces * primeRemainder P.d 1 (exp D.logX₁)) ≤
-    (27 + 4 * κ) * ((#D.aPlaces : ℝ) * (P.q₀.totient:ℝ) * (D.logB * (D.logX₁ + Real.exp 1000))) := by
-  have h := signed_cost D hk₀ h₃₁ hcap
+    (18 + 2 * κ) * ((#D.aPlaces : ℝ) * (P.q₀.totient:ℝ) * (D.logB * (D.logX₁ + Real.exp 1000))) := by
+  have h := root_cost D hk₀ h₃₁ hcap
+  unfold squareUnit at h
   have ha : (0:ℝ) < D.a := HasLogBound.pos D
   apply le_of_mul_le_mul_left _ ha
   rw [D.totalRemainder_eq,D.f_eq_card_aPlaces_mul,Nat.cast_mul] at h
@@ -220,8 +260,7 @@ theorem fee_scaled {P : Parameters} (D : Data P)
     (hU : D.x * primeRemainder P.d P.q₀ (exp D.logX₁) ≤ 1)
     (hV : -(D.x * primeRemainder P.d 1 (exp D.logX₁)) ≤ 1) :
     D.x * primeRemainder P.d P.q₀ D.x ≤
-      (27 + 4 * κ) * (P.q₀.totient:ℝ) * (D.logB^2*(D.logX₁ + Real.exp 1000)) * √D.x + (1 + D.logB) := by
-  have hm : √D.x ≤ D.m := sqrt_le_iff.mpr ⟨by positivity, D.m_sq_mem_Icc.1⟩
+      (18 + 2 * κ) * (P.q₀.totient:ℝ) * (D.logB^2*(D.logX₁ + Real.exp 1000)) * √D.x + (1 + D.logB) := by
   have hL : 0 < D.logB := HasLogBound.pos D
   have hcard : (#D.aPlaces:ℝ) ≤ #D.bPlaces * D.logB :=
     D.card_aPlaces.symm ▸ D.towerDeg_le_card_bPlaces_mul
@@ -231,9 +270,9 @@ theorem fee_scaled {P : Parameters} (D : Data P)
   have hB : (0:ℝ) < #D.bPlaces := pos_of_mul_pos_left (hA.trans_le hcard) hL.le
   -- Reuse the old scaling lemma with an exact rescaling of Z.
   have hx₁ : 0 < D.logX₁ := HasLogBound.pos D
-  have hZ : 0 ≤ ((27 + 4 * κ)/275:ℝ) * (D.logX₁ + Real.exp 1000) := by positivity
+  have hZ : 0 ≤ ((18 + 2 * κ)/275:ℝ) * (D.logX₁ + Real.exp 1000) := by positivity
   have hh := normalize_sixth _ hA.le hB (HasLogBound.pos D) hL.le hZ
-    (Nat.cast_nonneg P.q₀.totient) hcard hm hU hV
+    (Nat.cast_nonneg P.q₀.totient) hcard le_rfl hU hV
     (R := primeRemainder P.d P.q₀ D.x) (by
       apply (fee_places D hk₀ h₃₁ hcap).trans
       exact le_of_eq (by ring))
@@ -245,6 +284,7 @@ theorem fee_scaled {P : Parameters} (D : Data P)
 #print axioms family_index
 #print axioms rank_charge
 #print axioms signed_cost
+#print axioms root_cost
 #print axioms fee_places
 #print axioms fee_scaled
 end AegisOmega.FibreFee

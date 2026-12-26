@@ -78,15 +78,14 @@ theorem weighted_goodPoincare :
 
 open Finset Real
 
-/-- The price uses the dimension of the entire source. Reserve 1/(4b²) for
-passing to ramified vectors. -/
-theorem two_log_good_cover :
+/-- Any cover price up to two logs. Keep the ramification reserve on its
+own scale, even when the residual rank is much larger than this reserve. -/
+theorem good_cover_at {C : ℝ} (hC : 0 ≤ C) (hmax : C ≤ 2 * D.logB) :
     ∃ t : Finset D.chosenGL,
-      #t * (finrank ℂ D.SourceForm : ℝ) ≤ 2 * D.logB * D.targetDim ∧
-      (1 - 4 / D.b ^ 2 + 1 / (4 * D.b ^ 2)) * D.targetDim ≤
+      #t * (finrank ℂ D.SourceForm : ℝ) ≤ C * D.targetDim ∧
+      (1 - 4 / exp C + 1 / (4 * D.b ^ 2)) * D.targetDim ≤
         finrank ℂ ↥(⨆ s ∈ t, (D.goodPoincare s).range) := by
   have : Nontrivial D.SourceForm := D.sourceFormCoords.nontrivial
-  have hp : 0 < D.logB := HasLogBound.pos D
   have hb : 0 < D.b := HasLogBound.pos D
   have hb' : 108 ≤ D.b := D.le_of_hasLogBound
   have ha : 1 / 2 ≤ 1 - 1 / D.b := by
@@ -95,17 +94,36 @@ theorem two_log_good_cover :
   have he : 1 - 1 / D.b + 3 / 2 * D.b * (9 / D.b ^ 4) ≤ 1 - 1 / (2 * D.b) := by
     field_simp
     nlinarith only [hb']
-  have hc : 2 * D.logB * (1 - (1 - 1 / D.b)) ≤ 1 / 10 := by
+  have hc : C * (1 - (1 - 1 / D.b)) ≤ 1 / 10 := by
     rw [sub_sub_cancel]
     have h : 2 * D.logB * (1 / D.b) ≤ 1 / 10 := D.le_of_hasLogBound
-    exact h
+    exact (mul_le_mul_of_nonneg_right hmax (by positivity)).trans h
   obtain ⟨t,ht,hs⟩ := D.weighted_goodPoincare.cover D.finrank_targetForms_ne_zero.pos
-    (by positivity) ha he (by positivity) hc
+    (by positivity) ha he hC hc
   refine ⟨t,ht,?_⟩
   have hscale : exp (2 * D.logB) = D.b ^ 2 := by rw [two_mul, exp_add]; exact (sq _).symm
-  rw [hscale] at hs
+  have hinv : 1 / D.b ^ 2 ≤ 1 / exp C :=
+    one_div_le_one_div_of_le (exp_pos C) ((exp_le_exp.mpr hmax).trans_eq hscale)
+  have hrem : 1 / (4 * D.b ^ 2) + 2 * (3 / 2 * D.b * (9 / D.b ^ 4)) ≤
+      (2 / 3) * (1 / D.b ^ 2) := by
+    field_simp
+    linarith only [hb']
   refine le_trans (mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg (α := ℝ) D.targetDim)) hs
-  field_simp
-  linarith only [hb']
+  have budget := hrem.trans (mul_le_mul_of_nonneg_left hinv (by norm_num))
+  rw [div_eq_mul_inv (4 : ℝ) (exp C), div_eq_mul_inv ((10 : ℝ)/3) (exp C)]
+  rw [one_div (exp C)] at budget
+  linarith only [budget]
 
+/-- The price uses the dimension of the entire source. Reserve 1/(4b²) for
+passing to ramified vectors. -/
+theorem two_log_good_cover :
+    ∃ t : Finset D.chosenGL,
+      #t * (finrank ℂ D.SourceForm : ℝ) ≤ 2 * D.logB * D.targetDim ∧
+      (1 - 4 / D.b ^ 2 + 1 / (4 * D.b ^ 2)) * D.targetDim ≤
+        finrank ℂ ↥(⨆ s ∈ t, (D.goodPoincare s).range) := by
+  have hp : 0 < D.logB := HasLogBound.pos D
+  have hscale : exp (2 * D.logB) = D.b ^ 2 := by rw [two_mul, exp_add]; exact (sq _).symm
+  simpa only [hscale] using D.good_cover_at (C := 2 * D.logB) (by positivity) le_rfl
+
+#print axioms good_cover_at
 end New.Data

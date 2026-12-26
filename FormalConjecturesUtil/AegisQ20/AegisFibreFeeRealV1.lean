@@ -77,12 +77,12 @@ theorem fits {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26) :
       _ ≤ _ := le_add_of_nonneg_right zero_le_one
   · exact (add_le_add_left (pow_le_pow_right₀ h₁ hu) 1).trans h.2
 
-lemma choose_fee (P : Parameters) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
-    ∃ κ : ℝ, 15/2 < κ ∧ κ ≤ 31 ∧ (27 + 4 * κ) * (P.q₀.totient:ℝ) < c := by
+lemma choose_fee (P : Parameters) {c : ℝ} (hc : 33 * (P.q₀.totient:ℝ) < c) :
+    ∃ κ : ℝ, 15/2 < κ ∧ κ ≤ 31 ∧ (18 + 2 * κ) * (P.q₀.totient:ℝ) < c := by
   have hq : (0:ℝ) < P.q₀.totient := by
     exact_mod_cast Nat.totient_pos.mpr (NeZero.pos _)
   have hb := (lt_div_iff₀ hq).mpr hc
-  have hg : (15:ℝ)/2 < min 31 ((c / P.q₀.totient - 27) / 4) :=
+  have hg : (15:ℝ)/2 < min 31 ((c / P.q₀.totient - 18) / 2) :=
     lt_min (by norm_num) (by linarith)
   obtain ⟨κ,hk,h⟩ := exists_between hg
   obtain ⟨h₁,h₂⟩ := lt_min_iff.mp h
@@ -106,12 +106,12 @@ private theorem fibre_box {W Z L v K : ℝ} (hW : 1 ≤ W) (hZ : 0 ≤ Z)
         mul_le_mul_of_nonneg_right h₂ (show 0 ≤ K+1 by positivity)]
 
 theorem quote_bound (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
-    {κ : ℝ} (hk : 15/2 < κ) {c : ℝ} (hc : (27 + 4 * κ) * (P.q₀.totient:ℝ) < c) :
+    {κ : ℝ} (hk : 15/2 < κ) {c : ℝ} (hc : (18 + 2 * κ) * (P.q₀.totient:ℝ) < c) :
     ∀ᶠ x : ℝ in atTop, ∀ L v : ℝ, 0 ≤ L → L ≤ exp (fibreBudget (log x)) ^ 6 + 1 →
       v ≤ cut r (log x) →
-      (27 + 4 * κ) * (P.q₀.totient:ℝ) * (L^2 * (v + exp 1000)) * √x + (1 + L) ≤
+      (18 + 2 * κ) * (P.q₀.totient:ℝ) * (L^2 * (v + exp 1000)) * √x + (1 + L) ≤
         c * premium r x * √x := by
-  let a := (27 + 4 * κ) * (P.q₀.totient:ℝ)
+  let a := (18 + 2 * κ) * (P.q₀.totient:ℝ)
   let u := 4 * (exp 1000 + 1) + 3
   have hκ : 0 < κ := by linarith only [hk]
   have ha : 0 ≤ a := by unfold a; positivity
@@ -151,7 +151,7 @@ theorem quote_bound (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
 /-- The rank choices, least multiple and both auxiliary logarithms
 accompany the price of the exact signed sum on each integer. -/
 theorem fee_witness (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
-    (htail : Tail P r) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
+    (htail : Tail P r) {c : ℝ} (hc : 33 * (P.q₀.totient:ℝ) < c) :
     ∀ᶠ x : ℕ in atTop,
       let W := exp (fibreBudget (log x))
       let V := cut r (log x)
@@ -187,7 +187,7 @@ theorem fee_witness (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
 
 /-- One-sided estimate at every sufficiently large integer, for fixed parameters. -/
 theorem fee_integer (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
-    (htail : Tail P r) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
+    (htail : Tail P r) {c : ℝ} (hc : 33 * (P.q₀.totient:ℝ) < c) :
     ∀ᶠ n : ℕ in atTop, (n:ℝ) * primeRemainder P.d P.q₀ n ≤
       c * premium r n * √(n:ℝ) := by
   filter_upwards [fee_witness P hr hu htail hc] with n h
@@ -275,7 +275,7 @@ private theorem price_next {δ : ℝ} (hd : 0 < δ) :
 
 /-- The estimate with the visible interpolation loss. -/
 theorem fee_between (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
-    (htail : Tail P r) {b : ℝ} (hb : 57 * (P.q₀.totient:ℝ) < b) :
+    (htail : Tail P r) {b : ℝ} (hb : 33 * (P.q₀.totient:ℝ) < b) :
     ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
       b * premium r (x+1) * √x + density P.q₀ * (1/(4*x)) := by
   obtain ⟨R,hR⟩ := eventually_atTop.1 ((fee_integer P hr hu htail hb).and ((eventually_ge_atTop (1:ℕ)).and
@@ -329,7 +329,7 @@ theorem premium_next (r : ℕ) {a b : ℝ} (ha : 0 < a) (hab : a < b) :
 
 /-- The bound is at x itself. The threshold may depend on P and c. -/
 theorem all_real (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
-    (htail : Tail P r) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
+    (htail : Tail P r) {c : ℝ} (hc : 33 * (P.q₀.totient:ℝ) < c) :
     ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
       c * premium r x * √x := by
   obtain ⟨a,ha,hac⟩ := exists_between hc
@@ -355,7 +355,7 @@ theorem all_real (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
 
 
 /-- Direct comparison on the identical profile used in AegisFibreRealV1. -/
-theorem fee_real (P : Parameters) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
+theorem fee_real (P : Parameters) {c : ℝ} (hc : 33 * (P.q₀.totient:ℝ) < c) :
     ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤ c * fibrePremium x * √x := by
   have h : Tail P 26 := poly_tail P
   simpa only [premium,aux,fibrePremium,auxExponent,Nat.cast_ofNat] using

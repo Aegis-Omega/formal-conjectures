@@ -62,7 +62,7 @@ theorem fixed_tail (P : Parameters) : Tail P 11 := by
 
 
 /-- The new prefactor is strict, for fixed parameters, on every large real argument. -/
-theorem fixed_real (P : Parameters) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
+theorem fixed_real (P : Parameters) {c : ℝ} (hc : 33 * (P.q₀.totient:ℝ) < c) :
     ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
       c * ((3*log x)^11 * exp (fibreBudget (log x))^12) * √x := by
   filter_upwards [all_real P (by norm_num) (by norm_num) (fixed_tail P) hc,
@@ -70,12 +70,12 @@ theorem fixed_real (P : Parameters) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < 
   rwa [formula 11 hx] at h
 
 /-- The old, larger profile can now carry **any positive** constant.
-The factor by which the auxiliary price falls is exhibited, including at c=57φ. -/
+The factor by which the auxiliary price falls is exhibited, here with c=33φ+1. -/
 theorem vanishing_ratio (P : Parameters) {δ : ℝ} (hd : 0 < δ) :
     ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
       δ * fibrePremium x * √x := by
-  let c : ℝ := 57 * (P.q₀.totient:ℝ) + 1
-  filter_upwards [fixed_real P (lt_add_one (57 * (P.q₀.totient:ℝ))),
+  let c : ℝ := 33 * (P.q₀.totient:ℝ) + 1
+  filter_upwards [fixed_real P (lt_add_one (33 * (P.q₀.totient:ℝ))),
     Real.tendsto_log_atTop.eventually_ge_atTop (c/δ+1),
     Real.tendsto_log_atTop.eventually_ge_atTop 1, eventually_gt_atTop (1:ℝ)] with x h hc hy hx
   have hcx : c ≤ δ * (3 * log x)^15 := by
