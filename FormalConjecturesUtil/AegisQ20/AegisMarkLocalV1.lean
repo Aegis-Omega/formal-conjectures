@@ -61,6 +61,7 @@ Q20 uses the proof of Alpöge et al. as formalized by Anthropic, PBC.
 
 set_option maxHeartbeats 4000000
 set_option maxSynthPendingDepth 3
+set_option linter.style.openClassical false
 
 section
 noncomputable section
