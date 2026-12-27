@@ -1,8 +1,9 @@
 import FormalConjecturesUtil.AegisQ20.AegisPolyaVinogradovV1
+import FormalConjecturesUtil.AegisQ20.AegisDirichletThetaV1
 import FormalConjecturesUtil.AegisQ20.Lib.Analytic.QuadraticTwist
 
 /-!
-# Audit of TWIST-01 (run: `lake env lean research/rh/aegis_math/alpoge_map/twist/Audit.lean`)
+# Audit of TWIST-01 and TWIST-02 (run: `lake env lean research/rh/aegis_math/alpoge_map/twist/Audit.lean`)
 
 The helpers come from `../landau_rows/Audit.lean`. `closureOf env roots` is the set of constants
 reachable from `roots` through types and values (theorem proofs included), without expanding
@@ -14,6 +15,10 @@ The commands at the end check that the five statements of `AegisPolyaVinogradovV
 and binders of the five grh-lean lemmas (`comparePairs`), that their proofs reach no grh-lean
 constant (`report`), and what is left of the cone of `New.exists_entireL_quadTwist_ne_zero` once
 those five are cut (`coneByModule`). The output is `audit.log`.
+
+TWIST-02 does the same for the 21 constants of `AegisDirichletThetaV1` (four definitions and 17
+lemmas) against grh-lean's `DirichletTheta`. For the four definitions, `compareValues` also checks
+that the bodies are defeq: a lemma about an AEGIS definition is then a lemma about the grh-lean one.
 -/
 
 open Lean Meta Elab Command
@@ -118,6 +123,17 @@ def coneByModule (roots stops : List Name) : CommandElabM Unit := do
     let rows := (counts.toList.map (fun (m, k) => s!"{m} {k}")).toArray.qsort (· < ·)
     logInfo m!"{label}: grh-lean {total}: {rows.toList}"
 
+/-- For each pair of definitions, check that their bodies are defeq. -/
+def compareValues (pairs : List (Name × Name)) : CommandElabM Unit := liftTermElabM do
+  for (a, b) in pairs do
+    let ca ← getConstInfo a
+    let cb ← getConstInfo b
+    match ca.value?, cb.value? with
+    | some va, some vb =>
+      let dq ← isDefEq va vb
+      logInfo m!"{b} (body): defeq={dq} syntactic={va == vb}"
+    | _, _ => logInfo m!"{b} (body): no value"
+
 end AegisOmega.ClosureAudit
 
 open AegisOmega.ClosureAudit
@@ -143,3 +159,44 @@ def twistStops : List Name :=
     `New.exists_isPrimitive_changeLevel_eq, `New.prod_euler_factor_ne_zero]
 
 run_cmd coneByModule [`New.exists_entireL_quadTwist_ne_zero] twistStops
+
+/-! ## TWIST-02: `AegisDirichletThetaV1` against grh-lean's `DirichletTheta` -/
+
+run_cmd compareValues [
+  (`AegisOmega.Twist.gaussianMonomial, `New.gaussianMonomial),
+  (`AegisOmega.Twist.gaussianTheta, `New.gaussianTheta),
+  (`AegisOmega.Twist.thetaSeries, `New.thetaSeries),
+  (`AegisOmega.Twist.gaussianMellin, `New.gaussianMellin)]
+
+run_cmd comparePairs [
+  (`AegisOmega.Twist.gaussianMonomial, `New.gaussianMonomial),
+  (`AegisOmega.Twist.gaussianTheta, `New.gaussianTheta),
+  (`AegisOmega.Twist.thetaSeries, `New.thetaSeries),
+  (`AegisOmega.Twist.gaussianMellin, `New.gaussianMellin),
+  (`AegisOmega.Twist.cpow_smul_thetaSeries, `New.cpow_smul_thetaSeries),
+  (`AegisOmega.Twist.exists_pos_le_norm_gaussianMellin, `New.exists_pos_le_norm_gaussianMellin),
+  (`AegisOmega.Twist.gaussianMellin_differentiableOn_and_bdd, `New.gaussianMellin_differentiableOn_and_bdd),
+  (`AegisOmega.Twist.hasMellin_thetaSeries_char, `New.hasMellin_thetaSeries_char),
+  (`AegisOmega.Twist.integrableOn_norm_thetaSeries_div, `New.integrableOn_norm_thetaSeries_div),
+  (`AegisOmega.Twist.integral_norm_thetaSeries_div, `New.integral_norm_thetaSeries_div),
+  (`AegisOmega.Twist.measurable_gaussianTheta, `New.measurable_gaussianTheta),
+  (`AegisOmega.Twist.measurable_thetaSeries, `New.measurable_thetaSeries),
+  (`AegisOmega.Twist.mellin_differentiableOn_and_bounded, `New.mellin_differentiableOn_and_bounded),
+  (`AegisOmega.Twist.mellin_gaussianTheta_char, `New.mellin_gaussianTheta_char),
+  (`AegisOmega.Twist.mellin_thetaSeries, `New.mellin_thetaSeries),
+  (`AegisOmega.Twist.mellin_thetaSeries_moebius, `New.mellin_thetaSeries_moebius),
+  (`AegisOmega.Twist.norm_gaussianMonomial_le, `New.norm_gaussianMonomial_le),
+  (`AegisOmega.Twist.norm_gaussianTheta_char_le, `New.norm_gaussianTheta_char_le),
+  (`AegisOmega.Twist.norm_mul_moebius_le_one, `New.norm_mul_moebius_le_one),
+  (`AegisOmega.Twist.norm_thetaSeries_le, `New.norm_thetaSeries_le),
+  (`AegisOmega.Twist.summable_and_norm_gaussianTheta_le, `New.summable_and_norm_gaussianTheta_le)]
+
+-- The AEGIS proofs reach no grh-lean constant; the grh-lean ones reach their own cone.
+run_cmd report [`AegisOmega.Twist.gaussianMonomial, `AegisOmega.Twist.gaussianTheta, `AegisOmega.Twist.thetaSeries, `AegisOmega.Twist.gaussianMellin, `AegisOmega.Twist.cpow_smul_thetaSeries, `AegisOmega.Twist.exists_pos_le_norm_gaussianMellin, `AegisOmega.Twist.gaussianMellin_differentiableOn_and_bdd, `AegisOmega.Twist.hasMellin_thetaSeries_char, `AegisOmega.Twist.integrableOn_norm_thetaSeries_div, `AegisOmega.Twist.integral_norm_thetaSeries_div, `AegisOmega.Twist.measurable_gaussianTheta, `AegisOmega.Twist.measurable_thetaSeries, `AegisOmega.Twist.mellin_differentiableOn_and_bounded, `AegisOmega.Twist.mellin_gaussianTheta_char, `AegisOmega.Twist.mellin_thetaSeries, `AegisOmega.Twist.mellin_thetaSeries_moebius, `AegisOmega.Twist.norm_gaussianMonomial_le, `AegisOmega.Twist.norm_gaussianTheta_char_le, `AegisOmega.Twist.norm_mul_moebius_le_one, `AegisOmega.Twist.norm_thetaSeries_le, `AegisOmega.Twist.summable_and_norm_gaussianTheta_le] 5
+run_cmd report [`New.gaussianMonomial, `New.gaussianTheta, `New.thetaSeries, `New.gaussianMellin, `New.cpow_smul_thetaSeries, `New.exists_pos_le_norm_gaussianMellin, `New.gaussianMellin_differentiableOn_and_bdd, `New.hasMellin_thetaSeries_char, `New.integrableOn_norm_thetaSeries_div, `New.integral_norm_thetaSeries_div, `New.measurable_gaussianTheta, `New.measurable_thetaSeries, `New.mellin_differentiableOn_and_bounded, `New.mellin_gaussianTheta_char, `New.mellin_thetaSeries, `New.mellin_thetaSeries_moebius, `New.norm_gaussianMonomial_le, `New.norm_gaussianTheta_char_le, `New.norm_mul_moebius_le_one, `New.norm_thetaSeries_le, `New.summable_and_norm_gaussianTheta_le] 5
+
+-- The cone of the Landau end's lemma with the TWIST-01 and TWIST-02 constants cut.
+def thetaStops : List Name :=
+  [`New.gaussianMonomial, `New.gaussianTheta, `New.thetaSeries, `New.gaussianMellin, `New.cpow_smul_thetaSeries, `New.exists_pos_le_norm_gaussianMellin, `New.gaussianMellin_differentiableOn_and_bdd, `New.hasMellin_thetaSeries_char, `New.integrableOn_norm_thetaSeries_div, `New.integral_norm_thetaSeries_div, `New.measurable_gaussianTheta, `New.measurable_thetaSeries, `New.mellin_differentiableOn_and_bounded, `New.mellin_gaussianTheta_char, `New.mellin_thetaSeries, `New.mellin_thetaSeries_moebius, `New.norm_gaussianMonomial_le, `New.norm_gaussianTheta_char_le, `New.norm_mul_moebius_le_one, `New.norm_thetaSeries_le, `New.summable_and_norm_gaussianTheta_le]
+
+run_cmd coneByModule [`New.exists_entireL_quadTwist_ne_zero] (twistStops ++ thetaStops)
