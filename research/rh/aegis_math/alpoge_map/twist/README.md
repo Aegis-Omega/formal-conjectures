@@ -107,10 +107,31 @@ switch comes with the AEGIS assembly (TWIST-05).
 
 ## Next cycles
 
-* TWIST-03: zero detection: a zero in the box forces a large theta tail (mollifier, three lines).
-* TWIST-04: the mean square over the moduli with Jacobi symbols, with TWIST-01's Pólya–Vinogradov.
-  For the character `(·/p)(·/r)` it gives `2√(pr) (1 + log pr)`, where the period bound of Drive
-  `AEGIS-Pure-2712` (`PeriodsV1.off_diag`) gives `pr`.
+Material that already exists (inventory of 2026-12-27, after TWIST-02):
+
+* Mean value over the moduli: `selected_twist` in Drive `AEGIS-Pure-2712.patch` (six modules
+  `AegisDyadic{CRT,Periods,Gram,Pool,Twist,Pure}V1`, Mathlib only): for a set `P` of odd primes
+  `≤ U`, `U ≥ 100`, some prime `d ∈ (U, U⁴]` has `(Σ_{p∈P} (p/d))² ≤ 128 |P| log U`. Compiled here
+  against Mathlib `0df444a3` with `lean --trust=0`: RC=0 for all six after two renames in core
+  (`ite_eq_left` → `if_pos`, `ite_eq_right` → `if_neg`, six places in two files); axioms
+  [propext, Classical.choice, Quot.sound].
+* Zero counting for one fixed `d`, with a Möbius mollifier and Jensen/Blaschke factors: Drive
+  `AEGIS-Density-2712.zip` (`AegisDisk*` modules, Lean 4.34.1; not compiled here) and §4 of the
+  Drive paper "Potpisana energija na svakoj potencijskoj mreži". Three lines: Drive
+  `AEGIS-Mean-2712.zip`.
+* Real axis: ZL-18..ZL-25 (mod 16, 32, 64, 128); Bagua Bias, Octet and Crest (mod 64, Mathlib
+  only); the Drive certificate "Realna osa modulo 18480" (all 3839 nonprincipal characters,
+  `|L(σ, χ)| > 0.0001806` on `[1/2, 1]`; BigInt computation, no Lean replay). None of them covers
+  the twists `ψχ_d`.
+
+Not found anywhere (all 114 branches, Drive): an AEGIS proof of `exists_entireL_quadTwist_ne_zero`.
+The Drive packages Density, Width, Finer, Bands, Resonance and Mean call it to choose `d`. The
+missing link is zero detection for `ψχ_d` uniformly in `d`: a zero in the box must force a large
+Legendre sum, which `selected_twist` then excludes for the chosen `d`.
+
+* TWIST-03: that detection step, reusing the `AegisDisk*` zero counting.
+* TWIST-04: port `AEGIS-Pure-2712` into Q20 (the two renames above) and extend it from `(p/d)` over
+  primes to the coefficients that the detection step produces.
 * TWIST-05: (a) and (b) for one prime of the class, and the switch in `AegisMeshV1`.
 
 Evidence kind: `lean_kernel` for the five TWIST-01 statements and the 21 TWIST-02 constants only.
