@@ -1,0 +1,42 @@
+AegisSampleGapV1.lean, local check (no CI)
+
+file sha256   1d2927aacc43e95e2e92345a8ed2a88125a85fd094417cef68133964d11971e4
+lean          Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+mathlib       0df444a360eaa60ab8c11dca51a86af692955474
+sources       branch claude/quirky-babbage-cnneem at 40799c51ca7d84560c09b9b8d9fd6de132f35311
+
+staging: the project of research/rh/aegis_math/evidence/zero_free_sample/LOCAL_CHECK.txt
+(steps 1 to 4 there: the 18 modules of the closure of AegisMeshV1 and LFunctionGrowth with their
+q20-source.patch hunks, and the Q15 file as FormalConjecturesUtil.AegisEvidence.AegisZeroFreeHalfPlaneV1),
+plus
+  5. copy research/rh/aegis_math/evidence/zero_free_sample/AegisZeroFreeSampleV1.lean (Q16,
+     sha256 e6e544a7f39b2f1b85e917a7aa1b248ee6a97e48087ee8d80ffaf8e803ff0d0c) to
+     FormalConjecturesUtil/AegisEvidence/AegisZeroFreeSampleV1.lean and
+     lake build FormalConjecturesUtil.AegisEvidence.AegisZeroFreeSampleV1          (exit 0)
+  6. lake env lean AegisSampleGapV1.lean, with five #print axioms lines appended
+
+exit code     0, no errors, no warnings printed
+axioms        untwisted_of_samples: [propext, Classical.choice, Quot.sound]
+              twistFree_of_samples: [propext, Classical.choice, Quot.sound]
+              exists_real_zero_of_samples: [propext, Classical.choice, Quot.sound]
+              realTwistFree_iff: [propext, Classical.choice, Quot.sound]
+              zeroFreeHalfPlane_iff_samples: [propext, Classical.choice, Quot.sound]
+              no sorry, no native_decide
+
+statements as printed by #check / #print:
+  zeroFreeHalfPlane_iff_samples : AegisOmega.ZeroFree.ZeroFreeHalfPlane (1 / 2) ↔
+    AegisOmega.Discrete.Lift.SampleInput ∧ AegisOmega.SampleGap.RealTwistFree
+  RealTwistFree : Prop := ∀ (d : ℕ) [Fact (Nat.Prime d)],
+    d % 18480 = 9239 → ∀ (x : ℝ), 1 / 2 < x → AegisOmega.Discrete.Lift.twistFree d 18480 ↑x
+  untwisted_of_samples : AegisOmega.Discrete.Lift.SampleInput →
+    ∀ (ψ : DirichletCharacter ℂ 18480) {s : ℂ}, 1 / 2 < s.re → New.entireL ψ s ≠ 0
+
+Q20 lemmas used, unchanged: zero_exclusion's pattern, no_zero_inside, negative_part,
+cap_convergence, cap_of_corners, germ, analytic_output, residual_analytic (AegisObstructionV1,
+AegisMeshV1); tendsto_sub_mul_logDerivMean (New/Reduction/Zeros/PrimeError.lean);
+exists_entireL_quadTwist_ne_zero (Lib/Analytic/QuadraticTwist.lean);
+analyticOrderNatAt_entireL_eq_zero_iff, quadTwist_ne_one (Lib/Analytic/EntireLFunction.lean).
+No file of FormalConjecturesUtil/AegisQ20 was changed; the Q20 tree pins are unaffected.
+
+Not compiled here: the composition with fixed_samples (AegisFixedRiemannV1), which needs the full
+Q20 tree (about 6 MB of build output per module; the local disk does not hold it).
