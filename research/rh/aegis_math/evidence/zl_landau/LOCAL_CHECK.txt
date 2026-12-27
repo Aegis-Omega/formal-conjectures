@@ -1,0 +1,104 @@
+zl_landau (HANDOFF §5 Q18), local check (no CI)
+
+lean          Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+mathlib       0df444a360eaa60ab8c11dca51a86af692955474
+sources       branch claude/quirky-babbage-cnneem at 2a1031fa5c39b49832abd5c1a04083a882a638bb
+ZL lane       PR #92, branch fix/rh-live-evidence-provenance-20261024 at e30a979f,
+              research/rh/aegis_math/evidence/zl01/, the five files used (sha256):
+                AegisGqAnalyticV1.lean      cd0ec44bce1abfbe19eec3da1f32c6bec31b36ac2ce1f3207005043e6dbc85fd
+                AegisGqSeriesV1.lean        7cf4a806865a5f51888dacf766bcfdc450222fe5f59496d76f389aa567f4471e
+                AegisGqRealV1.lean          a8b709fe292c40de74016f4cad134b1d4b51bc0930806b1aa9d49dbd5aba655d
+                AegisIntegralLandauV1.lean  a36cb34521fa74e18524d6e6891c7abe5fe5ca565dcd2da23344795b7f304fc7
+                AegisGqLaplaceV1.lean       96f837f17d70ca4efa09fce64a1bd6b9d865e9932f689023661d9ddc00af384d
+Q20 inputs    FormalConjecturesUtil/AegisQ20/{AegisDiscreteV1,AegisObstructionV1,AegisMeshV1}.lean at
+              2a1031fa with their hunks of ci/lean-4.33.1/q20-source.patch
+              (sha256 f18afc3cf3ad80449a2514b63982cb9c0501b09035a2181dc16870dd4c454bb4) applied by git apply;
+              equal (cmp) to the staged files. sha256 on the branch, then patched:
+                AegisDiscreteV1     c2f21ef8a11392c247c97dab656d428dc695edf2e05cafc80f7645d1d6aedc18
+                                    ba4196f846a5ec0b7566c960bc04d853401c37be3b751e3dca7baefe8b6b84a3
+                AegisObstructionV1  73a26e18aa3a0870378f7be1a21a62aa4f7d622aa4b4f64b0b3b955c749ed810
+                                    999cc9407254fc9dbde1db377c64c446c16bd194596e9975a9cb8610bfd64de2
+                AegisMeshV1         1c9ffc7c9d658e7c3c708afebb00a947f66fe0c9f69c2fe2ffc08fc49451b283
+                                    f8798da075aab347c70b7f18a382c69e8f98c53c3b08d43c38964715d6e4b90c
+
+files (sha256)
+  AegisLandauZLShimV1.lean     ddbdd341ef0a0a0922658179a447b94d33bbfffb8b5be73f240f086924b7c68b
+  AegisDiscreteZLV1.lean       ed9b5c42919e8ed9264b18daeb87345b5c16492a3940d5c3413f219222cd10da
+  AegisObstructionZLV1.lean    6dc88e6dceac8d01bb74afbdbe7ce4e6f6941322bfb07321075e5258ed7d9d42
+  AegisMeshZLV1.lean           a9ecb3ad3ef282d21a74b11027b363a432379b64f9f84fcc4cbc5c204a92430c
+  AegisLandauZLBridgeV1.lean   f16a06e9a1367f7f17067606229f5040133d55e533d6fb300685fd41275f949e
+  make_copies.py               2551ad0a1cfd390f27391daf9c4274331d366ce2e09bc467408edbb9dfdbad81
+
+staging: the project of research/rh/aegis_math/evidence/zero_free_sample/LOCAL_CHECK.txt (steps 1
+to 4 there: the 18 modules of the closure of AegisMeshV1 and LFunctionGrowth with their
+q20-source.patch hunks, and the Q15 file), plus
+  5. the five ZL files above copied to zl/, and in lakefile.toml
+       [[lean_lib]]  name = "ZLLane", srcDir = "zl"
+     whose roots were AegisGqAnalyticV1, AegisGqSeriesV1, AegisGqRealV1, AegisIntegralLandauV1,
+     AegisGqLaplaceV1, AegisGqContinuationV1, ZetaRealNegV1, AegisGqPrincipalV1 (the last three
+     from the same zl01 directory, not imported by anything here) and the four modules below
+  6. python3 -I make_copies.py <staging> <staging>/zl
+       writes AegisDiscreteZLV1, AegisObstructionZLV1, AegisMeshZLV1; a second run into an empty
+       directory gave files identical (cmp) to the committed ones
+  7. AegisLandauZLShimV1.lean copied to zl/; lake build ZLLane               (exit 0; no warning
+     or error in the four new modules, only their #print axioms lines)
+  8. lake env lean AegisLandauZLBridgeV1.lean                              (exit 0, 1 min 35 s)
+
+axioms (#print axioms, steps 7 and 8): [propext, Classical.choice, Quot.sound] for
+  AegisOmega.DiscreteZL.Lift.rh_of_samples, AegisOmega.DiscreteZL.Lift.zero_exclusion,
+  AegisOmega.LandauZLBridge.sampleInput_iff, .twistSelection_of_alpoge, .rh_of_samples_via_ZL,
+  and for every #print axioms line of the copies (copied from the Q20 files). No sorry, no
+  native_decide.
+
+statements:
+  AegisOmega.DiscreteZL.Lift.rh_of_samples (hT : TwistSelection) (h : SampleInput) :
+    RiemannHypothesis
+  TwistSelection : Prop := ∀ (s : ℂ) {β : ℝ}, 1/2 < β → β < s.re → ∃ d : Nat.Primes,
+    ((d : ℕ) : ZMod 18480) = ((9239 : ℕ) : ZMod 18480) ∧
+    (∀ x : ℝ, β < x → ∀ ξ : DirichletCharacter ℂ 18480, entL (quadTwist ξ d) x ≠ 0) ∧
+    ∀ ξ : DirichletCharacter ℂ 18480, entL (quadTwist ξ d) s ≠ 0
+  sampleInput_iff : AegisOmega.DiscreteZL.Lift.SampleInput ↔ AegisOmega.Discrete.Lift.SampleInput
+    (Iff.rfl)
+  twistSelection_of_alpoge : AegisOmega.DiscreteZL.Lift.TwistSelection
+    (from New.exists_entireL_quadTwist_ne_zero with H = |im s|)
+  rh_of_samples_via_ZL (h : AegisOmega.Discrete.Lift.SampleInput) : RiemannHypothesis
+
+cone report of step 8 (constants reached through types and values, by module of origin; an
+"Alpoge" module is one under FormalConjecturesUtil whose name does not start with
+FormalConjecturesUtil.AegisQ20.Aegis):
+  AegisOmega.DiscreteZL.Lift.rh_of_samples: 69566 constants
+    Lean core / Batteries / other: 7686
+    AEGIS Q18 (shim, copies): 146
+    Mathlib: 61706
+    AEGIS ZL lane: 28
+    Alpoge modules in the cone: 0
+  AegisOmega.Discrete.Lift.rh_of_samples: 75457 constants
+    Lean core / Batteries / other: 7928
+    Alpoge (FormalConjecturesUtil, non-Aegis): 191
+    Mathlib: 67207
+    AEGIS Q20: 131
+    Alpoge modules in the cone: 7
+  AegisOmega.LandauZLBridge.rh_of_samples_via_ZL: 75288 constants
+    this file: 3
+    Lean core / Batteries / other: 7928
+    Alpoge (FormalConjecturesUtil, non-Aegis): 152
+    AEGIS Q18 (shim, copies): 146
+    Mathlib: 67016
+    AEGIS Q20: 15
+    AEGIS ZL lane: 28
+    Alpoge modules in the cone: 7
+  The Q20 count, 191 Alpöge constants, equals the earlier kernel-graph count (HANDOFF Q13 tools);
+  it is the control that the classifier sees Alpöge constants when they are there.
+  New.exists_entireL_quadTwist_ne_zero alone: 73987 constants, 148 of them in 6 Alpöge modules
+  (same classifier, run separately).
+
+changes in the copies (make_copies.py; every other line is the Q20 line):
+  namespace AegisOmega.Discrete -> AegisOmega.DiscreteZL; no module keyword, plain imports;
+  entireL -> entL, logDerivMean -> Gq, lambdaKResidueClass -> lamK, lambdaKSum -> lamSum,
+  primeRemainder -> primeRem (whole words); open New -> open AegisOmega.GqAnalytic
+  AegisOmega.ZLShim; New.<lemma> -> AegisOmega.ZLShim.<lemma>; in AegisMeshZLV1 the definition
+  TwistSelection is added and zero_exclusion takes it in place of calling
+  exists_entireL_quadTwist_ne_zero (its two uses of the returned box are the two conjuncts);
+  rh_of_samples passes it on.
+
+No file of FormalConjecturesUtil/AegisQ20 was changed; the Q20 tree pins are unaffected.
