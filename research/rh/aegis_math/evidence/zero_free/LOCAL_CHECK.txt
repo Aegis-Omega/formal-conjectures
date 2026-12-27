@@ -1,0 +1,14 @@
+AegisZeroFreeHalfPlaneV1.lean, local check (no CI)
+
+file sha256   e9cfd1a9c119cbe4173aa5634a367a4ab6997bb45565a15b3753d9517eaa84b2
+lean          Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+mathlib       0df444a360eaa60ab8c11dca51a86af692955474
+command       lake env lean AegisZeroFreeHalfPlaneV1.lean   (in a Lean 4.33.1 project with this Mathlib)
+exit code     0, no errors, no warnings printed
+axioms        zeroFreeHalfPlane_one: [propext, Classical.choice, Quot.sound]
+              riemannZeta_ne_zero_of_zeroFreeHalfPlane: [propext, Classical.choice, Quot.sound]
+              riemannHypothesis_of_zeroFreeHalfPlane: [propext, Classical.choice, Quot.sound]
+
+chiK, chiK_eq_legendreSym, quadTwist and entireL are verbatim copies from
+FormalConjecturesUtil/AegisQ20/Lib/General/NumberTheory/ImaginaryQuadraticField.lean
+(sha256 cb280e722e07d3787e9a3bddb3cf0989f036ba594b273c72bb4a1f94d3486df3, at f1ba5425). Equality with the New originals is not checked here.
