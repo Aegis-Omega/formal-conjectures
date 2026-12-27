@@ -225,7 +225,7 @@ theorem tail {d q : ℕ} [Fact d.Prime] [NeZero q] (hd : d ≠ 2) (hc : q.Coprim
   let F : ℂ → ℂ := fun s ↦ logDerivMean d q s / s
   have h_transform (s : ℂ) (hs : 2 < s.re) : (F s - F 1) / (s - 1) =
       ∫ v : ℝ in Set.Ioi 0, (primeRemainder d q (rexp v) : ℂ) * cexp ((1 - s) * v) := by
-    simp [F, integral_primeRemainder hd hc hs, ofReal_re_logDerivMean_one hd hc]
+    simp [F, integral_primeRemainder hd hc hs, LandauRows.ofReal_re_logDerivMean_one hd hc]
   have h_bound := transform_at_fixed_degree (R := fun v => primeRemainder d q (rexp v))
       (by fun_prop [primeRemainder, lambdaKSum])
       (fun u v ↦ abs_primeRemainder_exp_sub_le) h_transform region

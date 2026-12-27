@@ -230,7 +230,7 @@ theorem cap_of_corners {d q : ℕ} [Fact d.Prime] [NeZero q] {β : ℝ}
   refine upper_of_corners (density_pos q).le ?_ hb h
   intro n hn
   rw [flow,if_neg hn.ne']
-  linarith [New.lambdaKResidueClass_nonneg d q n]
+  linarith [LandauRows.lambdaKResidueClass_nonneg d q n]
 
 #print axioms cap_of_corners
 

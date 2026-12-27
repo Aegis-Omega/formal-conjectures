@@ -1,0 +1,61 @@
+# Audit.lean on the module build of the modified #92 tree (lake env lean), Lean 4.33.1, Mathlib 0df444a3.
+AegisOmega.LandauRows.lambdaKResidueClass_nonneg: defeq_type=true same_binders=true syntactic=true
+AegisOmega.LandauRows.lambdaKResidueClass_le_two_mul_vonMangoldt: defeq_type=true same_binders=true syntactic=true
+AegisOmega.LandauRows.sum_vonMangoldt_div_le: defeq_type=true same_binders=true syntactic=true
+AegisOmega.LandauRows.analyticAt_entireL: defeq_type=true same_binders=true syntactic=true
+AegisOmega.LandauRows.analyticOrderNatAt_entireL_eq_zero_iff: defeq_type=true same_binders=true syntactic=true
+AegisOmega.LandauRows.analyticAt_logDerivMean_of_one_le_re: defeq_type=true same_binders=true syntactic=true
+AegisOmega.LandauRows.LSeries_lambdaKResidueClass_eq_add_logDerivMean: defeq_type=true same_binders=true syntactic=true
+AegisOmega.LandauRows.ofReal_re_logDerivMean_one: defeq_type=true same_binders=true syntactic=true
+AegisOmega.LandauRows.tendsto_sub_mul_logDerivMean: defeq_type=true same_binders=true syntactic=false
+[AegisOmega.LandauRows.lambdaKResidueClass_nonneg,
+ AegisOmega.LandauRows.lambdaKResidueClass_le_two_mul_vonMangoldt,
+ AegisOmega.LandauRows.sum_vonMangoldt_div_le,
+ AegisOmega.LandauRows.analyticAt_entireL,
+ AegisOmega.LandauRows.analyticOrderNatAt_entireL_eq_zero_iff,
+ AegisOmega.LandauRows.analyticAt_logDerivMean_of_one_le_re,
+ AegisOmega.LandauRows.LSeries_lambdaKResidueClass_eq_add_logDerivMean,
+ AegisOmega.LandauRows.ofReal_re_logDerivMean_one,
+ AegisOmega.LandauRows.tendsto_sub_mul_logDerivMean]: reached 859 constants (library constants not expanded); grh-lean 10 (def 5, thm 5)
+grh-lean theorems (5, first 40): [New.chiK._proof_1,
+ New.logDerivMean._proof_1,
+ New.logDerivMean._proof_2,
+ New.quadTwist._proof_1,
+ New.quadTwist._proof_2]
+[AegisOmega.Discrete.Lift.rh_of_samples]: 173 non-library, non-grh-lean constants traversed; grh-lean frontier 10: [def New.chiK,
+ def New.entireL,
+ thm New.entireL.eq_1,
+ thm New.exists_entireL_quadTwist_ne_zero,
+ thm New.instFactPrimeValNat_formalConjecturesUtil,
+ def New.lambdaKResidueClass,
+ def New.logDerivMean,
+ thm New.logDerivMean._proof_1,
+ thm New.logDerivMean._proof_2,
+ def New.quadTwist]
+direct grh-lean uses by [FormalConjecturesUtil.AegisQ20.AegisDiscreteV1,
+ FormalConjecturesUtil.AegisQ20.AegisObstructionV1,
+ FormalConjecturesUtil.AegisQ20.AegisMeshV1]: 11: [def New.entireL,
+ thm New.entireL.eq_1,
+ thm New.exists_entireL_quadTwist_ne_zero,
+ thm New.instFactPrimeValNat_formalConjecturesUtil,
+ def New.lambdaKResidueClass,
+ def New.lambdaKSum,
+ def New.logDerivMean,
+ thm New.logDerivMean._proof_1,
+ thm New.logDerivMean._proof_2,
+ def New.primeRemainder,
+ def New.quadTwist]
+[New.lambdaKResidueClass_nonneg,
+ New.lambdaKResidueClass_le_two_mul_vonMangoldt,
+ New.sum_vonMangoldt_div_le,
+ New.analyticAt_entireL,
+ New.analyticOrderNatAt_entireL_eq_zero_iff,
+ New.analyticAt_logDerivMean_of_one_le_re,
+ New.LSeries_lambdaKResidueClass_eq_add_logDerivMean,
+ New.ofReal_re_logDerivMean_one,
+ New.tendsto_sub_mul_logDerivMean]: reached 1155 constants (library constants not expanded); grh-lean 54 (def 7, thm 47)
+grh-lean theorems (47, first 5): [New.LSeriesHasSum_mul_vonMangoldt,
+ New.LSeries_lambdaKResidueClass,
+ New.LSeries_lambdaKResidueClass_eq_add_logDerivMean,
+ New.abs_lambdaKSum_exp_le,
+ New.analyticAt_entireL]

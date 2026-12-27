@@ -30,6 +30,7 @@ lsernau/grh-lean@72fead102f663d5c7a407964a13dc0cf9d977207.
 Adapted from Lib/Analytic/PrimeNumberTheorem/{LFunctionGrowth,ZeroFreeRegion}.
 -/
 public import FormalConjecturesUtil.AegisQ20.Lib.Analytic.PrimeNumberTheorem.ZeroFreeRegion
+public import FormalConjecturesUtil.AegisQ20.AegisLandauRowsV1
 
 @[expose] public section
 
@@ -283,7 +284,7 @@ lemma entire (χ : DirichletCharacter ℂ N) {s : ℂ} {l : ℝ}
   have h_split : logDeriv (entireL χ) s = logDeriv (regularL χ) s + logDeriv u s := by
     have h_div : logDeriv (fun z : ℂ ↦ entireL χ z / u z) s =
         logDeriv (entireL χ) s - logDeriv u s :=
-      logDeriv_div s h_entire hu (analyticAt_entireL χ s).differentiableAt u_diff
+      logDeriv_div s h_entire hu (LandauRows.analyticAt_entireL χ s).differentiableAt u_diff
     rw [h_eq, h_div, sub_add_cancel]
   have u_bound : ‖logDeriv u s‖ ≤ 2 := by
     have hs_norm : 1 / 2 ≤ ‖s‖ := by

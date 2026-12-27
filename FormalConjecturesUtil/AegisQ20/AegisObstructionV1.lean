@@ -24,6 +24,7 @@ module
 
 public import FormalConjecturesUtil.AegisQ20.AegisDiscreteV1
 public import FormalConjecturesUtil.AegisQ20.New.Reduction.Zeros.PrimeError
+public import FormalConjecturesUtil.AegisQ20.AegisLandauRowsV1
 
 @[expose] public section
 
@@ -234,8 +235,8 @@ lemma flow_small : Moderate 0 (flow d q) := by
   refine small_log zero_le_two (density_pos q).le fun n hn => ?_
   rw [flow,if_neg hn.ne']
   refine (abs_sub _ _).trans ?_
-  rw [abs_of_nonneg (lambdaKResidueClass_nonneg ..),abs_of_pos (density_pos q)]
-  exact add_le_add_left ((lambdaKResidueClass_le_two_mul_vonMangoldt n).trans
+  rw [abs_of_nonneg (LandauRows.lambdaKResidueClass_nonneg ..),abs_of_pos (density_pos q)]
+  exact add_le_add_left ((LandauRows.lambdaKResidueClass_le_two_mul_vonMangoldt n).trans
     (mul_le_mul_of_nonneg_left vonMangoldt_le_log zero_le_two)) _
 
 lemma slope_small (c : ℝ) : Moderate 0 (slope (flow d q) c) := by
@@ -245,15 +246,15 @@ lemma slope_small (c : ℝ) : Moderate 0 (slope (flow d q) c) := by
   rw [slope,if_neg hn.ne',harmonic_shift]
   have hlo : 0 ≤ harmonicMass (lambdaKResidueClass d q) n := by
     unfold harmonicMass pref
-    exact sum_nonneg fun i _ => div_nonneg (lambdaKResidueClass_nonneg d q i) (Nat.cast_nonneg i)
+    exact sum_nonneg fun i _ => div_nonneg (LandauRows.lambdaKResidueClass_nonneg d q i) (Nat.cast_nonneg i)
   have hhi : harmonicMass (lambdaKResidueClass d q) n ≤ 4 * Real.log n := by
     refine le_trans (b := 2 * ∑ i ∈ Ioc 0 n, vonMangoldt i / i) ?_
-      (by linarith [New.sum_vonMangoldt_div_le n])
+      (by linarith [LandauRows.sum_vonMangoldt_div_le n])
     unfold harmonicMass pref
     rw [mul_sum]
     refine sum_le_sum fun i _ => ?_
     rw [← mul_div_assoc]
-    exact div_le_div_of_nonneg_right (lambdaKResidueClass_le_two_mul_vonMangoldt _) (by positivity)
+    exact div_le_div_of_nonneg_right (LandauRows.lambdaKResidueClass_le_two_mul_vonMangoldt _) (by positivity)
   have hb : 0 ≤ (harmonic n : ℝ) := by rw [← inv_sum]; exact sum_nonneg fun i _ => by positivity
   have ht := mul_le_mul_of_nonneg_left (harmonic_le_one_add_log n) hp.le
   have hn' : 1 ≤ (n:ℝ) := by exact_mod_cast hn
@@ -391,7 +392,7 @@ lemma numerator_one (hd : d ≠ 2) (hcop : q.Coprime d) : numerator d q 1 = 0 :=
   rw [numerator,residual,correction_one (flow_small d q) (slope_small d q _),
     riemannZeta₀_one,offset]
   push_cast
-  rw [ofReal_re_logDerivMean_one hd hcop]
+  rw [LandauRows.ofReal_re_logDerivMean_one hd hcop]
   ring
 
 lemma numerator_meromorphic {s : ℂ} (hs : 1/2 < s.re) : MeromorphicAt (numerator d q) s := by
@@ -400,9 +401,9 @@ lemma numerator_meromorphic {s : ℂ} (hs : 1/2 < s.re) : MeromorphicAt (numerat
   apply MeromorphicAt.div
   · apply MeromorphicAt.sub
     · refine MeromorphicAt.fun_sum fun ψ _ => ?_
-      exact ((analyticAt_entireL (quadTwist ψ d) s).deriv.meromorphicAt.div
-        (analyticAt_entireL (quadTwist ψ d) s).meromorphicAt).sub
-          ((analyticAt_entireL ψ s).deriv.meromorphicAt.div (analyticAt_entireL ψ s).meromorphicAt)
+      exact ((LandauRows.analyticAt_entireL (quadTwist ψ d) s).deriv.meromorphicAt.div
+        (LandauRows.analyticAt_entireL (quadTwist ψ d) s).meromorphicAt).sub
+          ((LandauRows.analyticAt_entireL ψ s).deriv.meromorphicAt.div (LandauRows.analyticAt_entireL ψ s).meromorphicAt)
     · exact analyticAt_const.meromorphicAt
   · exact analyticAt_const.meromorphicAt
 
@@ -440,7 +441,7 @@ lemma translate (hd : d ≠ 2) (hcop : q.Coprime d) {s : ℂ} (hs : 4 < s.re) :
     simp [embed,flow,hn]
   rw [LSeries_add hl (hz.smul _), LSeries_smul, LSeries_one_eq_riemannZeta hs',
     riemannZeta_eq_inv_sub_add (sub_ne_zero.mp h₁),
-    LSeries_lambdaKResidueClass_eq_add_logDerivMean hd hcop hs',
+    LandauRows.LSeries_lambdaKResidueClass_eq_add_logDerivMean hd hcop hs',
     tilt (flow_small d q) (flow_zero d q) (slope_small d q (offset d q)) hs] at he
   have haux : s/((q.totient:ℂ)*(s-1)) = (density q:ℂ) * (1 + (s-1)⁻¹) := by
     simp only [density,ofReal_inv,ofReal_natCast]
@@ -517,8 +518,8 @@ theorem leading_term {s : ℂ} (hs : 1/2 < s.re) (ht : twistFree d q s) :
     Tendsto (fun z : ℂ => (z-s) * numerator d q z) (𝓝[≠] s) (𝓝 (leading q s : ℂ)) := by
   have he (ψ : DirichletCharacter ℂ q) :
       analyticOrderNatAt (entireL (quadTwist ψ d)) s = 0 :=
-    (analyticOrderNatAt_entireL_eq_zero_iff _ _).mpr (ht ψ)
-  have h₁ := tendsto_sub_mul_logDerivMean (d:=d) (q:=q) s
+    (LandauRows.analyticOrderNatAt_entireL_eq_zero_iff _ _).mpr (ht ψ)
+  have h₁ := LandauRows.tendsto_sub_mul_logDerivMean (d:=d) (q:=q) s
   have h₂ : Tendsto (fun z : ℂ => (z-s)*residual d q z) (𝓝[≠] s) (𝓝 0) := by
     have h : ContinuousAt (fun z => (z-s)*residual d q z) s :=
       (continuousAt_id.sub continuousAt_const).mul (residual_analytic d q hs).continuousAt
@@ -535,7 +536,7 @@ theorem zero_count {s : ℂ} (hc : 0 ≤ leading q s) :
       div_pos (by exact_mod_cast Nat.pos_of_ne_zero hne) hp
     exact hc.not_gt (neg_neg_of_pos h')
   intro ψ
-  rw [← analyticOrderNatAt_entireL_eq_zero_iff]
+  rw [← LandauRows.analyticOrderNatAt_entireL_eq_zero_iff]
   exact Nat.eq_zero_of_le_zero ((single_le_sum (f := fun χ : DirichletCharacter ℂ q =>
     analyticOrderNatAt (entireL χ) s) (fun _ _ => Nat.zero_le _) (mem_univ ψ)).trans hn.le)
 
@@ -616,7 +617,7 @@ theorem edge_regular (hd : d ≠ 2) (hcop : q.Coprime d)
     (ht : twistFree d q c) :
     AnalyticAt ℂ (numerator d q) (c:ℂ) := by
   by_cases h : 1 ≤ c
-  · exact (analyticAt_logDerivMean_of_one_le_re d q
+  · exact (LandauRows.analyticAt_logDerivMean_of_one_le_re d q
       (s:=c) h).add (residual_analytic d q hc)
   have hsub : Tendsto (fun t : ℝ => (t:ℂ) - c) (𝓝[>] c) (𝓝 0) := by
     simpa using ((from_right c).mono_right nhdsWithin_le_nhds).sub_const (c:ℂ)
@@ -671,7 +672,7 @@ lemma left_forbidden (hd : d ≠ 2) (hcop : q.Coprime d)
     (ht : twistFree d q c) : False := by
   have hr := edge_regular hd hcop ha hn hc hf hg.le ht
   have hr₁ : AnalyticAt ℂ (numerator d q) 1 :=
-    (analyticAt_logDerivMean_of_one_le_re d q (by simp)).add (residual_analytic d q (by norm_num))
+    (LandauRows.analyticAt_logDerivMean_of_one_le_re d q (by simp)).add (residual_analytic d q (by norm_num))
   have hj : AnalyticAt ℂ (dslope (numerator d q) 1) (c:ℂ) := by
     have hU := isOpen_analyticAt ℂ (numerator d q)
     exact ((Complex.differentiableOn_dslope (hU.mem_nhds hr₁)).mpr

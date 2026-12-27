@@ -96,7 +96,7 @@ theorem signed_chord {a b x u v : ℝ} (ha : 0 < a) (hax : a ≤ x) (hxb : x ≤
     rw [mul_sum, mul_sum, ← sum_add_distrib]
     refine sum_le_sum fun i _ => ?_
     rw [mul_left_comm u, mul_left_comm v, ← mul_add]
-    exact mul_le_mul_of_nonneg_left (hinge hu hv hone hav) (lambdaKResidueClass_nonneg d q i)
+    exact mul_le_mul_of_nonneg_left (hinge hu hv hone hav) (LandauRows.lambdaKResidueClass_nonneg d q i)
   have he := mul_le_mul_of_nonneg_left (entropy ha hx hb hu hv hone hav) (density_pos q).le
   rw [raw d q hx (hxb.trans hn),raw d q ha (hax.trans (hxb.trans hn)),raw d q hb hn]
   linarith only [hw, he, congrArg (· * (logDerivMean d q 1).re) hav]

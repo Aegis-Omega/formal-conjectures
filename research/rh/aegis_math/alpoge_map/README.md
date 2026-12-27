@@ -23,20 +23,26 @@ in all 796 grh-lean modules. So every grh-lean module in the closure is used.
 ## Interface
 
 `interface.tsv` lists the grh-lean declarations that AEGIS declarations use directly, in their
-type or body. There are 780 such declarations; after removing compiler-generated auxiliaries
-(`._proof_n`, `.congr_simp`, `.eq_n`, `.eq_def`, `.match_n`) 688 remain: 334 theorems,
-326 definitions, 21 inductive types and 7 constructors. 38 of the 58 AEGIS modules use them.
+type or body. There are 771 such declarations; after removing compiler-generated auxiliaries
+(`._proof_n`, `._simp_n`, `.congr_simp`, `.eq_n`, `.eq_def`, `.match_n`) 679 remain:
+325 theorems, 326 definitions, 21 inductive types and 7 constructors. 39 AEGIS modules use them.
+
+Updated 2026-12-27 (`landau_rows/`). The nine theorem rows of the Landau end now have AEGIS
+proofs. The table was regenerated with `Interface.lean`, which lists the same rows as `Map.lean`.
+It went from 780 to 771 direct uses and from 688 to 679 named rows, and from 334 to 325 theorems.
+The closure gained four AEGIS modules: `AegisGq{Analytic,Series,Real}V1` and
+`AegisLandauRowsV1`.
 
 | Area (grh-lean) | Named | Theorems | What it is |
 |---|---|---|---|
-| `New.Reduction` | 228 | 131 | data of the reduction: lattices, Poincaré sums, nonsplit primes, zeros, prime sums |
+| `New.Reduction` | 221 | 124 | data of the reduction: lattices, Poincaré sums, nonsplit primes, zeros, prime sums |
 | `New.UpperBound` | 173 | 79 | objects, divisibility and size bounds |
 | `Lib.Adelic` | 65 | 11 | adeles, automorphic forms, unitary representations, Hecke operators |
 | `New.Spanning` | 40 | 23 | second moment, unfolding, Bessel |
 | `New.OneLift` | 33 | 17 | Hecke values, lift volume and height |
 | `Lib.General` | 30 | 14 | algebra and number theory |
 | `New.Determinant` | 29 | 15 | twist, chain |
-| `Lib.Analytic` | 22 | 21 | prime number theorem, entire L-function, prime sums |
+| `Lib.Analytic` | 20 | 19 | prime number theorem, entire L-function, prime sums |
 | `New.Derivatives` | 20 | 5 | field, vacuum, divisibility |
 | `New.Congruences` | 10 | 6 | first-order congruences, existence of fitting twists |
 | others | 38 | 15 | `Lib.GLn`, `Lib.CM`, `Lib.Weil`, `Lib.Shimura`, `Lib.ClassField`, `Lib.PadicComparison`, `SplitDoubledV1` |
@@ -57,7 +63,8 @@ The heaviest AEGIS users are `AegisSquareArchV1` (163), `AegisThinLiftV1` (155),
 * The analytic rows (`Lib.Analytic`, and in `New.Reduction`: `entireL`, `logDerivMean`,
   `primeRemainder`, `lambdaKResidueClass`) resemble objects that the ZL line already builds on
   its own (`AegisGqAnalyticV1`: `LSeries_lamK`, `integral_primeRem`, the entire `entL`). The
-  statements have not been compared; these are candidates only.
+  statements had not been compared when this was written. On 2026-12-27 they were compared, and
+  nine rows of the Landau end were replaced (`landau_rows/`).
 * This map counts dependencies. It does not judge whether any step of the proof is correct, and
   it does not declare RH proved.
 
