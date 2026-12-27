@@ -28,11 +28,11 @@ Licensed under the Apache License, Version 2.0 (Apache-2.0).
 Adapted from AEGIS1912/extensions/AegisUniformTailV1.lean at 8db0e426
 and Levent Alpöge's grh-lean, readable edition by Anthropic, PBC, Apache-2.0,
 72fead102f663d5c7a407964a13dc0cf9d977207.
-Modified 21 December 2026, with FixedRegion.tenth at the smaller secondary cutoff.
+Adapted 26 December 2026. Use Seventh.seventh at the same secondary argument.
 Keep the multiplier and the target remainder unchanged.
 -/
 public import FormalConjecturesUtil.AegisQ20.AegisPlacesV1
-public import FormalConjecturesUtil.AegisQ20.AegisFixedRegionV1
+public import FormalConjecturesUtil.AegisQ20.AegisSeventhV1
 
 @[expose] public section
 
@@ -50,62 +50,62 @@ noncomputable section
 
 /-- Separate the zero-free width from the upper bound on the transform. -/
 theorem region {d q : ℕ} [Fact d.Prime] [NeZero q] : ∀ᶠ l : ℝ in atTop, ∀ s : ℂ,
-    1 - 1 / l ^ 10 ≤ s.re → ‖s‖ ≤ rexp l →
+    1 - 1 / l ^ 7 ≤ s.re → ‖s‖ ≤ rexp l →
       DifferentiableAt ℂ (fun z : ℂ ↦ logDerivMean d q z / z) s ∧
-        ‖logDerivMean d q s / s‖ ≤ l ^ 11 := by
+        ‖logDerivMean d q s / s‖ ≤ l ^ 8 := by
   set N : ℝ := (Fintype.card (DirichletCharacter ℂ q) : ℝ)
   have h_char : ∀ᶠ l : ℝ in atTop, ∀ (ψ : DirichletCharacter ℂ q) (s : ℂ),
-      1 - 1 / l ^ 10 ≤ s.re → ‖s‖ ≤ rexp l →
-        entireL ψ s ≠ 0 ∧ ‖logDeriv (entireL ψ) s‖ ≤ 2 * l ^ 10 :=
-    eventually_all.2 tenth
+      1 - 1 / l ^ 7 ≤ s.re → ‖s‖ ≤ rexp l →
+        entireL ψ s ≠ 0 ∧ ‖logDeriv (entireL ψ) s‖ ≤ 2 * l ^ 7 :=
+    eventually_all.2 Seventh.seventh
   have h_twist : ∀ᶠ l : ℝ in atTop, ∀ (ψ : DirichletCharacter ℂ q) (s : ℂ),
-      1 - 1 / l ^ 10 ≤ s.re → ‖s‖ ≤ rexp l →
-        entireL (quadTwist ψ d) s ≠ 0 ∧ ‖logDeriv (entireL (quadTwist ψ d)) s‖ ≤ 2 * l ^ 10 :=
-    eventually_all.2 fun ψ ↦ tenth (quadTwist ψ d)
+      1 - 1 / l ^ 7 ≤ s.re → ‖s‖ ≤ rexp l →
+        entireL (quadTwist ψ d) s ≠ 0 ∧ ‖logDeriv (entireL (quadTwist ψ d)) s‖ ≤ 2 * l ^ 7 :=
+    eventually_all.2 fun ψ ↦ Seventh.seventh (quadTwist ψ d)
   filter_upwards [h_char, h_twist, eventually_ge_atTop (8 * N + 2)]
     with l hl_char hl_twist hl s h_re h_norm
   have hl_two : 2 ≤ l := by linarith [show 0 ≤ N from Nat.cast_nonneg _]
   have hl_one : 1 ≤ l := one_le_two.trans hl_two
   have h_half : 1 / 2 ≤ s.re := by
-    have h_pow : 2 ≤ l ^ 10 := hl_two.trans (le_self_pow₀ hl_one (by simp))
+    have h_pow : 2 ≤ l ^ 7 := hl_two.trans (le_self_pow₀ hl_one (by simp))
     linarith [one_div_le_one_div_of_le two_pos h_pow]
   obtain ⟨h_char_ne, h_char_le⟩ := forall_and.1 fun ψ ↦ hl_char ψ s h_re h_norm
   obtain ⟨h_twist_ne, h_twist_le⟩ := forall_and.1 fun ψ ↦ hl_twist ψ s h_re h_norm
   constructor
   · exact (analyticAt_logDerivMean h_char_ne h_twist_ne).differentiableAt.fun_div
       differentiableAt_id (ne_zero_of_re_pos (by linarith))
-  · calc ‖logDerivMean d q s / s‖ ≤ (N * (2 * (2 * l ^ 10)) + 1) / (1 / 2) := by
+  · calc ‖logDerivMean d q s / s‖ ≤ (N * (2 * (2 * l ^ 7)) + 1) / (1 / 2) := by
           grw [norm_div, norm_logDerivMean_le h_char_le h_twist_le, ← re_le_norm s, ← h_half]
-      _ ≤ (8 * N + 2) * l ^ 10 := by linarith [one_le_pow₀ hl_one (n := 10)]
-      _ ≤ l ^ 11 := by grw [hl, pow_succ' l 10]
+      _ ≤ (8 * N + 2) * l ^ 7 := by linarith [one_le_pow₀ hl_one (n := 7)]
+      _ ≤ l ^ 8 := by grw [hl, pow_succ' l 7]
 
-/-- The discount is u/(2 l^10), with the amplitude priced separately.
+/-- The discount is u/(2 l^7), with the amplitude priced separately.
 This keeps the analytic gain until the requested multiplier is known. -/
 private lemma sharpened_taylor {F : ℂ → ℂ} {u l H : ℝ} {B k : ℕ}
     (hu : 0 < u) (hl : 1 ≤ l)
     (hH_eq : H = (k + 1) / u) (hH : 1 < H) (hH_le : 4 * H ≤ u * u ^ (2 * B + 4))
-    (hbudget : (2 * (((3 * B + 8 : ℕ) : ℝ) * u.log)) * l ^ 10 ≤ u)
-    (hp : l ^ 11 ≤ u)
-    (hF : ∀ s ∈ closedBall (1 + H : ℂ) (H + 1 / l ^ 10), DifferentiableAt ℂ F s ∧ ‖F s‖ ≤ l ^ 11) :
+    (hbudget : (2 * (((3 * B + 8 : ℕ) : ℝ) * u.log)) * l ^ 7 ≤ u)
+    (hp : l ^ 8 ≤ u)
+    (hF : ∀ s ∈ closedBall (1 + H : ℂ) (H + 1 / l ^ 7), DifferentiableAt ℂ F s ∧ ‖F s‖ ≤ l ^ 8) :
     ‖(-H) ^ k * H / k ! * iteratedDeriv k (dslope F 1) (1 + H)‖ ≤ 1 / u ^ (B + 1) := by
-  have hη_le : 1 / l ^ 10 ≤ H := by grw [← one_le_pow₀ hl, ← hH, div_one]
+  have hη_le : 1 / l ^ 7 ≤ H := by grw [← one_le_pow₀ hl, ← hH, div_one]
   have hlp : 0 < l := zero_lt_one.trans_le hl
-  have hcost : l ^ 11 * l ^ 10 ≤ u^2 := by
+  have hcost : l ^ 8 * l ^ 7 ≤ u^2 := by
     rw [sq]
-    exact mul_le_mul hp ((pow_le_pow_right₀ hl (by norm_num : 10 ≤ 11)).trans hp)
+    exact mul_le_mul hp ((pow_le_pow_right₀ hl (by norm_num : 7 ≤ 8)).trans hp)
       (by positivity) hu.le
-  have hgain : u^(3*B+8) ≤ rexp ((k+1) * (1 / l^10 / (2 * H))) :=
+  have hgain : u^(3*B+8) ≤ rexp ((k+1) * (1 / l^7 / (2 * H))) :=
     calc
       _ = rexp (((3*B+8:ℕ):ℝ)*u.log) := by rw [Real.exp_nat_mul,Real.exp_log hu]
-      _ ≤ rexp (u / (2*l^10)) := by
+      _ ≤ rexp (u / (2*l^7)) := by
         apply Real.exp_le_exp.mpr
         rw [le_div_iff₀ (by positivity)]
         linarith only [hbudget]
       _ = _ := by rw [hH_eq]; congr 1; field
   calc
-    _ ≤ 4 * l ^ 11 * H / (1 / l ^ 10) * rexp (-((k + 1) * (1 / l ^ 10 / (2 * H)))) :=
+    _ ≤ 4 * l ^ 8 * H / (1 / l ^ 7) * rexp (-((k + 1) * (1 / l ^ 7 / (2 * H)))) :=
       norm_taylorCoeff_dslope_le (by positivity) hη_le hF k
-    _ = (l ^ 11 * l ^ 10) * (4 * H) / rexp ((k + 1) * (1 / l ^ 10 / (2 * H))) := by
+    _ = (l ^ 8 * l ^ 7) * (4 * H) / rexp ((k + 1) * (1 / l ^ 7 / (2 * H))) := by
       rw [Real.exp_neg]
       field
     _ ≤ u ^ 2 * (u * u ^ (2 * B + 4)) / u ^ (3 * B + 8) := by
@@ -117,11 +117,11 @@ private lemma transform_at_fixed_degree {R : ℝ → ℝ} {F : ℂ → ℂ} {L :
     (h_lip : ∀ u v : ℝ, 0 ≤ u → u ≤ v → v ≤ u + 1 → |R v - R u| ≤ L * (v - u))
     (h_transform : ∀ s : ℂ, 2 < s.re →
       (F s - F 1) / (s - 1) = ∫ v in Ioi (0 : ℝ), R v * cexp ((1 - s) * v))
-    (hF : ∀ᶠ l : ℝ in atTop, ∀ s : ℂ, 1 - 1 / l ^ 10 ≤ s.re → ‖s‖ ≤ rexp l →
-      DifferentiableAt ℂ F s ∧ ‖F s‖ ≤ l ^ 11) :
+    (hF : ∀ᶠ l : ℝ in atTop, ∀ s : ℂ, 1 - 1 / l ^ 7 ≤ s.re → ‖s‖ ≤ rexp l →
+      DifferentiableAt ℂ F s ∧ ‖F s‖ ≤ l ^ 8) :
     ∀ᶠ u : ℝ in atTop, ∀ B : ℕ,
-      (2 * (((3 * B + 8 : ℕ):ℝ) * u.log)) * ((2 * B + 5 : ℕ) * u.log)^10 ≤ u →
-      ((2 * B + 5 : ℕ) * u.log)^11 ≤ u → |R u| ≤ 1 / u ^ B := by
+      (2 * (((3 * B + 8 : ℕ):ℝ) * u.log)) * ((2 * B + 5 : ℕ) * u.log)^7 ≤ u →
+      ((2 * B + 5 : ℕ) * u.log)^8 ≤ u → |R u| ≤ 1 / u ^ B := by
   have hL : 0 ≤ L := by simpa using (abs_nonneg _).trans (h_lip 0 1 le_rfl zero_le_one (by simp))
   have Φ_eq (s : ℂ) (hs : 2 < s.re) :
       dslope F 1 s = ∫ v in Ioi (0 : ℝ), R v * cexp ((1 - s) * v) := by
@@ -146,7 +146,7 @@ private lemma transform_at_fixed_degree {R : ℝ → ℝ} {F : ℂ → ℂ} {L :
     (one_lt_div hu_pos).2 ((lt_self_pow₀ (by linarith) (by omega)).trans_le hk_ge)
   have hH_le : H ≤ 2 * u ^ (2 * B + 4) :=
     (div_le_self (by positivity) hu_one).trans (by linarith [one_le_pow₀ hu_one (n := 2 * B + 4)])
-  let η : ℝ := 1 / l ^ 10
+  let η : ℝ := 1 / l ^ 7
   have hη_le : η ≤ 1 := (div_le_one (by positivity)).2 (one_le_pow₀ hl_one)
   let coeff : ℂ := (-H) ^ k * H / k ! * iteratedDeriv k (dslope F 1) (1 + H)
   -- As `u ≥ 8`, the factor `u` absorbs the numerical constants below.
@@ -159,7 +159,7 @@ private lemma transform_at_fixed_degree {R : ℝ → ℝ} {F : ℂ → ℂ} {L :
       _ ≤ L * (1 / u ^ (B + 1) + u ^ 2 / u ^ (2 * B + 4) / (1 / u ^ (B + 1))) := by gcongr
       _ = 2 * L / u ^ (B + 1) := by field
   have h_disc (s : ℂ) (hs : s ∈ closedBall (1 + H : ℂ) (H + η)) :
-      DifferentiableAt ℂ F s ∧ ‖F s‖ ≤ l ^ 11 := by
+      DifferentiableAt ℂ F s ∧ ‖F s‖ ≤ l ^ 8 := by
     obtain ⟨h_re, h_norm⟩ := one_sub_le_re_and_norm_le_of_mem_closedBall (by positivity) hs
     refine hF_region s h_re (h_norm.trans ?_)
     rw [l_def, Real.exp_nat_mul, Real.exp_log hu_pos, pow_succ']
@@ -172,17 +172,17 @@ private lemma transform_at_fixed_degree {R : ℝ → ℝ} {F : ℂ → ℂ} {L :
     _ = (1 + 2 * L) / u / u ^ B := by field
     _ ≤ 1 / u ^ B := by grw [(div_le_one hu_pos).2 (by linarith : 1 + 2 * L ≤ u)]
 
-/-- For the multiplier exp y it suffices to pay (3y)^11 in the
+/-- For the multiplier exp y it suffices to pay (3y)^8 in the
 logarithm of the secondary cutoff. The threshold is independent of y. -/
 theorem fixed_degree :
-    ∀ᶠ v : ℝ in atTop, ∀ y : ℝ, 0 ≤ y → (3*y)^11 ≤ v →
+    ∀ᶠ v : ℝ in atTop, ∀ y : ℝ, 0 ≤ y → (3*y)^8 ≤ v →
       ∃ B : ℕ, y ≤ B * Real.log v ∧
         (2 * (((3 * B + 8 : ℕ) : ℝ) * Real.log v)) *
-          (((2 * B + 5 : ℕ) : ℝ) * Real.log v)^10 ≤ v ∧
-        (((2 * B + 5 : ℕ) : ℝ) * Real.log v)^11 ≤ v := by
+          (((2 * B + 5 : ℕ) : ℝ) * Real.log v)^7 ≤ v ∧
+        (((2 * B + 5 : ℕ) : ℝ) * Real.log v)^8 ≤ v := by
   filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop 1,
-    ((Real.tendsto_exp_div_pow_atTop 11).comp Real.tendsto_log_atTop).eventually_ge_atTop
-      (42 ^ 11), eventually_gt_atTop (0:ℝ)] with v hl hu hv
+    ((Real.tendsto_exp_div_pow_atTop 8).comp Real.tendsto_log_atTop).eventually_ge_atTop
+      (42 ^ 8), eventually_gt_atTop (0:ℝ)] with v hl hu hv
   intro y hy hsize
   let R := max (3*y) (42*Real.log v)
   let B := ⌈y / Real.log v⌉₊
@@ -195,8 +195,8 @@ theorem fixed_degree :
   have h₁ : 3*y ≤ R := le_max_left _ _
   have h₂ : 42*Real.log v ≤ R := le_max_right _ _
   have hr : 0 ≤ R := by linarith only [h₂,hl]
-  have hp : R ^ 11 ≤ v := by
-    change (42:ℝ)^11 ≤ rexp (Real.log v) / (Real.log v)^11 at hu
+  have hp : R ^ 8 ≤ v := by
+    change (42:ℝ)^8 ≤ rexp (Real.log v) / (Real.log v)^8 at hu
     rw [Real.exp_log hv,le_div_iff₀ (by positivity),← mul_pow] at hu
     unfold R
     rcases max_choice (3*y) (42 * Real.log v) with h | h
@@ -210,17 +210,17 @@ theorem fixed_degree :
     linarith only [h₁,h₂,hb,hl]
   refine ⟨B,hceil,?_,?_⟩
   · calc
-      _ ≤ 3 * R * ((5/6)*R)^10 :=
+      _ ≤ 3 * R * ((5/6)*R)^7 :=
         mul_le_mul hg (pow_le_pow_left₀ (by positivity) hh _) (by positivity) (by positivity)
-      _ = (3*(5/6)^10) * R^11 := by rw [mul_pow, pow_succ R 10]; ring
-      _ ≤ R^11 := mul_le_of_le_one_left (by positivity) (by norm_num)
+      _ = (3*(5/6)^7) * R^8 := by rw [mul_pow, pow_succ R 7]; ring
+      _ ≤ R^8 := mul_le_of_le_one_left (by positivity) (by norm_num)
       _ ≤ _ := hp
   · exact (pow_le_pow_left₀ (by positivity) (hh.trans (by linarith only [hr])) _).trans hp
 
 /-- A single threshold for all multipliers fitting the polynomial window. -/
 theorem tail {d q : ℕ} [Fact d.Prime] [NeZero q] (hd : d ≠ 2) (hc : q.Coprime d)
     :
-    ∀ᶠ v : ℝ in atTop, ∀ x : ℝ, 1 ≤ x → (3 * Real.log x)^11 ≤ v →
+    ∀ᶠ v : ℝ in atTop, ∀ x : ℝ, 1 ≤ x → (3 * Real.log x)^8 ≤ v →
       x * |New.primeRemainder d q (Real.exp v)| ≤ 1 := by
   let F : ℂ → ℂ := fun s ↦ logDerivMean d q s / s
   have h_transform (s : ℂ) (hs : 2 < s.re) : (F s - F 1) / (s - 1) =

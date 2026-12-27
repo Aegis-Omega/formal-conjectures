@@ -63,17 +63,17 @@ lemma poly_room (hc : edge < C) (k : ℕ) :
   linarith only [hle,hp]
 
 lemma cut_room (hc : edge < C) :
-    ∀ᶠ y : ℝ in atTop, 2e6*y ≤ cut 11 y ∧ cut 11 y ≤ exp (budget C y) := by
-  filter_upwards [room hc,poly_room hc 12, fits (by decide : 2 ≤ 11) (by decide)]
+    ∀ᶠ y : ℝ in atTop, 2e6*y ≤ cut 8 y ∧ cut 8 y ≤ exp (budget C y) := by
+  filter_upwards [room hc,poly_room hc 9, fits (by decide : 2 ≤ 8) (by decide)]
     with y hr hb hf
   have hy : 1 ≤ 3*y := by linarith only [hr.large]
   have hd : 2 ≤ C*y := by linarith only [hr.D,hr.large]
   have hz : 3*y ≤ C*y := by linarith only [hr.D,hr.large]
   refine ⟨hf.1,le_trans ?_ hb⟩
   unfold cut
-  have hp := pow_le_pow_left₀ (zero_le_one.trans hy) hz 11
-  have h₁ := one_le_pow₀ hy (n := 11)
-  rw [pow_succ (C*y) 11]
+  have hp := pow_le_pow_left₀ (zero_le_one.trans hy) hz 8
+  have h₁ := one_le_pow₀ hy (n := 8)
+  rw [pow_succ (C*y) 8]
   linarith only [h₁, hp, mul_le_mul_of_nonneg_left hd (zero_le_one.trans (h₁.trans hp))]
 
 theorem prime_scale (P : Parameters) (hc : edge < C) :

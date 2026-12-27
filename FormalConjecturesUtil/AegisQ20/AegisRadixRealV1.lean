@@ -44,7 +44,7 @@ theorem signed (P : Parameters) (hb : edge < B) :
        ((Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))).eventually_ge_atTop 1000)))
   filter_upwards [eventually_ge_atTop (R:ℝ),eventually_ge_atTop (1:ℝ),
       eventually_ge_atTop (density P.q₀),Real.tendsto_log_atTop.eventually (room hb),
-      Real.tendsto_log_atTop.eventually (gap hc hcb 7)] with x hx hx1 hxq hr hg
+      Real.tendsto_log_atTop.eventually (gap hc hcb 6)] with x hx hx1 hxq hr hg
   have hx₀ := zero_lt_one.trans_le hx1
   have shift : log (x+1) ≤ log x + 1 := by
     rw [Real.log_le_iff_le_exp (by positivity),exp_add,exp_log hx₀]

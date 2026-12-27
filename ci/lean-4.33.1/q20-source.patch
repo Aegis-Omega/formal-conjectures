@@ -7448,3 +7448,39 @@ diff --git a/FormalConjecturesUtil/AegisQ20/SplitDoubledV1.lean b/FormalConjectu
      norm_num
      ring
  
+diff --git a/FormalConjecturesUtil/AegisQ20/AegisMarkLocalV1.lean b/FormalConjecturesUtil/AegisQ20/AegisMarkLocalV1.lean
+--- a/FormalConjecturesUtil/AegisQ20/AegisMarkLocalV1.lean
++++ b/FormalConjecturesUtil/AegisQ20/AegisMarkLocalV1.lean
+@@ -497,6 +497,6 @@
+   by_cases hN : p = D.N
+-  · rw [show D.bandFee p = D.levelFee p by simp only [bandFee,levelFee,ite_eq_left hN]]
++  · rw [show D.bandFee p = D.levelFee p by simp only [bandFee,levelFee,if_pos hN]]
+     exact level_colength
+   by_cases h_mem : p ∈ D.smallNonsplitPrimes
+-  · rw [bandFee,ite_eq_right hN,ite_eq_left h_mem]
++  · rw [bandFee,if_neg hN,if_pos h_mem]
+     by_cases h_exc : D.IsExceptional p
+@@ -506,6 +506,6 @@
+       refine ⟨l,_,hl,h_index,fun ϑ Ψ hΨ hQ φ hφ _ => ?_⟩
+-      rw [thinAllowed,ite_eq_left h_mem]
++      rw [thinAllowed,if_pos h_mem]
+       exact hΨ.thin_composite hQ hΛ hφ
+     have hb := D.bandBill_nonneg p
+-    simp only [thinAllowed,ite_eq_left h_mem]
++    simp only [thinAllowed,if_pos h_mem]
+     have h_nonsplit : D.IsSmallNonsplit p := mem_smallNonsplitPrimes_iff_isSmallNonsplit.1 h_mem
+@@ -522,3 +522,3 @@
+   rw [show D.bandFee p = D.levelFee p by
+-    simp only [bandFee,levelFee,indexFee,ite_eq_right hN,ite_eq_right h_mem]]
++    simp only [bandFee,levelFee,indexFee,if_neg hN,if_neg h_mem]]
+   exact level_colength
+@@ -584,3 +584,3 @@
+     by_cases he : p = D.N
+-    · rw [he, bandFee, ite_eq_left rfl,div_mul_cancel₀ _ hN.ne',ite_eq_left rfl]
++    · rw [he, bandFee, if_pos rfl,div_mul_cancel₀ _ hN.ne',if_pos rfl]
+       have hb := D.bandBill_nonneg D.N
+@@ -590,3 +590,3 @@
+       split <;> positivity
+-    · rw [bandFee,ite_eq_right he,ite_eq_right he,zero_add]
++    · rw [bandFee,if_neg he,if_neg he,zero_add]
+       unfold J

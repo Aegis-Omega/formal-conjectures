@@ -106,7 +106,7 @@ theorem fixed_samples : SampleInput := by
 
 end Discrete.Lift
 
-/-- Application of the degree-eleven bound with the actual signed prime input. -/
+/-- Application of the eighth-degree bound with the actual signed prime input. -/
 theorem fixed_riemannHypothesis : _root_.RiemannHypothesis := by
   exact Discrete.Lift.rh_of_samples Discrete.Lift.fixed_samples
 
