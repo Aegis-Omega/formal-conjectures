@@ -1,0 +1,28 @@
+New.polya_vinogradov: defeq_type=true same_binders=true syntactic=true
+New.norm_sum_le_of_isPrimitive: defeq_type=true same_binders=true syntactic=true
+New.norm_gaussSum_of_isPrimitive: defeq_type=true same_binders=true syntactic=true
+New.exists_isPrimitive_changeLevel_eq: defeq_type=true same_binders=true syntactic=true
+New.prod_euler_factor_ne_zero: defeq_type=true same_binders=true syntactic=true
+[AegisOmega.Twist.polya_vinogradov,
+ AegisOmega.Twist.norm_sum_le_of_isPrimitive,
+ AegisOmega.Twist.norm_gaussSum_of_isPrimitive,
+ AegisOmega.Twist.exists_isPrimitive_changeLevel_eq,
+ AegisOmega.Twist.prod_euler_factor_ne_zero]: reached 958 constants (library constants not expanded); grh-lean 0 ()
+grh-lean theorems (0, first 5): []
+[New.polya_vinogradov,
+ New.norm_sum_le_of_isPrimitive,
+ New.norm_gaussSum_of_isPrimitive,
+ New.exists_isPrimitive_changeLevel_eq,
+ New.prod_euler_factor_ne_zero]: reached 934 constants (library constants not expanded); grh-lean 27 (thm 27)
+grh-lean theorems (27, first 5): [New.apply_eq_sum_moebius_smul_of_changeLevel_eq,
+ New.card_divisors_le_two_mul_sqrt,
+ New.exists_isPrimitive_changeLevel_eq,
+ New.filter_dvd_Ioc_eq_image_mul,
+ New.four_mul_le_norm_stdAddChar_sub_one]
+full: grh-lean 148: [DirichletTheta 45,
+ EntireLFunction 5,
+ ImaginaryQuadraticField 7,
+ PolyaVinogradov 25,
+ QuadraticTwist 64,
+ ZeroSymmetry 2]
+stops cut: grh-lean 121: [DirichletTheta 45, EntireLFunction 5, ImaginaryQuadraticField 7, QuadraticTwist 64]
