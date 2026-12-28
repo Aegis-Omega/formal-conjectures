@@ -97,3 +97,27 @@ Evidence kind: numerical. Not promoted. Not shown: P3 for Im s >= 499.54.
 
 Files: p3_zeros.py sha256 ca761e8fb0f493ba1325af30389f3f5079282fe3c41a0cd5150ecb506679c5c1
        p3_zeros_T500.json sha256 2c8b4da848532e4a74013a76f8b2e58d61e3f9937b9fae61d281ccbd77f6b835
+
+Extension to height 1000 (HANDOFF §5 Q26), 2026-12-28
+
+Command (script unchanged since Q25, sha256 ca761e8fb0f493ba1325af30389f3f5079282fe3c41a0cd5150ecb506679c5c1; same environment):
+  python3 -I p3_zeros.py 1000 760 896 1.0 8 960 0.8 8.8 20 interp > p3_zeros_T1000.json      exit status 0, 1053.1 s
+  (760 digits; grid 1: 896 nodes per panel of width 1.0 on [0, 8.0], 7168 nodes; grid 2: 960 nodes per panel of
+   width 0.8 on [0, 8.8], 10560 nodes; grid-2 values at every 20th bracket; zeros by interpolation)
+
+Result at T = 999.5 (the sample in [999.5, 1000] farthest from a zero):
+  N(T) = 2039.487364349686... + (-0.48736434968658...) = 2039 on both grids (distance to the integer 2.03e-758),
+    121 evaluations on each grid, largest arg step 0.09786.
+  sign changes of mellin phi (1/2 + i tau) on (0, T]: 2039; at the 204 checked bracket endpoints the two grids
+    agree to relative 4.07e-79.
+  => every zero of mellin phi with 0 < Im s < 999.5 is simple and on Re s = 1/2; P3 holds for 5/4 < Im s < 999.5.
+  smallest gap 0.0662 (between 908.77465426864 and 908.84086206973), 3.3 scan steps; last zero below T: 999.07632251023.
+  ordinates: the 10- and 14-point interpolants agree to 6.05e-13 (14-point values recorded).
+  The other checks repeat at 760 digits: coefficient mismatches [], Fricke residual <= 0.0e+00,
+  Mellin vs Dirichlet series at Re s = 3, Im s = 1000: relative 4.01e-13.
+Cross-run check (outside the script): the first 909 ordinates in p3_zeros_T1000.json are, string for string, the 909
+  ordinates of p3_zeros_T500.json (400 digits, other grids).
+
+Evidence kind: numerical. Not promoted. Not shown: P3 for Im s >= 999.5.
+
+Files: p3_zeros_T1000.json sha256 af858dc0143ddf6845e83dd5e30b64375a58ea5d15c044bbc2a75f6ca14ad77e
