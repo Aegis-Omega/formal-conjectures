@@ -13,6 +13,12 @@ Method (no input from the package beyond the definition above):
   * Z = #sign changes of the real function Lam(1/2+i tau) on (0, T].
   Z = N(T) means: every zero with 0 < Im s < T is simple and lies on Re s = 1/2, so P3 holds for
   5/4 < Im s < T. Evidence kind: numerical (mpmath, no interval arithmetic).
+
+Usage: p3_zeros.py T dps n1 [h1 U1 n2 h2 U2 stride refine]
+  grid 1: n1 Gauss-Legendre nodes per panel of width h1 on [0, U1] (scan, N(T), zeros);
+  grid 2: n2 nodes per panel of width h2 on [0, U2] (N(T) again; values at every stride-th bracket);
+  refine: "direct" (Illinois on grid 1) or "interp" (Illinois on 10- and 14-point interpolants of the scan).
+  Defaults 0.25 6.5 n1+16 0.2 7 1 direct reproduce the runs at heights 100 and 200.
 """
 import sys, json, time, platform
 import mpmath as mp
@@ -20,6 +26,18 @@ import mpmath as mp
 T_REQ = float(sys.argv[1]) if len(sys.argv) > 1 else 100.0
 DPS = int(sys.argv[2]) if len(sys.argv) > 2 else 130
 NGL = int(sys.argv[3]) if len(sys.argv) > 3 else 64
+H1 = sys.argv[4] if len(sys.argv) > 4 else "0.25"
+U1 = sys.argv[5] if len(sys.argv) > 5 else "6.5"
+NGL2 = int(sys.argv[6]) if len(sys.argv) > 6 else NGL + 16
+H2 = sys.argv[7] if len(sys.argv) > 7 else "0.2"
+U2 = sys.argv[8] if len(sys.argv) > 8 else "7"
+XSTRIDE = int(sys.argv[9]) if len(sys.argv) > 9 else 1
+REFINE = sys.argv[10] if len(sys.argv) > 10 else "direct"
+assert REFINE in ("direct", "interp")
+try:
+    from gmpy2 import mpz          # exact integers, same values as int, faster
+except ImportError:
+    mpz = int
 mp.mp.dps = DPS
 t0 = time.time()
 def log(*a):
@@ -165,7 +183,7 @@ def illinois(f, a, b, fa, fb, tol):
         if abs(b - a) < tol: return b
     return b
 
-g1 = Grid(NGL, "0.25", "6.5")
+g1 = Grid(NGL, H1, U1)
 log("grid 1", g1.desc)
 # independent check of the Mellin machinery: Dirichlet series at Re s = 3
 dchk = []
@@ -182,13 +200,14 @@ log("dirichlet/mellin", dchk)
 dt = mp.mpf("0.02"); nsteps = int(round(T_REQ / float(dt)))
 P = mp.mp.prec + 40; SC = 1 << P
 fx = lambda x: int(mp.nint(mp.ldexp(x, P)))
-Ai = [fx(a) for a in g1.Aline]
-Di = [fx(2 * mp.cos(dt * u)) for u in g1.u]
-C0 = [SC] * len(Ai); C1 = [fx(mp.cos(dt * u)) for u in g1.u]
-S = [sum(Ai) * SC, sum(a * x for a, x in zip(Ai, C1))]
+Ai = [mpz(fx(a)) for a in g1.Aline]
+Di = [mpz(fx(2 * mp.cos(dt * u))) for u in g1.u]
+C0 = [mpz(SC)] * len(Ai); C1 = [mpz(fx(mp.cos(dt * u))) for u in g1.u]
+S = [int(sum(Ai) * SC), int(sum(a * x for a, x in zip(Ai, C1)))]
 for k in range(2, nsteps + 1):
     C0, C1 = C1, [((d * x) >> P) - y for d, x, y in zip(Di, C1, C0)]
-    S.append(sum(a * x for a, x in zip(Ai, C1)))
+    S.append(int(sum(a * x for a, x in zip(Ai, C1))))
+    if k % 5000 == 0: log("scan", k)
 log("scan done", nsteps, "steps")
 lamk = lambda k: mp.ldexp(mp.mpf(S[k]), -2 * P)
 # end point: the sample in the last 0.5 that is farthest from a zero (largest |Lam| e^{pi tau/2})
@@ -202,42 +221,62 @@ log("sign changes", len(brackets), "Tend", mp.nstr(Tend, 6))
 Nf, Ninfo = count_N(g1, Tend)
 log("N(T) grid1", mp.nstr(Nf, 20))
 
-g2 = Grid(NGL + 16, "0.2", "7")
+g2 = Grid(NGL2, H2, U2)
 log("grid 2", g2.desc)
 Nf2, Ninfo2 = count_N(g2, Tend)
 log("N(T) grid2", mp.nstr(Nf2, 20))
-worst = None
-for k in brackets:
+worst = None; nx = 0
+for k in brackets[::XSTRIDE]:
     for kk in (k, k + 1):
+        nx += 1
         v1 = lamk(kk); v2 = g2.lam_line(kk * dt)
         r = abs(v1 - v2) / abs(v2)
         worst = r if worst is None or r > worst else worst
 log("grid cross-check max rel diff", mp.nstr(worst, 3))
 
-zeros = []
-for k in brackets:
+def interp_root(k, npts):
+    lo = max(0, min(k - npts // 2 + 1, nsteps - npts + 1))
+    xs = [j * dt for j in range(lo, lo + npts)]
+    ys = [lamk(j) * mp.exp(mp.pi * x / 2) for j, x in zip(range(lo, lo + npts), xs)]
+    def p(x):                      # Neville
+        q = list(ys)
+        for m in range(1, npts):
+            for i in range(npts - m):
+                q[i] = ((x - xs[i + m]) * q[i] + (xs[i] - x) * q[i + 1]) / (xs[i] - xs[i + m])
+        return q[0]
     a, b = k * dt, (k + 1) * dt
-    z = illinois(g1.lam_line, a, b, lamk(k), lamk(k + 1), mp.mpf(10) ** -14)
+    return illinois(p, a, b, p(a), p(b), mp.mpf(10) ** -20)
+
+zeros = []; idiff = mp.mpf(0)
+for k in brackets:
+    if REFINE == "direct":
+        a, b = k * dt, (k + 1) * dt
+        z = illinois(g1.lam_line, a, b, lamk(k), lamk(k + 1), mp.mpf(10) ** -14)
+    else:
+        z = interp_root(k, 14); idiff = max(idiff, abs(z - interp_root(k, 10)))
     zeros.append(z)
-log("zeros refined", len(zeros))
+log("zeros refined", len(zeros), REFINE)
 gaps = [zeros[i + 1] - zeros[i] for i in range(len(zeros) - 1)]
 N_int = int(mp.nint(Nf))
 out = {
     "statement": "P3 = forall s, 1/2 < Re s -> Re s < 1 -> 5/4 < Im s -> mellin EtaFricke108.phi s != 0",
     "lean_object": "AegisERH/EtaFricke108.lean l.79: phi t = F (I * (t / sqrt 108)), F z = eta (6 z) * eta (18 z)",
     "evidence_kind": "numerical",
-    "parameters": {"T_requested": T_REQ, "dps": DPS, "scan_step": str(dt), "grid1": g1.desc, "grid2": g2.desc},
+    "parameters": {"T_requested": T_REQ, "dps": DPS, "scan_step": str(dt), "grid1": g1.desc, "grid2": g2.desc}
+                  | ({} if (XSTRIDE, REFINE) == (1, "direct") else {"cross_check_stride": XSTRIDE, "refine": REFINE}),
     "checks": chk,
     "count": {"T": mp.nstr(Tend, 10), "N(T)_grid1": mp.nstr(Nf, 25), "N(T)_grid2": mp.nstr(Nf2, 25),
               "N(T)": N_int, "dist_to_integer": mp.nstr(abs(Nf - N_int), 3),
               "grid1": Ninfo, "grid2": Ninfo2,
               "sign_changes_on_line": len(brackets),
-              "scan_vs_grid2_max_rel_diff_at_bracket_ends": mp.nstr(worst, 3)},
+              "scan_vs_grid2_max_rel_diff_at_bracket_ends": mp.nstr(worst, 3)}
+             | ({} if XSTRIDE == 1 else {"cross_check_points": nx}),
     "result": {"all_zeros_below_T_simple_on_line": len(brackets) == N_int and abs(Nf - N_int) < mp.mpf(10) ** -10
                                                    and abs(Nf2 - N_int) < mp.mpf(10) ** -10,
                "first_zero": mp.nstr(zeros[0], 15) if zeros else None,
                "min_gap": mp.nstr(min(gaps), 8) if gaps else None,
-               "zeros": [mp.nstr(z, 14) for z in zeros]},
+               "zeros": [mp.nstr(z, 14) for z in zeros]}
+              | ({} if REFINE == "direct" else {"interp_10_vs_14_point_max_diff": mp.nstr(idiff, 3)}),
     "env": {"python": platform.python_version(), "mpmath": mp.__version__, "backend": mp.libmp.BACKEND},
     "runtime_s": round(time.time() - t0, 1),
 }
