@@ -203,6 +203,23 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
   * Memory stop: the guard budgets the whole cgroup, tmpfs included. In the package's own run that sum was 14.36 of 15.12 GiB, while the checker held about 0.2 GiB. In a busy container the guard therefore stops the checker before the kernel finishes. Such a stop is not a rejection.
   * Negative control, rerun after a container restart with the same inputs: `controls/run.sh` swaps the proof of `joint` for `inert_riemannHypothesis` and keeps the type. `leanchecker` exits 1 with a kernel type mismatch (`RiemannHypothesis` vs `AegisSpec.All`), and the control root and both logs are byte-identical to the package's.
   * Not done here: the source build (`replay.py --out`) and the `BindMoving` statement comparison. That the closed `AegisSpec.All` is Mathlib's statement rests on the package's `mbind.log` (`STATEMENT_EQUAL 60341 mismatch=0`). The user relays that another session's checks are in the Google Doc HANDOFF §7.26, and names `quadratic_many` as the next arithmetic direction, without repeating the closed P3.
+* Q30 (2026-12-28, PR #104, head `7bdcf97b`): independent replay of the Drive set "AEGIS Palomar 437" (Google Doc HANDOFF §7.30). Inputs:
+  * `00-AEGIS-Palomar-REPLAY-437.zip`, sha256 `aaf8be28…`.
+  * `AEGIS-Palomar-SOURCE-437.zip`, sha256 `78b6cee7…`.
+  * `AEGIS-Palomar-EVIDENCE-437.zip`, sha256 `593700a6…`.
+  * The 34 export parts.
+
+  Comparator config: five theorems in `Challenge.lean`, which imports only Mathlib: `rh : RiemannHypothesis`, `grh`, `dirichlet_strip`, `erh` and `joint : AegisSpec.All`. Their `AegisSpec` definitions are copied from the official `RiemannHypothesis.lean` (blob `d6156442…`, the same on this branch and on `main`). Evidence kind: `lean_kernel`, local (Lean 4.37.0-rc1 binaries equal to the package pins; con-ron from the official rc2 release asset, equal to the registry pins; no CI, commit `[skip ci]`): `research/rh/aegis_math/evidence/palomar_q30/`, record in `LOCAL_CHECK.txt` there. Not promoted.
+  * Result, the package's `replay.py --negative`, unchanged, run as an ordinary user: exit 0 in 704 s.
+    * `lake comparator` accepted in its sandbox. Statements, axioms (propext, Quot.sound, Classical.choice) and the Lean kernel all succeeded, and `stock.json` is byte-identical to the package's.
+    * con-ron `--verified` accepted 136,018 declarations, and NanoDa exited 0.
+    * Both negative controls give 1: `AegisSpec.All` with ∧ changed to ∨, and the original configuration that names `trivialZeros` as a hole.
+  * Root: run as root, Comparator's inner bwrap could not mount `/proc`, so the kernel stage never started (compare and axioms had passed). Comparator requires a non-privileged user, so this is not a rejection.
+  * Challenge binding: `Challenge.lean` compiled with the package's flags against the clean local Mathlib `31ce06ea` build (`/home/user/aegis-erh`, read only, dependencies at the manifest pins). It was then exported with the package's `leanexport` targets. The result is byte-identical to the package's `Challenge.ndjson` (`c8e37554…`, 435,202,492 bytes).
+  * Not done here:
+    * A clean build of `Solution` from the source package, which would bind the solution export to the source text.
+    * Registry review, or any submission.
+    * The other new Drive packages: MOVING-02 (§7.29), Arithmetic-437/`quadratic_many` (§7.28), Eta108-Join, fix1 and JOIN-REVIEW-01.
 
 ## 6. Standing constraints
 

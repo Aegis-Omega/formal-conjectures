@@ -1,0 +1,8 @@
+B='--unshare-all --die-with-parent --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin --proc /proc --dev /dev --tmpfs /tmp'
+$ bwrap $B -- /usr/bin/bwrap $B -- /bin/echo nested-ok   (as root)
+bwrap: Can't mount proc on /newroot/proc: Operation not permitted
+rc=1
+$ runuser -u palomar -- bwrap $B -- /usr/bin/bwrap $B -- /bin/echo nested-ok
+nested-ok
+rc=0
+bwrap --version: bubblewrap 0.9.0

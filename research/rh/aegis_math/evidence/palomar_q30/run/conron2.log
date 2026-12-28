@@ -1,0 +1,10 @@
+con-ron: reading /dev/shm/palomar/exports/Solution-bound.ndjson
+con-ron: parse done: 136018 fold records — the file's 136018, 0 built-in prelude records synthesised; store 25356172 expression, 6506 level, 888526 name nodes t=11.096s (parse 11.096s)
+con-ron: checking: 136018 declarations on 2 workers t=11.096s
+con-ron: check 54538 (40%) t=21.096s
+con-ron: check 83293 (61%) t=31.105s
+con-ron: check 104955 (77%) t=41.105s
+con-ron: check 125146 (92%) t=51.107s
+con-ron: check done: 136018 declarations t=58.063s (check 46.967s)
+con-ron: done: parse 11.096s, check 46.967s, 2 workers t=58.063s
+con-ron: accepted 136018 declarations (--verified)
