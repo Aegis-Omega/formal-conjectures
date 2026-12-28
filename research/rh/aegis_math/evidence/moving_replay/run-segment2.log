@@ -1,0 +1,665 @@
+Mon Dec 28 16:54:50 UTC 2026
+16:55:44 plan: DAG and 1107 source hashes match
+manifest AEGIS-Moving-2812 196
+manifest AEGIS-Inert-9239-2812 1054
+sources 974 + 133, base matched
+AegisOmega.Moving.joint 136765 OAI declarations 21462 OAI modules 941
+AegisSpec.All 60341 OAI declarations 0 OAI modules 0
+AegisOmega.Moving.relative_order 122922 OAI declarations 19854 OAI modules 874
+AegisOmega.Moving.continued_erh 133421 OAI declarations 21462 OAI modules 941
+AegisOmega.Moving.Primitive.generalized_riemann_hypothesis 136746 OAI declarations 21462 OAI modules 941
+AegisOmega.Moving.dirichlet_strip 136542 OAI declarations 21462 OAI modules 941
+AegisOmega.Inert.inert_riemannHypothesis 124087 OAI declarations 19740 OAI modules 864
+axioms ['Classical.choice', 'Quot.sound', 'propext'] closed graph 136765 edges 4536970
+PASS stored evidence only. No new kernel run.
+16:56:43 Pinned compiler and 492 direct external object fingerprints OK
+16:56:50 resume: kept 797 modules compiled earlier here with RC 0 and the recorded object
+16:56:50 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Variational/NormSquareBand.olean OAI/Probability/Perceptron/Variational/NormSquareBand.lean
+16:56:50 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/LinearAlgebra/SpectralBooks/TriangleMeasure.olean OAI/LinearAlgebra/SpectralBooks/TriangleMeasure.lean
+16:56:50 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/LinearAlgebra/SpectralBooks/PatchHull.olean OAI/LinearAlgebra/SpectralBooks/PatchHull.lean
+16:57:35 compiled 798/1107 running 2 failed []
+16:57:35 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/LinearAlgebra/SpectralBooks/TangentProperties.olean OAI/LinearAlgebra/SpectralBooks/TangentProperties.lean
+16:57:37 compiled 799/1107 running 2 failed []
+16:57:37 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/LinearAlgebra/SpectralBooks/PatchPullback.olean OAI/LinearAlgebra/SpectralBooks/PatchPullback.lean
+16:57:37 compiled 800/1107 running 2 failed []
+16:57:37 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/LinearAlgebra/SpectralBooks/TriangleSpan.olean OAI/LinearAlgebra/SpectralBooks/TriangleSpan.lean
+16:57:39 compiled 801/1107 running 2 failed []
+16:57:39 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Distance.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Distance.lean
+16:57:40 compiled 802/1107 running 2 failed []
+16:57:40 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/LinearAlgebra/SpectralBooks/MinkowskiDensity.olean OAI/LinearAlgebra/SpectralBooks/MinkowskiDensity.lean
+16:57:43 compiled 803/1107 running 2 failed []
+16:57:43 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/CopyCost.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/CopyCost.lean
+16:57:43 compiled 804/1107 running 2 failed []
+16:57:43 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/LinearAlgebra/SpectralBooks/CenteredFlatLaw.olean OAI/LinearAlgebra/SpectralBooks/CenteredFlatLaw.lean
+16:57:45 compiled 805/1107 running 2 failed []
+16:57:45 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Patch.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Patch.lean
+16:57:46 compiled 806/1107 running 2 failed []
+16:57:46 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Modular.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Modular.lean
+16:57:47 compiled 807/1107 running 2 failed []
+16:57:47 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/Routing.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/Routing.lean
+16:57:49 compiled 808/1107 running 2 failed []
+16:57:49 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Space.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Space.lean
+16:57:49 compiled 809/1107 running 2 failed []
+16:57:49 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistTag.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistTag.lean
+16:57:51 compiled 810/1107 running 2 failed []
+16:57:51 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/SpectralPrice/Laws.olean OAI/NumberTheory/ExtendedRiemannHypothesis/SpectralPrice/Laws.lean
+16:57:51 compiled 811/1107 running 2 failed []
+16:57:51 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistShuffle.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistShuffle.lean
+16:57:53 compiled 812/1107 running 2 failed []
+16:57:53 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistForm.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistForm.lean
+16:57:54 compiled 813/1107 running 2 failed []
+16:57:54 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistTagPrice.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistTagPrice.lean
+16:57:56 compiled 814/1107 running 2 failed []
+16:57:56 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Dilation.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Dilation.lean
+16:57:57 compiled 815/1107 running 2 failed []
+16:57:57 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistCost.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistCost.lean
+16:57:59 compiled 816/1107 running 2 failed []
+16:57:59 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistControlled.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistControlled.lean
+16:58:00 compiled 817/1107 running 2 failed []
+16:58:00 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistLimit.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistLimit.lean
+16:58:01 compiled 818/1107 running 2 failed []
+16:58:01 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistMatching.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistMatching.lean
+16:58:02 compiled 819/1107 running 2 failed []
+16:58:02 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Variational/HeatTilt.olean OAI/Probability/Perceptron/Variational/HeatTilt.lean
+16:58:03 compiled 820/1107 running 2 failed []
+16:58:03 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Sphere/SphereHeat.olean OAI/Probability/Perceptron/Sphere/SphereHeat.lean
+16:58:04 compiled 821/1107 running 2 failed []
+16:58:04 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistWire.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistWire.lean
+16:58:07 compiled 822/1107 running 2 failed []
+16:58:07 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistMain.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistMain.lean
+16:58:09 compiled 823/1107 running 2 failed []
+16:58:09 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Crossing.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Crossing.lean
+16:58:09 compiled 824/1107 running 2 failed []
+16:58:09 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Schanuel/CAT/PointedLimit.olean OAI/NumberTheory/Transcendence/Schanuel/CAT/PointedLimit.lean
+16:58:11 compiled 825/1107 running 2 failed []
+16:58:11 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Schanuel/CAT/LimitGeometry.olean OAI/NumberTheory/Transcendence/Schanuel/CAT/LimitGeometry.lean
+16:58:12 compiled 826/1107 running 2 failed []
+16:58:12 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Variational/BcfEvalRingHom.olean OAI/Probability/Perceptron/Variational/BcfEvalRingHom.lean
+16:58:13 compiled 827/1107 running 2 failed []
+16:58:13 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Entropy.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Entropy.lean
+16:58:17 compiled 828/1107 running 2 failed []
+16:58:17 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/StrictComparison.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/StrictComparison.lean
+16:58:18 compiled 829/1107 running 2 failed []
+16:58:18 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/NoFork.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/NoFork.lean
+16:58:19 compiled 830/1107 running 2 failed []
+16:58:19 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Triangle.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Triangle.lean
+16:58:22 compiled 831/1107 running 2 failed []
+16:58:22 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Hull.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Hull.lean
+16:58:22 compiled 832/1107 running 2 failed []
+16:58:22 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Batch.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Batch.lean
+16:58:24 compiled 833/1107 running 2 failed []
+16:58:24 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Depth.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Depth.lean
+16:58:24 compiled 834/1107 running 2 failed []
+16:58:24 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Variational/BoundedC1.olean OAI/Probability/Perceptron/Variational/BoundedC1.lean
+16:58:25 compiled 835/1107 running 2 failed []
+16:58:25 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Convexity.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Convexity.lean
+16:58:26 compiled 836/1107 running 2 failed []
+16:58:26 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Tariff.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Tariff.lean
+16:58:28 compiled 837/1107 running 2 failed []
+16:58:28 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/ComparisonSector.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/ComparisonSector.lean
+16:58:28 compiled 838/1107 running 2 failed []
+16:58:28 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/API.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/API.lean
+16:58:30 compiled 839/1107 running 2 failed []
+16:58:30 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/ComparisonTaper.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/ComparisonTaper.lean
+16:58:30 compiled 840/1107 running 2 failed []
+16:58:30 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Implementation.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Implementation.lean
+16:58:32 compiled 841/1107 running 2 failed []
+16:58:32 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Convex.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Convex.lean
+16:58:33 compiled 842/1107 running 2 failed []
+16:58:33 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Cascade/StableCascade.olean OAI/Probability/Perceptron/Cascade/StableCascade.lean
+16:58:33 compiled 843/1107 running 2 failed []
+16:58:33 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/ComparisonMain.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/ComparisonMain.lean
+16:58:35 compiled 844/1107 running 2 failed []
+16:58:35 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Reach.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Reach.lean
+16:58:36 compiled 845/1107 running 2 failed []
+16:58:36 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Integrable.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Integrable.lean
+16:58:37 compiled 846/1107 running 2 failed []
+16:58:37 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Future.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Future.lean
+16:58:38 compiled 847/1107 running 2 failed []
+16:58:38 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Params.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Params.lean
+16:58:39 compiled 848/1107 running 2 failed []
+16:58:39 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Bins.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Bins.lean
+16:58:40 compiled 849/1107 running 2 failed []
+16:58:40 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Forced.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Forced.lean
+16:58:40 compiled 850/1107 running 2 failed []
+16:58:40 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Variational/StableMassKernel.olean OAI/Probability/Perceptron/Variational/StableMassKernel.lean
+16:58:41 compiled 851/1107 running 2 failed []
+16:58:41 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Defs.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Defs.lean
+16:58:42 compiled 852/1107 running 2 failed []
+16:58:42 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Increment.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Increment.lean
+16:58:44 compiled 853/1107 running 2 failed []
+16:58:44 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Model.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Model.lean
+16:58:45 compiled 854/1107 running 2 failed []
+16:58:45 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Circuit.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Circuit.lean
+16:58:48 compiled 855/1107 running 2 failed []
+16:58:48 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/CircuitOps.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/CircuitOps.lean
+16:58:48 compiled 856/1107 running 2 failed []
+16:58:48 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Cost.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Cost.lean
+16:58:48 compiled 857/1107 running 2 failed []
+16:58:48 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Variational/StableTotalBiasedLaw.olean OAI/Probability/Perceptron/Variational/StableTotalBiasedLaw.lean
+16:58:50 compiled 858/1107 running 2 failed []
+16:58:50 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Construct/Spec.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Construct/Spec.lean
+16:58:50 compiled 859/1107 running 2 failed []
+16:58:50 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Main.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Main.lean
+16:58:52 compiled 860/1107 running 2 failed []
+16:58:52 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Tactic.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Tactic.lean
+16:58:52 compiled 861/1107 running 2 failed []
+16:58:52 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/CircuitMap.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/CircuitMap.lean
+16:58:55 compiled 862/1107 running 2 failed []
+16:58:55 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Integration/Foundation.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Integration/Foundation.lean
+16:58:57 compiled 863/1107 running 2 failed []
+16:58:57 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Variational/MarkedTotalBiasedLaw.olean OAI/Probability/Perceptron/Variational/MarkedTotalBiasedLaw.lean
+16:58:57 compiled 864/1107 running 2 failed []
+16:58:57 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/BinGeometry.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/BinGeometry.lean
+16:58:59 compiled 865/1107 running 2 failed []
+16:58:59 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Mirror.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Mirror.lean
+16:59:00 compiled 866/1107 running 2 failed []
+16:59:00 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Construct/Pulse.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Construct/Pulse.lean
+16:59:02 compiled 867/1107 running 2 failed []
+16:59:02 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Cone.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Cone.lean
+16:59:04 compiled 868/1107 running 2 failed []
+16:59:04 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Spec.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Spec.lean
+16:59:04 compiled 869/1107 running 2 failed []
+16:59:04 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Cascade/WeightedTotalBiasedLaw.olean OAI/Probability/Perceptron/Cascade/WeightedTotalBiasedLaw.lean
+16:59:05 compiled 870/1107 running 2 failed []
+16:59:05 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/LowSpec.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/LowSpec.lean
+16:59:06 compiled 871/1107 running 2 failed []
+16:59:06 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Integration/Realization.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Integration/Realization.lean
+16:59:07 compiled 872/1107 running 2 failed []
+16:59:07 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Fraction.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Fraction.lean
+16:59:10 compiled 873/1107 running 2 failed []
+16:59:10 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Variational/FocusedShapeProbability.olean OAI/Probability/Perceptron/Variational/FocusedShapeProbability.lean
+16:59:11 compiled 874/1107 running 2 failed []
+16:59:11 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Wall.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Wall.lean
+16:59:11 compiled 875/1107 running 2 failed []
+16:59:11 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Derived.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Derived.lean
+16:59:13 compiled 876/1107 running 2 failed []
+16:59:13 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Support.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Support.lean
+16:59:13 compiled 877/1107 running 2 failed []
+16:59:13 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Seed/Extract.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Seed/Extract.lean
+16:59:17 compiled 878/1107 running 2 failed []
+16:59:17 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Cascade/DecoratedWeightedTotal.olean OAI/Probability/Perceptron/Cascade/DecoratedWeightedTotal.lean
+16:59:17 compiled 879/1107 running 2 failed []
+16:59:17 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Band.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Band.lean
+16:59:18 compiled 880/1107 running 2 failed []
+16:59:18 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Integration/Digits.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Integration/Digits.lean
+16:59:19 compiled 881/1107 running 2 failed []
+16:59:19 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Engine.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Engine.lean
+16:59:21 compiled 882/1107 running 2 failed []
+16:59:21 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/LowBand.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/LowBand.lean
+16:59:22 compiled 883/1107 running 2 failed []
+16:59:22 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Tagged.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Tagged.lean
+16:59:23 compiled 884/1107 running 2 failed []
+16:59:23 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Variational/ProductMarkLaw.olean OAI/Probability/Perceptron/Variational/ProductMarkLaw.lean
+16:59:24 compiled 885/1107 running 2 failed []
+16:59:24 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Defs.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Defs.lean
+16:59:24 compiled 886/1107 running 2 failed []
+16:59:24 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Low.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Low.lean
+16:59:25 compiled 887/1107 running 2 failed []
+16:59:25 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Psi.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Psi.lean
+16:59:27 compiled 888/1107 running 2 failed []
+16:59:27 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Potential.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Potential.lean
+16:59:27 compiled 889/1107 running 2 failed []
+16:59:27 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/SeedDepth.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/SeedDepth.lean
+16:59:29 compiled 890/1107 running 2 failed []
+16:59:29 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/ProbeSpec.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/ProbeSpec.lean
+16:59:30 compiled 891/1107 running 2 failed []
+16:59:30 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Supports.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Supports.lean
+16:59:31 compiled 892/1107 running 2 failed []
+16:59:31 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Variational/PiMarkLaw.olean OAI/Probability/Perceptron/Variational/PiMarkLaw.lean
+16:59:31 compiled 893/1107 running 2 failed []
+16:59:31 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Probe.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Probe.lean
+16:59:32 compiled 894/1107 running 2 failed []
+16:59:32 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Angular/Transform.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Angular/Transform.lean
+16:59:33 compiled 895/1107 running 2 failed []
+16:59:33 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Budget.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Budget.lean
+16:59:34 compiled 896/1107 running 2 failed []
+16:59:34 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Target.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Target.lean
+16:59:36 compiled 897/1107 running 2 failed []
+16:59:36 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/API.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/API.lean
+16:59:37 compiled 898/1107 running 2 failed []
+16:59:37 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/PsiPL.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/PsiPL.lean
+16:59:37 compiled 899/1107 running 2 failed []
+16:59:37 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Accounting.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Accounting.lean
+16:59:39 compiled 900/1107 running 2 failed []
+16:59:39 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Seed/Localize.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Seed/Localize.lean
+16:59:40 compiled 901/1107 running 2 failed []
+16:59:40 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Variational/IntegrableProdConditionalSquare.olean OAI/Probability/Perceptron/Variational/IntegrableProdConditionalSquare.lean
+16:59:43 compiled 902/1107 running 2 failed []
+16:59:43 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Proof.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Proof.lean
+16:59:45 compiled 903/1107 running 2 failed []
+16:59:45 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Locate.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Locate.lean
+16:59:46 compiled 904/1107 running 2 failed []
+16:59:46 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Prime/Tauberian.olean OAI/NumberTheory/Transcendence/Arith/Prime/Tauberian.lean
+16:59:47 compiled 905/1107 running 2 failed []
+16:59:48 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Sphere/SphereBridge.olean OAI/Probability/Perceptron/Sphere/SphereBridge.lean
+16:59:51 compiled 906/1107 running 2 failed []
+16:59:51 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Grades.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Grades.lean
+16:59:53 compiled 907/1107 running 2 failed []
+16:59:53 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Split.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Split.lean
+16:59:55 compiled 908/1107 running 2 failed []
+16:59:55 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Zones.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Zones.lean
+16:59:56 compiled 909/1107 running 2 failed []
+16:59:56 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Action.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Action.lean
+16:59:58 compiled 910/1107 running 2 failed []
+16:59:58 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/ChebotarevProof.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/ChebotarevProof.lean
+16:59:58 compiled 911/1107 running 2 failed []
+16:59:58 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Multiply.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Multiply.lean
+16:59:59 compiled 912/1107 running 2 failed []
+16:59:59 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/Probability/Perceptron/Sphere/GaussianPolar.olean OAI/Probability/Perceptron/Sphere/GaussianPolar.lean
+17:00:01 compiled 913/1107 running 2 failed []
+17:00:01 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Power.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Power.lean
+17:00:02 compiled 914/1107 running 2 failed []
+17:00:02 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Balance.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Balance.lean
+17:00:04 compiled 915/1107 running 2 failed []
+17:00:04 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/PrincipalDefs.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/PrincipalDefs.lean
+17:00:05 compiled 916/1107 running 2 failed []
+17:00:05 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Boost.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Boost.lean
+17:00:06 compiled 917/1107 running 2 failed []
+17:00:06 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/Basic.olean OAI/NumberTheory/Transcendence/Arith/Local/Basic.lean
+17:00:08 compiled 918/1107 running 2 failed []
+17:00:08 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Transfer.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Transfer.lean
+17:00:09 compiled 919/1107 running 2 failed []
+17:00:09 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/LinearAlgebra/SpectralBooks/AngularWidth.olean OAI/LinearAlgebra/SpectralBooks/AngularWidth.lean
+17:00:10 compiled 920/1107 running 2 failed []
+17:00:10 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Places.olean OAI/NumberTheory/Transcendence/Arith/Places.lean
+17:00:12 compiled 921/1107 running 2 failed []
+17:00:12 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/SUnit.olean OAI/NumberTheory/Transcendence/Arith/SUnit.lean
+17:00:15 compiled 922/1107 running 2 failed []
+17:00:15 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Adele/Defs.olean OAI/NumberTheory/Transcendence/Arith/Adele/Defs.lean
+17:00:17 compiled 923/1107 running 2 failed []
+17:00:17 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Galois.olean OAI/NumberTheory/Transcendence/Arith/Galois.lean
+17:00:18 compiled 924/1107 running 2 failed []
+17:00:18 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/LinearAlgebra/SpectralBooks/FlatLaw.olean OAI/LinearAlgebra/SpectralBooks/FlatLaw.lean
+17:00:22 compiled 925/1107 running 2 failed []
+17:00:22 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Adele/Ray.olean OAI/NumberTheory/Transcendence/Arith/Adele/Ray.lean
+17:00:23 compiled 926/1107 running 2 failed []
+17:00:23 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/FlatLaw.olean OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/FlatLaw.lean
+17:00:28 compiled 927/1107 running 2 failed []
+17:00:28 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/MeanWidth.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/MeanWidth.lean
+17:00:29 compiled 928/1107 running 2 failed []
+17:00:29 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/SpectralPrice/Existence.olean OAI/NumberTheory/ExtendedRiemannHypothesis/SpectralPrice/Existence.lean
+17:00:32 compiled 929/1107 running 2 failed []
+17:00:32 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/Char.olean OAI/NumberTheory/Transcendence/Arith/CFT/Char.lean
+17:00:33 compiled 930/1107 running 2 failed []
+17:00:33 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/Main.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/Main.lean
+17:00:35 compiled 931/1107 running 2 failed []
+17:00:35 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Adele/Norm.olean OAI/NumberTheory/Transcendence/Arith/Adele/Norm.lean
+17:00:36 compiled 932/1107 running 2 failed []
+17:00:36 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/Hecke.olean OAI/NumberTheory/Transcendence/Arith/CFT/Hecke.lean
+17:00:37 compiled 933/1107 running 2 failed []
+17:00:37 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Pulse.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Pulse.lean
+17:00:40 compiled 934/1107 running 2 failed []
+17:00:40 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/UnboundedGain.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/UnboundedGain.lean
+17:00:42 compiled 935/1107 running 2 failed []
+17:00:42 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/Dual.olean OAI/NumberTheory/Transcendence/Arith/CFT/Dual.lean
+17:00:44 compiled 936/1107 running 2 failed []
+17:00:44 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/HeckeExt.olean OAI/NumberTheory/Transcendence/Arith/CFT/HeckeExt.lean
+17:00:44 compiled 937/1107 running 2 failed []
+17:00:44 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Adele/Ideal.olean OAI/NumberTheory/Transcendence/Arith/Adele/Ideal.lean
+17:00:47 compiled 938/1107 running 2 failed []
+17:00:47 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Place/LocalGlobal.olean OAI/NumberTheory/Transcendence/Arith/Place/LocalGlobal.lean
+17:00:48 compiled 939/1107 running 2 failed []
+17:00:48 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Prime/Summable.olean OAI/NumberTheory/Transcendence/Arith/Prime/Summable.lean
+17:00:50 compiled 940/1107 running 2 failed []
+17:00:50 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/L.olean OAI/NumberTheory/Transcendence/Arith/Thesis/L.lean
+17:00:51 compiled 941/1107 running 2 failed []
+17:00:51 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Local.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Local.lean
+17:00:53 compiled 942/1107 running 2 failed []
+17:00:53 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Shared/Wave.olean OAI/NumberTheory/Transcendence/Shared/Wave.lean
+17:00:55 compiled 943/1107 running 2 failed []
+17:00:55 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Place/BaseField.olean OAI/NumberTheory/Transcendence/Arith/Place/BaseField.lean
+17:00:58 compiled 944/1107 running 2 failed []
+17:00:58 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Global.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Global.lean
+17:01:00 compiled 945/1107 running 2 failed []
+17:01:00 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Integration.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Integration.lean
+17:01:02 compiled 946/1107 running 2 failed []
+17:01:02 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/HeckeFinite.olean OAI/NumberTheory/Transcendence/Arith/CFT/HeckeFinite.lean
+17:01:03 compiled 947/1107 running 2 failed []
+17:01:03 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/LocalHaar.olean OAI/NumberTheory/Transcendence/Arith/Thesis/LocalHaar.lean
+17:01:04 compiled 948/1107 running 2 failed []
+17:01:04 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Prime/Density.olean OAI/NumberTheory/Transcendence/Arith/Prime/Density.lean
+17:01:04 compiled 949/1107 running 2 failed []
+17:01:04 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Psi.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Psi.lean
+17:01:10 compiled 950/1107 running 2 failed []
+17:01:10 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Spec.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Spec.lean
+17:01:13 compiled 951/1107 running 2 failed []
+17:01:13 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/MixedTate/Rankin/Petersson.olean OAI/NumberTheory/Transcendence/MixedTate/Rankin/Petersson.lean
+17:01:14 compiled 952/1107 running 2 failed []
+17:01:14 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Mellin.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Mellin.lean
+17:01:15 compiled 953/1107 running 2 failed []
+17:01:15 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Fourier.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Fourier.lean
+17:01:16 compiled 954/1107 running 2 failed []
+17:01:16 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/MixedTate/Rankin/Domain.olean OAI/NumberTheory/Transcendence/MixedTate/Rankin/Domain.lean
+17:01:20 compiled 955/1107 running 2 failed []
+17:01:20 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Mero.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Mero.lean
+17:01:22 compiled 956/1107 running 2 failed []
+17:01:22 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Positive.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Positive.lean
+17:01:23 compiled 957/1107 running 2 failed []
+17:01:23 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Standard.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Standard.lean
+17:01:24 compiled 958/1107 running 2 failed []
+17:01:24 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisERH/Reduction.olean AegisERH/Reduction.lean
+17:01:27 compiled 959/1107 running 2 failed []
+17:01:27 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/GroupTheory/OrderOfElement/NegOne.olean TauCeti/GroupTheory/OrderOfElement/NegOne.lean
+17:01:28 compiled 960/1107 running 2 failed []
+17:01:28 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Unfold.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Unfold.lean
+17:01:29 compiled 961/1107 running 2 failed []
+17:01:29 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/Data/ZMod/OrderOf.olean TauCeti/Data/ZMod/OrderOf.lean
+17:01:31 compiled 962/1107 running 2 failed []
+17:01:31 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/NumberField/RingOfIntegers/Transport.olean TauCeti/NumberTheory/NumberField/RingOfIntegers/Transport.lean
+17:01:31 compiled 963/1107 running 2 failed []
+17:01:31 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Measure.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Measure.lean
+17:01:33 compiled 964/1107 running 2 failed []
+17:01:33 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/FourierSeries.olean OAI/NumberTheory/Transcendence/Arith/Thesis/FourierSeries.lean
+17:01:37 compiled 965/1107 running 2 failed []
+17:01:37 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/RingTheory/UniqueFactorizationDomain/FactorSet.olean TauCeti/RingTheory/UniqueFactorizationDomain/FactorSet.lean
+17:01:39 compiled 966/1107 running 2 failed []
+17:01:39 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/RingTheory/DedekindDomain/Ideal/Basic.olean TauCeti/RingTheory/DedekindDomain/Ideal/Basic.lean
+17:01:43 compiled 967/1107 running 2 failed []
+17:01:43 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Functional.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Functional.lean
+17:01:43 compiled 968/1107 running 2 failed []
+17:01:43 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Growth.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Growth.lean
+17:01:43 compiled 969/1107 running 2 failed []
+17:01:43 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/ArithmeticDirichletSeries/Basic.olean TauCeti/NumberTheory/ArithmeticDirichletSeries/Basic.lean
+17:01:48 compiled 970/1107 running 2 failed []
+17:01:48 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Poisson.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Poisson.lean
+17:01:49 compiled 971/1107 running 2 failed []
+17:01:49 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/RingTheory/Ideal/Norm/AbsNorm.olean TauCeti/RingTheory/Ideal/Norm/AbsNorm.lean
+17:01:51 compiled 972/1107 running 2 failed []
+17:01:51 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/ArithmeticDirichletSeries/NormCoeff.olean TauCeti/NumberTheory/ArithmeticDirichletSeries/NormCoeff.lean
+17:01:51 compiled 973/1107 running 2 failed []
+17:01:51 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/Algebra/Ring/Subgroup.olean TauCeti/Algebra/Ring/Subgroup.lean
+17:01:53 compiled 974/1107 running 2 failed []
+17:01:53 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/RingTheory/Regular/Pair.olean TauCeti/RingTheory/Regular/Pair.lean
+17:01:54 compiled 975/1107 running 2 failed []
+17:01:54 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/Divisors.olean TauCeti/NumberTheory/Divisors.lean
+17:01:55 compiled 976/1107 running 2 failed []
+17:01:55 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/RingTheory/Ideal/Operations.olean TauCeti/RingTheory/Ideal/Operations.lean
+17:01:58 compiled 977/1107 running 2 failed []
+17:01:58 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Zeta.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Zeta.lean
+17:02:01 compiled 978/1107 running 2 failed []
+17:02:01 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/ArithmeticDirichletSeries/Convolution/Basic.olean TauCeti/NumberTheory/ArithmeticDirichletSeries/Convolution/Basic.lean
+17:02:02 compiled 979/1107 running 2 failed []
+17:02:02 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Continuation.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Continuation.lean
+17:02:02 compiled 980/1107 running 2 failed []
+17:02:02 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/RingTheory/PowerSeries/Geometric/Basic.olean TauCeti/RingTheory/PowerSeries/Geometric/Basic.lean
+17:02:03 compiled 981/1107 running 2 failed []
+17:02:03 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/RingTheory/PowerSeries/ProdOneSubXPow.olean TauCeti/RingTheory/PowerSeries/ProdOneSubXPow.lean
+17:02:05 compiled 982/1107 running 2 failed []
+17:02:05 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/ArithmeticFunction/BellSeries.olean TauCeti/NumberTheory/ArithmeticFunction/BellSeries.lean
+17:02:05 compiled 983/1107 running 2 failed []
+17:02:05 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/Nonvanishing.olean OAI/NumberTheory/Transcendence/Arith/Thesis/Nonvanishing.lean
+17:02:07 compiled 984/1107 running 2 failed []
+17:02:07 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/RingTheory/Ideal/Span.olean TauCeti/RingTheory/Ideal/Span.lean
+17:02:07 compiled 985/1107 running 2 failed []
+17:02:07 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/Basic.olean TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/Basic.lean
+17:02:08 compiled 986/1107 running 2 failed []
+17:02:08 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/NumberField/PrimeIdeal.olean TauCeti/NumberTheory/NumberField/PrimeIdeal.lean
+17:02:09 compiled 987/1107 running 2 failed []
+17:02:09 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Thesis/LTheory.olean OAI/NumberTheory/Transcendence/Arith/Thesis/LTheory.lean
+17:02:11 compiled 988/1107 running 2 failed []
+17:02:11 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/ArithmeticDirichletSeries/Trivial.olean TauCeti/NumberTheory/ArithmeticDirichletSeries/Trivial.lean
+17:02:11 compiled 989/1107 running 2 failed []
+17:02:11 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Principal.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Principal.lean
+17:02:12 compiled 990/1107 running 2 failed []
+17:02:12 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/BellSeries.olean TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/BellSeries.lean
+17:02:13 compiled 991/1107 running 2 failed []
+17:02:13 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/DirichletCharacter/Basic.olean TauCeti/NumberTheory/DirichletCharacter/Basic.lean
+17:02:13 compiled 992/1107 running 2 failed []
+17:02:13 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Exists.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Exists.lean
+17:02:14 compiled 993/1107 running 2 failed []
+17:02:14 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/Algebra/GroupWithZero/Divisibility.olean TauCeti/Algebra/GroupWithZero/Divisibility.lean
+17:02:14 compiled 994/1107 running 2 failed []
+17:02:14 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/DirichletCharacter/ArithmeticFunction.olean TauCeti/NumberTheory/DirichletCharacter/ArithmeticFunction.lean
+17:02:15 compiled 995/1107 running 2 failed []
+17:02:15 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/GroupTheory/Coset/Fiber.olean TauCeti/GroupTheory/Coset/Fiber.lean
+17:02:16 compiled 996/1107 running 2 failed []
+17:02:16 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/GroupTheory/FiniteAbelian/CharacterOrthogonality.olean TauCeti/GroupTheory/FiniteAbelian/CharacterOrthogonality.lean
+17:02:17 compiled 997/1107 running 2 failed []
+17:02:17 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisQuietPrimeV1.olean AegisQuietPrimeV1.lean
+17:02:17 compiled 998/1107 running 2 failed []
+17:02:17 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/Algebra/Group/Action/Pow.olean TauCeti/Algebra/Group/Action/Pow.lean
+17:02:18 compiled 999/1107 running 2 failed []
+17:02:18 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/RingTheory/RootsOfUnity/PrimitiveRoots.olean TauCeti/RingTheory/RootsOfUnity/PrimitiveRoots.lean
+17:02:18 compiled 1000/1107 running 2 failed []
+17:02:18 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/Data/Nat/GCD.olean TauCeti/Data/Nat/GCD.lean
+17:02:19 compiled 1001/1107 running 2 failed []
+17:02:19 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/DirichletCharacter/Conductor.olean TauCeti/NumberTheory/DirichletCharacter/Conductor.lean
+17:02:21 compiled 1002/1107 running 2 failed []
+17:02:21 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/LSeries/Convolution.olean TauCeti/NumberTheory/LSeries/Convolution.lean
+17:02:22 compiled 1003/1107 running 2 failed []
+17:02:22 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/GroupTheory/FiniteAbelian/EulerFactor.olean TauCeti/GroupTheory/FiniteAbelian/EulerFactor.lean
+17:02:22 compiled 1004/1107 running 2 failed []
+17:02:22 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/NumberField/Cyclotomic/Splitting.olean TauCeti/NumberTheory/NumberField/Cyclotomic/Splitting.lean
+17:02:24 compiled 1005/1107 running 2 failed []
+17:02:24 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/DirichletCharacter/Polynomial.olean TauCeti/NumberTheory/DirichletCharacter/Polynomial.lean
+17:02:25 compiled 1006/1107 running 2 failed []
+17:02:25 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisInertRiemannV1.olean AegisInertRiemannV1.lean
+17:02:25 compiled 1007/1107 running 2 failed []
+17:02:25 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/HolomorphicIntegral.olean OAI/NumberTheory/ExtendedRiemannHypothesis/HolomorphicIntegral.lean
+17:02:27 compiled 1008/1107 running 2 failed []
+17:02:27 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/DirichletCharacter/BellSeries.olean TauCeti/NumberTheory/DirichletCharacter/BellSeries.lean
+17:02:27 compiled 1009/1107 running 2 failed []
+17:02:27 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Reflection.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Reflection.lean
+17:02:29 compiled 1010/1107 running 2 failed []
+17:02:29 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/TauCeti/NumberTheory/NumberField/Cyclotomic/DedekindZeta.olean TauCeti/NumberTheory/NumberField/Cyclotomic/DedekindZeta.lean
+17:02:30 compiled 1011/1107 running 2 failed []
+17:02:30 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/DedekindZeta.olean OAI/NumberTheory/ExtendedRiemannHypothesis/DedekindZeta.lean
+17:02:30 compiled 1012/1107 running 2 failed []
+17:02:30 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Artin/AnalyticDedekind.olean OAI/NumberTheory/Transcendence/Arith/Artin/AnalyticDedekind.lean
+17:02:32 compiled 1013/1107 running 2 failed []
+17:02:32 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisERH/Cyclotomic.olean AegisERH/Cyclotomic.lean
+17:02:33 compiled 1014/1107 running 2 failed []
+17:02:33 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Symmetry.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Symmetry.lean
+17:02:35 compiled 1015/1107 running 2 failed []
+17:02:35 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Uniqueness.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Uniqueness.lean
+17:02:35 compiled 1016/1107 running 2 failed []
+17:02:35 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingMirrorV1.olean AegisMovingMirrorV1.lean
+17:02:37 compiled 1017/1107 running 2 failed []
+17:02:37 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingMassV1.olean AegisMovingMassV1.lean
+17:02:37 compiled 1018/1107 running 2 failed []
+17:02:37 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Trivial.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Trivial.lean
+17:02:40 compiled 1019/1107 running 2 failed []
+17:02:40 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Continuation.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Zeta/Continuation.lean
+17:02:41 compiled 1020/1107 running 2 failed []
+17:02:41 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingExcessV1.olean AegisMovingExcessV1.lean
+17:02:42 compiled 1021/1107 running 2 failed []
+17:02:42 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingTransportV1.olean AegisMovingTransportV1.lean
+17:02:42 compiled 1022/1107 running 2 failed []
+17:02:42 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Prime/PrimeIdeal.olean OAI/NumberTheory/Transcendence/Arith/Prime/PrimeIdeal.lean
+17:02:47 compiled 1023/1107 running 2 failed []
+17:02:47 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingCapV1.olean AegisMovingCapV1.lean
+17:02:47 compiled 1024/1107 running 2 failed []
+17:02:47 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Arch.olean OAI/NumberTheory/Transcendence/Arith/Arch.lean
+17:02:49 compiled 1025/1107 running 2 failed []
+17:02:49 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobZeta.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobZeta.lean
+17:02:51 compiled 1026/1107 running 2 failed []
+17:02:51 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/PeriodRelations/Frobenius/CharacterSums.olean OAI/NumberTheory/Transcendence/PeriodRelations/Frobenius/CharacterSums.lean
+17:02:52 compiled 1027/1107 running 2 failed []
+17:02:52 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/Action.olean OAI/NumberTheory/Transcendence/Arith/Local/Action.lean
+17:02:52 compiled 1028/1107 running 2 failed []
+17:02:52 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Place/Residue.olean OAI/NumberTheory/Transcendence/Arith/Place/Residue.lean
+17:02:56 compiled 1029/1107 running 2 failed []
+17:02:56 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Adele/Global.olean OAI/NumberTheory/Transcendence/Arith/Adele/Global.lean
+17:02:58 compiled 1030/1107 running 2 failed []
+17:02:58 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Hecke.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Hecke.lean
+17:02:59 compiled 1031/1107 running 2 failed []
+17:02:59 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/HeckeNorm.olean OAI/NumberTheory/Transcendence/Arith/CFT/HeckeNorm.lean
+17:03:02 compiled 1032/1107 running 2 failed []
+17:03:02 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Relative.olean OAI/NumberTheory/Transcendence/Arith/Relative.lean
+17:03:03 compiled 1033/1107 running 2 failed []
+17:03:03 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Zeta.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Zeta.lean
+17:03:05 compiled 1034/1107 running 2 failed []
+17:03:05 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/Defs.olean OAI/NumberTheory/Transcendence/Arith/Local/Defs.lean
+17:03:05 compiled 1035/1107 running 2 failed []
+17:03:05 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingOrderV1.olean AegisMovingOrderV1.lean
+17:03:11 compiled 1036/1107 running 2 failed []
+17:03:11 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingRelativeV1.olean AegisMovingRelativeV1.lean
+17:03:16 compiled 1037/1107 running 2 failed []
+17:03:16 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingZeroV1.olean AegisMovingZeroV1.lean
+17:03:17 compiled 1038/1107 running 2 failed []
+17:03:17 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/Adic.olean OAI/NumberTheory/Transcendence/Arith/Local/Adic.lean
+17:03:19 compiled 1039/1107 running 2 failed []
+17:03:19 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/Place.olean OAI/NumberTheory/Transcendence/Arith/Local/Place.lean
+17:03:22 compiled 1040/1107 running 2 failed []
+17:03:22 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/GalLift.olean OAI/NumberTheory/Transcendence/Arith/GalLift.lean
+17:03:27 compiled 1041/1107 running 2 failed []
+17:03:27 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/SUnitDirichlet.olean OAI/NumberTheory/Transcendence/Arith/SUnitDirichlet.lean
+17:03:30 compiled 1042/1107 running 2 failed []
+17:03:30 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Herbrand.olean OAI/NumberTheory/Transcendence/Arith/Herbrand.lean
+17:03:30 compiled 1043/1107 running 2 failed []
+17:03:30 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/Spec.olean OAI/NumberTheory/Transcendence/Arith/CFT/Spec.lean
+17:03:35 compiled 1044/1107 running 2 failed []
+17:03:35 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/Frob.olean OAI/NumberTheory/Transcendence/Arith/Local/Frob.lean
+17:03:36 compiled 1045/1107 running 2 failed []
+17:03:36 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/GalLift.olean OAI/NumberTheory/Transcendence/Arith/Local/GalLift.lean
+17:03:39 compiled 1046/1107 running 2 failed []
+17:03:39 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Def.olean OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Def.lean
+17:03:39 compiled 1047/1107 running 2 failed []
+17:03:39 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/Kummer.olean OAI/NumberTheory/Transcendence/Arith/CFT/Kummer.lean
+17:03:41 compiled 1048/1107 running 2 failed []
+17:03:41 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Series.olean OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Series.lean
+17:03:44 compiled 1049/1107 running 2 failed []
+17:03:44 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Approximation.olean OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Approximation.lean
+17:03:47 compiled 1050/1107 running 2 failed []
+17:03:47 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Basic.olean OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Basic.lean
+17:03:48 compiled 1051/1107 running 2 failed []
+17:03:48 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Disc.olean OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Disc.lean
+17:03:49 compiled 1052/1107 running 2 failed []
+17:03:49 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/SpecNorm.olean OAI/NumberTheory/Transcendence/Arith/CFT/SpecNorm.lean
+17:03:51 compiled 1053/1107 running 2 failed []
+17:03:51 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Exp.olean OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Exp.lean
+17:03:51 compiled 1054/1107 running 2 failed []
+17:03:51 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/FrobMatch.olean OAI/NumberTheory/Transcendence/Arith/CFT/FrobMatch.lean
+17:03:51 compiled 1055/1107 running 2 failed []
+17:03:51 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Place/Unramified.olean OAI/NumberTheory/Transcendence/Arith/Place/Unramified.lean
+17:03:54 compiled 1056/1107 running 2 failed []
+17:03:54 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/Field.olean OAI/NumberTheory/Transcendence/Arith/CFT/Field.lean
+17:03:55 compiled 1057/1107 running 2 failed []
+17:03:55 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Place/Log.olean OAI/NumberTheory/Transcendence/Arith/Place/Log.lean
+17:03:55 compiled 1058/1107 running 2 failed []
+17:03:55 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/BaseChange.olean OAI/NumberTheory/Transcendence/Arith/CFT/BaseChange.lean
+17:04:00 compiled 1059/1107 running 2 failed []
+17:04:00 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/SpecUpper.olean OAI/NumberTheory/Transcendence/Arith/CFT/SpecUpper.lean
+17:04:01 compiled 1060/1107 running 2 failed []
+17:04:01 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Shared/ModCyc.olean OAI/NumberTheory/Transcendence/Shared/ModCyc.lean
+17:04:02 compiled 1061/1107 running 2 failed []
+17:04:02 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/NormCharacter.olean OAI/NumberTheory/Transcendence/Arith/CFT/NormCharacter.lean
+17:04:05 compiled 1062/1107 running 2 failed []
+17:04:05 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/LocalIndex.olean OAI/NumberTheory/Transcendence/Arith/CFT/LocalIndex.lean
+17:04:05 compiled 1063/1107 running 2 failed []
+17:04:05 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/ArchCyc.olean OAI/NumberTheory/Transcendence/Arith/ArchCyc.lean
+17:04:07 compiled 1064/1107 running 2 failed []
+17:04:07 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Torsion/ZHat.olean OAI/NumberTheory/Transcendence/Torsion/ZHat.lean
+17:04:10 compiled 1065/1107 running 2 failed []
+17:04:10 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/Lower.olean OAI/NumberTheory/Transcendence/Arith/CFT/Lower.lean
+17:04:10 compiled 1066/1107 running 2 failed []
+17:04:10 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Torsion/Tate.olean OAI/NumberTheory/Transcendence/Torsion/Tate.lean
+17:04:11 compiled 1067/1107 running 2 failed []
+17:04:11 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/CycloBasis.olean OAI/NumberTheory/Transcendence/Arith/Local/CycloBasis.lean
+17:04:13 compiled 1068/1107 running 2 failed []
+17:04:13 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/CycBridge.olean OAI/NumberTheory/Transcendence/Arith/Local/CycBridge.lean
+17:04:15 compiled 1069/1107 running 2 failed []
+17:04:15 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/Split.olean OAI/NumberTheory/Transcendence/Arith/Local/Split.lean
+17:04:15 compiled 1070/1107 running 2 failed []
+17:04:15 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/Unramified.olean OAI/NumberTheory/Transcendence/Arith/Local/Unramified.lean
+17:04:16 compiled 1071/1107 running 2 failed []
+17:04:16 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/CharPowers.olean OAI/NumberTheory/Transcendence/Arith/CFT/CharPowers.lean
+17:04:17 compiled 1072/1107 running 2 failed []
+17:04:17 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/Pointed.olean OAI/NumberTheory/Transcendence/Arith/Local/Pointed.lean
+17:04:19 compiled 1073/1107 running 2 failed []
+17:04:19 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Cyclo/Rat.olean OAI/NumberTheory/Transcendence/Arith/Cyclo/Rat.lean
+17:04:21 compiled 1074/1107 running 2 failed []
+17:04:21 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/GalLocal.olean OAI/NumberTheory/Transcendence/Arith/CFT/GalLocal.lean
+17:04:23 compiled 1075/1107 running 2 failed []
+17:04:23 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/FieldLocal.olean OAI/NumberTheory/Transcendence/Arith/CFT/FieldLocal.lean
+17:04:23 compiled 1076/1107 running 2 failed []
+17:04:23 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/PointedFrob.olean OAI/NumberTheory/Transcendence/Arith/Local/PointedFrob.lean
+17:04:27 compiled 1077/1107 running 2 failed []
+17:04:27 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Cyclo/Character.olean OAI/NumberTheory/Transcendence/Arith/Cyclo/Character.lean
+17:04:30 compiled 1078/1107 running 2 failed []
+17:04:30 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/ModCyc.olean OAI/NumberTheory/Transcendence/Arith/Local/ModCyc.lean
+17:04:33 compiled 1079/1107 running 2 failed []
+17:04:33 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Cyclo/Auxiliary.olean OAI/NumberTheory/Transcendence/Arith/Cyclo/Auxiliary.lean
+17:04:36 compiled 1080/1107 running 2 failed []
+17:04:36 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Prime/Chebotarev.olean OAI/NumberTheory/Transcendence/Arith/Prime/Chebotarev.lean
+17:04:37 compiled 1081/1107 running 2 failed []
+17:04:37 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/CpEmb.olean OAI/NumberTheory/Transcendence/Arith/Local/CpEmb.lean
+17:04:38 compiled 1082/1107 running 2 failed []
+17:04:38 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/Twisting.olean OAI/NumberTheory/Transcendence/Arith/CFT/Twisting.lean
+17:04:40 compiled 1083/1107 running 2 failed []
+17:04:40 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/GlobalPlace.olean OAI/NumberTheory/Transcendence/Arith/Local/GlobalPlace.lean
+17:04:42 compiled 1084/1107 running 2 failed []
+17:04:42 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/Existence.olean OAI/NumberTheory/Transcendence/Arith/CFT/Existence.lean
+17:04:42 compiled 1085/1107 running 2 failed []
+17:04:42 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/Descent.olean OAI/NumberTheory/Transcendence/Arith/CFT/Descent.lean
+17:04:44 compiled 1086/1107 running 2 failed []
+17:04:44 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/Coverage.olean OAI/NumberTheory/Transcendence/Arith/Local/Coverage.lean
+17:04:47 compiled 1087/1107 running 2 failed []
+17:04:47 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/CFT/Reciprocity.olean OAI/NumberTheory/Transcendence/Arith/CFT/Reciprocity.lean
+17:04:49 compiled 1088/1107 running 2 failed []
+17:04:49 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/FiniteLevelSpec.olean OAI/NumberTheory/Transcendence/Arith/Local/FiniteLevelSpec.lean
+17:04:52 compiled 1089/1107 running 2 failed []
+17:04:52 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Prime/CyclicTests.olean OAI/NumberTheory/Transcendence/Arith/Prime/CyclicTests.lean
+17:04:52 compiled 1090/1107 running 2 failed []
+17:04:52 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/LFunction/ClassFieldTheory.olean OAI/NumberTheory/ExtendedRiemannHypothesis/LFunction/ClassFieldTheory.lean
+17:04:54 compiled 1091/1107 running 2 failed []
+17:04:54 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Prime/CyclicDensity.olean OAI/NumberTheory/Transcendence/Arith/Prime/CyclicDensity.lean
+17:04:54 compiled 1092/1107 running 2 failed []
+17:04:54 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Place/QBot.olean OAI/NumberTheory/Transcendence/Arith/Place/QBot.lean
+17:04:54 compiled 1093/1107 running 2 failed []
+17:04:54 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/Arith/Local/FiniteLevel.olean OAI/NumberTheory/Transcendence/Arith/Local/FiniteLevel.lean
+17:04:56 compiled 1094/1107 running 2 failed []
+17:04:56 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/PeriodRelations/Frobenius/Density.olean OAI/NumberTheory/Transcendence/PeriodRelations/Frobenius/Density.lean
+17:04:59 compiled 1095/1107 running 2 failed []
+17:04:59 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingStatementV1.olean AegisMovingStatementV1.lean
+17:04:59 compiled 1096/1107 running 2 failed []
+17:04:59 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/PeriodRelations/Frobenius/Chebotarev.olean OAI/NumberTheory/Transcendence/PeriodRelations/Frobenius/Chebotarev.lean
+17:05:04 compiled 1097/1107 running 2 failed []
+17:05:04 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/Transcendence/PeriodRelations/Frobenius/Chebotarev/CyclicPreimages.olean OAI/NumberTheory/Transcendence/PeriodRelations/Frobenius/Chebotarev/CyclicPreimages.lean
+17:05:04 compiled 1098/1107 running 2 failed []
+17:05:04 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingNegativeV1.olean AegisMovingNegativeV1.lean
+17:05:04 compiled 1099/1107 running 2 failed []
+17:05:10 compiled 1100/1107 running 1 failed []
+17:05:14 compiled 1101/1107 running 0 failed []
+17:05:14 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobExpansion.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobExpansion.lean
+17:05:22 compiled 1102/1107 running 0 failed []
+17:05:22 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -o ../out34/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobHecke.olean OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobHecke.lean
+17:05:24 compiled 1103/1107 running 0 failed []
+17:05:24 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingERHV1.olean AegisMovingERHV1.lean
+17:05:30 compiled 1104/1107 running 0 failed []
+17:05:30 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingDirichletV1.olean AegisMovingDirichletV1.lean
+17:05:35 compiled 1105/1107 running 0 failed []
+17:05:35 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingPrimitiveV1.olean AegisMovingPrimitiveV1.lean
+17:05:41 compiled 1106/1107 running 0 failed []
+17:05:41 lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true -o ../out34/AegisMovingJointV1.olean AegisMovingJointV1.lean
+17:05:46 compiled 1107/1107 running 0 failed []
+17:05:46 objects different from build.json: 0 []
+17:05:46 leanchecker -v AegisERH.Cyclotomic
+17:05:52 leanchecker -v AegisERH.Reduction
+17:05:57 leanchecker -v AegisMovingCapV1
+17:06:03 leanchecker -v AegisMovingDirichletV1
+17:06:09 leanchecker -v AegisMovingERHV1
+17:06:15 leanchecker -v AegisMovingExcessV1
+17:06:21 leanchecker -v AegisMovingJointV1
+17:06:27 leanchecker -v AegisMovingMassV1
+17:06:33 leanchecker -v AegisMovingMirrorV1
+17:06:39 leanchecker -v AegisMovingNegativeV1
+17:06:45 leanchecker -v AegisMovingOrderV1
+17:06:50 leanchecker -v AegisMovingPrimitiveV1
+17:06:56 leanchecker -v AegisMovingRelativeV1
+17:07:03 leanchecker -v AegisMovingStatementV1
+17:07:08 leanchecker -v AegisMovingTransportV1
+17:07:14 leanchecker -v AegisMovingZeroV1
+17:07:20 bash cc.sh
+17:07:26 /tmp/claude-0/s/684569232018/moving/run1/bind/BindInert reference
+17:07:44 /tmp/claude-0/s/684569232018/moving/run1/bind/BindInert export
+17:09:48 bash cc.sh
+17:09:54 /tmp/claude-0/s/684569232018/moving/run1/movingBind/BindMoving reference
+17:10:38 /tmp/claude-0/s/684569232018/moving/run1/movingBind/BindMoving export
+17:12:44 stdbuf -oL -eL /root/.elan/toolchains/leanprover--lean4---v4.34.1/bin/leanchecker -v --fresh MovingRoot
+17:19:08 {'rc': 0, 'stop': None, 'elapsed_s': 384.276, 'peak_rss_observed_bytes': 1368899584}
+17:19:08 bash run.sh
+17:19:16 Rechecked. Object hash differences from original (if any): []
+DRIVER_RC=0
+Mon Dec 28 17:19:17 UTC 2026
