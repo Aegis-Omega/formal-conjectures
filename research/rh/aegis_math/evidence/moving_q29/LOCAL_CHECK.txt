@@ -1,0 +1,63 @@
+Q29 local check (HANDOFF §5 Q29), 2026-12-28, PR #104
+
+Fresh kernel replay of the Drive package AEGIS-Moving-2812 here, with a patched resource guard.
+The package's guard (bind/fresh.py) needs cgroup v2; this machine has cgroup v1. Request: "Zakrpi", with the
+memory and cgroup diagnostic of replay.py from another session, whose kernel replay stopped on memory.
+
+Inputs
+  AEGIS-Moving-2812.zip  Drive 1thtj72lA4rh_wM6RtNajX3m6IYKQtQnw, 7,365,493 bytes,
+    sha256 f5ebd4a96a4c826e196309acc5d2dd0b09096e67960feb7821863bd5c5e7a791. sha256sum -c SHA256SUMS: 196/196 OK.
+  AEGIS-Moving-2812.patch  Drive 1e4SC6S0C7OlCqn6iCMxcd4i0-iQcKgvs, 40,329 bytes, sha256 73b41f27...: identical to
+    new-lean.patch in the package (14 new src/AegisMoving*V1.lean files). AEGIS-Moving-2812-DOKAZ.md
+    (Drive 1X1JhTkEj9bnFgnoQ9ZR1pTOhhCtKnLcP, sha256 aa450009...) is identical to DOKAZ.md. Neither is applied to #104.
+  The 40 object archives named in receipt/graph/binaries.json and drive.json (34 Inert-9239-NN.zip from Drive folder
+    1CrUp_G1dKjWL4mJ7f9HGpZWcMj64wUZE, 6 Moving-ERH-NN.zip from folder 17jPK9wdOltJkt7vJOWJn8LFewKUZbjNP), 358,420,707
+    bytes. move_parts.py names each download only by its size and sha256 in binaries.json (parts.sha256).
+  Lean: the official release asset lean-4.34.1-linux.tar.zst of leanprover/lean4 v4.34.1, sha256 47bf4bbd...
+    (toolchain.sha256). bin/lean e8baaa71..., bin/leanchecker ccef1bfe..., lib/lean/libleanshared.so 6b30cc96... equal
+    the three pins in receipt/context/compiler.json, so the pinned checker is the unmodified release binary.
+  zstd 1.5.5 was installed with apt (missing before). The work ran in /dev/shm because the root disk had 815 MB free.
+
+1. python3 -I verify.py (no --base; it reads only the package): exit status 0 (verify.log). The stored graph has
+   136,765 declarations and 4,536,970 references, axioms propext, Classical.choice, Quot.sound only, and no owner
+   from New.* or Lib.* (the Alpöge development). AegisSpec.All: 60,341 declarations, 0 OAI. AegisOmega.Moving.joint:
+   136,765 declarations, 21,462 of them OAI (941 modules).
+
+2. python3 -I fresh_only.py parts out (assembly only, the package's own checks): exit status 0 (assembly.log).
+   40 archives, 93 compressed and 93 decompressed objects matched. out/BOUND.sha256 has sha256 cacd5a51...
+   (bound.sha256), the recorded input of the package's fresh run.
+
+3. Patch (fresh_v1.py, fresh_v1.diff, 43 lines). bind/fresh.py reads /sys/fs/cgroup/memory.events, memory.max,
+   memory.stat and memory.current. Here the memory controller is cgroup v1 under /sys/fs/cgroup/memory
+   (memory.limit_in_bytes 9223372036854771712, so no limit), and MemTotal is 16,473,216 kB. Two changes:
+   - v1 readers: anon = total_rss, shmem = total_shmem, kernel = memory.kmem.usage_in_bytes,
+     file pages = total_active_file + total_inactive_file, current = memory.usage_in_bytes, events = failcnt and
+     oom_kill. On a v2 host nothing changes.
+   - The budget is min(limit, 16 GiB, MemTotal) - 900 MiB. Without the MemTotal term an unlimited cgroup gets
+     15.12 GiB on every machine, which exceeds physical memory below 16 GB. Here it lowers the budget from
+     15.12 to 14.83 GiB.
+   The command (stdbuf -oL -eL leanchecker -v --fresh MovingRoot), its environment, the checker and library
+   fingerprint checks, the input seal and the output files are unchanged.
+
+4. Run: cd out && TOOL=<lean-4.34.1-linux> python3 -I fresh_v1.py fresh (guard.out, fresh.json, fresh.log,
+   fresh.tsv). Exit status 0, stop none, 373.4 s (user 354.7 s, system 17.1 s).
+   input_sha = input_after = cacd5a51..., the recorded input. fresh.log is byte-identical to the recorded
+   receipt/graph/fresh.log (sha256 67f02797...). Peak RSS 1,343,384 KiB (package 1,340,776). Peak anon of the
+   checker 205,580 KiB (package 205,644). Peak cgroup anon+shmem+kernel 3.66 GiB of a 14.83 GiB budget.
+   oom_kill 0 before and after.
+
+5. Memory stop. The guard counts the whole cgroup, tmpfs (/dev/shm) included, not only the checker. In the
+   package's own run that sum was 14.36 GiB of a 15.12 GiB budget, while the checker itself held at most about
+   0.2 GiB anonymous memory; that cgroup had also recorded oom_kill 1 before the run. In a busy container the
+   guard therefore stops the checker (stop local_nonreclaimable_budget) before the kernel finishes. That is a
+   resource stop, not a rejection. A rejection is a nonzero rc with a kernel error in fresh.log, as in the
+   package's controls/wrong.log ("declaration type mismatch, 'AegisOmega.Moving.joint'").
+
+Scope. Evidence kind lean_kernel, local, not promoted. The official Lean 4.34.1 kernel accepted, from an empty
+environment, the 93-part closed export that contains AegisOmega.Moving.joint : AegisSpec.All. That this closed
+AegisSpec.All is the Mathlib statement (RiemannHypothesis and the GRH, strip and ERH clauses) rests on the
+package's export comparison (receipt/mbind.log: STATEMENT_EQUAL 60341 mismatch=0, REBIND ... 136765
+external_imports=0 parts=93 deltas=0) and on the stored-evidence checks of verify.py, not on a rebuild here.
+Not done here: replay.py --out (source build of 1,107 modules; needs the Inert-9239 base package and Mathlib
+d13f23b7 objects for 4.34.1), BindMoving reference/export, the negative control controls/run.sh (needs the
+toolchain's Lean objects). No CI; commit [skip ci].
