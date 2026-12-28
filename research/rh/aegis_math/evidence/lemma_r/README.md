@@ -2,7 +2,7 @@
 
 Local `lean --trust=0`, Lean 4.33.1, Mathlib `0df444a3` (the pin of this branch). R1 to R4 and
 `MomentBridgeV1` import Mathlib and each other only: no `New.*`, no Alpöge module, no other AEGIS module.
-`MomentBridgeRepoV1`, the R5 modules and the two dyadic modules also import repository modules (listed in the closure tables; no `New.*`). `#print axioms` for every theorem:
+`MomentBridgeRepoV1`, the R5 modules and the three dyadic modules also import repository modules (listed in the closure tables; no `New.*`). `#print axioms` for every theorem:
 `[propext, Classical.choice, Quot.sound]`. `leanchecker` RC 0 for every module. No `sorry`.
 No CI run. Independent check (2026-12-23, a separate Claude session, its own report, logs in that
 session's scratch only): `sha256sum -c SOURCES.sha256` OK; all four modules `lean --trust=0` RC 0
@@ -22,6 +22,7 @@ and `leanchecker --fresh` RC 0 with the same axioms, on this pin AND on the pin 
 | `ClassLinkV1.lean` | R5d. Imports `ExplicitBoundV1`, `MomentBridgeRepoV1`. `ofLog φ`: the repository test `x ↦ x^{-1/2} φ(log x)` (`0` for `x ≤ 0`) for smooth `φ : ℝ → ℂ` vanishing for `\|u\| ≥ R`; `logLift_ofLog`: `logLift (ofLog φ).1 = φ`; `ofLog_moments`, `ofLog_window`. `window_iff`: `WindowArithmeticNonpositiveV1 L ↔ ∀ φ` smooth with `tsupport φ ⊆ [-L, L]`, `mom (-1/2) φ = 0`, `mom (1/2) φ = 0`: `0 ≤ Q L φ`. `dil_admissible`: `v ↦ φ (v/s)` is smooth with support in `[-sL, sL]` (`s > 0`). `kill_admissible`: `kill G φp φm` (R4) is smooth with support in `[-L, L]` when `G`, `φp`, `φm` are. |
 | `DyadicAtomTowerV1.lean` | Imports `ClassLinkV1`, `CvSAtomInversionV1`. Log coordinates, `sh φ k v = φ (v - k log 2)`, `tower N b φ = Σ_{k ∈ [-N, N]} b k · sh φ k`, `atom φ = φ/2 - φ(· - log 2)/4 - φ(· + log 2)/4` (the stencil of `CvSAtomInversionV1.momentAtom`). `tower_eq_atomTower`: if `Σ b = 0` and `Σ k b k = 0`, the tower equals `Σ_i alpha N b (i+1) · sh (atom φ) (i+1-N)`, with `alpha`, `shift_sum`, `dsum_*` of `CvSAtomInversionV1` used as imported. `mom_tr`: `mom c (φ (· - d)) = e^{c d} mom c φ`. `mom_atom`: `mom c (atom φ) = -sinh²(c log 2 / 2) · mom c φ`; `integral_atom`, `first_moment_atom`: integral and first moment `0`. `atom_test`: for a moment-zero repository test `g` of window `L`, `atom (logLift g.1)` is the log-lift of a moment-zero repository test of window `L + log 2`. |
 | `DyadicWeilAtomV1.lean` | Imports `ClassLinkV1` only (it repeats `sh`, `tower`, `mom_tr`, `integrable_tr_mul` and `sum_Icc_eq_range`). Weil atom `watom φ = φ (· - log 2) + φ (· + log 2) - w0 φ`, `w0 = 2^{1/2} + 2^{-1/2}`. `mom_watom`: `mom c (watom φ) = (2^c + 2^{-c} - w0) · mom c φ`, zero at `c = ±1/2`. `watom_test`: for every smooth `φ` with `tsupport φ ⊆ [-L, L]`, without a moment hypothesis, `watom φ` is the log-lift of a moment-zero repository test of window `L + log 2`; `watom_logLift_test`: the same for `logLift g.1` of any repository test. `mom_tower`: `mom c (tower N b φ) = (Σ_k b k 2^{c k}) · mom c φ`. `tower_test`: if `Σ_k b k 2^{k/2} = 0` and `Σ_k b k 2^{-k/2} = 0`, the tower of any such `φ` is the log-lift of a moment-zero repository test of window `L + N log 2`. `tower_eq_watomTower` (`1 ≤ N`, same two conditions): the tower equals `Σ_i dsumW (i+1) · sh (watom φ) (i+1-N)`, `dsumW p = Σ_{j<p} V(p-j) b (j-N)`, `V n = (2^{n/2} - 2^{-n/2})/(2^{1/2} - 2^{-1/2})`; the analogue of `atom_sum` of `CvSAtomInversionV1` at the two Weil moments. |
+| `DyadicTowerBridgeV1.lean` | Imports `RHDyadicTowerV13`, `DyadicWeilAtomV1`. `packetSum_apply`: `packetSum z gs` is the pointwise sum `Σ z i · gs i`. `logLift_towerPacket`: `logLift (towerPacket N g z).1 t = Σ_{i ≤ N} z i · logLift g.1 (t - i log 2)`; `logLift_towerPacket_eq_tower`: it is `DyadicWeilAtomV1.tower N (ext N z) (logLift g.1)`, `ext` = `z` on `[0, N]`, `0` elsewhere. `mom_towerPacket`: `mom c (logLift (towerPacket N g z).1) = S c z · mom c (logLift g.1)`, `S c z = Σ_i z i 2^{c i}`, for every repository test `g`. `towerPacket_moments_iff`: `WeilMomentConditionsV1 (towerPacket N g z) ↔ S(-1/2) z · mom (-1/2) (logLift g.1) = 0 ∧ S(1/2) z · mom (1/2) (logLift g.1) = 0`; `towerPacket_moments_of_symbol`: `S(±1/2) z = 0` gives the moment conditions for every `g`. `towerPacket_eq_watomTower` (`1 ≤ N`, `S(±1/2) z = 0`): `logLift (towerPacket N g z).1 = watomTower N (ext N z) (logLift g.1)`. |
 
 ## Role in Lemma R (paper; not in Lean)
 
@@ -115,11 +116,38 @@ So every smooth profile gives a moment-zero test (`watom_test`), a dyadic tower 
 test as soon as its coefficients satisfy `Σ b k 2^{±k/2} = 0` (`tower_test`), and such a tower is a
 tower of Weil atoms (`tower_eq_watomTower`).
 
-Not done. The dyadic tower of `RHDyadicTowerV13` (`towerPacket`, translates in `x`) is not
-identified here with `tower` in log coordinates. Its sign bound needs a moment-zero mother packet
-of half-width `2^{-m}`, `m ≥ max 10 (N+2)`, and its cross terms use that moment condition, so it
-does not transfer to `watom φ` (width at least `log 2`) or to towers of profiles that are not
-moment-zero. No positivity of the Weil form is claimed for these towers. RH is not claimed.
+Not done here. The identification of `RHDyadicTowerV13.towerPacket` with `tower` is in
+`DyadicTowerBridgeV1` (next section). The sign bound of `RHDyadicTowerV13` needs a moment-zero
+mother packet of half-width `2^{-m}`, `m ≥ max 10 (N+2)`, and its cross terms use that moment
+condition, so it does not transfer to `watom φ` (width at least `log 2`) or to towers of profiles
+that are not moment-zero. No positivity of the Weil form is claimed for these towers. RH is not
+claimed.
+
+## Bridge to `RHDyadicTowerV13` in Lean (2026-12-28, this session)
+
+Inputs: `RHFourBlockPrimeEightV3`, `RHGramExpansionV13`, `RHDyadicWindowV13`, `RHDyadicTowerV13`
+from AEGIS-OMEGA commit `2c3d041b` (the commit of `AEGISOverlay/RH_GLOBALIZATION_OBSTRUCTION_V1.md`),
+byte-identical to `research/rh/aegis_source_4d7578e/lean/*.lean.src` on this branch (git blobs in
+`v13_inputs/ORIGIN.tsv`; the first three have one blob across all AEGIS-OMEGA branches,
+`RHFourBlockPrimeEightV3` has three and the one at `2c3d041b` is used). Built here against the
+W1316-08 objects: `lean --trust=0` RC 0 for all four (`v13_inputs/*.log`; `dyadic_tower`,
+`tower_coercive`, `margin_pos` with axioms [propext, Classical.choice, Quot.sound]) and
+`leanchecker` RC 0 without `--fresh`.
+
+`DyadicTowerBridgeV1`: `lean --trust=0` RC 0, `leanchecker` RC 0 without `--fresh`, axioms [propext,
+Classical.choice, Quot.sound] for every printed theorem, no `sorry`. Import cone
+(`DyadicTowerBridgeV1.closure.tsv`): 109 repository modules, 75 on this branch (byte-identical,
+the four V13 inputs included; `WeilThreeBlockTranslatedPacketsV22` without its final newline) and
+34 only in W1316-08 with the sha256 of their `ORIGIN.tsv` source (among them Bulka's Hadamard and
+Li-criterion modules, an input, and `RHDyadicDiagonalV13`).
+
+What the join gives. `RHDyadicTowerV13.towerPacket_moments` needs `WeilMomentConditionsV1 g`.
+`towerPacket_moments_iff` is the exact condition for every `g`: the moments of the tower are the
+symbol `S(±1/2) z` times the moments of `g`. So the V13 family is moment-zero in two ways: `g`
+moment-zero (the V13 case, any `z`), or `S(±1/2) z = 0` (any `g`); in the second case the tower is a
+tower of Weil atoms of `logLift g.1` (`towerPacket_eq_watomTower`). The sign of the Weil form is
+proved by `RHDyadicTowerV13` only in the first case (narrow moment-zero `g`); nothing here gives it
+in the second. RH is not claimed.
 
 OPEN: R6 (the real induction) and its premise `λ(L) > 0` at every good window (RH-strength).
 RH is not claimed.
