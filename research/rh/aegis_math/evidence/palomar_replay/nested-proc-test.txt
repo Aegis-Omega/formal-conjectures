@@ -1,0 +1,8 @@
+# top level: bwrap --unshare-all --die-with-parent --new-session --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/bin /bin --symlink usr/lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp -- /usr/bin/true
+rc=0
+# nested, replay.py-style outer layer
+bwrap: Can't mount proc on /newroot/proc: Operation not permitted
+rc=1
+# nested, outer layer as in the Palomar session's stock.cmd (--ro-bind / /)
+bwrap: Can't mount proc on /newroot/proc: Operation not permitted
+rc=1
