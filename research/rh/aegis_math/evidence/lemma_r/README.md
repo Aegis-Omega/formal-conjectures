@@ -2,7 +2,7 @@
 
 Local `lean --trust=0`, Lean 4.33.1, Mathlib `0df444a3` (the pin of this branch). R1 to R4 and
 `MomentBridgeV1` import Mathlib and each other only: no `New.*`, no Alpöge module, no other AEGIS module.
-`MomentBridgeRepoV1`, the R5 modules and the three dyadic modules also import repository modules (listed in the closure tables; no `New.*`). `#print axioms` for every theorem:
+`MomentBridgeRepoV1`, the R5 modules and the four dyadic modules also import repository modules (listed in the closure tables; no `New.*`). `#print axioms` for every theorem:
 `[propext, Classical.choice, Quot.sound]`. `leanchecker` RC 0 for every module. No `sorry`.
 No CI run. Independent check (2026-12-23, a separate Claude session, its own report, logs in that
 session's scratch only): `sha256sum -c SOURCES.sha256` OK; all four modules `lean --trust=0` RC 0
@@ -23,6 +23,7 @@ and `leanchecker --fresh` RC 0 with the same axioms, on this pin AND on the pin 
 | `DyadicAtomTowerV1.lean` | Imports `ClassLinkV1`, `CvSAtomInversionV1`. Log coordinates, `sh φ k v = φ (v - k log 2)`, `tower N b φ = Σ_{k ∈ [-N, N]} b k · sh φ k`, `atom φ = φ/2 - φ(· - log 2)/4 - φ(· + log 2)/4` (the stencil of `CvSAtomInversionV1.momentAtom`). `tower_eq_atomTower`: if `Σ b = 0` and `Σ k b k = 0`, the tower equals `Σ_i alpha N b (i+1) · sh (atom φ) (i+1-N)`, with `alpha`, `shift_sum`, `dsum_*` of `CvSAtomInversionV1` used as imported. `mom_tr`: `mom c (φ (· - d)) = e^{c d} mom c φ`. `mom_atom`: `mom c (atom φ) = -sinh²(c log 2 / 2) · mom c φ`; `integral_atom`, `first_moment_atom`: integral and first moment `0`. `atom_test`: for a moment-zero repository test `g` of window `L`, `atom (logLift g.1)` is the log-lift of a moment-zero repository test of window `L + log 2`. |
 | `DyadicWeilAtomV1.lean` | Imports `ClassLinkV1` only (it repeats `sh`, `tower`, `mom_tr`, `integrable_tr_mul` and `sum_Icc_eq_range`). Weil atom `watom φ = φ (· - log 2) + φ (· + log 2) - w0 φ`, `w0 = 2^{1/2} + 2^{-1/2}`. `mom_watom`: `mom c (watom φ) = (2^c + 2^{-c} - w0) · mom c φ`, zero at `c = ±1/2`. `watom_test`: for every smooth `φ` with `tsupport φ ⊆ [-L, L]`, without a moment hypothesis, `watom φ` is the log-lift of a moment-zero repository test of window `L + log 2`; `watom_logLift_test`: the same for `logLift g.1` of any repository test. `mom_tower`: `mom c (tower N b φ) = (Σ_k b k 2^{c k}) · mom c φ`. `tower_test`: if `Σ_k b k 2^{k/2} = 0` and `Σ_k b k 2^{-k/2} = 0`, the tower of any such `φ` is the log-lift of a moment-zero repository test of window `L + N log 2`. `tower_eq_watomTower` (`1 ≤ N`, same two conditions): the tower equals `Σ_i dsumW (i+1) · sh (watom φ) (i+1-N)`, `dsumW p = Σ_{j<p} V(p-j) b (j-N)`, `V n = (2^{n/2} - 2^{-n/2})/(2^{1/2} - 2^{-1/2})`; the analogue of `atom_sum` of `CvSAtomInversionV1` at the two Weil moments. |
 | `DyadicTowerBridgeV1.lean` | Imports `RHDyadicTowerV13`, `DyadicWeilAtomV1`. `packetSum_apply`: `packetSum z gs` is the pointwise sum `Σ z i · gs i`. `logLift_towerPacket`: `logLift (towerPacket N g z).1 t = Σ_{i ≤ N} z i · logLift g.1 (t - i log 2)`; `logLift_towerPacket_eq_tower`: it is `DyadicWeilAtomV1.tower N (ext N z) (logLift g.1)`, `ext` = `z` on `[0, N]`, `0` elsewhere. `mom_towerPacket`: `mom c (logLift (towerPacket N g z).1) = S c z · mom c (logLift g.1)`, `S c z = Σ_i z i 2^{c i}`, for every repository test `g`. `towerPacket_moments_iff`: `WeilMomentConditionsV1 (towerPacket N g z) ↔ S(-1/2) z · mom (-1/2) (logLift g.1) = 0 ∧ S(1/2) z · mom (1/2) (logLift g.1) = 0`; `towerPacket_moments_of_symbol`: `S(±1/2) z = 0` gives the moment conditions for every `g`. `towerPacket_eq_watomTower` (`1 ≤ N`, `S(±1/2) z = 0`): `logLift (towerPacket N g z).1 = watomTower N (ext N z) (logLift g.1)`. |
+| `DyadicTowerSignV1.lean` | Imports `DyadicTowerBridgeV1`. `separated_arch_norm_le`: for packets with log-supports separated by at least `1/2`, `‖WeilArchimedeanIntegralV1 (mixed p q)‖ ≤ 2 E · (width of the difference interval)`, no moment condition (kernel `e^{-u/2}/(1 - e^{-2u}) ≤ 2` for `u ≥ 1/2`, `kernel_le_two`). `gap_arch_norm_le`: at half-width `r` and gap `k log 2`, `‖arch‖ ≤ 8 r · energy g`. `gap_B_norm_bound_free`, `translates_cross_free`, `tower_coercive_free`: the cross ceiling and the coercive bound of `RHDyadicWindowV13`/`RHDyadicTowerV13` without `WeilMomentConditionsV1 g`, for `r ≤ 1/1024`. `tower_arithmetic_nonpositive_free`: `Re WeilExplicitRightSideV1 (WeilAutocorrelationV1 (towerPacket N g z)) ≤ 0` for every `g` of half-width `2^{-m}`, `m ≥ max 10 (N+2)`, every `z`. `dyadic_tower_of_moments`: zero side `≥ 0` when the tower is moment-zero; `dyadic_tower_symbol`: for every such `g` when `S(±1/2) z = 0`. `zW = (1, -w0, 1)`, `symbol_zW_half`, `symbol_zW_neg_half`; `logLift_towerPacket_zW`: `logLift (towerPacket 2 g zW).1 t = watom (logLift g.1) (t - log 2)`; `weil_atom_zero_side`: zero side `≥ 0` for the Weil atom of every `g` of half-width `2^{-10}`. |
 
 ## Role in Lemma R (paper; not in Lean)
 
@@ -119,9 +120,9 @@ tower of Weil atoms (`tower_eq_watomTower`).
 Not done here. The identification of `RHDyadicTowerV13.towerPacket` with `tower` is in
 `DyadicTowerBridgeV1` (next section). The sign bound of `RHDyadicTowerV13` needs a moment-zero
 mother packet of half-width `2^{-m}`, `m ≥ max 10 (N+2)`, and its cross terms use that moment
-condition, so it does not transfer to `watom φ` (width at least `log 2`) or to towers of profiles
-that are not moment-zero. No positivity of the Weil form is claimed for these towers. RH is not
-claimed.
+condition, so it does not transfer to `watom φ` of a wide profile `φ` or to wide towers. For a
+narrow mother packet the moment condition is removed in `DyadicTowerSignV1` (section after next).
+RH is not claimed.
 
 ## Bridge to `RHDyadicTowerV13` in Lean (2026-12-28, this session)
 
@@ -146,8 +147,37 @@ What the join gives. `RHDyadicTowerV13.towerPacket_moments` needs `WeilMomentCon
 symbol `S(±1/2) z` times the moments of `g`. So the V13 family is moment-zero in two ways: `g`
 moment-zero (the V13 case, any `z`), or `S(±1/2) z = 0` (any `g`); in the second case the tower is a
 tower of Weil atoms of `logLift g.1` (`towerPacket_eq_watomTower`). The sign of the Weil form is
-proved by `RHDyadicTowerV13` only in the first case (narrow moment-zero `g`); nothing here gives it
-in the second. RH is not claimed.
+proved by `RHDyadicTowerV13` only in the first case (narrow moment-zero `g`); for narrow `g` the
+second case is `DyadicTowerSignV1` (next section). RH is not claimed.
+
+## The V13 sign bound without the moment condition of `g` (2026-12-28, this session)
+
+`DyadicTowerSignV1`: `lean --trust=0` RC 0, `leanchecker` RC 0 without `--fresh`, axioms [propext,
+Classical.choice, Quot.sound] for all 7 printed theorems, no `sorry`. Import cone
+(`DyadicTowerSignV1.closure.tsv`): the same 109 repository modules as `DyadicTowerBridgeV1`, no
+`New.*` module.
+
+Where V13 uses the moment condition. In `RHDyadicWindowV13.gap_B_norm_bound` the hypothesis
+`WeilMomentConditionsV1 g` enters only through `translated_arch_norm_bound`
+(`WeilSeparatedArchBridgeV31`), which subtracts `(6/5) e^{-u/2} × logCross` (its integral is zero
+by the moments) to bound the Archimedean part of a cross term by `E/100` at packet width `1/32`.
+The prime part (`gap_prime_sum_exact`), the diagonal (`translates_diag`), the Gram bound
+(`gram_re_le`) and the margin (`margin_pos`) do not use it.
+
+What is proved. At the tower widths, half-width `r = 2^{-m}`, `m ≥ 10`, the difference interval of
+two translates has length `4r` and lies in `u ≥ log 2 - 2r > 1/2`, where the kernel is at most `2`;
+so `‖arch‖ ≤ 8 r E ≤ E/128` with no cancellation and no moment condition (`gap_arch_norm_le`). The
+cross ceiling `(log 2 · 2^{-k/2} + 1/100) E` of V13 then holds for every `g`, and with the V13
+diagonal, Gram and margin lemmas used as imported: `Re W(towerPacket N g z) ≤ 0` for every narrow
+`g` and every `z` (`tower_arithmetic_nonpositive_free`). The zero side needs the tower to be
+moment-zero (`WeilAutocorrelationExplicitFormulaV10`): by `towerPacket_moments_iff` this holds when
+`g` is moment-zero (V13) or when `S(±1/2) z = 0` (`dyadic_tower_symbol`, new). Example:
+the Weil atom `(1, -w0, 1)` of any `g` of half-width `2^{-10}` (`weil_atom_zero_side`).
+
+Limits. The quantifiers of `RHDyadicTowerV13.dyadic_tower` are kept: the half-width `2^{-m}`
+depends on the tower length `N`, and the tests are finite dyadic towers of one narrow packet. This
+is positivity of the Weil form on a restricted class of tests, not on all tests; it does not give
+RH. RH is not claimed.
 
 OPEN: R6 (the real induction) and its premise `λ(L) > 0` at every good window (RH-strength).
 RH is not claimed.
