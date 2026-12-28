@@ -1,0 +1,596 @@
+{
+ "input_sha256": "87001fad742b67c5efa4eec42580758b058fc95fef88b9c921ccae4b91531479",
+ "scope": "Eta",
+ "context": "base",
+ "heads": 59,
+ "different_edges_or_names": [
+  "AegisERH.EtaRay108.after_dirichlet",
+  "AegisERH.EtaRay108.coefficient",
+  "AegisERH.EtaRay108.conditional",
+  "AegisERH.EtaRay108.conductor_and_coefficients",
+  "AegisERH.EtaRay108.cubic",
+  "AegisERH.EtaRay108.eta108_psi",
+  "AegisERH.EtaRay108.euler",
+  "AegisERH.EtaRay108.exact_conductor",
+  "AegisERH.EtaRay108.exact_erh",
+  "AegisERH.EtaRay108.frontier",
+  "AegisERH.EtaRay108.low_fields",
+  "AegisERH.EtaRay108.low_hecke",
+  "AegisERH.EtaRay108.negative_coefficient",
+  "AegisERH.EtaRay108.pair_hecke",
+  "AegisERH.EtaRay108.splitting",
+  "AegisERH.EtaRay108.zero_exact"
+ ],
+ "owner_only": [],
+ "missing": [],
+ "unexpected_rows": [],
+ "details": [
+  {
+   "root": "AegisERH.EtaRay108.coefficient",
+   "reference_count": 83371,
+   "observed_count": 83370,
+   "reference_sha": "a338c4500e1d1b86bf4c400318a05256e8086714ff486c804185db3166cc53bc",
+   "observed_sha": "d1bad0a443592c7b3f47a3879d52aec17a95808e4bd324e36701a5de24b4b2fe",
+   "reference_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "removed": [
+    "Real.instStarOrderedRing"
+   ],
+   "added": [],
+   "dangling": [],
+   "owner_moves": [],
+   "first_changed_nodes": [
+    {
+     "name": "AegisERH.EtaRay108.same",
+     "module": "AegisEtaSevenV1",
+     "referenceKind": "t",
+     "observedKind": "t",
+     "lost": [
+      "CommRing.toNonUnitalCommRing",
+      "NonUnitalCommRing.toNonUnitalCommSemiring",
+      "NonUnitalCommSemiring.toNonUnitalSemiring",
+      "Real.instStarOrderedRing",
+      "StarOrderedRing.toExistsAddOfLE",
+      "instStarRingReal"
+     ],
+     "gained": [
+      "AddGroup.existsAddOfLE",
+      "DistribLattice.toLattice",
+      "Lattice.toSemilatticeInf",
+      "SemilatticeInf.toPartialOrder",
+      "instDistribLatticeOfLinearOrder"
+     ],
+     "path": [
+      "AegisERH.EtaRay108.coefficient",
+      "AegisERH.EtaRay108.evaluate",
+      "AegisERH.EtaRay108.same"
+     ]
+    }
+   ],
+   "changed_count": 1
+  },
+  {
+   "root": "AegisERH.EtaRay108.after_dirichlet",
+   "reference_count": 134918,
+   "observed_count": 134918,
+   "reference_sha": "1c0d2c965368e511de5ce9202ea02e358657378b311c394aa87e27f0d9aef184",
+   "observed_sha": "1c0d2c965368e511de5ce9202ea02e358657378b311c394aa87e27f0d9aef184",
+   "reference_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "removed": [],
+   "added": [],
+   "dangling": [],
+   "owner_moves": [],
+   "first_changed_nodes": [
+    {
+     "name": "AegisERH.EtaRay108.same",
+     "module": "AegisEtaSevenV1",
+     "referenceKind": "t",
+     "observedKind": "t",
+     "lost": [
+      "CommRing.toNonUnitalCommRing",
+      "NonUnitalCommRing.toNonUnitalCommSemiring",
+      "NonUnitalCommSemiring.toNonUnitalSemiring",
+      "Real.instStarOrderedRing",
+      "StarOrderedRing.toExistsAddOfLE",
+      "instStarRingReal"
+     ],
+     "gained": [
+      "AddGroup.existsAddOfLE",
+      "DistribLattice.toLattice",
+      "Lattice.toSemilatticeInf",
+      "SemilatticeInf.toPartialOrder",
+      "instDistribLatticeOfLinearOrder"
+     ],
+     "path": [
+      "AegisERH.EtaRay108.after_dirichlet",
+      "AegisERH.EtaRay108.conditional",
+      "AegisERH.EtaRay108.exact_erh",
+      "AegisERH.EtaRay108.zero_exact",
+      "AegisERH.EtaRay108.splitting",
+      "AegisERH.EtaRay108.euler",
+      "AegisERH.EtaRay108.conductor_and_coefficients",
+      "AegisERH.EtaRay108.coefficient",
+      "AegisERH.EtaRay108.evaluate",
+      "AegisERH.EtaRay108.same"
+     ]
+    }
+   ],
+   "changed_count": 1
+  },
+  {
+   "root": "AegisERH.EtaRay108.conditional",
+   "reference_count": 134784,
+   "observed_count": 134784,
+   "reference_sha": "164d3ee6cfece61f69c0a1c4af07ed1a45cefd7747431031514ed8073bbdc9d5",
+   "observed_sha": "164d3ee6cfece61f69c0a1c4af07ed1a45cefd7747431031514ed8073bbdc9d5",
+   "reference_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "removed": [],
+   "added": [],
+   "dangling": [],
+   "owner_moves": [],
+   "first_changed_nodes": [
+    {
+     "name": "AegisERH.EtaRay108.same",
+     "module": "AegisEtaSevenV1",
+     "referenceKind": "t",
+     "observedKind": "t",
+     "lost": [
+      "CommRing.toNonUnitalCommRing",
+      "NonUnitalCommRing.toNonUnitalCommSemiring",
+      "NonUnitalCommSemiring.toNonUnitalSemiring",
+      "Real.instStarOrderedRing",
+      "StarOrderedRing.toExistsAddOfLE",
+      "instStarRingReal"
+     ],
+     "gained": [
+      "AddGroup.existsAddOfLE",
+      "DistribLattice.toLattice",
+      "Lattice.toSemilatticeInf",
+      "SemilatticeInf.toPartialOrder",
+      "instDistribLatticeOfLinearOrder"
+     ],
+     "path": [
+      "AegisERH.EtaRay108.conditional",
+      "AegisERH.EtaRay108.exact_erh",
+      "AegisERH.EtaRay108.zero_exact",
+      "AegisERH.EtaRay108.splitting",
+      "AegisERH.EtaRay108.euler",
+      "AegisERH.EtaRay108.conductor_and_coefficients",
+      "AegisERH.EtaRay108.coefficient",
+      "AegisERH.EtaRay108.evaluate",
+      "AegisERH.EtaRay108.same"
+     ]
+    }
+   ],
+   "changed_count": 1
+  },
+  {
+   "root": "AegisERH.EtaRay108.conductor_and_coefficients",
+   "reference_count": 125092,
+   "observed_count": 125091,
+   "reference_sha": "1cdc08dd2022a2ba1cf9929e182a79e981da0c1e00f061d07377758a93db05af",
+   "observed_sha": "c59a74fd4e4c952d1d523002b9dc4a4cc3aa6ca4a653ae5917d5079071ec8068",
+   "reference_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "removed": [
+    "Real.instStarOrderedRing"
+   ],
+   "added": [],
+   "dangling": [],
+   "owner_moves": [],
+   "first_changed_nodes": [
+    {
+     "name": "AegisERH.EtaRay108.same",
+     "module": "AegisEtaSevenV1",
+     "referenceKind": "t",
+     "observedKind": "t",
+     "lost": [
+      "CommRing.toNonUnitalCommRing",
+      "NonUnitalCommRing.toNonUnitalCommSemiring",
+      "NonUnitalCommSemiring.toNonUnitalSemiring",
+      "Real.instStarOrderedRing",
+      "StarOrderedRing.toExistsAddOfLE",
+      "instStarRingReal"
+     ],
+     "gained": [
+      "AddGroup.existsAddOfLE",
+      "DistribLattice.toLattice",
+      "Lattice.toSemilatticeInf",
+      "SemilatticeInf.toPartialOrder",
+      "instDistribLatticeOfLinearOrder"
+     ],
+     "path": [
+      "AegisERH.EtaRay108.conductor_and_coefficients",
+      "AegisERH.EtaRay108.coefficient",
+      "AegisERH.EtaRay108.evaluate",
+      "AegisERH.EtaRay108.same"
+     ]
+    }
+   ],
+   "changed_count": 1
+  },
+  {
+   "root": "AegisERH.EtaRay108.cubic",
+   "reference_count": 132965,
+   "observed_count": 132965,
+   "reference_sha": "482bc3b01d2baf49a07f6e0f90c656ce529612d349608bc44d6c8351c4bc358e",
+   "observed_sha": "482bc3b01d2baf49a07f6e0f90c656ce529612d349608bc44d6c8351c4bc358e",
+   "reference_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "removed": [],
+   "added": [],
+   "dangling": [],
+   "owner_moves": [],
+   "first_changed_nodes": [
+    {
+     "name": "AegisERH.EtaRay108.same",
+     "module": "AegisEtaSevenV1",
+     "referenceKind": "t",
+     "observedKind": "t",
+     "lost": [
+      "CommRing.toNonUnitalCommRing",
+      "NonUnitalCommRing.toNonUnitalCommSemiring",
+      "NonUnitalCommSemiring.toNonUnitalSemiring",
+      "Real.instStarOrderedRing",
+      "StarOrderedRing.toExistsAddOfLE",
+      "instStarRingReal"
+     ],
+     "gained": [
+      "AddGroup.existsAddOfLE",
+      "DistribLattice.toLattice",
+      "Lattice.toSemilatticeInf",
+      "SemilatticeInf.toPartialOrder",
+      "instDistribLatticeOfLinearOrder"
+     ],
+     "path": [
+      "AegisERH.EtaRay108.cubic",
+      "AegisERH.EtaRay108.euler",
+      "AegisERH.EtaRay108.conductor_and_coefficients",
+      "AegisERH.EtaRay108.coefficient",
+      "AegisERH.EtaRay108.evaluate",
+      "AegisERH.EtaRay108.same"
+     ]
+    }
+   ],
+   "changed_count": 1
+  },
+  {
+   "root": "AegisERH.EtaRay108.eta108_psi",
+   "reference_count": 125093,
+   "observed_count": 125092,
+   "reference_sha": "6988627185bad02fdf637b3c7408d6488aba59eb00d0f439eb77b1dc783220f6",
+   "observed_sha": "fe67a83d8c4358cf0fb70a60bd9c3fef4dabebca6f912057d38ee04aa0f533ae",
+   "reference_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "removed": [
+    "Real.instStarOrderedRing"
+   ],
+   "added": [],
+   "dangling": [],
+   "owner_moves": [],
+   "first_changed_nodes": [
+    {
+     "name": "AegisERH.EtaRay108.same",
+     "module": "AegisEtaSevenV1",
+     "referenceKind": "t",
+     "observedKind": "t",
+     "lost": [
+      "CommRing.toNonUnitalCommRing",
+      "NonUnitalCommRing.toNonUnitalCommSemiring",
+      "NonUnitalCommSemiring.toNonUnitalSemiring",
+      "Real.instStarOrderedRing",
+      "StarOrderedRing.toExistsAddOfLE",
+      "instStarRingReal"
+     ],
+     "gained": [
+      "AddGroup.existsAddOfLE",
+      "DistribLattice.toLattice",
+      "Lattice.toSemilatticeInf",
+      "SemilatticeInf.toPartialOrder",
+      "instDistribLatticeOfLinearOrder"
+     ],
+     "path": [
+      "AegisERH.EtaRay108.eta108_psi",
+      "AegisERH.EtaRay108.conductor_and_coefficients",
+      "AegisERH.EtaRay108.coefficient",
+      "AegisERH.EtaRay108.evaluate",
+      "AegisERH.EtaRay108.same"
+     ]
+    }
+   ],
+   "changed_count": 1
+  },
+  {
+   "root": "AegisERH.EtaRay108.euler",
+   "reference_count": 129169,
+   "observed_count": 129169,
+   "reference_sha": "22edb4821e8776140855bb84fcccff2f90c1726b14e3bc52dc6bda59dd33e563",
+   "observed_sha": "22edb4821e8776140855bb84fcccff2f90c1726b14e3bc52dc6bda59dd33e563",
+   "reference_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "removed": [],
+   "added": [],
+   "dangling": [],
+   "owner_moves": [],
+   "first_changed_nodes": [
+    {
+     "name": "AegisERH.EtaRay108.same",
+     "module": "AegisEtaSevenV1",
+     "referenceKind": "t",
+     "observedKind": "t",
+     "lost": [
+      "CommRing.toNonUnitalCommRing",
+      "NonUnitalCommRing.toNonUnitalCommSemiring",
+      "NonUnitalCommSemiring.toNonUnitalSemiring",
+      "Real.instStarOrderedRing",
+      "StarOrderedRing.toExistsAddOfLE",
+      "instStarRingReal"
+     ],
+     "gained": [
+      "AddGroup.existsAddOfLE",
+      "DistribLattice.toLattice",
+      "Lattice.toSemilatticeInf",
+      "SemilatticeInf.toPartialOrder",
+      "instDistribLatticeOfLinearOrder"
+     ],
+     "path": [
+      "AegisERH.EtaRay108.euler",
+      "AegisERH.EtaRay108.conductor_and_coefficients",
+      "AegisERH.EtaRay108.coefficient",
+      "AegisERH.EtaRay108.evaluate",
+      "AegisERH.EtaRay108.same"
+     ]
+    }
+   ],
+   "changed_count": 1
+  },
+  {
+   "root": "AegisERH.EtaRay108.exact_conductor",
+   "reference_count": 74299,
+   "observed_count": 74298,
+   "reference_sha": "45bc5b65cb08c2beebd1f39dd886d4e5c50b8fa1e06b9b38510094f1a94bf466",
+   "observed_sha": "3366f57a886b14e8bbe2779acbf7f75e4205e51733c7576319aedfd3666f5392",
+   "reference_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "removed": [
+    "Real.instStarOrderedRing"
+   ],
+   "added": [],
+   "dangling": [],
+   "owner_moves": [],
+   "first_changed_nodes": [
+    {
+     "name": "AegisERH.EtaRay108.same",
+     "module": "AegisEtaSevenV1",
+     "referenceKind": "t",
+     "observedKind": "t",
+     "lost": [
+      "CommRing.toNonUnitalCommRing",
+      "NonUnitalCommRing.toNonUnitalCommSemiring",
+      "NonUnitalCommSemiring.toNonUnitalSemiring",
+      "Real.instStarOrderedRing",
+      "StarOrderedRing.toExistsAddOfLE",
+      "instStarRingReal"
+     ],
+     "gained": [
+      "AddGroup.existsAddOfLE",
+      "DistribLattice.toLattice",
+      "Lattice.toSemilatticeInf",
+      "SemilatticeInf.toPartialOrder",
+      "instDistribLatticeOfLinearOrder"
+     ],
+     "path": [
+      "AegisERH.EtaRay108.exact_conductor",
+      "AegisERH.EtaRay108.break_three",
+      "AegisERH.EtaRay108.same"
+     ]
+    }
+   ],
+   "changed_count": 1
+  },
+  {
+   "root": "AegisERH.EtaRay108.exact_erh",
+   "reference_count": 131977,
+   "observed_count": 131977,
+   "reference_sha": "b2d164d32623fc09d67040e2558f4b29d265d4e60422ca2097ab86091d417386",
+   "observed_sha": "b2d164d32623fc09d67040e2558f4b29d265d4e60422ca2097ab86091d417386",
+   "reference_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "removed": [],
+   "added": [],
+   "dangling": [],
+   "owner_moves": [],
+   "first_changed_nodes": [
+    {
+     "name": "AegisERH.EtaRay108.same",
+     "module": "AegisEtaSevenV1",
+     "referenceKind": "t",
+     "observedKind": "t",
+     "lost": [
+      "CommRing.toNonUnitalCommRing",
+      "NonUnitalCommRing.toNonUnitalCommSemiring",
+      "NonUnitalCommSemiring.toNonUnitalSemiring",
+      "Real.instStarOrderedRing",
+      "StarOrderedRing.toExistsAddOfLE",
+      "instStarRingReal"
+     ],
+     "gained": [
+      "AddGroup.existsAddOfLE",
+      "DistribLattice.toLattice",
+      "Lattice.toSemilatticeInf",
+      "SemilatticeInf.toPartialOrder",
+      "instDistribLatticeOfLinearOrder"
+     ],
+     "path": [
+      "AegisERH.EtaRay108.exact_erh",
+      "AegisERH.EtaRay108.zero_exact",
+      "AegisERH.EtaRay108.splitting",
+      "AegisERH.EtaRay108.euler",
+      "AegisERH.EtaRay108.conductor_and_coefficients",
+      "AegisERH.EtaRay108.coefficient",
+      "AegisERH.EtaRay108.evaluate",
+      "AegisERH.EtaRay108.same"
+     ]
+    }
+   ],
+   "changed_count": 1
+  },
+  {
+   "root": "AegisERH.EtaRay108.frontier",
+   "reference_count": 132226,
+   "observed_count": 132226,
+   "reference_sha": "e45450b85472b0dad2e8af4caff763a941e01a47f257b004c9e08ecb600b889a",
+   "observed_sha": "e45450b85472b0dad2e8af4caff763a941e01a47f257b004c9e08ecb600b889a",
+   "reference_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "removed": [],
+   "added": [],
+   "dangling": [],
+   "owner_moves": [],
+   "first_changed_nodes": [
+    {
+     "name": "AegisERH.EtaRay108.same",
+     "module": "AegisEtaSevenV1",
+     "referenceKind": "t",
+     "observedKind": "t",
+     "lost": [
+      "CommRing.toNonUnitalCommRing",
+      "NonUnitalCommRing.toNonUnitalCommSemiring",
+      "NonUnitalCommSemiring.toNonUnitalSemiring",
+      "Real.instStarOrderedRing",
+      "StarOrderedRing.toExistsAddOfLE",
+      "instStarRingReal"
+     ],
+     "gained": [
+      "AddGroup.existsAddOfLE",
+      "DistribLattice.toLattice",
+      "Lattice.toSemilatticeInf",
+      "SemilatticeInf.toPartialOrder",
+      "instDistribLatticeOfLinearOrder"
+     ],
+     "path": [
+      "AegisERH.EtaRay108.frontier",
+      "AegisERH.EtaRay108.exact_erh",
+      "AegisERH.EtaRay108.zero_exact",
+      "AegisERH.EtaRay108.splitting",
+      "AegisERH.EtaRay108.euler",
+      "AegisERH.EtaRay108.conductor_and_coefficients",
+      "AegisERH.EtaRay108.coefficient",
+      "AegisERH.EtaRay108.evaluate",
+      "AegisERH.EtaRay108.same"
+     ]
+    }
+   ],
+   "changed_count": 1
+  }
+ ],
+ "object_diagnostics": {
+  "AegisBrauerSeriesV1": {
+   "object": [
+    "03523dd375db88f73c70bab0fbe92706b2845142f00273d811bfe6b5b02fee1b",
+    "0a11ad491c0e78708a0e2321c45f47dc5d58c36af3a7a3dd1767b4286b8b8117"
+   ]
+  },
+  "AegisEtaSevenV1": {
+   "object": [
+    "cdef2b74491e8a9aae97c838244989e9a5899cca26e03bc62e9d61bb329722f8",
+    "287bf0fb86253319de33422fc19a186bbbbc4fea2d9e82058d945860b8ff6791"
+   ]
+  }
+ },
+ "fp_differences": {
+  "AegisERH.EtaRay108.same": [
+   [
+    "1854059954",
+    "588605631123216095"
+   ],
+   [
+    "1854059954",
+    "8079037957411762153"
+   ]
+  ]
+ },
+ "status": "DIFFERENT"
+}

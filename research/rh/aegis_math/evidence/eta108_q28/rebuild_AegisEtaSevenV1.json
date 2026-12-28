@@ -1,0 +1,19 @@
+{
+ "module": "AegisEtaSevenV1",
+ "rc": 0,
+ "seconds": 2.2,
+ "recordedSeconds": 2.478,
+ "flags": [
+  "--trust=0",
+  "-j1",
+  "--tstack=400000",
+  "-DwarningAsError=true",
+  "-DautoImplicit=false"
+ ],
+ "object": "287bf0fb86253319de33422fc19a186bbbbc4fea2d9e82058d945860b8ff6791",
+ "recordedObject": "cdef2b74491e8a9aae97c838244989e9a5899cca26e03bc62e9d61bb329722f8",
+ "parts": {
+  "AegisEtaSevenV1.olean": false
+ },
+ "output": "'AegisERH.EtaRay108.seven_prime' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AegisERH.EtaRay108.exact_conductor' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+}

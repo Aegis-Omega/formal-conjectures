@@ -1,0 +1,123 @@
+Q28 local check (HANDOFF §5 Q28), 2026-12-28, PR #104
+
+Review of two Drive packages that diagnose the Q27 AuditEta difference (five roots one constant fewer):
+  AEGIS-Q27-AuditEta-diff-2812.zip  Drive 1Yqak4uviEO8LX0CVw586-1Kct8i3fcqa, 6,412,523 bytes,
+    sha256 a60ef8ca87b6de2f173ebc6e2c169cdff0f7208bf35c340a1d77d151304faddb. compare.py compares a Lean
+    dependency export (TSV) with a reference graph of the recorded state (graph.xz, meta.json.xz). It also holds
+    the audits AuditEtaTrace, AuditJoint272 and AuditBagua16 and the self-test controls.py.
+  AEGIS-AuditEta-59-2812.zip  Drive 1NHzFOvkCVFzdrQAsoT7GDYB7pXry3v68, 56,479 bytes,
+    sha256 a8afbfb773d4753adc478613ba740f72aea4420e14e1ce065ef99a7aa7842910. receipt.py compares an AuditEta.json
+    with the recorded one. It also holds a negative control (proof_control.sh, edge/) and the self-test test.py.
+Pins: Lean 4.37.0-rc1 0b77e12952ad39077d80d8bd6b66d601f225c321, Mathlib 31ce06ea, TauCeti 1fb0789b, with the
+Q22 base (a10cbe0e...) and Q27 (619076ba...). No CI. Diagnostic only: no evidence kind changes.
+
+1. Packages
+   sha256sum -c SHA256SUMS: 37/37 and 34/34 OK.
+   I read the code before running it. compare.py, receipt.py, controls.py and test.py read files and write only
+   their --out file (opened exclusively) or temporary files. They do not start Lean, except that test.py runs
+   receipt.py. The three Lean audits differ from the base AuditEta.lean only in the root list and in writing a .fp
+   file of 64-bit expression hashes beside the TSV. proof_control.sh builds one changed copy of AegisEtaResiduesV1
+   inside a new edge/ directory.
+   python3 -I controls.py: exit status 0, output identical to the package's evidence/tests.log
+     (selftest_controls.out).
+   python3 -I test.py: exit status 0, 21 OK lines (selftest_test59.out).
+
+2. Rebuild (rebuild.py, rebuild_*). The objects of the Q27 replay were on a RAM disk that no longer exists.
+   rebuild.py is the compile stage of eta108_q27/replay2.py. As in eta108_q27/replay2b.py, it adds
+   `import Mathlib.NumberTheory.LSeries.Dirichlet` to AegisBrauerSeriesV1.lean, with no proof changed.
+   Sources: 2,266 of 2,266 recorded hashes. Mathlib objects: 45,665 of 45,665.
+   Results: 2,266 compiled; 2,264 objects byte-identical to the recorded ones, every part included.
+   The other two are the objects of the Q27 replay: AegisBrauerSeriesV1 0a11ad49... (with the added line) and
+   AegisEtaSevenV1 287bf0fb... (recorded cdef2b74...).
+   seven_threads.sh: AegisEtaSevenV1 compiled again from the same source and objects, five times. The settings
+   were LEAN_NUM_THREADS=1 with -j1 (twice), LEAN_NUM_THREADS unset with -j1, LEAN_NUM_THREADS=4 with -j4, and
+   LEAN_NUM_THREADS unset without -j. Every run gives 287bf0fb... (seven_threads.out).
+
+3. Exports (audits.sh, audit_steps.txt). The flags are the recorded ones: LEAN_PATH=out:<Mathlib objects>,
+   LEAN_NUM_THREADS=1. Exit status 0 for AuditEta.lean (base), paths.py, AuditEtaTrace.lean, AuditJoint272.lean
+   and AuditBagua16.lean. The TSV of AuditEta.lean and that of AuditEtaTrace.lean are identical (cmp).
+   The type transcripts (CHECKED_TYPE lines and UNION) are byte-identical to the packages' logs:
+     AuditEta.log, AuditEtaTrace.log = auditdiff AuditEta.log = audit59 edge/AuditEta.log  3f706246...
+       (59 roots, UNION 134975)
+     AuditJoint272.log = auditdiff main.log  85632f02...  (272 roots, UNION 136933)
+     AuditBagua16.log = auditdiff mask.log  99daebb8...  (16 roots)
+   The exports are about 100 MB each and are not committed. Their hashes are in exports.sha256.
+
+4. Results
+   receipt.py local_AuditEta.json (receipt.log, delta-eta.json): RECEIPT_DIFFERENT; 54 of 59 rows match on the
+     five checked fields; first failure [10, AegisERH.EtaRay108.coefficient, constants]. 16 rows differ:
+     - coefficient, conductor_and_coefficients, eta108_psi, exact_conductor and negative_coefficient: constants -1,
+       references -57, and owners and sortedNamesSha256 differ;
+     - 11 further roots: references -1 only.
+   compare.py (compare-*.log, rubovi-*.json):
+     AuditEta: DIFFERENT, 16 of 59 roots with dependency differences, no owner-only change, nothing missing, no
+       extra row. Object observations: AegisBrauerSeriesV1, AegisEtaSevenV1.
+       With --fp: one expression hash difference, AegisERH.EtaRay108.same, in its value, not its type.
+     AuditJoint272: DIFFERENT, 43 of 272 roots; again one expression hash difference, AegisERH.EtaRay108.same.
+     AuditBagua16: GRAPH_MATCH (16 roots).
+   changes.py (changes-Eta.log, changes-joint.log, heads_reaching_same.json): in both graphs the only node with
+     changed direct dependencies is AegisERH.EtaRay108.same (owner AegisEtaSevenV1). No row is in one graph only,
+     and no owner changes. The node sets are equal: 134,975 and 136,933.
+       recorded dependencies: CommRing.toNonUnitalCommRing, NonUnitalCommRing.toNonUnitalCommSemiring,
+         NonUnitalCommSemiring.toNonUnitalSemiring, Real.instStarOrderedRing, StarOrderedRing.toExistsAddOfLE,
+         instStarRingReal (6 names not in the local list)
+       local dependencies: AddGroup.existsAddOfLE, DistribLattice.toLattice, Lattice.toSemilatticeInf,
+         SemilatticeInf.toPartialOrder, instDistribLatticeOfLinearOrder (5 names not in the recorded list)
+     The recorded proof gets ExistsAddOfLE ℝ through the star-ordered structure on ℝ; the local proof gets it
+     through AddGroup.existsAddOfLE.
+     Of the 288 roots, 43 reach `same`, 16 of them AuditEta roots; no AuditBagua16 root does.
+     Real.instStarOrderedRing is the only name that leaves any cone, and it leaves exactly the five roots above.
+     The other names stay reachable by other paths. AegisBrauerSeriesV1 with the added line changes no node.
+   q27_references.out (Q27 replay JSONs against the Q27 evidence). In AuditHecke 7 roots and in AuditMerge 15
+     roots differ in `references`, each by -1. These are exactly the roots of those audits that reach `same`.
+     No other field differs.
+
+5. Cause
+   probe7.out (Probe7.lean, `import AegisEtaWeightsV1`; this is the only import of AegisEtaSevenV1, and its
+   closure has 6,225 modules):
+     Real.instStarOrderedRing is absent. Neither Mathlib.Algebra.Order.Star.Real (its owner) nor
+     Mathlib.NumberTheory.LSeries.Dirichlet is in the closure.
+     StarOrderedRing.toExistsAddOfLE, instStarRingReal and AddGroup.existsAddOfLE are present.
+     AegisEtaSevenV1.lean and Probe7.lean are both files without a `module` header and have the same single
+     import, so they see the same environment. No base AEGIS source has a `module` header; the two Mathlib files
+     named here have one.
+   Lean cannot build a declaration that uses a constant absent from its environment. So the recorded object of
+   AegisEtaSevenV1 cannot come from the recorded source and the recorded upstream objects, all of which are
+   byte-identical here. The same holds for AegisBrauerSeriesV1: AegisOmega.BrauerSum.prod_series uses
+   ArithmeticFunction.one_eq_delta (Mathlib.NumberTheory.LSeries.Dirichlet), in the reference graph and here.
+   probedir.out: the closure of Mathlib.NumberTheory.LSeries.Dirichlet contains Mathlib.Algebra.Order.Star.Real.
+   seven_variants.sh, same_compare.out (copies of AegisEtaSevenV1.lean with one added import, compiled outside
+   out/). With `import Mathlib.Algebra.Order.Star.Real`, and also with
+   `import Mathlib.NumberTheory.LSeries.Dirichlet`, the type hash, the value hash (588605631123216095) and the 216
+   direct dependencies of `same` equal the recorded ones. Without the added line the value hash is
+   8079037957411762153 (same_*.out). The objects themselves differ from cdef2b74..., since the import list is
+   part of the object.
+   The base compile.py reuses an object when the hash of (source, flags, {direct AEGIS/TauCeti import: its object
+   hash}) and the stored object hash both match (compile.py lines 53-55, 118). Mathlib objects and modules further
+   up are not in the key. So a change there that leaves the direct imports' objects byte-identical does not
+   invalidate an object.
+   Reading: both recorded objects fit one earlier state in which Mathlib.NumberTheory.LSeries.Dirichlet was in
+   their import environment. That could have come through an upstream module or a Mathlib header that has
+   changed since. The objects were kept by that cache. Which file changed cannot be read from the packages. The difference is one proof term and one instance constant. All 288 root types, all
+   axioms and all union sizes are identical.
+
+6. Negative control of AEGIS-AuditEta-59, rerun here (negctl_*). proof_control.sh ran on the base sources, with
+   the rebuilt objects and the same Mathlib objects.
+   module, leanchecker -v ("replaying AegisEtaResiduesV1"), AuditEta and paths.py: exit status 0.
+   control.diff is identical to the package's. In CONTROL_SHA the control source (1fff6f3c...), the control
+   object (ce372785...) and AuditEta.lean (c0eda657...) equal the package's. AuditEta.tsv and AuditEta.json differ
+   (8942d684... and d7bc80e1..., against 64ce0e0a... and a582143d...), only through the local `same`.
+   With it, coefficient loses Real.instStarOrderedRing and gains AegisERH.EtaRay108.seven_primary. Its count stays
+   83,371, and the first five-field failure is sortedNamesSha256 of coefficient: equal count, different names.
+   receipt.py and compare.py both exit with status 1 on the control, as the package states.
+
+7. Notes for the package author
+   * The README of AEGIS-Q27-AuditEta-diff leaves the cause UNKNOWN. It is the node `same` above.
+   * A clean build gives other recorded numbers than the base evidence: coefficient 83,370 and the four other
+     roots one fewer, references -1 in every root that reaches `same`. A clean build also needs the Dirichlet
+     line in AegisBrauerSeriesV1. A cache key over all transitive input objects, Mathlib objects included, would
+     prevent such stale objects.
+   * Correction to Q27 (eta108_q27/LOCAL_CHECK.txt, section 2d, corrected today): the `references` differences in
+     AuditHecke and AuditMerge come from `same`, not from AegisBrauerSeriesV1.
+
+Not done: the Alternate overlay variant of AuditJoint272 (correction/ first in LEAN_PATH).

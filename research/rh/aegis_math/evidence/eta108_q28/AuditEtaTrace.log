@@ -1,0 +1,259 @@
+CHECKED_TYPE AegisOmega.BrauerSum.sum_cycles : ∀ {D : Type u} [inst : Group D] [Fintype D] {ι : Type u_1} {κ : Type u_2}
+  (I : Subgroup D) [inst_2 : I.Normal] (d : D ⧸ I) (X : ι → Type u) [inst_3 : (i : ι) → MulAction D (X i)]
+  [inst_4 : (i : ι) → Fintype (X i)] (Y : κ → Type u) [inst_5 : (i : κ) → MulAction D (Y i)]
+  [inst_6 : (i : κ) → Fintype (Y i)] {S : Finset ι} {T : Finset κ},
+  (∀ (g : D), ∑ i ∈ S, Nat.card ↑(MulAction.fixedBy (X i) g) = ∑ j ∈ T, Nat.card ↑(MulAction.fixedBy (Y j) g)) →
+    ∑ i ∈ S, AegisOmega.BrauerSum.cycles I d (X i) = ∑ j ∈ T, AegisOmega.BrauerSum.cycles I d (Y j)
+CHECKED_TYPE AegisOmega.BrauerSum.match_erh : ∀ (K : Type u_4) [inst : Field K] [inst_1 : NumberField K],
+  AegisERH.ExtendedRiemannHypothesis K ↔ TauCeti.DedekindERH K
+CHECKED_TYPE AegisOmega.BrauerSum.analytic_relation : ∀ {L : Type u_1} [inst : Field L] [inst_1 : NumberField L]
+  [IsGalois ℚ L] {ι : Type u_2} {κ : Type u_3} {S : Finset ι} {T : Finset κ} {A : ι → Subgroup Gal(L/ℚ)}
+  {B : κ → Subgroup Gal(L/ℚ)},
+  AegisOmega.BrauerSum.relation S T A B →
+    ∀ {s : ℂ},
+      s ≠ 1 →
+        ∏ i ∈ S, TauCeti.LFunctions.dedekindZetaC (↥(IntermediateField.fixedField (A i))) s =
+          ∏ j ∈ T, TauCeti.LFunctions.dedekindZetaC (↥(IntermediateField.fixedField (B j))) s
+CHECKED_TYPE AegisOmega.BrauerSum.zero_transfer : ∀ {L : Type u_1} [inst : Field L] [inst_1 : NumberField L]
+  [IsGalois ℚ L] {ι : Type u_2} {κ : Type u_3} {S : Finset ι} {T : Finset κ} {A : ι → Subgroup Gal(L/ℚ)}
+  {B : κ → Subgroup Gal(L/ℚ)},
+  AegisOmega.BrauerSum.relation S T A B →
+    ∀ {s : ℂ},
+      s ≠ 1 →
+        ∀ {i : ι},
+          i ∈ S →
+            TauCeti.LFunctions.dedekindZetaC (↥(IntermediateField.fixedField (A i))) s = 0 →
+              ∃ j ∈ T, TauCeti.LFunctions.dedekindZetaC (↥(IntermediateField.fixedField (B j))) s = 0
+CHECKED_TYPE AegisOmega.BrauerSum.transfer : ∀ {L : Type u_1} [inst : Field L] [inst_1 : NumberField L] [IsGalois ℚ L]
+  {ι : Type u_2} {κ : Type u_3} {S : Finset ι} {T : Finset κ} {A : ι → Subgroup Gal(L/ℚ)} {B : κ → Subgroup Gal(L/ℚ)},
+  AegisOmega.BrauerSum.relation S T A B →
+    (∀ j ∈ T, AegisERH.ExtendedRiemannHypothesis ↥(IntermediateField.fixedField (B j))) →
+      ∀ {i : ι}, i ∈ S → AegisERH.ExtendedRiemannHypothesis ↥(IntermediateField.fixedField (A i))
+CHECKED_TYPE AegisOmega.BrauerSum.s3 : AegisERH.DirichletLZerosOnLine →
+  (TauCeti.DedekindERH AegisERH.S3.K ↔ TauCeti.DedekindERH ↥(IntermediateField.fixedField AegisERH.S3.GC2))
+CHECKED_TYPE AegisOmega.BrauerSum.coeff_of_relation : ∀ {L : Type u_1} [inst : Field L] [inst_1 : NumberField L]
+  [IsGalois ℚ L] {ι : Type u_2} {κ : Type u_3} {S : Finset ι} {T : Finset κ} {A : ι → Subgroup Gal(L/ℚ)}
+  {B : κ → Subgroup Gal(L/ℚ)},
+  AegisOmega.BrauerSum.relation S T A B →
+    ∏ i ∈ S, AegisOmega.BrauerSum.seriesCoeff (fun i => ↥(IntermediateField.fixedField (A i))) i =
+      ∏ j ∈ T, AegisOmega.BrauerSum.seriesCoeff (fun j => ↥(IntermediateField.fixedField (B j))) j
+CHECKED_TYPE AegisOmega.BrauerSum.zeta_of_relation : ∀ {L : Type u_1} [inst : Field L] [inst_1 : NumberField L]
+  [IsGalois ℚ L] {ι : Type u_2} {κ : Type u_3} {S : Finset ι} {T : Finset κ} {A : ι → Subgroup Gal(L/ℚ)}
+  {B : κ → Subgroup Gal(L/ℚ)},
+  AegisOmega.BrauerSum.relation S T A B →
+    ∀ {s : ℂ},
+      1 < s.re →
+        ∏ i ∈ S, NumberField.dedekindZeta (↥(IntermediateField.fixedField (A i))) s =
+          ∏ j ∈ T, NumberField.dedekindZeta (↥(IntermediateField.fixedField (B j))) s
+CHECKED_TYPE AegisOmega.BrauerSum.residue_relation : ∀ {K : Type u_1} {L : Type u_2} [inst : Field K]
+  [inst_1 : NumberField K] [inst_2 : Field L] [inst_3 : NumberField L] [inst_4 : Algebra K L] [IsGalois K L]
+  {ι : Type u_3} {κ : Type u_4} {S : Finset ι} {T : Finset κ} {A : ι → Subgroup Gal(L/K)} {B : κ → Subgroup Gal(L/K)},
+  (∀ (g : Gal(L/K)),
+      ∑ i ∈ S, Nat.card ↑(MulAction.fixedBy (Gal(L/K) ⧸ A i) g) =
+        ∑ j ∈ T, Nat.card ↑(MulAction.fixedBy (Gal(L/K) ⧸ B j) g)) →
+    ∀ (p : Ideal (NumberField.RingOfIntegers K)) [inst_6 : p.IsMaximal],
+      ∑ i ∈ S, AegisERH.Brauer.resDeg (A i) p = ∑ j ∈ T, AegisERH.Brauer.resDeg (B j) p
+CHECKED_TYPE AegisOmega.BrauerSum.prod_coeff : ∀ {ι : Type u_1} {κ : Type u_2} (E : ι → Type u_3)
+  [inst : (i : ι) → Field (E i)] [inst_1 : ∀ (i : ι), NumberField (E i)] (F : κ → Type u_4)
+  [inst_2 : (j : κ) → Field (F j)] [inst_3 : ∀ (j : κ), NumberField (F j)] (S : Finset ι) (T : Finset κ),
+  (∀ (v : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers ℚ)),
+      ∑ i ∈ S, AegisERH.Brauer.ratResDeg (E i) v = ∑ j ∈ T, AegisERH.Brauer.ratResDeg (F j) v) →
+    ∏ i ∈ S, AegisOmega.BrauerSum.seriesCoeff E i = ∏ j ∈ T, AegisOmega.BrauerSum.seriesCoeff F j
+CHECKED_TYPE AegisOmega.BrauerSum.prod_series : ∀ {ι : Type u_1} (E : ι → Type u_3) [inst : (i : ι) → Field (E i)]
+  [inst_1 : ∀ (i : ι), NumberField (E i)] (S : Finset ι) {s : ℂ},
+  1 < s.re →
+    LSeriesSummable (⇑(∏ i ∈ S, AegisOmega.BrauerSum.seriesCoeff E i)) s ∧
+      LSeries (⇑(∏ i ∈ S, AegisOmega.BrauerSum.seriesCoeff E i)) s = ∏ i ∈ S, NumberField.dedekindZeta (E i) s
+CHECKED_TYPE AegisERH.EtaDifferent.conductor_dvd : ∀ {F : Type u_1} {K : Type u_2} [inst : Field F]
+  [inst_1 : NumberField F] [inst_2 : Field K] [inst_3 : NumberField K] [inst_4 : Algebra F K]
+  [IsPrincipalIdealRing (NumberField.RingOfIntegers F)] (I : Ideal (NumberField.RingOfIntegers F)),
+  (Ideal.relNorm (NumberField.RingOfIntegers F))
+        (differentIdeal (NumberField.RingOfIntegers F) (NumberField.RingOfIntegers K)) =
+      I ^ 2 →
+    ∀ (t : NumberField.RingOfIntegers F),
+      t ^ 2 = -3 →
+        ∀ (r : NumberField.RingOfIntegers K),
+          r ^ 3 = 2 →
+            (algebraMap (NumberField.RingOfIntegers K) K) r ∉ Set.range ⇑(algebraMap F K) →
+              Module.finrank F K = 3 → I ∣ Ideal.span {6}
+CHECKED_TYPE AegisERH.EtaRay108.support_six : ∀ (m : ℕ), m % 6 ≠ 1 → EtaFricke108.c m = 0
+CHECKED_TYPE AegisERH.EtaRay108.negative_coefficient : EtaFricke108.c 7 = -1 ∧
+  ((TauCeti.normCoeff AegisERH.S3.F) AegisERH.S3.ψ.toMultiplicativeIdealWeight.toIdealArithmeticFunction) 7 = -1 ∧
+    ((TauCeti.normCoeff AegisERH.S3.F) (AegisERH.S3.ψ ^ 2).toMultiplicativeIdealWeight.toIdealArithmeticFunction) 7 =
+        -1 ∧
+      ∑ p ∈ AegisERH.EtaLattice108.normFiber 7, ↑(AegisERH.EtaLattice108.traceWeight p) ≠ EtaFricke108.c 7
+CHECKED_TYPE AegisERH.EtaRay108.weak_rate_fails : (AegisERH.EtaRay108.pivot - 1) * (1 / 2) - 1 < 0
+CHECKED_TYPE AegisERH.EtaRay108.choose_positive : (∀ (t : ℂ),
+    1 < t.re →
+      NumberField.dedekindZeta AegisERH.S3.K t =
+        NumberField.dedekindZeta (↥(IntermediateField.fixedField AegisERH.S3.GA3)) t * AegisERH.EtaRay108.Lη t ^ 2) →
+  ∀ {s : ℂ},
+    s ≠ 1 → TauCeti.LFunctions.dedekindZetaC (↥AegisERH.EtaRay108.E) s = riemannZeta s * AegisERH.EtaRay108.Lη s
+CHECKED_TYPE AegisERH.EtaDifferent.thirty_six : ∀ {F : Type u_1} {K : Type u_2} [inst : Field F] [NumberField F]
+  [inst_2 : Field K] [inst_3 : NumberField K] [inst_4 : Algebra F K] (t : NumberField.RingOfIntegers F),
+  t ^ 2 = -3 →
+    ∀ (r : NumberField.RingOfIntegers K),
+      r ^ 3 = 2 →
+        (algebraMap (NumberField.RingOfIntegers K) K) r ∉ Set.range ⇑(algebraMap F K) →
+          Module.finrank F K = 3 → 36 ∈ differentIdeal (NumberField.RingOfIntegers F) (NumberField.RingOfIntegers K) ^ 3
+CHECKED_TYPE AegisERH.EtaRay108.envelope : ∀ (t : ℝ),
+  1 ≤ t →
+    9 / 10 * Real.exp (-AegisERH.EtaRay108.rate * t) ≤ (EtaFricke108.φ t).re ∧
+      (EtaFricke108.φ t).re ≤ Real.exp (-AegisERH.EtaRay108.rate * t)
+CHECKED_TYPE AegisERH.EtaRay108.pair_hecke : TauCeti.LFunctions.heckeLFunctionC AegisERH.S3.ψ = AegisERH.EtaRay108.Lη ∧
+  TauCeti.LFunctions.heckeLFunctionC (AegisERH.S3.ψ ^ 2) = AegisERH.EtaRay108.Lη
+CHECKED_TYPE AegisERH.EtaRay108.euler : ∀ (s : ℂ),
+  1 < s.re →
+    NumberField.dedekindZeta AegisERH.S3.K s = NumberField.dedekindZeta AegisERH.S3.F s * AegisERH.EtaRay108.Lη s ^ 2
+CHECKED_TYPE AegisERH.EtaRay108.splitting : ∀ {s : ℂ},
+  s ≠ 1 →
+    TauCeti.LFunctions.dedekindZetaC AegisERH.S3.K s =
+      TauCeti.LFunctions.dedekindZetaC AegisERH.S3.F s * AegisERH.EtaRay108.Lη s ^ 2
+CHECKED_TYPE AegisERH.EtaRay108.cubic : ∀ {s : ℂ},
+  s ≠ 1 → TauCeti.LFunctions.dedekindZetaC (↥AegisERH.EtaRay108.E) s = riemannZeta s * AegisERH.EtaRay108.Lη s
+CHECKED_TYPE AegisERH.EtaRay108.zero_exact : ∀ {s : ℂ},
+  0 < s.re →
+    s.re < 1 →
+      (TauCeti.LFunctions.dedekindZetaC AegisERH.S3.K s = 0 ↔
+        TauCeti.LFunctions.dedekindZetaC AegisERH.S3.F s = 0 ∨ mellin EtaFricke108.φ s = 0)
+CHECKED_TYPE AegisERH.EtaRay108.exact_erh : AegisERH.ExtendedRiemannHypothesis AegisERH.S3.K ↔
+  AegisERH.ExtendedRiemannHypothesis AegisERH.S3.F ∧
+    ∀ (s : ℂ), 0 < s.re → s.re < 1 → mellin EtaFricke108.φ s = 0 → s.re = 1 / 2
+CHECKED_TYPE AegisERH.EtaRay108.conditional : AegisERH.DirichletLZerosOnLine →
+  (AegisERH.ExtendedRiemannHypothesis AegisERH.S3.K ↔
+      ∀ (s : ℂ), 0 < s.re → s.re < 1 → mellin EtaFricke108.φ s = 0 → s.re = 1 / 2) ∧
+    (AegisERH.ExtendedRiemannHypothesis AegisERH.S3.K ↔ AegisERH.ExtendedRiemannHypothesis ↥AegisERH.EtaRay108.E)
+CHECKED_TYPE AegisERH.EtaRay108.fold : ∀ (s : ℂ),
+  mellin EtaFricke108.φ s =
+    ∫ (t : ℝ) in Set.Ioi 1, AegisERH.EtaRay108.density s t + AegisERH.EtaRay108.density (1 - s) t
+CHECKED_TYPE AegisERH.EtaRay108.wave_formula : ∀ (s : ℂ),
+  MeasureTheory.IntegrableOn (AegisERH.EtaRay108.wave s) (Set.Ioi 1) MeasureTheory.volume ∧
+    (mellin EtaFricke108.φ s).re = ∫ (t : ℝ) in Set.Ioi 1, AegisERH.EtaRay108.wave s t
+CHECKED_TYPE AegisERH.EtaRay108.reflect : ∀ (s : ℂ),
+  mellin EtaFricke108.φ ((starRingEnd ℂ) s) = (starRingEnd ℂ) (mellin EtaFricke108.φ s)
+CHECKED_TYPE AegisERH.EtaRay108.low_hecke : ∀ {s : ℂ},
+  0 < s.re →
+    s.re < 1 →
+      |s.im| ≤ 5 / 4 →
+        TauCeti.LFunctions.heckeLFunctionC AegisERH.S3.ψ s ≠ 0 ∧
+          TauCeti.LFunctions.heckeLFunctionC (AegisERH.S3.ψ ^ 2) s ≠ 0
+CHECKED_TYPE AegisERH.EtaRay108.low_fields : ∀ {s : ℂ},
+  0 < s.re →
+    s.re < 1 →
+      |s.im| ≤ 5 / 4 →
+        (TauCeti.LFunctions.dedekindZetaC AegisERH.S3.K s = 0 ↔ TauCeti.LFunctions.dedekindZetaC AegisERH.S3.F s = 0) ∧
+          (TauCeti.LFunctions.dedekindZetaC (↥AegisERH.EtaRay108.E) s = 0 ↔ riemannZeta s = 0)
+CHECKED_TYPE AegisERH.EtaRay108.upper_right : (∀ (s : ℂ),
+    0 < s.re → s.re < 1 → mellin EtaFricke108.φ s = 0 → s.re = 1 / 2) ↔
+  ∀ (s : ℂ), 1 / 2 < s.re → s.re < 1 → 5 / 4 < s.im → mellin EtaFricke108.φ s ≠ 0
+CHECKED_TYPE AegisERH.EtaRay108.frontier : TauCeti.DedekindERH AegisERH.S3.K ↔
+  TauCeti.DedekindERH AegisERH.S3.F ∧ ∀ (s : ℂ), 1 / 2 < s.re → s.re < 1 → 5 / 4 < s.im → mellin EtaFricke108.φ s ≠ 0
+CHECKED_TYPE AegisERH.EtaRay108.after_dirichlet : AegisERH.DirichletLZerosOnLine →
+  (TauCeti.DedekindERH ↥AegisERH.EtaRay108.E ↔
+      ∀ (s : ℂ), 1 / 2 < s.re → s.re < 1 → 5 / 4 < s.im → mellin EtaFricke108.φ s ≠ 0) ∧
+    (TauCeti.DedekindERH AegisERH.S3.K ↔
+      ∀ (s : ℂ), 1 / 2 < s.re → s.re < 1 → 5 / 4 < s.im → mellin EtaFricke108.φ s ≠ 0)
+CHECKED_TYPE AegisERH.EtaRay108.cost : ∫ (t : ℝ) in Set.Ioi 1, AegisERH.EtaRay108.comparison t =
+  Real.exp (-AegisERH.EtaRay108.rate) * ((AegisERH.EtaRay108.pivot - 1) * AegisERH.EtaRay108.rate - 1) /
+    AegisERH.EtaRay108.rate ^ 2
+CHECKED_TYPE AegisERH.EtaRay108.low_margin : ∀ {s : ℂ},
+  0 ≤ s.re →
+    s.re ≤ 1 →
+      |s.im| ≤ 5 / 4 →
+        0 <
+            AegisERH.EtaRay108.mass s.re AegisERH.EtaRay108.pivot * (25 / 48) *
+              (Real.exp (-AegisERH.EtaRay108.rate) * ((AegisERH.EtaRay108.pivot - 1) * AegisERH.EtaRay108.rate - 1) /
+                AegisERH.EtaRay108.rate ^ 2) ∧
+          AegisERH.EtaRay108.mass s.re AegisERH.EtaRay108.pivot * (25 / 48) *
+              (Real.exp (-AegisERH.EtaRay108.rate) * ((AegisERH.EtaRay108.pivot - 1) * AegisERH.EtaRay108.rate - 1) /
+                AegisERH.EtaRay108.rate ^ 2) ≤
+            (mellin EtaFricke108.φ s).re
+CHECKED_TYPE AegisERH.EtaRay108.low_nonzero : ∀ {s : ℂ},
+  0 < s.re → s.re ≤ 1 → |s.im| ≤ 5 / 4 → AegisERH.EtaRay108.Lη s ≠ 0
+CHECKED_TYPE AegisERH.EtaRay108.strip_zero : ∀ {s : ℂ},
+  0 < s.re → (AegisERH.EtaRay108.Lη s = 0 ↔ mellin EtaFricke108.φ s = 0)
+CHECKED_TYPE AegisERH.EtaRay108.series : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K]
+  {𝔪 : TauCeti.GlobalNumberFields.Modulus K} {χ : TauCeti.GlobalNumberFields.RayClassCharacter 𝔪},
+  (∀ (m : ℕ), EtaFricke108.c m = ((TauCeti.normCoeff K) χ.toMultiplicativeIdealWeight.toIdealArithmeticFunction) m) →
+    Set.EqOn AegisERH.EtaRay108.Lη (LSeries ⇑((TauCeti.normCoeff K) χ.toUnitaryIdealWeight.toIdealArithmeticFunction))
+      {s | 1 < s.re}
+CHECKED_TYPE AegisERH.EtaRay108.hecke : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K]
+  {𝔪 : TauCeti.GlobalNumberFields.Modulus K} {χ : TauCeti.GlobalNumberFields.RayClassCharacter 𝔪},
+  (∀ (m : ℕ), EtaFricke108.c m = ((TauCeti.normCoeff K) χ.toMultiplicativeIdealWeight.toIdealArithmeticFunction) m) →
+    TauCeti.LFunctions.heckeLFunctionC χ = AegisERH.EtaRay108.Lη
+CHECKED_TYPE AegisERH.EtaRay108.phase_loss : ∀ {t y : ℝ},
+  1 ≤ t → |y| ≤ 5 / 4 → 1 - Real.cos (y * Real.log t) ≤ 25 / 48 * (t - 1)
+CHECKED_TYPE AegisERH.EtaRay108.fixed_mass : ∀ {s : ℂ},
+  0 ≤ s.re →
+    s.re ≤ 1 →
+      |s.im| ≤ 5 / 4 →
+        ∀ {t : ℝ},
+          1 ≤ t →
+            AegisERH.EtaRay108.mass s.re AegisERH.EtaRay108.pivot * (25 / 48) *
+                ((AegisERH.EtaRay108.pivot - t) * Real.exp (-AegisERH.EtaRay108.rate * t)) ≤
+              AegisERH.EtaRay108.wave s t
+CHECKED_TYPE AegisERH.EtaRay108.pos_eta : ∀ {x : ℝ}, 0 < x → 0 < ModularForm.eta (Complex.I * ↑x)
+CHECKED_TYPE AegisERH.EtaRay108.real_positive : ∀ (σ : ℝ), 0 < (mellin EtaFricke108.φ ↑σ).re
+CHECKED_TYPE AegisERH.EtaRay108.no_real : ∀ {σ : ℝ}, 0 < σ → AegisERH.EtaRay108.Lη ↑σ ≠ 0
+CHECKED_TYPE AegisERH.EtaLattice108.packet_mem : ∀ {F : Type u_1} [inst : Field F] [inst_1 : NumberField F]
+  [IsCyclotomicExtension {3} ℚ F] {ζ : F} (hζ : IsPrimitiveRoot ζ 3) (m : ℕ) (p : ℤ × ℤ)
+  (hp : p ∈ AegisERH.EtaLattice108.normFiber m),
+  Ideal.absNorm ↑(AegisERH.EtaLattice108.packet hζ m p hp) = m ∧
+    IsCoprime (↑(AegisERH.EtaLattice108.packet hζ m p hp)) (Ideal.span {6})
+CHECKED_TYPE AegisERH.EtaLattice108.packet_inj : ∀ {F : Type u_1} [inst : Field F] [inst_1 : NumberField F]
+  [IsCyclotomicExtension {3} ℚ F] {ζ : F} (hζ : IsPrimitiveRoot ζ 3) (m : ℕ) (p : ℤ × ℤ)
+  (hp : p ∈ AegisERH.EtaLattice108.normFiber m) (q : ℤ × ℤ) (hq : q ∈ AegisERH.EtaLattice108.normFiber m),
+  AegisERH.EtaLattice108.packet hζ m p hp = AegisERH.EtaLattice108.packet hζ m q hq → p = q
+CHECKED_TYPE AegisERH.EtaLattice108.packet_onto : ∀ {F : Type u_1} [inst : Field F] [inst_1 : NumberField F]
+  [IsCyclotomicExtension {3} ℚ F] {ζ : F} (hζ : IsPrimitiveRoot ζ 3) (m : ℕ)
+  (I : ↥(nonZeroDivisors (Ideal (NumberField.RingOfIntegers F)))),
+  Ideal.absNorm ↑I = m →
+    IsCoprime (↑I) (Ideal.span {6}) →
+      ∃ p, ∃ (hp : p ∈ AegisERH.EtaLattice108.normFiber m), AegisERH.EtaLattice108.packet hζ m p hp = I
+CHECKED_TYPE AegisERH.EtaRay108.bound : AegisERH.S3.𝔣.finitePart ∣ Ideal.span {6}
+CHECKED_TYPE AegisERH.EtaRay108.detected : ∀ {z : AegisERH.S3.F} (hz : IsPrimitiveRoot z 3),
+  AegisERH.S3.ψ.toMultiplicativeIdealWeight (Ideal.span {AegisERH.EtaRay108.seven hz}) ≠ 1
+CHECKED_TYPE AegisERH.EtaRay108.conductor_and_coefficients : AegisERH.S3.𝔣.finitePart = Ideal.span {6} ∧
+  (∀ (m : ℕ),
+      EtaFricke108.c m =
+        ((TauCeti.normCoeff AegisERH.S3.F) AegisERH.S3.ψ.toMultiplicativeIdealWeight.toIdealArithmeticFunction) m) ∧
+    ∀ (m : ℕ),
+      EtaFricke108.c m =
+        ((TauCeti.normCoeff AegisERH.S3.F) (AegisERH.S3.ψ ^ 2).toMultiplicativeIdealWeight.toIdealArithmeticFunction) m
+CHECKED_TYPE AegisERH.EtaRay108.eta108_psi : ∀ (m : ℕ),
+  EtaFricke108.c m =
+    ((TauCeti.normCoeff AegisERH.S3.F) AegisERH.S3.ψ.toMultiplicativeIdealWeight.toIdealArithmeticFunction) m
+CHECKED_TYPE AegisERH.EtaRay108.coefficient : ∀ {F : Type u_1} [inst : Field F] [inst_1 : NumberField F]
+  {𝔪 : TauCeti.GlobalNumberFields.Modulus F} [IsCyclotomicExtension {3} ℚ F] {ζ : F} (hζ : IsPrimitiveRoot ζ 3)
+  (χ : TauCeti.GlobalNumberFields.RayClassCharacter 𝔪),
+  𝔪.finitePart = Ideal.span {6} →
+    χ.toMultiplicativeIdealWeight (Ideal.span {AegisERH.EtaRay108.seven hζ}) ≠ 1 →
+      ∀ (m : ℕ), EtaFricke108.c m = ((TauCeti.normCoeff F) χ.toMultiplicativeIdealWeight.toIdealArithmeticFunction) m
+CHECKED_TYPE AegisERH.EtaRay108.seven_prime : ∀ {F : Type u_1} [inst : Field F] [inst_1 : NumberField F] {ζ : F}
+  (hζ : IsPrimitiveRoot ζ 3) [IsCyclotomicExtension {3} ℚ F], Prime (AegisERH.EtaRay108.seven hζ)
+CHECKED_TYPE AegisERH.EtaRay108.exact_conductor : ∀ {F : Type u_1} [inst : Field F] [inst_1 : NumberField F]
+  {𝔪 : TauCeti.GlobalNumberFields.Modulus F} {ζ : F} (hζ : IsPrimitiveRoot ζ 3) [IsCyclotomicExtension {3} ℚ F]
+  (χ : TauCeti.GlobalNumberFields.RayClassCharacter 𝔪),
+  𝔪.finitePart ∣ Ideal.span {6} →
+    χ.toMultiplicativeIdealWeight (Ideal.span {AegisERH.EtaRay108.seven hζ}) ≠ 1 → 𝔪.finitePart = Ideal.span {6}
+CHECKED_TYPE AegisERH.EtaLattice108.trace_eq : ∀ (m : ℕ),
+  2 * EtaFricke108.c m = ∑ p ∈ AegisERH.EtaLattice108.normFiber m, ↑(AegisERH.EtaLattice108.traceWeight p)
+CHECKED_TYPE AegisERH.EtaRay108.square_weight : ∀ {F : Type u_1} [inst : Field F] [inst_1 : NumberField F]
+  {𝔪 : TauCeti.GlobalNumberFields.Modulus F} (χ : TauCeti.GlobalNumberFields.RayClassCharacter 𝔪)
+  (I : Ideal (NumberField.RingOfIntegers F)),
+  (χ ^ 2).toMultiplicativeIdealWeight I = χ.toMultiplicativeIdealWeight I ^ 2
+CHECKED_TYPE AegisERH.EtaRay108.reindex : ∀ {F : Type u_1} [inst : Field F] [inst_1 : NumberField F]
+  {𝔪 : TauCeti.GlobalNumberFields.Modulus F} [IsCyclotomicExtension {3} ℚ F] {ζ : F} (hζ : IsPrimitiveRoot ζ 3)
+  (χ : TauCeti.GlobalNumberFields.RayClassCharacter 𝔪),
+  𝔪.finitePart = Ideal.span {6} →
+    ∀ (m : ℕ),
+      ((TauCeti.normCoeff F) χ.toMultiplicativeIdealWeight.toIdealArithmeticFunction) m =
+        ∑ p ∈ AegisERH.EtaLattice108.normFiber m,
+          χ.toMultiplicativeIdealWeight (Ideal.span {AegisERH.EtaLattice108.coord hζ p})
+CHECKED_TYPE AegisOmega.QuadraticStrip.actual : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K],
+  Module.finrank ℚ K = 2 → AegisERH.IsDedekindZeta K (TauCeti.LFunctions.dedekindZetaC K)
+CHECKED_TYPE AegisOmega.QuadraticStrip.quadratic : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K],
+  AegisERH.DirichletLZerosOnLine →
+    Module.finrank ℚ K = 2 →
+      AegisERH.IsDedekindZeta K (TauCeti.LFunctions.dedekindZetaC K) ∧ AegisERH.ExtendedRiemannHypothesis K
+UNION 134975

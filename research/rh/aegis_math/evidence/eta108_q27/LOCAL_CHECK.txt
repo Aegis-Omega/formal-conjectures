@@ -57,9 +57,11 @@ No CI. Local machine, 4 cores, 15 GB; build objects on a RAM disk.
       and the base carries their checker receipts), and the three 4.33.1 checker receipts (verify-three.sh).
    d) Audits (replay_Audit*.log, audit_compare.json). For each audit: the CHECKED_TYPE lines, then per root rootOwner,
       axioms, constants, sortedNamesSha256, sensitive and, for the Q27 audits, upstreamNewLib.
-        AuditHecke 113 roots, AuditMerge 24, AuditProof 83, AuditAlt 24 (Q27): types and all fields identical to
-          the package's evidence. Only `references` (the sum of the dependency lists) differs, by 1, through
-          AegisBrauerSeriesV1.
+        AuditHecke 113 roots, AuditMerge 24, AuditProof 83, AuditAlt 24 (Q27): types and all compared fields
+          identical to the package's evidence (AuditProof and AuditAlt compared without `references`). In
+          AuditHecke and AuditMerge only `references` (the sum of the dependency lists) differs, by -1, in the 7
+          and 15 roots that reach AegisERH.EtaRay108.same in AegisEtaSevenV1. Corrected on 2026-12-28 (see
+          eta108_q28): this was first written here as "by 1, through AegisBrauerSeriesV1".
         AuditMasks 16 roots: identical, JSON byte for byte. AuditArtin 76 roots: all fields identical.
         AuditEta 59 roots and AuditOverlay 65 roots: types and axioms identical. The roots above AegisEtaSevenV1 have
           one constant fewer than recorded: coefficient, conductor_and_coefficients, eta108_psi, exact_conductor and

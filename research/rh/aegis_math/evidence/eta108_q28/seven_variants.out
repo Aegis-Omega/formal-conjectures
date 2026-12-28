@@ -1,0 +1,7 @@
+probe local.out rc=0
+compile with Mathlib.Algebra.Order.Star.Real rc=0
+probe Mathlib.Algebra.Order.Star.Real.out rc=0
+compile with Mathlib.NumberTheory.LSeries.Dirichlet rc=0
+probe Mathlib.NumberTheory.LSeries.Dirichlet.out rc=0
+Probe7 rc=0
+ProbeDir rc=0

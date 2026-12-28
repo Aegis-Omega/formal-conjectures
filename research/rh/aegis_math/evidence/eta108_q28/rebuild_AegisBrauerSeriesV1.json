@@ -1,0 +1,19 @@
+{
+ "module": "AegisBrauerSeriesV1",
+ "rc": 0,
+ "seconds": 2.1,
+ "recordedSeconds": 2.155,
+ "flags": [
+  "--trust=0",
+  "-j1",
+  "--tstack=400000",
+  "-DwarningAsError=true",
+  "-DautoImplicit=false"
+ ],
+ "object": "0a11ad491c0e78708a0e2321c45f47dc5d58c36af3a7a3dd1767b4286b8b8117",
+ "recordedObject": "03523dd375db88f73c70bab0fbe92706b2845142f00273d811bfe6b5b02fee1b",
+ "parts": {
+  "AegisBrauerSeriesV1.olean": false
+ },
+ "output": "'AegisOmega.BrauerSum.prod_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AegisOmega.BrauerSum.prod_series' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+}

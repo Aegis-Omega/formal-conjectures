@@ -1,0 +1,14 @@
+--- original/AegisEtaResiduesV1.lean
++++ control/AegisEtaResiduesV1.lean
+@@ -90,6 +90,11 @@
+ 
+ theorem coefficient (hf : 𝔪.finitePart = span {6}) (hz : Z ≠ 1) (m : ℕ) :
+     EtaFricke108.c m = normCoeff F (W).toIdealArithmeticFunction m := by
++  -- Negative control only. Use an already proved fact at a different point.
++  suffices IsPrimaryEisenstein (seven hζ) →
++      EtaFricke108.c m = normCoeff F (W).toIdealArithmeticFunction m from
++    this (seven_primary hζ)
++  intro _
+   rw [reindex hζ χ hf m]
+   let w := fun p => W (span {coord hζ p})
+   have hperm : (∑ p ∈ normFiber m, w (conjugate p)) = ∑ p ∈ normFiber m, w p := by
