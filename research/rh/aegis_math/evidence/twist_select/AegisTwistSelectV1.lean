@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 import AegisMeshZLV1
-import AegisTwistMeanV1
+import AegisTwistJacobiMeanV1
 
 /-!
 # AEGIS Ω TWIST-05: a good prime, and `TwistSelection`

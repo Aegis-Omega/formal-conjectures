@@ -14,15 +14,16 @@ TWIST-01/02   PR #92, branch fix/rh-live-evidence-provenance-20261024, added at 
 
 files (sha256)
   AegisTwistDetectV1.lean      4f5810fe48e7b988d5df8af4428a0a448de5384a13cbc7e63eea9c7f1a32e2a7  (TWIST-03)
-  AegisTwistMeanV1.lean        0e4fc5726aff272a9cf3e4a5d9243fda3d378f28b83e669be495c2bd1dd347d1  (TWIST-04)
-  AegisTwistSelectV1.lean      e8fd24c836663fa293427a81f0e7fca4eae043ba662a2aa29a00d51c167eb7c7  (TWIST-05)
+  AegisTwistJacobiMeanV1.lean  0e4fc5726aff272a9cf3e4a5d9243fda3d378f28b83e669be495c2bd1dd347d1  (TWIST-04; AegisTwistMeanV1.lean until Q21)
+  AegisTwistSelectV1.lean      be9ca64c7267447b5f3f682282e52d660d9d7aa6893f1acbc15f2d3c9babf99b  (TWIST-05; e8fd24c8… until Q21)
   AegisTwistConeCheckV1.lean   29958579533d862067a83938876dc0c57247777dc837aadb57bc0fe9470567db  (cone report)
 
 staging: the project of ../zl_landau/LOCAL_CHECK.txt (steps 1 to 8 there), plus
   9. the two TWIST-01/02 files above copied to FormalConjecturesUtil/AegisQ20/ of the staging
      project; lake build FormalConjecturesUtil.AegisQ20.AegisDirichletThetaV1
                                                     (exit 0, 27 s, no warning)
- 10. the three module files above copied to zl/ and added to the roots of the ZLLane library
+ 10. (steps 10 to 12 as run for Q19, before the Q21 rename below)
+     the three module files above copied to zl/ and added to the roots of the ZLLane library
      ("AegisTwistDetectV1", "AegisTwistMeanV1", "AegisTwistSelectV1"); then
        lake build AegisTwistDetectV1                (exit 0, 25 s)
        lake build AegisTwistMeanV1                  (exit 0, 15 s)
@@ -99,3 +100,13 @@ TWIST-01/02; the cone report shows that they reach no grh-lean constant.
 
 No file of FormalConjecturesUtil/AegisQ20 of this branch was changed; the Q20 tree pins are
 unaffected. Nothing was run in CI.
+
+Q21 rename (2026-12-28): AegisTwistMeanV1 -> AegisTwistJacobiMeanV1, content unchanged (sha256
+0e4fc572…), because the Mean–Bagua package uses the module name AegisTwistMeanV1 for a different
+file. AegisTwistSelectV1 changed only in its import line (e8fd24c8… -> be9ca64c…).
+AegisTwistDetectV1 and AegisTwistConeCheckV1 are unchanged. After the rename, in the staging
+project (ZLLane root "AegisTwistJacobiMeanV1" in place of "AegisTwistMeanV1"):
+  lake build AegisTwistSelectV1                    (exit 0, 8719 jobs; AegisTwistJacobiMeanV1 280 s)
+  lake env leanchecker AegisTwistSelectV1 AegisTwistJacobiMeanV1   (exit 0, no output)
+and the cone of twistSelection is the one reported above (72749 constants, no Alpoge module);
+see ../twist_join/LOCAL_CHECK.txt.
