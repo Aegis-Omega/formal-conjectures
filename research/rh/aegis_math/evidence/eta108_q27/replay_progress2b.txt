@@ -1,0 +1,52 @@
+13:28:47 patched {'AegisBrauerSeriesV1': {'original': '6e56327ffe60b3dca550a73dc469fe026597ee14704b27bdc26195e5bcd11ecb', 'patched': '67507cda01d4eb7dc81e083213fdc214d5ebb5c83da16287cc2cdd04fa58549c', 'added': 'import Mathlib.NumberTheory.LSeries.Dirichlet'}}
+13:28:48 to compile 45
+13:29:05 COMPILE AegisBrauerSeriesV1 rc 0 16.4 s OTHER-OBJECT
+13:29:06 COMPILE AegisBrauerFiniteV1 rc 0 1.7 s same
+13:29:09 COMPILE AegisBrauerContinuationV1 rc 0 2.9 s same
+13:29:11 COMPILE AegisBrauerOrdersV1 rc 0 1.9 s same
+13:29:12 COMPILE AegisEtaCubicV1 rc 0 2.7 s same
+13:29:14 COMPILE AegisCyclicOrdersV1 rc 0 2.5 s same
+13:29:14 COMPILE AegisEtaFactorsV1 rc 0 2.2 s same
+13:29:15 COMPILE AegisPrimeSourceV1 rc 0 4.2 s same
+13:29:16 COMPILE AegisBaguaBrauerV1 rc 0 9.6 s same
+13:29:17 COMPILE AegisEtaFrontierV1 rc 0 2.5 s same
+13:29:18 COMPILE AegisAllFieldsV1 rc 0 2.9 s same
+13:29:19 COMPILE AegisEtaControlsV1 rc 0 2.6 s same
+13:29:20 COMPILE AegisBaguaFactorsV1 rc 0 3.5 s same
+13:29:20 COMPILE AegisPrimePacketV1 rc 0 4.7 s same
+13:29:24 COMPILE AegisBrauerValuesV1 rc 0 3.6 s same
+13:29:27 COMPILE AegisPositiveBrauerV1 rc 0 3.5 s same
+13:29:28 COMPILE AegisPrimeStepsV1 rc 0 4.2 s same
+13:29:30 COMPILE AegisCyclicSeriesV1 rc 0 3.0 s same
+13:29:32 COMPILE AegisPrimeInductionV1 rc 0 4.1 s same
+13:29:33 COMPILE AegisSectorFieldsV1 rc 0 2.5 s same
+13:29:35 COMPILE AegisArtinProductV1 rc 0 3.1 s same
+13:29:36 COMPILE AegisFaithfulProductV1 rc 0 3.6 s same
+13:29:37 COMPILE AegisArtinGateV1 rc 0 2.1 s same
+13:29:38 COMPILE AegisArtinEtaV1 rc 0 2.6 s same
+13:29:39 COMPILE AegisArtinAbelianV1 rc 0 2.2 s same
+13:29:42 COMPILE AegisCyclicDetectionV1 rc 0 3.0 s same
+13:29:43 COMPILE AegisFaithfulOrdersV1 rc 0 6.2 s same
+13:29:46 COMPILE AegisMovingSectorsV1 rc 0 3.2 s same
+13:29:46 COMPILE AegisFaithfulContinuationV1 rc 0 3.3 s same
+13:29:49 COMPILE AegisMovingZeroV1 rc 0 3.0 s same
+13:29:52 COMPILE AegisMovingCoverV1 rc 0 3.8 s same
+13:29:54 COMPILE AegisResidualRigidityV1 rc 0 2.0 s same
+13:29:57 COMPILE AegisHeckeDetectionV1 rc 0 4.8 s same
+13:30:00 COMPILE AegisPrimeCollapseV1 rc 0 2.4 s same
+13:30:01 COMPILE AegisRayTwoV1 rc 0 3.8 s same
+13:30:02 COMPILE AegisMovingEtaV1 rc 0 2.5 s same
+13:30:05 COMPILE AegisEtaTransferV1 rc 0 2.6 s same
+13:30:08 COMPILE AegisEtaMirrorV1 rc 0 3.1 s same
+13:30:11 COMPILE AegisEtaIndexV1 rc 0 2.9 s same
+13:31:08 COMPILE AegisRayIntegralV1 rc 0 71.0 s same
+13:31:12 COMPILE AegisIndividualV1 rc 0 3.9 s same
+13:31:16 COMPILE AegisIndividualFieldV1 rc 0 4.2 s same
+13:31:19 COMPILE AegisEtaDegreeV1 rc 0 2.7 s same
+13:31:23 COMPILE AegisEtaGainsV1 rc 0 4.1 s same
+13:31:27 COMPILE AegisEtaJoinV1 rc 0 3.9 s same
+13:31:27 repair compiled 45 failed []
+13:32:40 checked 126 rc0+replayed 126
+13:34:03 AUDIT AuditHecke {'rc': 0, 'seconds': 30.0, 'sorryAx': False, 'pathsRc': 0, 'typesSame': True, 'roots': 113, 'rootsSame': True, 'jsonIdentical': False, 'tsvSha': '2bc0dab6aa10158aa2bd0dca6db092de21084b2ca6f19d3393699eda4cb4d19f'} mismatches 0
+13:34:49 AUDIT AuditMerge {'rc': 0, 'seconds': 23.5, 'sorryAx': False, 'pathsRc': 0, 'typesSame': True, 'roots': 24, 'rootsSame': True, 'jsonIdentical': False, 'tsvSha': 'bd2357f31ef5b9465049a32da0953c6f77f06af75efb00809eaf33503b28b3f1'} mismatches 0
+13:34:49 END2B
