@@ -1,0 +1,10 @@
+NEGATIVE CONTROL: AegisOmega.Moving.joint, unchanged type AegisSpec.All, proof := inert_riemannHypothesis
+69c252df80be0d6e65fec883a126a713fabebb416bfc23b132c80d714730df0d  ../movingCone/closed/MovingRoot.olean
+b03fb14951737dd167bf08bd6000617535a8841297c2ab5a50611ebb3e8ff12a  MovingRoot.olean
+leanchecker found a problem in MovingRoot
+replaying MovingRoot
+uncaught exception: while replaying declaration 'AegisOmega.Moving.joint':
+(kernel) declaration type mismatch, 'AegisOmega.Moving.joint' has type
+  RiemannHypothesis
+but it is expected to have type
+  AegisSpec.All

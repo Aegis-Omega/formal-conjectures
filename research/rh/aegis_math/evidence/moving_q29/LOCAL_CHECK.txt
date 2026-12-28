@@ -53,11 +53,21 @@ Inputs
    resource stop, not a rejection. A rejection is a nonzero rc with a kernel error in fresh.log, as in the
    package's controls/wrong.log ("declaration type mismatch, 'AegisOmega.Moving.joint'").
 
+6. Negative control (negctl_*). The container restarted after step 5 and /dev/shm was empty. The toolchain
+   (same tarball sha256, same binary hashes) and the 40 archives were fetched again, and fresh_only.py assembled
+   the same 93 objects (assembly2.log, BOUND.sha256 again cacd5a51...). The package's controls/run.sh then ran
+   unchanged in a copy with ../movingCone -> the assembled directory, with the toolchain's Lean objects added
+   (lean --run). RootMismatch.lean reads closed/MovingRoot.olean and writes a copy into the control directory in
+   which the proof of AegisOmega.Moving.joint is replaced by AegisOmega.Inert.inert_riemannHypothesis, its type
+   AegisSpec.All unchanged. leanchecker -v MovingRoot on that copy exits 1 with "(kernel) declaration type
+   mismatch, 'AegisOmega.Moving.joint' has type RiemannHypothesis but it is expected to have type AegisSpec.All";
+   run.sh itself exits 0, because its checks expect exactly that. The control root (sha256 b03fb149...),
+   wrong.log and the whole control.log are byte-identical to the package's controls/.
+
 Scope. Evidence kind lean_kernel, local, not promoted. The official Lean 4.34.1 kernel accepted, from an empty
 environment, the 93-part closed export that contains AegisOmega.Moving.joint : AegisSpec.All. That this closed
 AegisSpec.All is the Mathlib statement (RiemannHypothesis and the GRH, strip and ERH clauses) rests on the
 package's export comparison (receipt/mbind.log: STATEMENT_EQUAL 60341 mismatch=0, REBIND ... 136765
 external_imports=0 parts=93 deltas=0) and on the stored-evidence checks of verify.py, not on a rebuild here.
 Not done here: replay.py --out (source build of 1,107 modules; needs the Inert-9239 base package and Mathlib
-d13f23b7 objects for 4.34.1), BindMoving reference/export, the negative control controls/run.sh (needs the
-toolchain's Lean objects). No CI; commit [skip ci].
+d13f23b7 objects for 4.34.1) and BindMoving reference/export. No CI; commit [skip ci].
