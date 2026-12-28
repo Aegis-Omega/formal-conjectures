@@ -42,3 +42,25 @@ L-function; a computation of this kind covers only bounded heights.
 
 Files: p3_zeros.py sha256 fe2879b69569444f739e8ce1c24068bb19e48dca25311ca5a91f93c38f5bde12
        p3_zeros_T100.json sha256 69d02df23f3382fba14d7accf51af3b74cb3bb619b61b46188f6eb7de3b7c93e
+
+Extension to height 200 (HANDOFF §5 Q24), 2026-12-28
+
+Command (same script, sha256 fe2879b69569444f739e8ce1c24068bb19e48dca25311ca5a91f93c38f5bde12; same environment):
+  python3 -I p3_zeros.py 200 190 112 > p3_zeros_T200.json      exit status 0, 134.3 s
+  (190 digits; 112 Gauss-Legendre nodes per panel, 2912 nodes; second grid 4480 nodes)
+
+Result at T = 199.72 (the sample in [199.5, 200] farthest from a zero):
+  N(T) = 305.156419533296... + (-0.15641953329636...) = 305 on both grids (distance to the integer 7.18e-189),
+    121 evaluations on grid 1, largest arg step 0.008075.
+  sign changes of mellin phi (1/2 + i tau) on (0, T]: 305; values at all 610 bracket endpoints agree
+    between the two grids to relative 4.31e-40.
+  => every zero of mellin phi with 0 < Im s < 199.72 is simple and on Re s = 1/2; P3 holds for 5/4 < Im s < 199.72.
+  smallest gap 0.1726 (between 194.59222892782 and 194.76487031088); last zero below T: 199.42869303122.
+  The other checks repeat at 190 digits: coefficient mismatches [], Fricke residual <= 2.8e-191,
+  Mellin vs Dirichlet series at Re s = 3, Im s = 200: relative 2.96e-13.
+Cross-run check (outside the script): the first 130 ordinates in p3_zeros_T200.json are, digit for digit, the 130 ordinates
+  of p3_zeros_T100.json (computed at 130 digits on other grids).
+
+Evidence kind: numerical. Not promoted. Not shown: P3 for Im s >= 199.72.
+
+Files: p3_zeros_T200.json sha256 e9c8514133c8302653876b0ef78b4bef4fa8398a28a8036db65eb4c8c3e056f9
