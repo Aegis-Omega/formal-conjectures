@@ -1,0 +1,71 @@
+== A. packages
+evidence.zip 8577295 593700a6e2af7a7bb77f3f979da6e0545af3707e49724a02fb13b1ea403d33e8
+replay.zip 24326 aaf8be2836d781a578c98ee4bca916da2dfb698b6f35c370c31c671fad1292b1
+source.zip 5074777 78b6cee733210ef89ad62a364039dcf0398f777eab22a24e3191d48351bfc118
+AEGIS-Palomar-REPLAY-437 SHA256SUMS 26 / 26 OK
+AEGIS-Palomar-SOURCE-437 SHA256SUMS 1366 / 1366 OK
+AEGIS-Palomar-EVIDENCE-437 SHA256SUMS 836 / 836 OK
+== B. saved receipts (replay.py --receipts --negative, reads previous/ only)
+stock 0 expected outcome
+conron2 0 expected outcome
+nanoda 0 expected outcome
+altered 1 expected outcome
+original_config 1 expected outcome
+saved reports only
+RC 0
+== C. Drive parts
+verified-drive.json 34 | Drive listing 34 | name, id or size mismatches []
+== D. pinned tools vs installed Lean 4.37.0-rc1
+16 pinned files, mismatches []
+== E. statements
+Challenge AegisSpec block == src/AegisMovingStatementV1 block: True | == Moving package statement: True
+def trivialZeros Challenge == official: True
+def IsDedekindZeta Challenge == official: True
+def ExtendedRiemannHypothesis Challenge == official: True
+Generalized, binders renamed from _h to h and the comma read as a colon, == official GRH theorem header: True
+official RH/GRH/ERH categories: ['research solved', 'research solved', 'test', 'research open']
+== F. port
+rows 1349 | current sha matches 1349 | changes {'module-visibility': 59, 'unchanged': 1290}
+changed modules with origin found 59 | origin missing [] | diff lines outside headers 0 []
+  59 AEGIS and other module-visibility no earlier copy here
+  2 AEGIS and other unchanged equals an earlier copy
+  1009 OAI unchanged equals an earlier copy
+  15 TauCeti unchanged equals an earlier copy
+  264 TauCeti unchanged no earlier copy here
+== G. import closure of Solution.lean inside src/
+closure 1349 of 1349 src modules; outside src: ['Lean', 'Mathlib']
+== H. modules whose text names Alpöge, grh-lean or riemann-hypothesis, and their declarations in the kernel closures
+kernel closures from the MOVING-02 replay: joint 136765 | inert_riemannHypothesis 124087
+      0     0  AegisDiscreteZLV1 | Alpöge's finite theta-lift comparison. -/
+      0     4  AegisERH.Reduction | (lsernau/grh-lean, `grh-compact/src/Statements.lean`, commit 72fead1).
+      0     0  AegisGqRealV1 | `hreal` of ZL-09 over AEGIS's own definitions, without importing grh-lean.
+      6     6  AegisLandauZLShimV1 | `rh_of_samples`) uses 21 declarations of Alpöge's library directly (kernel graph, HANDOFF §5 Q18).
+      6     6  AegisMeshZLV1 | the Alpöge definitions replaced by the ZL ones of the same body (entireL → entL,
+      0     2  AegisMovingJointV1 | file from FormalConjectures and no terminal OAI or Alpöge theorem.
+      1     1  AegisObstructionZLV1 | the Alpöge definitions replaced by the ZL ones of the same body (entireL → entL,
+     29    29  AegisTwistStripV1 | Möbius theta series are due to Alpöge et al. (grh-lean, Analytic/QuadraticTwist).
+     78    78  FormalConjecturesUtil.AegisQ20.AegisDirichletThetaV1 | The statements have the types and binders of the grh-lean lemmas of `DirichletTheta` that
+     49    49  FormalConjecturesUtil.AegisQ20.AegisPolyaVinogradovV1 | Two short lemmas that grh-lean proves next to these are here too:
+      0     0  TauCeti.FieldTheory.IntermediateField.Quadratic | of L. Alpöge's disproof of the uniform-constant Erdős unit-distance conjecture, where it was a
+      0     9  TauCeti.GroupTheory.Coset.Fiber | `New.finMean_comp_surjective` of `src/Lib/General/Groups/CharacterTheory.lean` in grh-lean
+      0     3  TauCeti.NumberTheory.DirichletCharacter.Conductor | 3rd ed., Chapter 9, and `New.isPrimitive_quadTwist` in `grh-lean`, `Lib/Analytic/QuadraticTwist`
+      0     0  TauCeti.NumberTheory.DirichletCharacter.LFunction.Basic | folder `grh` of https://github.com/lsernau/grh-lean at commit
+      0     0  TauCeti.NumberTheory.DirichletCharacter.LFunction.ChangeLevel | https://github.com/lsernau/grh-lean (rev. `72fead1`).
+      0     0  TauCeti.NumberTheory.DirichletCharacter.LFunction.Entire | Adapted from grh-lean (https://github.com/lsernau/grh-lean, Apache 2.0, Copyright 2026 Anthropic,
+      0     0  TauCeti.NumberTheory.DirichletCharacter.LFunction.Primitive | * For level reduction in quadratic twists, see `New.zero_density_quadTwist` in `grh-lean`,
+      0     0  TauCeti.NumberTheory.DirichletCharacter.Quadratic.LegendreTwist | Adapted from grh-lean (https://github.com/lsernau/grh-lean, Apache 2.0, Copyright 2026 Anthropic,
+      0     0  TauCeti.NumberTheory.LegendreSymbol.JacobiSymbol.OddPart | [lsernau/grh-lean](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh).
+      0     0  TauCeti.RingTheory.Frobenius | [lsernau/grh-lean](https://github.com/lsernau/grh-lean)
+      0     7  TauCeti.RingTheory.Ideal.Norm.AbsNorm | grh-lean (https://github.com/lsernau/grh-lean, Apache 2.0, Copyright 2026 Anthropic, PBC). -/
+      0     0  TauCeti.RingTheory.Valuation.Center | the `riemann-hypothesis` formalisation (https://github.com/leanprover-community/riemann-hypothesis,
+      0     0  TauCeti.RingTheory.Valuation.ValuationSubring | Adapted from grh-lean (`src/Lib/LocalGL/Iwahori/QuadraticRelation.lean`,
+owners in New. or Lib. (the grh-lean namespaces): joint 0 | inert 0
+== I. evidence graph summary (bind/closed/graph.json)
+export_closure 140267 nodes ['Classical.choice', 'Quot.sound', 'propext'] OAI {'modules': 941, 'declarations': 21843} TauCeti {'modules': 28, 'declarations': 192} FCU {'modules': 2, 'declarations': 127}
+targets_38 138638 nodes ['Classical.choice', 'Quot.sound', 'propext'] OAI {'modules': 941, 'declarations': 21454} TauCeti {'modules': 28, 'declarations': 191} FCU {'modules': 2, 'declarations': 127}
+statements_5 138635 nodes ['Classical.choice', 'Quot.sound', 'propext'] OAI {'modules': 941, 'declarations': 21454} TauCeti {'modules': 28, 'declarations': 191} FCU {'modules': 2, 'declarations': 127}
+AegisSubmission.rh 125770 OAI {'modules': 864, 'declarations': 19735} TauCeti {'modules': 0, 'declarations': 0} FCU {'modules': 2, 'declarations': 127}
+AegisSubmission.grh 138623 OAI {'modules': 941, 'declarations': 21454} TauCeti {'modules': 28, 'declarations': 191} FCU {'modules': 2, 'declarations': 127}
+AegisSubmission.dirichlet_strip 138623 OAI {'modules': 941, 'declarations': 21454} TauCeti {'modules': 28, 'declarations': 191} FCU {'modules': 2, 'declarations': 127}
+AegisSubmission.erh 138623 OAI {'modules': 941, 'declarations': 21454} TauCeti {'modules': 28, 'declarations': 191} FCU {'modules': 2, 'declarations': 127}
+AegisSubmission.joint 138631 OAI {'modules': 941, 'declarations': 21454} TauCeti {'modules': 28, 'declarations': 191} FCU {'modules': 2, 'declarations': 127}
