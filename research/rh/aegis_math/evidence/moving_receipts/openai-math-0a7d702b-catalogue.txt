@@ -1,0 +1,23 @@
+      file: OAI/NumberTheory/Transcendence/Exponential/Powers.lean
+
+    - comparator_config: ComparatorChallenges/ExtendedRiemannHypothesis.json
+      declaration: OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis
+      file: OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean
+
+    - comparator_config: ComparatorChallenges/ExtendedRiemannHypothesis.json
+      declaration: OAI.NumberTheory.GRH.generalized_riemann_hypothesis
+      file: OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean
+
+    - comparator_config: ComparatorChallenges/ExtendedRiemannHypothesis.json
+      declaration: OAI.NumberTheory.ERH.extended_riemann_hypothesis
+      file: OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean
+
+
+    - comparator_config: ComparatorChallenges/HeckeArtin.json
+      declaration: OAI.NumberTheory.ExtendedRiemannHypothesis.exists_heckeLFunction
+      file: OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean
+
+    - comparator_config: ComparatorChallenges/HeckeArtin.json
+      declaration: OAI.NumberTheory.ExtendedRiemannHypothesis.exists_artinLFunction
+      file: OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean
+
