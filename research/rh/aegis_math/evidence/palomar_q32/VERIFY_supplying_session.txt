@@ -1,0 +1,52 @@
+AEGIS Ω / Prime–Walsh
+Local distribution integrity check, 29 December 2026
+The detailed Lean, Lake Comparator, con-ron and NanoDa logs are in EVIDENCE.
+No hosted job was launched. Source SHA-256 2b5077e44f3d71ee53c0c08d738df030ae82e704c3f95743a206524f29b9d302
+Evidence SHA-256 726fbccd8b883f7cd52b0e1e5ba75106bac607897472c6f1ef39ed7a206e80b9
+
+Clean extraction of the two archive roots
+unzip AEGIS-Prime-Walsh-SOURCE.zip -d SOURCE
+unzip AEGIS-Prime-Walsh-EVIDENCE.zip -d EVIDENCE
+python3 -I EVIDENCE/verify.py SOURCE --exports /workspace/shared/downloads
+Exit 0
+SHA-256 source/evidence files excluding the manifests: 29 191
+Pin, 19 compilation records, dependency object hashes, statement match and source exclusions: PASS
+Original selections and 1019 source spans: PASS
+Solution reachable declarations, edge entries, modules, project constants: 81074 2252781 2518 1465 distinct directed edges: 2247328
+Challenge reachable declarations, edge entries, modules, project constants: 56412 1340872 1880 134 distinct directed edges: 1336800
+Mask61 reachable declarations, edge entries, modules, project constants: 16500 278268 641 140 distinct directed edges: 276494
+All 79614 imported names covered by matching owner and interface/private comparison receipts: PASS
+Export matched, compressed and raw: Solution 653636755
+Export matched, compressed and raw: Challenge 376905521
+Export matched, compressed and raw: Mask61 73124216
+Export matched, compressed and raw: Mutant 376905948
+Export hashes in kernel and comparator receipts: PASS. Expected witnessCount rejection: PASS
+PASS   Walsh, incidence inverse, unit Gram, inverse Gram, 64 exact optima, controls
+Margin using sqrt(3840) <= 62: 337/3550000
+Offline evidence checks passed. No proof checker was invoked by this script.
+
+A deliberate witnessCount edit in a disposable unpacked source tree produced
+the expected independent source integrity failure before any graph checks.
+AssertionError: Challenge.lean
+
+The optional OBJECTS archive contains 95 main build objects and five supplementary
+ones, plus license, notice, readme and manifest. All hashes and 95 build output
+bindings matched. The five Mask61 objects match the recorded compilation folder.
+
+Twice typeset from the unpacked TeX source with pdflatex in an isolated directory.
+Both calls returned 0. SOURCE_DATE_EPOCH=1798502400. The PDF is byte-identical
+after excluding its location-dependent document ID in the trailer. All nine
+rendered pages are identical, SHA-256 over concatenated 108 dpi RGB samples
+using PyMuPDF 1.26.6
+26f4ddddd2a5122deec26b83978542ad0a4d6115358d684fa2fb30faf1ada894
+
+Patch tested in a disposable copy of research/rh/aegis_math/HANDOFF.md from
+Aegis-Omega/formal-conjectures, PR #104 @ e236cf0391d1ef7a0c398f2b4d968bef3829a795.
+Second application is expected to fail. Original blob restored.
+git apply --stat rc 0
+git apply --check rc 0
+git apply rc 0
+git apply --check rc 1
+git apply --reverse --check rc 0
+git apply --reverse rc 0
+research/rh/aegis_math/HANDOFF.md from 8306f2cecc13469c00648da4d7cb50c6d3ce1c95 to 12475d40c616045a6a2dae616a596166ba73c4f5 restored 8306f2cecc13469c00648da4d7cb50c6d3ce1c95
