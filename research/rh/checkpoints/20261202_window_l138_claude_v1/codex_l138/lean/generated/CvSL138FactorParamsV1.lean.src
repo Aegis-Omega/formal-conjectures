@@ -1,0 +1,11 @@
+import CvSL138IntegerCheckV1
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+namespace AEGIS.CvSL138IntegerCheckV1
+
+def B : Nat := 26024718548080451584
+def bits : Nat := 150
+theorem base_ok : dim * dim * (2 * B * (2 * B)) < 2 ^ bits := by decide +kernel
+
+end AEGIS.CvSL138IntegerCheckV1

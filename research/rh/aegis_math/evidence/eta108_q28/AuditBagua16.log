@@ -1,0 +1,87 @@
+CHECKED_TYPE AegisOmega.Bagua.every_index_two : ∀ {r : ℕ} {G : Type u_1} [inst : Group G]
+  (e : G ≃* Multiplicative (AegisOmega.Bagua.Bits r)) (H : Subgroup G),
+  H.index = 2 → ∃ f ∈ AegisOmega.Bagua.masks r, AegisOmega.Bagua.plane e f = H
+CHECKED_TYPE AegisOmega.Bagua.all_quadratics : {r : ℕ} →
+  {K : Type u_2} →
+    [inst : Field K] →
+      [inst_1 : NumberField K] →
+        [IsGalois ℚ K] →
+          Gal(K/ℚ) ≃* Multiplicative (AegisOmega.Bagua.Bits r) →
+            ↥(AegisOmega.Bagua.masks r) ≃ AegisOmega.Bagua.Quadratics K
+CHECKED_TYPE AegisOmega.Bagua.count_fields : ∀ {r : ℕ} {K : Type u_2} [inst : Field K] [inst_1 : NumberField K]
+  [IsGalois ℚ K] (e : Gal(K/ℚ) ≃* Multiplicative (AegisOmega.Bagua.Bits r)),
+  Nat.card (AegisOmega.Bagua.Quadratics K) = 2 ^ r - 1
+CHECKED_TYPE AegisOmega.Bagua.via_six : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K] [IsGalois ℚ K]
+  (e : Gal(K/ℚ) ≃* Multiplicative (AegisOmega.Bagua.Bits 2)),
+  ∃ a b c,
+    a ≠ b ∧
+      a ≠ c ∧
+        b ≠ c ∧
+          AegisOmega.Bagua.masks 2 = {a, b, c} ∧
+            ∀ (s : ℂ),
+              1 < s.re →
+                NumberField.dedekindZeta K s * riemannZeta s ^ 2 =
+                  NumberField.dedekindZeta (↥(AegisOmega.Bagua.field e a)) s *
+                      NumberField.dedekindZeta (↥(AegisOmega.Bagua.field e b)) s *
+                    NumberField.dedekindZeta (↥(AegisOmega.Bagua.field e c)) s
+CHECKED_TYPE AegisOmega.Bagua.binary_relation : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K] {r : ℕ}
+  (e : Gal(K/ℚ) ≃* Multiplicative (AegisOmega.Bagua.Bits r)),
+  1 ≤ r →
+    AegisOmega.BrauerSum.relation Finset.univ (AegisOmega.Bagua.masks r) (AegisOmega.Bagua.left r)
+      (AegisOmega.Bagua.plane e)
+CHECKED_TYPE AegisOmega.Bagua.binary_brauer : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K] [IsGalois ℚ K]
+  {r : ℕ} (e : Gal(K/ℚ) ≃* Multiplicative (AegisOmega.Bagua.Bits r)),
+  1 ≤ r →
+    ∀ {s : ℂ},
+      1 < s.re →
+        NumberField.dedekindZeta K s * riemannZeta s ^ (2 ^ r - 2) =
+          ∏ m ∈ AegisOmega.Bagua.masks r, NumberField.dedekindZeta (↥(AegisOmega.Bagua.field e m)) s
+CHECKED_TYPE AegisOmega.Bagua.series_by_masks : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K]
+  [inst_2 : IsGalois ℚ K] {r : ℕ} (e : Gal(K/ℚ) ≃* Multiplicative (AegisOmega.Bagua.Bits r)),
+  1 ≤ r → ∀ {s : ℂ}, 1 < s.re → NumberField.dedekindZeta K s = AegisOmega.Bagua.zetaByMasks e s
+CHECKED_TYPE AegisOmega.Bagua.factorization : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K]
+  [inst_2 : IsGalois ℚ K] {r : ℕ} (e : Gal(K/ℚ) ≃* Multiplicative (AegisOmega.Bagua.Bits r)),
+  1 ≤ r →
+    ∀ {Z : ℂ → ℂ},
+      AegisERH.IsDedekindZeta K Z →
+        ∀ {s : ℂ}, s ≠ 1 → Z s = riemannZeta s * ∏ m, DirichletCharacter.LFunction (AegisOmega.Bagua.chiAt e m) s
+CHECKED_TYPE AegisOmega.Bagua.zero_source : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K]
+  [inst_2 : IsGalois ℚ K] {r : ℕ} (e : Gal(K/ℚ) ≃* Multiplicative (AegisOmega.Bagua.Bits r)),
+  1 ≤ r →
+    ∀ {Z : ℂ → ℂ},
+      AegisERH.IsDedekindZeta K Z →
+        ∀ {s : ℂ},
+          s ≠ 1 → Z s = 0 → riemannZeta s = 0 ∨ ∃ m, DirichletCharacter.LFunction (AegisOmega.Bagua.chiAt e m) s = 0
+CHECKED_TYPE AegisOmega.Bagua.field_erh : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K]
+  [inst_2 : IsGalois ℚ K] {r : ℕ} (e : Gal(K/ℚ) ≃* Multiplicative (AegisOmega.Bagua.Bits r)),
+  AegisERH.DirichletLZerosOnLine →
+    1 ≤ r → AegisERH.IsDedekindZeta K (AegisOmega.Bagua.zetaByMasks e) ∧ AegisERH.ExtendedRiemannHypothesis K
+CHECKED_TYPE AegisOmega.Bagua.fixed_sum : ∀ {r : ℕ} {G : Type u_1} [inst : Group G]
+  (e : G ≃* Multiplicative (AegisOmega.Bagua.Bits r)),
+  1 ≤ r →
+    ∀ (g : G),
+      Nat.card ↑(MulAction.fixedBy (G ⧸ ⊥) g) + (2 ^ r - 2) =
+        ∑ ℓ ∈ AegisOmega.Bagua.masks r, Nat.card ↑(MulAction.fixedBy (G ⧸ AegisOmega.Bagua.plane e ℓ) g)
+CHECKED_TYPE AegisOmega.Bagua.fixed_h64 : ∀ {G : Type u_1} [inst : Group G]
+  (e₆ : G ≃* Multiplicative (AegisOmega.Bagua.Bits 6)) (g : G),
+  (AegisOmega.Bagua.masks 6).card = 63 ∧
+    Nat.card ↑(MulAction.fixedBy (G ⧸ ⊥) g) + 62 =
+      ∑ ℓ ∈ AegisOmega.Bagua.masks 6, Nat.card ↑(MulAction.fixedBy (G ⧸ AegisOmega.Bagua.plane e₆ ℓ) g)
+CHECKED_TYPE AegisOmega.Bagua.missing_mask : ∀ {r : ℕ} {G : Type u_1} [inst : Group G]
+  (e : G ≃* Multiplicative (AegisOmega.Bagua.Bits r)),
+  1 ≤ r →
+    ∀ {ℓ : AegisOmega.Bagua.Mask r},
+      ℓ ≠ 0 →
+        Nat.card ↑(MulAction.fixedBy (G ⧸ ⊥) 1) + (2 ^ r - 2) =
+          2 + ∑ f ∈ (AegisOmega.Bagua.masks r).erase ℓ, Nat.card ↑(MulAction.fixedBy (G ⧸ AegisOmega.Bagua.plane e f) 1)
+CHECKED_TYPE AegisOmega.Bagua.plane_injective : ∀ {r : ℕ} {G : Type u_1} [inst : Group G]
+  (e : G ≃* Multiplicative (AegisOmega.Bagua.Bits r)), Function.Injective (AegisOmega.Bagua.plane e)
+CHECKED_TYPE AegisOmega.Bagua.plane_index : ∀ {r : ℕ} {G : Type u_1} [inst : Group G]
+  (e : G ≃* Multiplicative (AegisOmega.Bagua.Bits r)) {ℓ : AegisOmega.Bagua.Mask r},
+  ℓ ≠ 0 → (AegisOmega.Bagua.plane e ℓ).index = 2
+CHECKED_TYPE AegisOmega.Bagua.fixed_plane : ∀ {r : ℕ} {G : Type u_1} [inst : Group G]
+  (e : G ≃* Multiplicative (AegisOmega.Bagua.Bits r)) (g : G) {ℓ : AegisOmega.Bagua.Mask r},
+  ℓ ≠ 0 →
+    Nat.card ↑(MulAction.fixedBy (G ⧸ AegisOmega.Bagua.plane e ℓ) g) =
+      if ℓ (Multiplicative.toAdd (e g)) = 0 then 2 else 0
+UNION 87241

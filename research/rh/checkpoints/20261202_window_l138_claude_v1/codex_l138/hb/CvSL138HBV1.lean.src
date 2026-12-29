@@ -1,0 +1,31 @@
+import CvSL138ChecksV1
+import CvSL138ActualGapV1
+import CvSL138AnalyticInputsV1
+
+/-! The two remaining finite checks imply the Gram bound for the L138 projector. -/
+
+namespace AEGIS.CvSL138HBV1
+
+open AEGIS.CvSL138ChecksV1 (CentreIntervals compressedGap_nonneg_of_checks)
+open AEGIS.CvSL138AllowanceEvalV1 (checkAllowance)
+open AEGIS.CvSL138ActualGapV1 (coords compressedGap_eq gap_eq)
+open AEGIS.CvSL138AnalyticInputsV1 (tauBoxes diagonalBoxes)
+open AEGIS.CvSL138BoxPremisesV1 (entry_mem tau_error)
+open AEGIS.CvSL138ProjectorV1 (lam)
+open AEGIS.CvSLowBlockMatrixV1 (cvsEntry)
+open AEGIS.CvSRowTailV1 (tau)
+open AEGIS.CvSWindowL138GramV1 (rowBudget lowForm)
+
+/-- The checked matrix and perturbation allowance bound the actual row budget. -/
+theorem hB_of_checks (hCentre : CentreIntervals) (hAllowance : checkAllowance = true) :
+    ∀ c : Fin 719 → ℂ, rowBudget lam c ≤ 63 * lowForm c := by
+  intro c
+  have hGap := compressedGap_nonneg_of_checks hCentre hAllowance
+    (cvsEntry 5 (13 / 8)) (tau 5 (13 / 8))
+    (entry_mem tauBoxes diagonalBoxes) (tau_error tauBoxes) (coords c)
+  rw [compressedGap_eq, gap_eq] at hGap
+  exact sub_nonneg.mp hGap
+
+end AEGIS.CvSL138HBV1
+
+#print axioms AEGIS.CvSL138HBV1.hB_of_checks

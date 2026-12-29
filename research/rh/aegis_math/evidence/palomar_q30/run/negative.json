@@ -1,0 +1,25 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "AegisSubmission.rh",
+    "AegisSubmission.grh",
+    "AegisSubmission.dirichlet_strip",
+    "AegisSubmission.erh",
+    "AegisSubmission.joint"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "external_kernels": {
+    "nanoda": [
+      "/dev/shm/palomar/lean-rc1/bin/nanoda_bin"
+    ],
+    "con-ron": [
+      "/dev/shm/palomar/lean-rc1/bin/con-ron"
+    ]
+  }
+}

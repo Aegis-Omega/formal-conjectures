@@ -1,0 +1,14 @@
+scripts/closure/resolve_closure.py gate
+UNRESOLVED Missing.AfterAll  <- ImportNegative.lean
+UNRESOLVED Missing.HardDependency  <- ImportNegative.lean
+GATE distinct_errors=2 known_unresolved=21 (listed in sources.json)
+GATE files=4121 errors=2 multi_spelling_modules=7
+  alias AEGISOverlay.RHCofinalSchurAdapterV1 <- ['AEGISOverlay.RHCofinalSchurAdapterV1', 'RHCofinalSchurAdapterV1']  (allowed)
+  alias AEGISOverlay.RHFiniteActualGramJoinV1 <- ['AEGISOverlay.RHFiniteActualGramJoinV1', 'RHFiniteActualGramJoinV1']  (allowed)
+  alias AEGISOverlay.RHGlobalPrimeArchFrontierV1 <- ['AEGISOverlay.RHGlobalPrimeArchFrontierV1', 'RHGlobalPrimeArchFrontierV1']  (allowed)
+  alias AEGISOverlay.RHKreinExplicitCorrectionV1 <- ['AEGISOverlay.RHKreinExplicitCorrectionV1', 'RHKreinExplicitCorrectionV1']  (allowed)
+  alias AEGISOverlay.RHSignedPrimeIntervalExtensionV8 <- ['AEGISOverlay.RHSignedPrimeIntervalExtensionV8', 'RHSignedPrimeIntervalExtensionV8']  (allowed)
+  alias AEGISOverlay.RHTranslateSpectralObstructionV1 <- ['AEGISOverlay.RHTranslateSpectralObstructionV1', 'RHTranslateSpectralObstructionV1']  (allowed)
+  alias AEGISOverlay.WeilPrimeReindexV1 <- ['AEGISOverlay.WeilPrimeReindexV1', 'WeilPrimeReindexV1']  (allowed)
+
+RC=1

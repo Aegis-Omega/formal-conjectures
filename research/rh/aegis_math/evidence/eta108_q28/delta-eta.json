@@ -1,0 +1,363 @@
+{
+ "input_sha256": "c38922dfb9b0ff6321a7acae6c8e880cbec3f0ca56d53633c62e95d1adcb1cd4",
+ "reference_sha256": "eb87b4c2ea0fb4bd8a42e858a1eebbeb4698a57df66a96db2e7716dfad9234b1",
+ "roots": 59,
+ "same_five_fields": 54,
+ "missing": [],
+ "unexpected": [],
+ "first_original_failure": [
+  10,
+  "AegisERH.EtaRay108.coefficient",
+  "constants"
+ ],
+ "different_rows": 16,
+ "only_outside_five_fields": [
+  "AegisERH.EtaRay108.after_dirichlet",
+  "AegisERH.EtaRay108.conditional",
+  "AegisERH.EtaRay108.cubic",
+  "AegisERH.EtaRay108.euler",
+  "AegisERH.EtaRay108.exact_erh",
+  "AegisERH.EtaRay108.frontier",
+  "AegisERH.EtaRay108.low_fields",
+  "AegisERH.EtaRay108.low_hecke",
+  "AegisERH.EtaRay108.pair_hecke",
+  "AegisERH.EtaRay108.splitting",
+  "AegisERH.EtaRay108.zero_exact"
+ ],
+ "matching_all_overlay_name_sets": false,
+ "different_from_overlay_names": [
+  "AegisERH.EtaRay108.after_dirichlet",
+  "AegisERH.EtaRay108.bound",
+  "AegisERH.EtaRay108.coefficient",
+  "AegisERH.EtaRay108.conditional",
+  "AegisERH.EtaRay108.conductor_and_coefficients",
+  "AegisERH.EtaRay108.cubic",
+  "AegisERH.EtaRay108.detected",
+  "AegisERH.EtaRay108.eta108_psi",
+  "AegisERH.EtaRay108.euler",
+  "AegisERH.EtaRay108.exact_conductor",
+  "AegisERH.EtaRay108.exact_erh",
+  "AegisERH.EtaRay108.frontier",
+  "AegisERH.EtaRay108.low_fields",
+  "AegisERH.EtaRay108.low_hecke",
+  "AegisERH.EtaRay108.negative_coefficient",
+  "AegisERH.EtaRay108.pair_hecke",
+  "AegisERH.EtaRay108.splitting",
+  "AegisERH.EtaRay108.zero_exact"
+ ],
+ "reference_path": [
+  "AegisERH.EtaRay108.after_dirichlet",
+  "AegisERH.EtaRay108.conditional",
+  "AegisERH.EtaRay108.exact_erh",
+  "AegisERH.EtaRay108.zero_exact",
+  "AegisERH.EtaRay108.splitting",
+  "AegisERH.EtaRay108.euler",
+  "AegisERH.EtaRay108.conductor_and_coefficients",
+  "AegisERH.EtaRay108.coefficient"
+ ],
+ "observed_path": [
+  "AegisERH.EtaRay108.after_dirichlet",
+  "AegisERH.EtaRay108.conditional",
+  "AegisERH.EtaRay108.exact_erh",
+  "AegisERH.EtaRay108.zero_exact",
+  "AegisERH.EtaRay108.splitting",
+  "AegisERH.EtaRay108.euler",
+  "AegisERH.EtaRay108.conductor_and_coefficients",
+  "AegisERH.EtaRay108.coefficient"
+ ],
+ "rows": {
+  "AegisERH.EtaRay108.after_dirichlet": {
+   "index": 7,
+   "gate": [],
+   "fields": [
+    "references"
+   ],
+   "references": [
+    4483717,
+    4483716
+   ],
+   "referencesDelta": -1
+  },
+  "AegisERH.EtaRay108.coefficient": {
+   "index": 10,
+   "gate": [
+    "constants",
+    "sortedNamesSha256"
+   ],
+   "fields": [
+    "constants",
+    "owners",
+    "references",
+    "sortedNamesSha256"
+   ],
+   "constants": [
+    83371,
+    83370
+   ],
+   "constantsDelta": -1,
+   "owners": [
+    2615,
+    2614
+   ],
+   "ownersDelta": -1,
+   "references": [
+    2311920,
+    2311863
+   ],
+   "referencesDelta": -57,
+   "sortedNamesSha256": [
+    "a338c4500e1d1b86bf4c400318a05256e8086714ff486c804185db3166cc53bc",
+    "d1bad0a443592c7b3f47a3879d52aec17a95808e4bd324e36701a5de24b4b2fe"
+   ]
+  },
+  "AegisERH.EtaRay108.conditional": {
+   "index": 11,
+   "gate": [],
+   "fields": [
+    "references"
+   ],
+   "references": [
+    4474599,
+    4474598
+   ],
+   "referencesDelta": -1
+  },
+  "AegisERH.EtaRay108.conductor_and_coefficients": {
+   "index": 12,
+   "gate": [
+    "constants",
+    "sortedNamesSha256"
+   ],
+   "fields": [
+    "constants",
+    "owners",
+    "references",
+    "sortedNamesSha256"
+   ],
+   "constants": [
+    125092,
+    125091
+   ],
+   "constantsDelta": -1,
+   "owners": [
+    4132,
+    4131
+   ],
+   "ownersDelta": -1,
+   "references": [
+    4022786,
+    4022729
+   ],
+   "referencesDelta": -57,
+   "sortedNamesSha256": [
+    "1cdc08dd2022a2ba1cf9929e182a79e981da0c1e00f061d07377758a93db05af",
+    "c59a74fd4e4c952d1d523002b9dc4a4cc3aa6ca4a653ae5917d5079071ec8068"
+   ]
+  },
+  "AegisERH.EtaRay108.cubic": {
+   "index": 14,
+   "gate": [],
+   "fields": [
+    "references"
+   ],
+   "references": [
+    4384872,
+    4384871
+   ],
+   "referencesDelta": -1
+  },
+  "AegisERH.EtaRay108.eta108_psi": {
+   "index": 17,
+   "gate": [
+    "constants",
+    "sortedNamesSha256"
+   ],
+   "fields": [
+    "constants",
+    "owners",
+    "references",
+    "sortedNamesSha256"
+   ],
+   "constants": [
+    125093,
+    125092
+   ],
+   "constantsDelta": -1,
+   "owners": [
+    4132,
+    4131
+   ],
+   "ownersDelta": -1,
+   "references": [
+    4022891,
+    4022834
+   ],
+   "referencesDelta": -57,
+   "sortedNamesSha256": [
+    "6988627185bad02fdf637b3c7408d6488aba59eb00d0f439eb77b1dc783220f6",
+    "fe67a83d8c4358cf0fb70a60bd9c3fef4dabebca6f912057d38ee04aa0f533ae"
+   ]
+  },
+  "AegisERH.EtaRay108.euler": {
+   "index": 18,
+   "gate": [],
+   "fields": [
+    "references"
+   ],
+   "references": [
+    4193431,
+    4193430
+   ],
+   "referencesDelta": -1
+  },
+  "AegisERH.EtaRay108.exact_conductor": {
+   "index": 19,
+   "gate": [
+    "constants",
+    "sortedNamesSha256"
+   ],
+   "fields": [
+    "constants",
+    "owners",
+    "references",
+    "sortedNamesSha256"
+   ],
+   "constants": [
+    74299,
+    74298
+   ],
+   "constantsDelta": -1,
+   "owners": [
+    2361,
+    2360
+   ],
+   "ownersDelta": -1,
+   "references": [
+    1935535,
+    1935478
+   ],
+   "referencesDelta": -57,
+   "sortedNamesSha256": [
+    "45bc5b65cb08c2beebd1f39dd886d4e5c50b8fa1e06b9b38510094f1a94bf466",
+    "3366f57a886b14e8bbe2779acbf7f75e4205e51733c7576319aedfd3666f5392"
+   ]
+  },
+  "AegisERH.EtaRay108.exact_erh": {
+   "index": 20,
+   "gate": [],
+   "fields": [
+    "references"
+   ],
+   "references": [
+    4347257,
+    4347256
+   ],
+   "referencesDelta": -1
+  },
+  "AegisERH.EtaRay108.frontier": {
+   "index": 23,
+   "gate": [],
+   "fields": [
+    "references"
+   ],
+   "references": [
+    4359664,
+    4359663
+   ],
+   "referencesDelta": -1
+  },
+  "AegisERH.EtaRay108.low_fields": {
+   "index": 25,
+   "gate": [],
+   "fields": [
+    "references"
+   ],
+   "references": [
+    4392095,
+    4392094
+   ],
+   "referencesDelta": -1
+  },
+  "AegisERH.EtaRay108.low_hecke": {
+   "index": 26,
+   "gate": [],
+   "fields": [
+    "references"
+   ],
+   "references": [
+    4184123,
+    4184122
+   ],
+   "referencesDelta": -1
+  },
+  "AegisERH.EtaRay108.negative_coefficient": {
+   "index": 29,
+   "gate": [
+    "constants",
+    "sortedNamesSha256"
+   ],
+   "fields": [
+    "constants",
+    "owners",
+    "references",
+    "sortedNamesSha256"
+   ],
+   "constants": [
+    125099,
+    125098
+   ],
+   "constantsDelta": -1,
+   "owners": [
+    4133,
+    4132
+   ],
+   "ownersDelta": -1,
+   "references": [
+    4023535,
+    4023478
+   ],
+   "referencesDelta": -57,
+   "sortedNamesSha256": [
+    "9c3eb0ddf8291041dd58638443a6fc5b7d13365922d4221e9f28dcb898ab18fc",
+    "7f0dc3e5900ccfed313e08ee583fb8cf5d8c6021821858789e759181d8b3757d"
+   ]
+  },
+  "AegisERH.EtaRay108.pair_hecke": {
+   "index": 31,
+   "gate": [],
+   "fields": [
+    "references"
+   ],
+   "references": [
+    4175927,
+    4175926
+   ],
+   "referencesDelta": -1
+  },
+  "AegisERH.EtaRay108.splitting": {
+   "index": 39,
+   "gate": [],
+   "fields": [
+    "references"
+   ],
+   "references": [
+    4346947,
+    4346946
+   ],
+   "referencesDelta": -1
+  },
+  "AegisERH.EtaRay108.zero_exact": {
+   "index": 46,
+   "gate": [],
+   "fields": [
+    "references"
+   ],
+   "references": [
+    4347108,
+    4347107
+   ],
+   "referencesDelta": -1
+  }
+ },
+ "status": "RECEIPT_DIFFERENT"
+}

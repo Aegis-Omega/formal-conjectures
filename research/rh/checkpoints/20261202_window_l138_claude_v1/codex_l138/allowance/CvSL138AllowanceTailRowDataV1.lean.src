@@ -1,0 +1,35 @@
+import CvSL138AllowanceRangeV1
+import CvSL138AllowanceBlocksV1
+
+/-! Fixed-point scalar tests for the factorized upper bound on each tail row. -/
+
+namespace AEGIS.CvSL138AllowanceTailRowDataV1
+
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138AllowanceBlocksV1
+open AEGIS.CvSL138CentredMatrixV1 (Band)
+open AEGIS.CvSL138CentreScalarsV1 (precision tIv)
+open AEGIS.CvSL138CentreEvalV1 (col0 col1)
+
+local notation "S" => ((2 : ℤ) ^ precision)
+
+def tAbs (n : Band) : Iv := (tIv n).abs
+def tRad (n : Band) : Iv := tauRadiusIv n
+def tProjected (i : Fin 719) : Iv := applyAbs tAbs i
+def rProjected (i : Fin 719) : Iv := applyAbs tRad i
+
+def exactRows : List ℕ := [83, 179, 287, 431, 539, 635]
+
+def tCapCheck (k : ℕ) : Bool :=
+  if hk : k < 721 then decide ((tAbs (bandIndex ⟨k, hk⟩)).hi ≤ 18 * S) else false
+
+def rowCapCheck (k : ℕ) : Bool :=
+  if hk : k < 719 then
+    let i : Fin 719 := ⟨k, hk⟩
+    let t := (tProjected i).hi
+    let r := (rProjected i).hi
+    let y := (643 * 142) * (t * 3753 + r * (3982 * 10 ^ 14 + 3753))
+    decide ((col0 i).abs.hi + (col1 i).abs.hi ≤ 2 * S) &&
+      (exactRows.contains k || decide ((y + 10 ^ 29) * 10 ^ 15 ≤ 738 * S * 10 ^ 22))
+  else false
+
+end AEGIS.CvSL138AllowanceTailRowDataV1

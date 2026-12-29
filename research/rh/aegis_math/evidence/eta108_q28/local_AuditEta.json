@@ -1,0 +1,5677 @@
+{
+ "AegisERH.EtaDifferent.conductor_dvd": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 34107,
+  "owners": 1195,
+  "paths": {
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ]
+  },
+  "project": {
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaDifferentV1": 6
+  },
+  "references": 738757,
+  "rootOwner": "AegisEtaConductorDivV1",
+  "sensitive": [],
+  "sortedNamesSha256": "2d0e7edbff7c8789185bf5ea17be446c40a1417a2c1842544cd8c38485013b2c",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaDifferent.thirty_six": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 32721,
+  "owners": 1157,
+  "paths": {
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaDifferent.thirty_six"
+   ]
+  },
+  "project": {
+   "AegisEtaDifferentV1": 6
+  },
+  "references": 695769,
+  "rootOwner": "AegisEtaDifferentV1",
+  "sensitive": [],
+  "sortedNamesSha256": "29f8dd443a8f79ee7b2e94257620684acf07980ecbf33b4274288b50891df1df",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaLattice108.packet_inj": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 74462,
+  "owners": 2357,
+  "paths": {
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaLattice108.packet_inj"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaLattice108": 11,
+   "AegisEtaPrimaryV1": 11
+  },
+  "references": 1945688,
+  "rootOwner": "AegisEtaPrimaryV1",
+  "sensitive": [],
+  "sortedNamesSha256": "a4937015205bba72f4eb93b28f47d0cb5ea92aa02080b07545a470a3f232c316",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaLattice108.packet_mem": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 73658,
+  "owners": 2339,
+  "paths": {
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaLattice108.packet_mem"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaLattice108": 11,
+   "AegisERH.GaussCubicTwo": 7,
+   "AegisEtaPrimaryV1": 13
+  },
+  "references": 1913647,
+  "rootOwner": "AegisEtaPrimaryV1",
+  "sensitive": [],
+  "sortedNamesSha256": "513805ceea1ea5cfcd49d3fd04b2e8190fd204be8cceb8bfd7c468f64b0031e3",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaLattice108.packet_onto": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 74538,
+  "owners": 2363,
+  "paths": {
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaLattice108.packet_onto"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaLattice108": 11,
+   "AegisERH.GaussCubicTwo": 7,
+   "AegisEtaPrimaryV1": 11
+  },
+  "references": 1949402,
+  "rootOwner": "AegisEtaPrimaryV1",
+  "sensitive": [],
+  "sortedNamesSha256": "5267d322b03ae879090e07a376507358878191519c08e2ea0639525cc1a8f4fd",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaLattice108.trace_eq": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 62029,
+  "owners": 2014,
+  "paths": {
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaDirichlet108": 13,
+   "AegisERH.EtaFricke108": 4,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisEtaTraceV1": 12
+  },
+  "references": 1592101,
+  "rootOwner": "AegisEtaTraceV1",
+  "sensitive": [],
+  "sortedNamesSha256": "193a12c858600b3480ad1998b71ca956e62d3c1243ff1061451e2ab917a18d15",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.after_dirichlet": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 134918,
+  "owners": 4516,
+  "paths": {
+   "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisOmega.BrauerSum.s3",
+    "AegisERH.S3.dedekindERH_K_iff",
+    "AegisERH.S3.dedekindZetaC_K_eq_zero_iff",
+    "AegisERH.S3.bridge",
+    "AegisERH.S3.dedekindZetaC_mul_sq_eq",
+    "AegisERH.S3.dedekindZeta_mul_riemannZeta_sq",
+    "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy"
+   ],
+   "AegisERH.Cubic.bellSeries_local_weight": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.Cubic.dedekindZeta_eq_mul_LSeries",
+    "AegisERH.Cubic.normCoeff_one_eq",
+    "AegisERH.Cubic.bellSeries_eq",
+    "AegisERH.Cubic.bellSeries_local_weight"
+   ],
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ_sq",
+    "AegisERH.toMultiplicativeIdealWeight_comp_rayClassArtinMap",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.DirichletLZerosOnLine": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.DirichletLZerosOnLine"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.after_dirichlet": [
+    "AegisERH.EtaRay108.after_dirichlet"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conditional": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.cost": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.cost"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.envelope": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.envelope"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.euler": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.exact_erh": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh"
+   ],
+   "AegisERH.EtaRay108.fixed_mass": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass"
+   ],
+   "AegisERH.EtaRay108.fold": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.fold"
+   ],
+   "AegisERH.EtaRay108.low_margin": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin"
+   ],
+   "AegisERH.EtaRay108.phase_loss": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.phase_loss"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.reflect",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.reflect": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.reflect"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.series"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.splitting": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.EtaRay108.strip_zero": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.strip_zero"
+   ],
+   "AegisERH.EtaRay108.upper_right": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.upper_right"
+   ],
+   "AegisERH.EtaRay108.wave_formula": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula"
+   ],
+   "AegisERH.EtaRay108.zero_exact": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact"
+   ],
+   "AegisERH.ExtendedRiemannHypothesis": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.ExtendedRiemannHypothesis"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.S3.finrank_fixedField_GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.dedekindERH_K_iff": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisOmega.BrauerSum.s3",
+    "AegisERH.S3.dedekindERH_K_iff"
+   ],
+   "AegisERH.S3.dedekindZeta_K_eq": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "AegisOmega.BrauerSum.actual": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisOmega.BrauerSum.match_erh",
+    "AegisOmega.BrauerSum.actual"
+   ],
+   "AegisOmega.BrauerSum.match_erh": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisOmega.BrauerSum.match_erh"
+   ],
+   "AegisOmega.BrauerSum.s3": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisOmega.BrauerSum.s3"
+   ],
+   "AegisOmega.QuadraticStrip.actual": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisOmega.QuadraticStrip.quadratic",
+    "AegisOmega.QuadraticStrip.actual"
+   ],
+   "AegisOmega.QuadraticStrip.quadratic": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisOmega.QuadraticStrip.quadratic"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ],
+   "EtaFricke108.mellin_φ_feq": [
+    "AegisERH.EtaRay108.after_dirichlet",
+    "AegisERH.EtaRay108.upper_right",
+    "EtaFricke108.mellin_φ_feq"
+   ]
+  },
+  "project": {
+   "AegisBrauerContinuationV1": 4,
+   "AegisERH.Brauer": 30,
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 13,
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 20,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.Reduction": 4,
+   "AegisERH.S3Brauer": 27,
+   "AegisERH.S3Bridge": 20,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 7,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaCubicV1": 2,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaEnvelopeV1": 7,
+   "AegisEtaFactorsV1": 6,
+   "AegisEtaFoldV1": 11,
+   "AegisEtaFrontierV1": 3,
+   "AegisEtaLowV1": 6,
+   "AegisEtaMellinV1": 10,
+   "AegisEtaPhaseV1": 9,
+   "AegisEtaPositiveV1": 4,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4,
+   "AegisQuadraticStripV1": 6
+  },
+  "references": 4483716,
+  "rootOwner": "AegisEtaFrontierV1",
+  "sensitive": [
+   "AegisERH.ExtendedRiemannHypothesis"
+  ],
+  "sortedNamesSha256": "1c0d2c965368e511de5ce9202ea02e358657378b311c394aa87e27f0d9aef184",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.bound": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 116700,
+  "owners": 3874,
+  "paths": {
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 9,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 11,
+   "AegisERH.S3Kummer": 5,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaPsiV1": 1,
+   "AegisEtaSevenV1": 1
+  },
+  "references": 3646870,
+  "rootOwner": "AegisEtaPsiV1",
+  "sensitive": [],
+  "sortedNamesSha256": "e26bb5b414971ae94c8ff5ebc1f686a09fabbf7b96ddde069e6b7aacef12bc14",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.choose_positive": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 89396,
+  "owners": 2841,
+  "paths": {
+   "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy": [
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisERH.S3.dedekindZetaC_mul_sq_eq",
+    "AegisERH.S3.dedekindZeta_mul_riemannZeta_sq",
+    "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy"
+   ],
+   "AegisERH.EtaRay108.choose_positive": [
+    "AegisERH.EtaRay108.choose_positive"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisERH.EtaRay108.eta_two_pos",
+    "AegisERH.EtaRay108.real_positive",
+    "AegisERH.EtaRay108.real_density_pos",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.real_positive": [
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisERH.EtaRay108.eta_two_pos",
+    "AegisERH.EtaRay108.real_positive"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisOmega.BrauerSum.actual": [
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisOmega.BrauerSum.actual"
+   ]
+  },
+  "project": {
+   "AegisBrauerContinuationV1": 1,
+   "AegisERH.Brauer": 30,
+   "AegisERH.EtaFricke108": 19,
+   "AegisERH.Reduction": 1,
+   "AegisERH.S3Brauer": 23,
+   "AegisERH.S3Bridge": 1,
+   "AegisERH.S3Field": 10,
+   "AegisEtaCubicV1": 5,
+   "AegisEtaMellinV1": 7,
+   "AegisEtaPositiveV1": 6
+  },
+  "references": 2556720,
+  "rootOwner": "AegisEtaCubicV1",
+  "sensitive": [],
+  "sortedNamesSha256": "25b55853089277a7cd14b7870a51a862b67dcfb2934226b0f80d8561395798f4",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.coefficient": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 83370,
+  "owners": 2614,
+  "paths": {
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.evaluate",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaDirichlet108": 13,
+   "AegisERH.EtaFricke108": 4,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 7,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 8,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 3
+  },
+  "references": 2311863,
+  "rootOwner": "AegisEtaResiduesV1",
+  "sensitive": [],
+  "sortedNamesSha256": "d1bad0a443592c7b3f47a3879d52aec17a95808e4bd324e36701a5de24b4b2fe",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.conditional": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 134784,
+  "owners": 4508,
+  "paths": {
+   "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisOmega.BrauerSum.s3",
+    "AegisERH.S3.dedekindERH_K_iff",
+    "AegisERH.S3.dedekindZetaC_K_eq_zero_iff",
+    "AegisERH.S3.bridge",
+    "AegisERH.S3.dedekindZetaC_mul_sq_eq",
+    "AegisERH.S3.dedekindZeta_mul_riemannZeta_sq",
+    "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy"
+   ],
+   "AegisERH.Cubic.bellSeries_local_weight": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.Cubic.dedekindZeta_eq_mul_LSeries",
+    "AegisERH.Cubic.normCoeff_one_eq",
+    "AegisERH.Cubic.bellSeries_eq",
+    "AegisERH.Cubic.bellSeries_local_weight"
+   ],
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ_sq",
+    "AegisERH.toMultiplicativeIdealWeight_comp_rayClassArtinMap",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.DirichletLZerosOnLine": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.DirichletLZerosOnLine"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conditional": [
+    "AegisERH.EtaRay108.conditional"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.euler": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.exact_erh": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.series"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.splitting": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.EtaRay108.strip_zero": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.strip_zero"
+   ],
+   "AegisERH.EtaRay108.zero_exact": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact"
+   ],
+   "AegisERH.ExtendedRiemannHypothesis": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.ExtendedRiemannHypothesis"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.S3.finrank_fixedField_GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.dedekindERH_K_iff": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisOmega.BrauerSum.s3",
+    "AegisERH.S3.dedekindERH_K_iff"
+   ],
+   "AegisERH.S3.dedekindZeta_K_eq": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "AegisOmega.BrauerSum.actual": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisOmega.BrauerSum.match_erh",
+    "AegisOmega.BrauerSum.actual"
+   ],
+   "AegisOmega.BrauerSum.match_erh": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisOmega.BrauerSum.match_erh"
+   ],
+   "AegisOmega.BrauerSum.s3": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisOmega.BrauerSum.s3"
+   ],
+   "AegisOmega.QuadraticStrip.actual": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisOmega.QuadraticStrip.quadratic",
+    "AegisOmega.QuadraticStrip.actual"
+   ],
+   "AegisOmega.QuadraticStrip.quadratic": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisOmega.QuadraticStrip.quadratic"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.conditional",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisBrauerContinuationV1": 4,
+   "AegisERH.Brauer": 30,
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 13,
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 19,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.Reduction": 4,
+   "AegisERH.S3Brauer": 27,
+   "AegisERH.S3Bridge": 20,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 7,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaCubicV1": 2,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaFactorsV1": 6,
+   "AegisEtaMellinV1": 10,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4,
+   "AegisQuadraticStripV1": 6
+  },
+  "references": 4474598,
+  "rootOwner": "AegisEtaFactorsV1",
+  "sensitive": [
+   "AegisERH.ExtendedRiemannHypothesis"
+  ],
+  "sortedNamesSha256": "164d3ee6cfece61f69c0a1c4af07ed1a45cefd7747431031514ed8073bbdc9d5",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.conductor_and_coefficients": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 125091,
+  "owners": 4131,
+  "paths": {
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 2,
+   "AegisERH.EtaDirichlet108": 13,
+   "AegisERH.EtaFricke108": 4,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 9,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 4,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 3,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4
+  },
+  "references": 4022729,
+  "rootOwner": "AegisEtaPsiV1",
+  "sensitive": [],
+  "sortedNamesSha256": "c59a74fd4e4c952d1d523002b9dc4a4cc3aa6ca4a653ae5917d5079071ec8068",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.cost": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 47008,
+  "owners": 1616,
+  "paths": {
+   "AegisERH.EtaRay108.cost": [
+    "AegisERH.EtaRay108.cost"
+   ]
+  },
+  "project": {
+   "AegisEtaLowV1": 3,
+   "AegisEtaMellinV1": 4,
+   "AegisEtaPhaseV1": 3
+  },
+  "references": 1053838,
+  "rootOwner": "AegisEtaLowV1",
+  "sensitive": [],
+  "sortedNamesSha256": "1aa0b184bfb3fe7156bb20bb64c096a278765d70700ae62cb76f0522b53a951b",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.cubic": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 132965,
+  "owners": 4410,
+  "paths": {
+   "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisERH.S3.dedekindZetaC_mul_sq_eq",
+    "AegisERH.S3.dedekindZeta_mul_riemannZeta_sq",
+    "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy"
+   ],
+   "AegisERH.Cubic.bellSeries_local_weight": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.Cubic.dedekindZeta_eq_mul_LSeries",
+    "AegisERH.Cubic.normCoeff_one_eq",
+    "AegisERH.Cubic.bellSeries_eq",
+    "AegisERH.Cubic.bellSeries_local_weight"
+   ],
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ_sq",
+    "AegisERH.toMultiplicativeIdealWeight_comp_rayClassArtinMap",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.choose_positive": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.choose_positive"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.cubic": [
+    "AegisERH.EtaRay108.cubic"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.euler": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisERH.EtaRay108.eta_two_pos",
+    "AegisERH.EtaRay108.real_positive",
+    "AegisERH.EtaRay108.real_density_pos",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.real_positive": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisERH.EtaRay108.eta_two_pos",
+    "AegisERH.EtaRay108.real_positive"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.series"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.dedekindZeta_K_eq": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "AegisOmega.BrauerSum.actual": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisOmega.BrauerSum.actual"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisBrauerContinuationV1": 1,
+   "AegisERH.Brauer": 30,
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 13,
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 19,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.Reduction": 1,
+   "AegisERH.S3Brauer": 27,
+   "AegisERH.S3Bridge": 10,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 7,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaCubicV1": 5,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaFactorsV1": 3,
+   "AegisEtaMellinV1": 9,
+   "AegisEtaPositiveV1": 6,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4
+  },
+  "references": 4384871,
+  "rootOwner": "AegisEtaFactorsV1",
+  "sensitive": [],
+  "sortedNamesSha256": "482bc3b01d2baf49a07f6e0f90c656ce529612d349608bc44d6c8351c4bc358e",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.detected": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 116488,
+  "owners": 3840,
+  "paths": {
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ]
+  },
+  "project": {
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 2,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 9,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 4,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaPsiV1": 1,
+   "AegisEtaSevenV1": 8
+  },
+  "references": 3624243,
+  "rootOwner": "AegisEtaPsiV1",
+  "sensitive": [],
+  "sortedNamesSha256": "b42e5864d95fae0bc50a9639cf37b5d78184908d8e816d278cb575598ba8fd48",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.envelope": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 43810,
+  "owners": 1558,
+  "paths": {
+   "AegisERH.EtaRay108.envelope": [
+    "AegisERH.EtaRay108.envelope"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.envelope",
+    "AegisERH.EtaRay108.euler_bounds",
+    "AegisERH.EtaRay108.pos_eta"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaFricke108": 5,
+   "AegisEtaEnvelopeV1": 7,
+   "AegisEtaMellinV1": 4,
+   "AegisEtaPositiveV1": 3
+  },
+  "references": 960828,
+  "rootOwner": "AegisEtaEnvelopeV1",
+  "sensitive": [],
+  "sortedNamesSha256": "0f519dfef30967d6a244e59d8f07c0b5f44490035718d176c71fe849eea742eb",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.eta108_psi": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 125092,
+  "owners": 4131,
+  "paths": {
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.eta108_psi",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 2,
+   "AegisERH.EtaDirichlet108": 13,
+   "AegisERH.EtaFricke108": 4,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 9,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 4,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4
+  },
+  "references": 4022834,
+  "rootOwner": "AegisEtaPsiV1",
+  "sensitive": [],
+  "sortedNamesSha256": "fe67a83d8c4358cf0fb70a60bd9c3fef4dabebca6f912057d38ee04aa0f533ae",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.euler": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 129169,
+  "owners": 4232,
+  "paths": {
+   "AegisERH.Cubic.bellSeries_local_weight": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.Cubic.dedekindZeta_eq_mul_LSeries",
+    "AegisERH.Cubic.normCoeff_one_eq",
+    "AegisERH.Cubic.bellSeries_eq",
+    "AegisERH.Cubic.bellSeries_local_weight"
+   ],
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ_sq",
+    "AegisERH.toMultiplicativeIdealWeight_comp_rayClassArtinMap",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.euler": [
+    "AegisERH.EtaRay108.euler"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.series"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.dedekindZeta_K_eq": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisERH.Brauer": 2,
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 13,
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 19,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 9,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 7,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaFactorsV1": 2,
+   "AegisEtaMellinV1": 9,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4
+  },
+  "references": 4193430,
+  "rootOwner": "AegisEtaFactorsV1",
+  "sensitive": [],
+  "sortedNamesSha256": "22edb4821e8776140855bb84fcccff2f90c1726b14e3bc52dc6bda59dd33e563",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.exact_conductor": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 74298,
+  "owners": 2360,
+  "paths": {
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.exact_conductor",
+    "AegisERH.EtaRay108.break_two",
+    "AegisERH.EtaRay108.seven_prime"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 7,
+   "AegisEtaPrimaryV1": 1,
+   "AegisEtaSevenV1": 11
+  },
+  "references": 1935478,
+  "rootOwner": "AegisEtaSevenV1",
+  "sensitive": [],
+  "sortedNamesSha256": "3366f57a886b14e8bbe2779acbf7f75e4205e51733c7576319aedfd3666f5392",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.exact_erh": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 131977,
+  "owners": 4352,
+  "paths": {
+   "AegisERH.Cubic.bellSeries_local_weight": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.Cubic.dedekindZeta_eq_mul_LSeries",
+    "AegisERH.Cubic.normCoeff_one_eq",
+    "AegisERH.Cubic.bellSeries_eq",
+    "AegisERH.Cubic.bellSeries_local_weight"
+   ],
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ_sq",
+    "AegisERH.toMultiplicativeIdealWeight_comp_rayClassArtinMap",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.euler": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.exact_erh": [
+    "AegisERH.EtaRay108.exact_erh"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.series"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.splitting": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.EtaRay108.strip_zero": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.strip_zero"
+   ],
+   "AegisERH.EtaRay108.zero_exact": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact"
+   ],
+   "AegisERH.ExtendedRiemannHypothesis": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.ExtendedRiemannHypothesis"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.dedekindZeta_K_eq": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "AegisOmega.BrauerSum.actual": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisOmega.BrauerSum.actual"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisBrauerContinuationV1": 1,
+   "AegisERH.Brauer": 2,
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 13,
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 19,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.Reduction": 3,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 9,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 7,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaFactorsV1": 5,
+   "AegisEtaMellinV1": 10,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4,
+   "AegisQuadraticStripV1": 1
+  },
+  "references": 4347256,
+  "rootOwner": "AegisEtaFactorsV1",
+  "sensitive": [
+   "AegisERH.ExtendedRiemannHypothesis"
+  ],
+  "sortedNamesSha256": "b2d164d32623fc09d67040e2558f4b29d265d4e60422ca2097ab86091d417386",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.fixed_mass": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 43851,
+  "owners": 1560,
+  "paths": {
+   "AegisERH.EtaRay108.envelope": [
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.envelope"
+   ],
+   "AegisERH.EtaRay108.fixed_mass": [
+    "AegisERH.EtaRay108.fixed_mass"
+   ],
+   "AegisERH.EtaRay108.phase_loss": [
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.phase_loss"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.envelope",
+    "AegisERH.EtaRay108.euler_bounds",
+    "AegisERH.EtaRay108.pos_eta"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaFricke108": 5,
+   "AegisEtaEnvelopeV1": 7,
+   "AegisEtaFoldV1": 3,
+   "AegisEtaMellinV1": 4,
+   "AegisEtaPhaseV1": 9,
+   "AegisEtaPositiveV1": 3
+  },
+  "references": 963168,
+  "rootOwner": "AegisEtaPhaseV1",
+  "sensitive": [],
+  "sortedNamesSha256": "04e86ed7dbee4f8ac6d6880b823947013ddad0211fbfc869ce2559c55350cc96",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.fold": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 61645,
+  "owners": 1999,
+  "paths": {
+   "AegisERH.EtaRay108.fold": [
+    "AegisERH.EtaRay108.fold"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaFricke108": 18,
+   "AegisEtaFoldV1": 6
+  },
+  "references": 1576147,
+  "rootOwner": "AegisEtaFoldV1",
+  "sensitive": [],
+  "sortedNamesSha256": "8228dfeb5662b4461eb7b94ca0905c731d9207b92cf37f577b688b6f40a800ea",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.frontier": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 132226,
+  "owners": 4366,
+  "paths": {
+   "AegisERH.Cubic.bellSeries_local_weight": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.Cubic.dedekindZeta_eq_mul_LSeries",
+    "AegisERH.Cubic.normCoeff_one_eq",
+    "AegisERH.Cubic.bellSeries_eq",
+    "AegisERH.Cubic.bellSeries_local_weight"
+   ],
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ_sq",
+    "AegisERH.toMultiplicativeIdealWeight_comp_rayClassArtinMap",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.cost": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.cost"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.envelope": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.envelope"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.euler": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.exact_erh": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh"
+   ],
+   "AegisERH.EtaRay108.fixed_mass": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass"
+   ],
+   "AegisERH.EtaRay108.fold": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.fold"
+   ],
+   "AegisERH.EtaRay108.frontier": [
+    "AegisERH.EtaRay108.frontier"
+   ],
+   "AegisERH.EtaRay108.low_margin": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin"
+   ],
+   "AegisERH.EtaRay108.phase_loss": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.phase_loss"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.reflect",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.reflect": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.reflect"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.series"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.splitting": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.EtaRay108.strip_zero": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.strip_zero"
+   ],
+   "AegisERH.EtaRay108.upper_right": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.upper_right"
+   ],
+   "AegisERH.EtaRay108.wave_formula": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula"
+   ],
+   "AegisERH.EtaRay108.zero_exact": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact"
+   ],
+   "AegisERH.ExtendedRiemannHypothesis": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.ExtendedRiemannHypothesis"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.dedekindZeta_K_eq": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "AegisOmega.BrauerSum.actual": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisOmega.BrauerSum.match_erh",
+    "AegisOmega.BrauerSum.actual"
+   ],
+   "AegisOmega.BrauerSum.match_erh": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisOmega.BrauerSum.match_erh"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.exact_erh",
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ],
+   "EtaFricke108.mellin_φ_feq": [
+    "AegisERH.EtaRay108.frontier",
+    "AegisERH.EtaRay108.upper_right",
+    "EtaFricke108.mellin_φ_feq"
+   ]
+  },
+  "project": {
+   "AegisBrauerContinuationV1": 3,
+   "AegisERH.Brauer": 2,
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 13,
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 20,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.Reduction": 3,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 12,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 7,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaEnvelopeV1": 7,
+   "AegisEtaFactorsV1": 5,
+   "AegisEtaFoldV1": 11,
+   "AegisEtaFrontierV1": 3,
+   "AegisEtaLowV1": 6,
+   "AegisEtaMellinV1": 10,
+   "AegisEtaPhaseV1": 9,
+   "AegisEtaPositiveV1": 4,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4,
+   "AegisQuadraticStripV1": 1
+  },
+  "references": 4359663,
+  "rootOwner": "AegisEtaFrontierV1",
+  "sensitive": [
+   "AegisERH.ExtendedRiemannHypothesis"
+  ],
+  "sortedNamesSha256": "e45450b85472b0dad2e8af4caff763a941e01a47f257b004c9e08ecb600b889a",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.hecke": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 79947,
+  "owners": 2515,
+  "paths": {
+   "AegisERH.EtaRay108.hecke": [
+    "AegisERH.EtaRay108.hecke"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.hecke",
+    "AegisERH.EtaRay108.series"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 19,
+   "AegisEtaMellinV1": 10
+  },
+  "references": 2196012,
+  "rootOwner": "AegisEtaMellinV1",
+  "sensitive": [],
+  "sortedNamesSha256": "4a532d7d0687ddd15795fbce8fe7428e96b8c411fedd3790480015db07976cbe",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.low_fields": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 133065,
+  "owners": 4418,
+  "paths": {
+   "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisERH.S3.dedekindZetaC_mul_sq_eq",
+    "AegisERH.S3.dedekindZeta_mul_riemannZeta_sq",
+    "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy"
+   ],
+   "AegisERH.Cubic.bellSeries_local_weight": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.Cubic.dedekindZeta_eq_mul_LSeries",
+    "AegisERH.Cubic.normCoeff_one_eq",
+    "AegisERH.Cubic.bellSeries_eq",
+    "AegisERH.Cubic.bellSeries_local_weight"
+   ],
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ_sq",
+    "AegisERH.toMultiplicativeIdealWeight_comp_rayClassArtinMap",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.choose_positive": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.choose_positive"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.cost": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.cost"
+   ],
+   "AegisERH.EtaRay108.cubic": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.envelope": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.envelope"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.euler": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.fixed_mass": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass"
+   ],
+   "AegisERH.EtaRay108.fold": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.fold"
+   ],
+   "AegisERH.EtaRay108.low_fields": [
+    "AegisERH.EtaRay108.low_fields"
+   ],
+   "AegisERH.EtaRay108.low_margin": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin"
+   ],
+   "AegisERH.EtaRay108.low_nonzero": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.low_nonzero"
+   ],
+   "AegisERH.EtaRay108.phase_loss": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.phase_loss"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisERH.EtaRay108.eta_two_pos",
+    "AegisERH.EtaRay108.real_positive",
+    "AegisERH.EtaRay108.real_density_pos",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.real_positive": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.choose_positive",
+    "AegisERH.EtaRay108.eta_two_pos",
+    "AegisERH.EtaRay108.real_positive"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.series"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.splitting": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.splitting"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.EtaRay108.strip_zero": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.strip_zero"
+   ],
+   "AegisERH.EtaRay108.wave_formula": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.dedekindZeta_K_eq": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "AegisOmega.BrauerSum.actual": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.splitting",
+    "AegisOmega.BrauerSum.actual"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.low_fields",
+    "AegisERH.EtaRay108.cubic",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisBrauerContinuationV1": 1,
+   "AegisERH.Brauer": 30,
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 13,
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 19,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.Reduction": 1,
+   "AegisERH.S3Brauer": 27,
+   "AegisERH.S3Bridge": 10,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 7,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaCubicV1": 5,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaEnvelopeV1": 7,
+   "AegisEtaFactorsV1": 4,
+   "AegisEtaFoldV1": 11,
+   "AegisEtaFrontierV1": 1,
+   "AegisEtaLowV1": 7,
+   "AegisEtaMellinV1": 10,
+   "AegisEtaPhaseV1": 9,
+   "AegisEtaPositiveV1": 6,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4,
+   "AegisQuadraticStripV1": 1
+  },
+  "references": 4392094,
+  "rootOwner": "AegisEtaFrontierV1",
+  "sensitive": [],
+  "sortedNamesSha256": "fcd920bad67a2b26691981948d028c37fd2ecc33b3d635780fbfc74993cb4dd1",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.low_hecke": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 128770,
+  "owners": 4219,
+  "paths": {
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.cost": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.cost"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.envelope": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.envelope"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.fixed_mass": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass"
+   ],
+   "AegisERH.EtaRay108.fold": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.fold"
+   ],
+   "AegisERH.EtaRay108.hecke": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.hecke"
+   ],
+   "AegisERH.EtaRay108.low_hecke": [
+    "AegisERH.EtaRay108.low_hecke"
+   ],
+   "AegisERH.EtaRay108.low_margin": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin"
+   ],
+   "AegisERH.EtaRay108.low_nonzero": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.low_nonzero"
+   ],
+   "AegisERH.EtaRay108.pair_hecke": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke"
+   ],
+   "AegisERH.EtaRay108.phase_loss": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.phase_loss"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.density_re",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.hecke",
+    "AegisERH.EtaRay108.series"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.EtaRay108.strip_zero": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.strip_zero"
+   ],
+   "AegisERH.EtaRay108.wave_formula": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.low_hecke",
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 2,
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 19,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 9,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 4,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaEnvelopeV1": 7,
+   "AegisEtaFactorsV1": 1,
+   "AegisEtaFoldV1": 11,
+   "AegisEtaFrontierV1": 1,
+   "AegisEtaLowV1": 7,
+   "AegisEtaMellinV1": 11,
+   "AegisEtaPhaseV1": 9,
+   "AegisEtaPositiveV1": 4,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4
+  },
+  "references": 4184122,
+  "rootOwner": "AegisEtaFrontierV1",
+  "sensitive": [],
+  "sortedNamesSha256": "453e0df4434d4d60d592a65b8377b2facb49c4bfac69bb5f627830b6c1dc17df",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.low_margin": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 61872,
+  "owners": 2010,
+  "paths": {
+   "AegisERH.EtaRay108.cost": [
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.cost"
+   ],
+   "AegisERH.EtaRay108.envelope": [
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.envelope"
+   ],
+   "AegisERH.EtaRay108.fixed_mass": [
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass"
+   ],
+   "AegisERH.EtaRay108.fold": [
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.fold"
+   ],
+   "AegisERH.EtaRay108.low_margin": [
+    "AegisERH.EtaRay108.low_margin"
+   ],
+   "AegisERH.EtaRay108.phase_loss": [
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.phase_loss"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.density_re",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.wave_formula": [
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaFricke108": 18,
+   "AegisEtaEnvelopeV1": 7,
+   "AegisEtaFoldV1": 11,
+   "AegisEtaLowV1": 5,
+   "AegisEtaMellinV1": 4,
+   "AegisEtaPhaseV1": 9,
+   "AegisEtaPositiveV1": 4
+  },
+  "references": 1587066,
+  "rootOwner": "AegisEtaLowV1",
+  "sensitive": [],
+  "sortedNamesSha256": "82e843e02f9bebbc31718adcbd924cf0c89a589b21586eaeba05041b504d2d2d",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.low_nonzero": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 61878,
+  "owners": 2010,
+  "paths": {
+   "AegisERH.EtaRay108.cost": [
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.cost"
+   ],
+   "AegisERH.EtaRay108.envelope": [
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.envelope"
+   ],
+   "AegisERH.EtaRay108.fixed_mass": [
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass"
+   ],
+   "AegisERH.EtaRay108.fold": [
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.fold"
+   ],
+   "AegisERH.EtaRay108.low_margin": [
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin"
+   ],
+   "AegisERH.EtaRay108.low_nonzero": [
+    "AegisERH.EtaRay108.low_nonzero"
+   ],
+   "AegisERH.EtaRay108.phase_loss": [
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.phase_loss"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.density_re",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.strip_zero": [
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.strip_zero"
+   ],
+   "AegisERH.EtaRay108.wave_formula": [
+    "AegisERH.EtaRay108.low_nonzero",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaFricke108": 18,
+   "AegisEtaEnvelopeV1": 7,
+   "AegisEtaFoldV1": 11,
+   "AegisEtaLowV1": 7,
+   "AegisEtaMellinV1": 6,
+   "AegisEtaPhaseV1": 9,
+   "AegisEtaPositiveV1": 4
+  },
+  "references": 1587288,
+  "rootOwner": "AegisEtaLowV1",
+  "sensitive": [],
+  "sortedNamesSha256": "c683851f478de09da0bc5193080b764a53276286bad7b4784e215d9a886b092c",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.negative_coefficient": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 125098,
+  "owners": 4132,
+  "paths": {
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.negative_coefficient": [
+    "AegisERH.EtaRay108.negative_coefficient"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 2,
+   "AegisERH.EtaDirichlet108": 13,
+   "AegisERH.EtaFricke108": 4,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 17,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 9,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 4,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaControlsV1": 6,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 3,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4
+  },
+  "references": 4023478,
+  "rootOwner": "AegisEtaControlsV1",
+  "sensitive": [],
+  "sortedNamesSha256": "7f0dc3e5900ccfed313e08ee583fb8cf5d8c6021821858789e759181d8b3757d",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.no_real": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 61641,
+  "owners": 2000,
+  "paths": {
+   "AegisERH.EtaRay108.no_real": [
+    "AegisERH.EtaRay108.no_real"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.no_real",
+    "AegisERH.EtaRay108.real_positive",
+    "AegisERH.EtaRay108.real_density_pos",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.real_positive": [
+    "AegisERH.EtaRay108.no_real",
+    "AegisERH.EtaRay108.real_positive"
+   ],
+   "AegisERH.EtaRay108.strip_zero": [
+    "AegisERH.EtaRay108.no_real",
+    "AegisERH.EtaRay108.strip_zero"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaFricke108": 18,
+   "AegisEtaMellinV1": 6,
+   "AegisEtaPositiveV1": 7
+  },
+  "references": 1575094,
+  "rootOwner": "AegisEtaPositiveV1",
+  "sensitive": [],
+  "sortedNamesSha256": "f579fc1f58348a7da9e725cb6f839ae082af6b1b276b1348c709de1237493908",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.pair_hecke": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 128649,
+  "owners": 4211,
+  "paths": {
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.hecke": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.hecke"
+   ],
+   "AegisERH.EtaRay108.pair_hecke": [
+    "AegisERH.EtaRay108.pair_hecke"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.hecke",
+    "AegisERH.EtaRay108.series"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.pair_hecke",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 2,
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 19,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 9,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 4,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaFactorsV1": 1,
+   "AegisEtaMellinV1": 10,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4
+  },
+  "references": 4175926,
+  "rootOwner": "AegisEtaFactorsV1",
+  "sensitive": [],
+  "sortedNamesSha256": "e0cf82c8145159b6827a44a2e3160eeed4f9784e270aad6102307c40fafef826",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.phase_loss": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 17222,
+  "owners": 652,
+  "paths": {
+   "AegisERH.EtaRay108.phase_loss": [
+    "AegisERH.EtaRay108.phase_loss"
+   ]
+  },
+  "project": {
+   "AegisEtaPhaseV1": 2
+  },
+  "references": 297540,
+  "rootOwner": "AegisEtaPhaseV1",
+  "sensitive": [],
+  "sortedNamesSha256": "1212248cc5f199be2f6fd3d2f767069242dc992b749f0eead65d7281f2059de5",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.pos_eta": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 43114,
+  "owners": 1537,
+  "paths": {
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.pos_eta"
+   ]
+  },
+  "project": {
+   "AegisEtaPositiveV1": 3
+  },
+  "references": 942254,
+  "rootOwner": "AegisEtaPositiveV1",
+  "sensitive": [],
+  "sortedNamesSha256": "4ff259069f0b7c89f425c295ddd956b33327c5c62b7dee5829202d69d0a108e6",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.real_positive": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 61632,
+  "owners": 1999,
+  "paths": {
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.real_positive",
+    "AegisERH.EtaRay108.real_density_pos",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.real_positive": [
+    "AegisERH.EtaRay108.real_positive"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaFricke108": 18,
+   "AegisEtaPositiveV1": 6
+  },
+  "references": 1574860,
+  "rootOwner": "AegisEtaPositiveV1",
+  "sensitive": [],
+  "sortedNamesSha256": "e76ee69b1497046660992e40dd0813afeb4b55f04050490ab9f9a9d02ad4c2d4",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.reflect": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 43225,
+  "owners": 1540,
+  "paths": {
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.reflect",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.reflect": [
+    "AegisERH.EtaRay108.reflect"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaFricke108": 5,
+   "AegisEtaFrontierV1": 1,
+   "AegisEtaPositiveV1": 4
+  },
+  "references": 944866,
+  "rootOwner": "AegisEtaFrontierV1",
+  "sensitive": [],
+  "sortedNamesSha256": "4fe78f6f44326e43e0eea6301051973bbbd11ab4bed53d0b2d821e152b51fff8",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.reindex": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 75228,
+  "owners": 2388,
+  "paths": {
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.reindex"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaLattice108": 11,
+   "AegisERH.GaussCubicTwo": 7,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaWeightsV1": 3
+  },
+  "references": 1972061,
+  "rootOwner": "AegisEtaWeightsV1",
+  "sensitive": [],
+  "sortedNamesSha256": "9c92359f02f9b1908905cd0bae063aa067b763fa0207e9ec6edb87fdcfefd727",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.series": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 79736,
+  "owners": 2505,
+  "paths": {
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.series"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 19,
+   "AegisEtaMellinV1": 9
+  },
+  "references": 2185735,
+  "rootOwner": "AegisEtaMellinV1",
+  "sensitive": [],
+  "sortedNamesSha256": "4d610bcfe5c8184efa4023a20390d27b275db5573c9dd0ce33bd31abf8b1b680",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.seven_prime": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 73213,
+  "owners": 2322,
+  "paths": {
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.seven_prime"
+   ]
+  },
+  "project": {
+   "AegisEtaSevenV1": 6
+  },
+  "references": 1893856,
+  "rootOwner": "AegisEtaSevenV1",
+  "sensitive": [],
+  "sortedNamesSha256": "058ffac1728b90f78b17eb1e1cf0f9832940ad4365c3c01cb07d70006625cf74",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.splitting": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 131972,
+  "owners": 4352,
+  "paths": {
+   "AegisERH.Cubic.bellSeries_local_weight": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.Cubic.dedekindZeta_eq_mul_LSeries",
+    "AegisERH.Cubic.normCoeff_one_eq",
+    "AegisERH.Cubic.bellSeries_eq",
+    "AegisERH.Cubic.bellSeries_local_weight"
+   ],
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ_sq",
+    "AegisERH.toMultiplicativeIdealWeight_comp_rayClassArtinMap",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.euler": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.series"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.splitting": [
+    "AegisERH.EtaRay108.splitting"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.dedekindZeta_K_eq": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "AegisOmega.BrauerSum.actual": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisOmega.BrauerSum.actual"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisBrauerContinuationV1": 1,
+   "AegisERH.Brauer": 2,
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 13,
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 19,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.Reduction": 1,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 9,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 7,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaFactorsV1": 3,
+   "AegisEtaMellinV1": 9,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4,
+   "AegisQuadraticStripV1": 1
+  },
+  "references": 4346946,
+  "rootOwner": "AegisEtaFactorsV1",
+  "sensitive": [],
+  "sortedNamesSha256": "3e440da137135979cfd735e989df74b6a69754ebce0f57051295b398dc94f055",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.square_weight": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 36018,
+  "owners": 1276,
+  "paths": {
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.square_weight"
+   ]
+  },
+  "project": {
+   "AegisEtaWeightsV1": 1
+  },
+  "references": 738429,
+  "rootOwner": "AegisEtaWeightsV1",
+  "sensitive": [],
+  "sortedNamesSha256": "4d2993ce7978c1e22a1ba100040cbe35522cda77c3d12eaaf1e3895d966f8e3d",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.strip_zero": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 44088,
+  "owners": 1560,
+  "paths": {
+   "AegisERH.EtaRay108.strip_zero": [
+    "AegisERH.EtaRay108.strip_zero"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaFricke108": 5,
+   "AegisEtaMellinV1": 6
+  },
+  "references": 982634,
+  "rootOwner": "AegisEtaMellinV1",
+  "sensitive": [],
+  "sortedNamesSha256": "c1ad92792ff8f45c8fc4c0fd334a45f8f36b7974b748fc04aa9efd1c0934662f",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.support_six": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 62005,
+  "owners": 2014,
+  "paths": {
+   "AegisERH.EtaRay108.support_six": [
+    "AegisERH.EtaRay108.support_six"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.support_six",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaDirichlet108": 13,
+   "AegisERH.EtaFricke108": 4,
+   "AegisERH.EtaLattice108": 26,
+   "AegisERH.EtaPentagonal108": 17,
+   "AegisEtaControlsV1": 2,
+   "AegisEtaTraceV1": 11
+  },
+  "references": 1590544,
+  "rootOwner": "AegisEtaControlsV1",
+  "sensitive": [],
+  "sortedNamesSha256": "25c0b3ea04142726105cc0571f78fb761b6eddb4221298d5deb968293b33cf3f",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.upper_right": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 61905,
+  "owners": 2011,
+  "paths": {
+   "AegisERH.EtaRay108.cost": [
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.cost"
+   ],
+   "AegisERH.EtaRay108.envelope": [
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.envelope"
+   ],
+   "AegisERH.EtaRay108.fixed_mass": [
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass"
+   ],
+   "AegisERH.EtaRay108.fold": [
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.fold"
+   ],
+   "AegisERH.EtaRay108.low_margin": [
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin"
+   ],
+   "AegisERH.EtaRay108.phase_loss": [
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.fixed_mass",
+    "AegisERH.EtaRay108.pointwise",
+    "AegisERH.EtaRay108.phase_loss"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.reflect",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.reflect": [
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.reflect"
+   ],
+   "AegisERH.EtaRay108.upper_right": [
+    "AegisERH.EtaRay108.upper_right"
+   ],
+   "AegisERH.EtaRay108.wave_formula": [
+    "AegisERH.EtaRay108.upper_right",
+    "AegisERH.EtaRay108.low_positive",
+    "AegisERH.EtaRay108.low_margin",
+    "AegisERH.EtaRay108.wave_formula"
+   ],
+   "EtaFricke108.mellin_φ_feq": [
+    "AegisERH.EtaRay108.upper_right",
+    "EtaFricke108.mellin_φ_feq"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaFricke108": 19,
+   "AegisEtaEnvelopeV1": 7,
+   "AegisEtaFoldV1": 11,
+   "AegisEtaFrontierV1": 2,
+   "AegisEtaLowV1": 6,
+   "AegisEtaMellinV1": 4,
+   "AegisEtaPhaseV1": 9,
+   "AegisEtaPositiveV1": 4
+  },
+  "references": 1588907,
+  "rootOwner": "AegisEtaFrontierV1",
+  "sensitive": [],
+  "sortedNamesSha256": "0981815273961064e59f053942bd8f23e9164d2b441ec74b2ac9277c07ea09b1",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.wave_formula": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 61684,
+  "owners": 2000,
+  "paths": {
+   "AegisERH.EtaRay108.fold": [
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.fold"
+   ],
+   "AegisERH.EtaRay108.pos_eta": [
+    "AegisERH.EtaRay108.wave_formula",
+    "AegisERH.EtaRay108.density_re",
+    "AegisERH.EtaRay108.φ_pos",
+    "AegisERH.EtaRay108.pos_eta"
+   ],
+   "AegisERH.EtaRay108.wave_formula": [
+    "AegisERH.EtaRay108.wave_formula"
+   ]
+  },
+  "project": {
+   "AegisERH.EtaFricke108": 18,
+   "AegisEtaFoldV1": 10,
+   "AegisEtaPositiveV1": 4
+  },
+  "references": 1577720,
+  "rootOwner": "AegisEtaFoldV1",
+  "sensitive": [],
+  "sortedNamesSha256": "f949337efe0d0d134d1a879b61aed686ff29d22a2f2059e5784f2689e7786b8b",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.weak_rate_fails": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 7674,
+  "owners": 252,
+  "paths": {
+   "AegisERH.EtaRay108.weak_rate_fails": [
+    "AegisERH.EtaRay108.weak_rate_fails"
+   ]
+  },
+  "project": {
+   "AegisEtaControlsV1": 1,
+   "AegisEtaPhaseV1": 3
+  },
+  "references": 126483,
+  "rootOwner": "AegisEtaControlsV1",
+  "sensitive": [],
+  "sortedNamesSha256": "2bdf35acc5edca7753728dfceb177ecbb356ae284b9dda74af47eed264d660a3",
+  "upstreamNewLib": 0
+ },
+ "AegisERH.EtaRay108.zero_exact": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 131974,
+  "owners": 4352,
+  "paths": {
+   "AegisERH.Cubic.bellSeries_local_weight": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.Cubic.dedekindZeta_eq_mul_LSeries",
+    "AegisERH.Cubic.normCoeff_one_eq",
+    "AegisERH.Cubic.bellSeries_eq",
+    "AegisERH.Cubic.bellSeries_local_weight"
+   ],
+   "AegisERH.Cubic.weight_apply_of_isArithFrobAt": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ_sq",
+    "AegisERH.toMultiplicativeIdealWeight_comp_rayClassArtinMap",
+    "AegisERH.Cubic.weight_apply_of_isArithFrobAt"
+   ],
+   "AegisERH.EtaDifferent.conductor_dvd": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd"
+   ],
+   "AegisERH.EtaDifferent.thirty_six": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound",
+    "AegisERH.EtaDifferent.conductor_dvd",
+    "AegisERH.EtaDifferent.thirty_six"
+   ],
+   "AegisERH.EtaLattice108.coefficient_trace_exact": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coefficient_trace_exact"
+   ],
+   "AegisERH.EtaLattice108.packet_inj": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_inj"
+   ],
+   "AegisERH.EtaLattice108.packet_mem": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_mem"
+   ],
+   "AegisERH.EtaLattice108.packet_onto": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex",
+    "AegisERH.EtaLattice108.packet_onto"
+   ],
+   "AegisERH.EtaLattice108.trace_eq": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq"
+   ],
+   "AegisERH.EtaRay108.bound": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.bound"
+   ],
+   "AegisERH.EtaRay108.coefficient": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient"
+   ],
+   "AegisERH.EtaRay108.conductor_and_coefficients": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients"
+   ],
+   "AegisERH.EtaRay108.detected": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected"
+   ],
+   "AegisERH.EtaRay108.eta108_psi": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.eta108_psi"
+   ],
+   "AegisERH.EtaRay108.euler": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler"
+   ],
+   "AegisERH.EtaRay108.exact_conductor": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.exact_conductor"
+   ],
+   "AegisERH.EtaRay108.reindex": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaRay108.reindex"
+   ],
+   "AegisERH.EtaRay108.roots": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.roots"
+   ],
+   "AegisERH.EtaRay108.series": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.lseries_eq",
+    "AegisERH.EtaRay108.series"
+   ],
+   "AegisERH.EtaRay108.seven_prime": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.EtaRay108.seven_prime"
+   ],
+   "AegisERH.EtaRay108.splitting": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting"
+   ],
+   "AegisERH.EtaRay108.square_weight": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.square_weight"
+   ],
+   "AegisERH.EtaRay108.strip_zero": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.strip_zero"
+   ],
+   "AegisERH.EtaRay108.zero_exact": [
+    "AegisERH.EtaRay108.zero_exact"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.dedekindZeta_K_eq": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq"
+   ],
+   "AegisERH.S3.weight_ψ": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.S3.dedekindZeta_K_eq",
+    "AegisERH.S3.weight_ψ"
+   ],
+   "AegisERH.S3.weight_ψ_eq_one_iff": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.S3.weight_ψ_eq_one_iff"
+   ],
+   "AegisERH.mem_support_abelianConductor_iff": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.detected",
+    "AegisERH.mem_support_abelianConductor_iff"
+   ],
+   "AegisOmega.BrauerSum.actual": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisOmega.BrauerSum.actual"
+   ],
+   "EtaFricke108.c_eq_d": [
+    "AegisERH.EtaRay108.zero_exact",
+    "AegisERH.EtaRay108.splitting",
+    "AegisERH.EtaRay108.euler",
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "AegisERH.EtaRay108.coefficient",
+    "AegisERH.EtaLattice108.trace_eq",
+    "AegisERH.EtaLattice108.coeff_eq",
+    "EtaFricke108.c_eq_d"
+   ]
+  },
+  "project": {
+   "AegisBrauerContinuationV1": 1,
+   "AegisERH.Brauer": 2,
+   "AegisERH.ConductorRamification": 1,
+   "AegisERH.CubicEuler": 13,
+   "AegisERH.EtaDirichlet108": 20,
+   "AegisERH.EtaFricke108": 19,
+   "AegisERH.EtaLattice108": 48,
+   "AegisERH.EtaPentagonal108": 16,
+   "AegisERH.EtaSign108": 1,
+   "AegisERH.GaussCubicTwo": 8,
+   "AegisERH.KummerFrob": 5,
+   "AegisERH.Reduction": 1,
+   "AegisERH.S3Brauer": 11,
+   "AegisERH.S3Bridge": 9,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Euler": 7,
+   "AegisERH.S3Field": 11,
+   "AegisERH.S3Hecke": 19,
+   "AegisERH.S3Kummer": 9,
+   "AegisEtaConductorDivV1": 1,
+   "AegisEtaDifferentV1": 6,
+   "AegisEtaFactorsV1": 4,
+   "AegisEtaMellinV1": 10,
+   "AegisEtaPrimaryV1": 18,
+   "AegisEtaPsiV1": 4,
+   "AegisEtaResiduesV1": 26,
+   "AegisEtaSevenV1": 13,
+   "AegisEtaTraceV1": 12,
+   "AegisEtaWeightsV1": 4,
+   "AegisQuadraticStripV1": 1
+  },
+  "references": 4347107,
+  "rootOwner": "AegisEtaFactorsV1",
+  "sensitive": [],
+  "sortedNamesSha256": "04c411d40c78e36b11d2024a5ca678d5071f916bc757a1281b2009517331289e",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.BrauerSum.analytic_relation": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 83596,
+  "owners": 2650,
+  "paths": {
+   "AegisOmega.BrauerSum.analytic_relation": [
+    "AegisOmega.BrauerSum.analytic_relation"
+   ],
+   "AegisOmega.BrauerSum.coeff_of_relation": [
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation"
+   ],
+   "AegisOmega.BrauerSum.prod_coeff": [
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.prod_coeff"
+   ],
+   "AegisOmega.BrauerSum.prod_series": [
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.prod_series"
+   ],
+   "AegisOmega.BrauerSum.residue_relation": [
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.residue_relation"
+   ],
+   "AegisOmega.BrauerSum.sum_cycles": [
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.residue_relation",
+    "AegisOmega.BrauerSum.sum_cycles"
+   ],
+   "AegisOmega.BrauerSum.zeta_of_relation": [
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation"
+   ]
+  },
+  "project": {
+   "AegisBrauerActionsV1": 4,
+   "AegisBrauerContinuationV1": 2,
+   "AegisBrauerFiniteV1": 4,
+   "AegisBrauerPrimesV1": 1,
+   "AegisBrauerSeriesV1": 5,
+   "AegisERH.Brauer": 26,
+   "AegisQuadraticStripV1": 1
+  },
+  "references": 2328788,
+  "rootOwner": "AegisBrauerContinuationV1",
+  "sensitive": [],
+  "sortedNamesSha256": "aa2d9f108a7352a84bd7ff12162dcbd14f5b6fd2229648e1fe064c99f7280e82",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.BrauerSum.coeff_of_relation": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 45743,
+  "owners": 1561,
+  "paths": {
+   "AegisOmega.BrauerSum.coeff_of_relation": [
+    "AegisOmega.BrauerSum.coeff_of_relation"
+   ],
+   "AegisOmega.BrauerSum.prod_coeff": [
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.prod_coeff"
+   ],
+   "AegisOmega.BrauerSum.residue_relation": [
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.residue_relation"
+   ],
+   "AegisOmega.BrauerSum.sum_cycles": [
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.residue_relation",
+    "AegisOmega.BrauerSum.sum_cycles"
+   ]
+  },
+  "project": {
+   "AegisBrauerActionsV1": 4,
+   "AegisBrauerFiniteV1": 3,
+   "AegisBrauerPrimesV1": 1,
+   "AegisBrauerSeriesV1": 4,
+   "AegisERH.Brauer": 24
+  },
+  "references": 1042982,
+  "rootOwner": "AegisBrauerFiniteV1",
+  "sensitive": [],
+  "sortedNamesSha256": "6c147c03c6f82db43a8a592fa974903e7b41bd408d96b8b22a88c58a0f49ce7c",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.BrauerSum.match_erh": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 76168,
+  "owners": 2424,
+  "paths": {
+   "AegisERH.ExtendedRiemannHypothesis": [
+    "AegisOmega.BrauerSum.match_erh",
+    "AegisERH.ExtendedRiemannHypothesis"
+   ],
+   "AegisOmega.BrauerSum.actual": [
+    "AegisOmega.BrauerSum.match_erh",
+    "AegisOmega.BrauerSum.actual"
+   ],
+   "AegisOmega.BrauerSum.match_erh": [
+    "AegisOmega.BrauerSum.match_erh"
+   ]
+  },
+  "project": {
+   "AegisBrauerContinuationV1": 3,
+   "AegisERH.Reduction": 3,
+   "AegisERH.S3Bridge": 3,
+   "AegisQuadraticStripV1": 1
+  },
+  "references": 2096865,
+  "rootOwner": "AegisBrauerContinuationV1",
+  "sensitive": [
+   "AegisERH.ExtendedRiemannHypothesis"
+  ],
+  "sortedNamesSha256": "ee47479e88e4ab8f7eae8f921d8fa00f1c667929825c8bf4a3c54d69f86a2cd0",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.BrauerSum.prod_coeff": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 37734,
+  "owners": 1322,
+  "paths": {
+   "AegisOmega.BrauerSum.prod_coeff": [
+    "AegisOmega.BrauerSum.prod_coeff"
+   ]
+  },
+  "project": {
+   "AegisBrauerSeriesV1": 4,
+   "AegisERH.Brauer": 9
+  },
+  "references": 798884,
+  "rootOwner": "AegisBrauerSeriesV1",
+  "sensitive": [],
+  "sortedNamesSha256": "eda7cb6939a39ae359bcf878ea14c35893c94d72d2a48e804d9cf7380fcf181a",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.BrauerSum.prod_series": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 67176,
+  "owners": 2126,
+  "paths": {
+   "AegisOmega.BrauerSum.prod_series": [
+    "AegisOmega.BrauerSum.prod_series"
+   ]
+  },
+  "project": {
+   "AegisBrauerSeriesV1": 2,
+   "AegisERH.Brauer": 2
+  },
+  "references": 1723671,
+  "rootOwner": "AegisBrauerSeriesV1",
+  "sensitive": [],
+  "sortedNamesSha256": "dae8a70f569f6efecb026c7220710bc9400883a1e08c66d0c568272b54320331",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.BrauerSum.residue_relation": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 41414,
+  "owners": 1426,
+  "paths": {
+   "AegisOmega.BrauerSum.residue_relation": [
+    "AegisOmega.BrauerSum.residue_relation"
+   ],
+   "AegisOmega.BrauerSum.sum_cycles": [
+    "AegisOmega.BrauerSum.residue_relation",
+    "AegisOmega.BrauerSum.sum_cycles"
+   ]
+  },
+  "project": {
+   "AegisBrauerActionsV1": 4,
+   "AegisBrauerPrimesV1": 1,
+   "AegisERH.Brauer": 15
+  },
+  "references": 937032,
+  "rootOwner": "AegisBrauerPrimesV1",
+  "sensitive": [],
+  "sortedNamesSha256": "dae2ac3e0a3265319201250997018191a23a041213ccd49bb24e8b9ea11e67a9",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.BrauerSum.s3": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 95618,
+  "owners": 3032,
+  "paths": {
+   "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy": [
+    "AegisOmega.BrauerSum.s3",
+    "AegisERH.S3.dedekindERH_K_iff",
+    "AegisERH.S3.dedekindZetaC_K_eq_zero_iff",
+    "AegisERH.S3.bridge",
+    "AegisERH.S3.dedekindZetaC_mul_sq_eq",
+    "AegisERH.S3.dedekindZeta_mul_riemannZeta_sq",
+    "AegisERH.Brauer.dedekindZeta_fixedField_mul_eq_of_fixedBy"
+   ],
+   "AegisERH.DirichletLZerosOnLine": [
+    "AegisOmega.BrauerSum.s3",
+    "AegisERH.DirichletLZerosOnLine"
+   ],
+   "AegisERH.S3.A3": [
+    "AegisOmega.BrauerSum.s3",
+    "AegisERH.S3.dedekindERH_K_iff",
+    "AegisERH.S3.dedekindZetaC_K_eq_zero_iff",
+    "AegisERH.S3.bridge",
+    "AegisERH.S3.GA3",
+    "AegisERH.S3.A3"
+   ],
+   "AegisERH.S3.dedekindERH_K_iff": [
+    "AegisOmega.BrauerSum.s3",
+    "AegisERH.S3.dedekindERH_K_iff"
+   ],
+   "AegisOmega.BrauerSum.s3": [
+    "AegisOmega.BrauerSum.s3"
+   ]
+  },
+  "project": {
+   "AegisBrauerContinuationV1": 1,
+   "AegisERH.Brauer": 30,
+   "AegisERH.Reduction": 2,
+   "AegisERH.S3Brauer": 24,
+   "AegisERH.S3Bridge": 11,
+   "AegisERH.S3Cyclotomic": 7,
+   "AegisERH.S3Field": 11,
+   "AegisQuadraticStripV1": 1
+  },
+  "references": 2726016,
+  "rootOwner": "AegisBrauerContinuationV1",
+  "sensitive": [],
+  "sortedNamesSha256": "c04c14dcc4c4e5eada9ac562cad53bab0058bfc276bf27dfd9d1c3052724e187",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.BrauerSum.sum_cycles": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 25878,
+  "owners": 948,
+  "paths": {
+   "AegisOmega.BrauerSum.sum_cycles": [
+    "AegisOmega.BrauerSum.sum_cycles"
+   ]
+  },
+  "project": {
+   "AegisBrauerActionsV1": 4,
+   "AegisERH.Brauer": 10
+  },
+  "references": 480192,
+  "rootOwner": "AegisBrauerActionsV1",
+  "sensitive": [],
+  "sortedNamesSha256": "c8f542df119612a764d048169b2c54c146764b803e654b73d51419a5115fcb44",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.BrauerSum.transfer": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 83602,
+  "owners": 2651,
+  "paths": {
+   "AegisERH.ExtendedRiemannHypothesis": [
+    "AegisOmega.BrauerSum.transfer",
+    "AegisERH.ExtendedRiemannHypothesis"
+   ],
+   "AegisOmega.BrauerSum.actual": [
+    "AegisOmega.BrauerSum.transfer",
+    "AegisOmega.BrauerSum.actual"
+   ],
+   "AegisOmega.BrauerSum.analytic_relation": [
+    "AegisOmega.BrauerSum.transfer",
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation"
+   ],
+   "AegisOmega.BrauerSum.coeff_of_relation": [
+    "AegisOmega.BrauerSum.transfer",
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation"
+   ],
+   "AegisOmega.BrauerSum.prod_coeff": [
+    "AegisOmega.BrauerSum.transfer",
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.prod_coeff"
+   ],
+   "AegisOmega.BrauerSum.prod_series": [
+    "AegisOmega.BrauerSum.transfer",
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.prod_series"
+   ],
+   "AegisOmega.BrauerSum.residue_relation": [
+    "AegisOmega.BrauerSum.transfer",
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.residue_relation"
+   ],
+   "AegisOmega.BrauerSum.sum_cycles": [
+    "AegisOmega.BrauerSum.transfer",
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.residue_relation",
+    "AegisOmega.BrauerSum.sum_cycles"
+   ],
+   "AegisOmega.BrauerSum.transfer": [
+    "AegisOmega.BrauerSum.transfer"
+   ],
+   "AegisOmega.BrauerSum.zero_transfer": [
+    "AegisOmega.BrauerSum.transfer",
+    "AegisOmega.BrauerSum.zero_transfer"
+   ],
+   "AegisOmega.BrauerSum.zeta_of_relation": [
+    "AegisOmega.BrauerSum.transfer",
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation"
+   ]
+  },
+  "project": {
+   "AegisBrauerActionsV1": 4,
+   "AegisBrauerContinuationV1": 5,
+   "AegisBrauerFiniteV1": 4,
+   "AegisBrauerPrimesV1": 1,
+   "AegisBrauerSeriesV1": 5,
+   "AegisERH.Brauer": 26,
+   "AegisERH.Reduction": 3,
+   "AegisQuadraticStripV1": 1
+  },
+  "references": 2329061,
+  "rootOwner": "AegisBrauerContinuationV1",
+  "sensitive": [
+   "AegisERH.ExtendedRiemannHypothesis"
+  ],
+  "sortedNamesSha256": "52362801c020aa1b8ec41e36e5f153a666309098fc20af5d9ae091b0a1ae0d05",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.BrauerSum.zero_transfer": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 83597,
+  "owners": 2650,
+  "paths": {
+   "AegisOmega.BrauerSum.analytic_relation": [
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation"
+   ],
+   "AegisOmega.BrauerSum.coeff_of_relation": [
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation"
+   ],
+   "AegisOmega.BrauerSum.prod_coeff": [
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.prod_coeff"
+   ],
+   "AegisOmega.BrauerSum.prod_series": [
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.prod_series"
+   ],
+   "AegisOmega.BrauerSum.residue_relation": [
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.residue_relation"
+   ],
+   "AegisOmega.BrauerSum.sum_cycles": [
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.residue_relation",
+    "AegisOmega.BrauerSum.sum_cycles"
+   ],
+   "AegisOmega.BrauerSum.zero_transfer": [
+    "AegisOmega.BrauerSum.zero_transfer"
+   ],
+   "AegisOmega.BrauerSum.zeta_of_relation": [
+    "AegisOmega.BrauerSum.zero_transfer",
+    "AegisOmega.BrauerSum.analytic_relation",
+    "AegisOmega.BrauerSum.zeta_of_relation"
+   ]
+  },
+  "project": {
+   "AegisBrauerActionsV1": 4,
+   "AegisBrauerContinuationV1": 3,
+   "AegisBrauerFiniteV1": 4,
+   "AegisBrauerPrimesV1": 1,
+   "AegisBrauerSeriesV1": 5,
+   "AegisERH.Brauer": 26,
+   "AegisQuadraticStripV1": 1
+  },
+  "references": 2328853,
+  "rootOwner": "AegisBrauerContinuationV1",
+  "sensitive": [],
+  "sortedNamesSha256": "fd16a797931e322ec68348a08a5bd5211f78f96debfa688977dbd21471dc7542",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.BrauerSum.zeta_of_relation": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 76653,
+  "owners": 2424,
+  "paths": {
+   "AegisOmega.BrauerSum.coeff_of_relation": [
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation"
+   ],
+   "AegisOmega.BrauerSum.prod_coeff": [
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.prod_coeff"
+   ],
+   "AegisOmega.BrauerSum.prod_series": [
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.prod_series"
+   ],
+   "AegisOmega.BrauerSum.residue_relation": [
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.residue_relation"
+   ],
+   "AegisOmega.BrauerSum.sum_cycles": [
+    "AegisOmega.BrauerSum.zeta_of_relation",
+    "AegisOmega.BrauerSum.coeff_of_relation",
+    "AegisOmega.BrauerSum.residue_relation",
+    "AegisOmega.BrauerSum.sum_cycles"
+   ],
+   "AegisOmega.BrauerSum.zeta_of_relation": [
+    "AegisOmega.BrauerSum.zeta_of_relation"
+   ]
+  },
+  "project": {
+   "AegisBrauerActionsV1": 4,
+   "AegisBrauerFiniteV1": 4,
+   "AegisBrauerPrimesV1": 1,
+   "AegisBrauerSeriesV1": 5,
+   "AegisERH.Brauer": 26
+  },
+  "references": 2017334,
+  "rootOwner": "AegisBrauerFiniteV1",
+  "sensitive": [],
+  "sortedNamesSha256": "e6b8a1a3ac5e95021cc5623801e7f1b030204aac3305bacf868e203256383f55",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.QuadraticStrip.actual": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 81293,
+  "owners": 2566,
+  "paths": {
+   "AegisOmega.QuadraticStrip.actual": [
+    "AegisOmega.QuadraticStrip.actual"
+   ]
+  },
+  "project": {
+   "AegisERH.Reduction": 1,
+   "AegisQuadraticStripV1": 3
+  },
+  "references": 2227877,
+  "rootOwner": "AegisQuadraticStripV1",
+  "sensitive": [],
+  "sortedNamesSha256": "90fd855f5db256f174f0ebfec24823af43b781e43689004bca5bfa5c769204cc",
+  "upstreamNewLib": 0
+ },
+ "AegisOmega.QuadraticStrip.quadratic": {
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "constants": 81529,
+  "owners": 2573,
+  "paths": {
+   "AegisERH.DirichletLZerosOnLine": [
+    "AegisOmega.QuadraticStrip.quadratic",
+    "AegisERH.DirichletLZerosOnLine"
+   ],
+   "AegisERH.ExtendedRiemannHypothesis": [
+    "AegisOmega.QuadraticStrip.quadratic",
+    "AegisERH.ExtendedRiemannHypothesis"
+   ],
+   "AegisOmega.QuadraticStrip.actual": [
+    "AegisOmega.QuadraticStrip.quadratic",
+    "AegisOmega.QuadraticStrip.actual"
+   ],
+   "AegisOmega.QuadraticStrip.quadratic": [
+    "AegisOmega.QuadraticStrip.quadratic"
+   ]
+  },
+  "project": {
+   "AegisERH.Reduction": 4,
+   "AegisQuadraticStripV1": 6
+  },
+  "references": 2236265,
+  "rootOwner": "AegisQuadraticStripV1",
+  "sensitive": [
+   "AegisERH.ExtendedRiemannHypothesis"
+  ],
+  "sortedNamesSha256": "f185f6078046a9ad0b53154c7d974d4a726fa11e5d9d0522e581695cd99f0f68",
+  "upstreamNewLib": 0
+ }
+}

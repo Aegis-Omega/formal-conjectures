@@ -1,0 +1,30 @@
+import CvSL138AllowanceFarEndBlock00V1
+import CvSL138AllowanceFarEndBlock05V1
+import CvSL138AllowanceFarEndBlock10V1
+import CvSL138AllowanceFarEndBlock15V1
+import CvSL138AllowanceFarEndBlock20V1
+import CvSL138AllowanceFarEndBlock25V1
+import CvSL138AllowanceFarEndBlock30V1
+import CvSL138AllowanceFarEndBlock35V1
+import CvSL138AllowanceFarEndBlock40V1
+import CvSL138AllowanceFarEndBlock45V1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+open AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138AllowanceFarEndsV1 AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138AllowanceEvalV1
+namespace AEGIS.CvSL138AllowanceFarEndSumsV1
+
+theorem sum_left : Iv.sum Finset.univ (farErrorIv left) = ⟨10317603368339620761261020402874170078614127528803324241, 10317603368339620761261020402874170078614127528803331049⟩ := by
+  rw [← sumBlocks_all (farErrorIv left) [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 15] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block0_0, block0_32, block0_64, block0_96, block0_128, block0_160, block0_192, block0_224, block0_256, block0_288, block0_320, block0_352, block0_384, block0_416, block0_448, block0_480, block0_512, block0_544, block0_576, block0_608, block0_640, block0_672, block0_704]
+  decide +kernel
+
+theorem sum_right : Iv.sum Finset.univ (farErrorIv right) = ⟨10317848235770082153639777209643052265039006765790526685, 10317848235770082153639777209643052265039006765790533491⟩ := by
+  rw [← sumBlocks_all (farErrorIv right) [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 15] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, block1_0, block1_32, block1_64, block1_96, block1_128, block1_160, block1_192, block1_224, block1_256, block1_288, block1_320, block1_352, block1_384, block1_416, block1_448, block1_480, block1_512, block1_544, block1_576, block1_608, block1_640, block1_672, block1_704]
+  decide +kernel
+
+end AEGIS.CvSL138AllowanceFarEndSumsV1
+
+#print axioms AEGIS.CvSL138AllowanceFarEndSumsV1.sum_left
+#print axioms AEGIS.CvSL138AllowanceFarEndSumsV1.sum_right

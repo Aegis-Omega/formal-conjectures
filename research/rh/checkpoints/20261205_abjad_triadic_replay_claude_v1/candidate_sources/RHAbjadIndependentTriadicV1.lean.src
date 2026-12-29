@@ -1,0 +1,276 @@
+import RHAbjadSignedSchurAssemblyV1
+import RHPrimeThreeWindowV1
+import Mathlib.Algebra.Field.GeomSum
+
+open Set Finset Complex
+open scoped BigOperators
+set_option autoImplicit false
+noncomputable section
+namespace AEGIS.RHAbjadIndependentTriadicV1
+open AEGIS.WeilMixedAlgebraV2 AEGIS.WeilMixedClosureV2 AEGIS.WeilDisjointEnergyV2
+open AEGIS.WeilSeparatedArchBridgeV31 AEGIS.WeilThreeBlockCrossPrimeV28
+open AEGIS.WeilThreeBlockAnalyticConstantsV21 AEGIS.WeilThreeBlockTranslatedPacketsV22
+open AEGIS.RHDyadicDiagonalV13 AEGIS.RHRationalNinePacketPrimeWindowV1
+open AEGIS.RHPrimeThreeWindowV1 AEGIS.RHActualMixedDefectV1
+open AEGIS.RHGramExpansionV13 AEGIS.RHArchRow29V1
+open AEGIS.RHAbjadMod101SchurV1
+
+/-- A (3^k) gap isolates a single prime power even with unrelated shapes. -/
+theorem distinct_prime_at_triadic_gap
+    (p q : WeilCompactSmoothGV1) (r a b : ℝ) (k : ℕ) (hk : 1 ≤ k)
+    (hr : 0 < r) (hrFine : r ≤ 1/256) (hsmall : 2*r ≤ 1/(2*(3:ℝ)^k))
+    (hp : HalfWidthAt p r a) (hq : HalfWidthAt q r b)
+    (hgap : b-a = (k:ℝ)*Real.log 3) :
+    ‖WeilPrimeSumV1 (mixed p q)‖ ≤
+      Real.log 3 * triadicHalf k * ((energy p.1 + energy q.1)/2) := by
+  have hzero (u : ℝ) (hu : |u+(b-a)| > 2*r) : mixed p q (Real.exp u) = 0 := by
+    have h := abs_cases (u+(b-a))
+    have hout : u < (a-r)-(b+r) ∨ (a+r)-(b-r) < u := by
+      rcases h with ⟨he,_⟩ | ⟨he,_⟩
+      · right
+        rw [he] at hu
+        linarith
+      · left
+        rw [he] at hu
+        linarith
+    have hz := logCross_zero_outside p q (a-r) (a+r) (b-r) (b+r) u hp hq hout
+    rw [logCross_eq_mixed_v28] at hz
+    exact (mul_eq_zero.mp hz).resolve_left (Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne')
+  have hpos (m : ℕ) (hm : 0 < m) : mixed p q (m:ℝ) = 0 := by
+    have hm0 : 0 < (m:ℝ) := by exact_mod_cast hm
+    have hm1 : 1 ≤ (m:ℝ) := by exact_mod_cast hm
+    have hk1 : 1 ≤ (k:ℝ) := by exact_mod_cast hk
+    have hlog := Real.log_nonneg hm1
+    have hlog3 : 2/3 < Real.log 3 := (by norm_num : (2:ℝ)/3 < 693/1000).trans (log_two_lower.trans log_two_lt_log_three)
+    have hg := mul_le_mul_of_nonneg_right hk1 (show 0 ≤ Real.log 3 by linarith)
+    have hx : 2*r < Real.log (m:ℝ) + (b-a) := by rw [hgap]; linarith
+    simpa only [Real.exp_log hm0] using hzero (Real.log (m:ℝ)) (hx.trans_le (le_abs_self _))
+  have hneg (m : ℕ) (hm : 0 < m) (hne : m ≠ 3^k) : mixed p q ((m:ℝ)⁻¹) = 0 := by
+    have hm0 : 0 < (m:ℝ) := by exact_mod_cast hm
+    have ha : 2*r < |Real.log (m:ℝ) - (k:ℝ)*Real.log 3| :=
+      lt_of_not_ge fun h => hne (nat_eq_pow_three_of_log_window k hk r hr hsmall hm h)
+    have hb : 2*r < |-Real.log (m:ℝ) + (b-a)| := by
+      rw [hgap, show -Real.log (m:ℝ) + (k:ℝ)*Real.log 3 =
+        -(Real.log (m:ℝ) - (k:ℝ)*Real.log 3) by ring, abs_neg]
+      exact ha
+    simpa only [Real.exp_neg, Real.exp_log hm0] using hzero (-Real.log (m:ℝ)) hb
+  have hsingle : WeilPrimeSumV1 (mixed p q) =
+      WeilPrimeTermV1 (mixed p q) (3^k-1) := by
+    unfold WeilPrimeSumV1
+    apply tsum_eq_single (3^k-1)
+    intro n hn
+    have hne : n+1 ≠ 3^k := by omega
+    simp only [WeilPrimeTermV1, hpos (n+1) (by omega), hneg (n+1) (by omega) hne,
+      mul_zero, add_zero]
+  have hidx : 3^k-1+1 = 3^k := Nat.sub_add_cancel (Nat.one_le_pow k 3 (by norm_num))
+  have hlog0 : 0 ≤ Real.log (3:ℝ) := Real.log_nonneg (by norm_num)
+  rw [hsingle, WeilPrimeTermV1, hidx, hpos (3^k) (by positivity), zero_add,
+    vonMangoldt_three_pow k hk, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hlog0]
+  have h := distinct_reciprocal_mixed_norm_le_mean_energy_v1 p q (3^k) (by positivity)
+  rw [triadicHalf]
+  push_cast at h ⊢
+  rw [Real.log_pow] at h
+  simpa only [mul_assoc] using mul_le_mul_of_nonneg_left h hlog0
+
+def pairCost (k : ℕ) : ℝ :=
+  (1/9 : ℝ)^k + ((1/32 : ℝ)*(54/53))*((1/145 : ℝ)^k)
+
+theorem pairCost_nonneg (k : ℕ) : 0 ≤ pairCost k := by unfold pairCost; positivity
+
+private theorem triadic_four (k : ℕ) : triadicHalf (4*k) = (1/9 : ℝ)^k := by
+  unfold triadicHalf
+  rw [show -(((4*k:ℕ):ℝ)*Real.log 3)/2 = (k:ℝ)*(-(Real.log 3 + Real.log 3)) by push_cast; ring,
+    Real.exp_nat_mul, Real.exp_neg, Real.exp_add]
+  norm_num [Real.exp_log]
+
+private theorem log_three_le_two : Real.log (3:ℝ) ≤ 2 := by
+  rw [Real.log_le_iff_le_exp (by norm_num)]
+  linarith [Real.add_one_le_exp (2:ℝ)]
+
+private theorem row_pairCost {n : ℕ} (i : Fin (n+1)) :
+    (∑ j ∈ (Finset.univ : Finset (Fin (n+1))).erase i, pairCost (Nat.dist i j))
+      ≤ (16413/65536 : ℝ) := by
+  have hI : (Finset.Icc 1 n : Finset ℕ) = Finset.Ico 1 (n+1) := by ext k; simp
+  have hsum : (∑ k ∈ Finset.Icc 1 n, (1/9 : ℝ)^k) ≤ 1/8 := by
+    rw [hI]
+    have h := geom_sum_Ico_le_of_lt_one
+      (x := (1/9:ℝ)) (m := 1) (n := n+1) (by norm_num) (by norm_num)
+    norm_num at h ⊢
+    exact h
+  have h := rowSum_le (n := n) (c := fun k => (1/9:ℝ)^k) (by intro k; positivity) i
+  change (∑ j ∈ (Finset.univ : Finset (Fin (n+1))).erase i, (1/9 : ℝ)^Nat.dist i j) ≤ _ at h
+  have ha := geometric_arch_row_29 i
+  unfold pairCost
+  rw [sum_add_distrib]
+  linarith
+
+theorem independent_triadic_pairs
+    {n : ℕ} (gs : Fin (n+1) → WeilCompactSmoothGV1) (center : Fin (n+1) → ℝ)
+    (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
+    (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
+    (hm : ∀ i, WeilMomentConditionsV1 (gs i))
+    (hw : ∀ i, HalfWidthAt (gs i) r (center i))
+    (hgap : ∀ i j, i < j → center j-center i = ((4*Nat.dist i j:ℕ):ℝ)*Real.log 3)
+    (i j : Fin (n+1)) (hij : i < j) :
+    ‖B (gs i) (gs j)‖ ≤ pairCost (Nat.dist i j) *
+      (energy (gs i).1 + energy (gs j).1) := by
+  have hdval : Nat.dist i j = j.val - i.val :=
+    Nat.dist_eq_sub_of_le (le_of_lt hij)
+  have hk : 1 ≤ Nat.dist i j := by
+    have hi : i.val < j.val := hij
+    omega
+  have hkN : Nat.dist i j ≤ n := by
+    have hj := j.isLt
+    omega
+  have hpw : (3:ℝ)^(4*Nat.dist i j) ≤ 3^(4*n) :=
+    pow_le_pow_right₀ (by norm_num) (by omega)
+  have hsmall := hscale.trans (div_le_div_of_nonneg_left
+    (by norm_num : (0:ℝ) ≤ 1) (by positivity : 0 < 2*(3:ℝ)^(4*Nat.dist i j))
+      (by gcongr))
+  have hprime := distinct_prime_at_triadic_gap (gs i) (gs j) r (center i) (center j)
+    (4*Nat.dist i j) (by omega) hr hrFine hsmall (hw i) (hw j) (hgap i j hij)
+  rw [triadic_four] at hprime
+  have he : 0 ≤ energy (gs i).1 + energy (gs j).1 :=
+    add_nonneg (energy_nonnegative _) (energy_nonnegative _)
+  have hprime' : ‖WeilPrimeSumV1 (mixed (gs i) (gs j))‖ ≤
+      (1/9:ℝ)^Nat.dist i j * (energy (gs i).1 + energy (gs j).1) :=
+    hprime.trans (by
+      have hlo := mul_le_mul_of_nonneg_right log_three_le_two
+        (show 0 ≤ (1/9:ℝ)^Nat.dist i j * ((energy (gs i).1 + energy (gs j).1)/2) by positivity)
+      nlinarith only [hlo])
+  have hwidth (i : Fin (n+1)) : WidthOneOneTwentyEightAt (gs i) (center i) := by
+    intro x hx
+    obtain ⟨ha,hb⟩ := hw i hx
+    exact ⟨by linarith,by linarith⟩
+  have hsep : (65/32:ℝ)*(Nat.dist i j : ℝ) ≤ center j-center i := by
+    rw [hgap i j hij, Nat.cast_mul]
+    have hl : 2/3 < Real.log 3 := (by norm_num : (2:ℝ)/3 < 693/1000).trans (log_two_lower.trans log_two_lt_log_three)
+    have h := mul_le_mul_of_nonneg_right hl.le (Nat.cast_nonneg (α := ℝ) (Nat.dist i j))
+    norm_num
+    nlinarith only [h, Nat.cast_nonneg (α := ℝ) (Nat.dist i j)]
+  have hB := actual_B_norm_le_prime_plus_arch145 (gs i) (gs j) _ _
+    (hwidth i) (hwidth j) (hm i) (Nat.dist i j) hk hsep
+  exact hB.trans ((add_le_add hprime' (le_refl _)).trans_eq (by unfold pairCost; ring))
+
+open AEGIS.RHActualUniversalFineGramV1 AEGIS.RHAbjadMod101V1
+
+private theorem fine_width {g : WeilCompactSmoothGV1} {r a : ℝ}
+    (hr : r ≤ 1/256) (h : HalfWidthAt g r a) :
+    WidthOneOneTwentyEightAt g a := by
+  intro x hx
+  obtain ⟨hl,hu⟩ := h hx
+  exact ⟨by linarith, by linarith⟩
+
+/-- Actual coercivity on the specified lattice for any number of independent atoms. -/
+theorem independent_triadic_coercive
+    {n : ℕ} (gs : Fin (n+1) → WeilCompactSmoothGV1) (center : Fin (n+1) → ℝ)
+    (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
+    (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
+    (hm : ∀ i, WeilMomentConditionsV1 (gs i))
+    (hw : ∀ i, HalfWidthAt (gs i) r (center i))
+    (hgap : ∀ i j, i < j → center j-center i = ((4*Nat.dist i j:ℕ):ℝ)*Real.log 3) :
+    (B (packetSum (fun _ => (1:ℂ)) gs) (packetSum (fun _ => (1:ℂ)) gs)).re ≤
+      -((5671/3200 : ℝ) - 2*(16413/65536)) * ∑ i, energy (gs i).1 := by
+  let c (i j : Fin (n+1)) := pairCost (Nat.dist i j)
+  have hsym (i j : Fin (n+1)) : c i j = c j i := by dsimp [c]; rw [Nat.dist_comm]
+  have hdiag (i : Fin (n+1)) := AEGIS.RHFineDiagonalUpgradeV3.fine_diagonal_5671_over_3200_v3
+    (gs i) (center i) (fine_width hrFine (hw i))
+  have hp (i j : Fin (n+1)) (hij : i < j) :
+      (B (gs i) (gs j)).re ≤ c i j * (energy (gs i).1 + energy (gs j).1) :=
+    (Complex.re_le_norm _).trans
+      (independent_triadic_pairs gs center r hr hrFine hscale hm hw hgap i j hij)
+  have hcross (i j : Fin (n+1)) (hij : i ≠ j) :
+      (B (gs i) (gs j)).re ≤ c i j * (energy (gs i).1 + energy (gs j).1) := by
+    rcases lt_or_gt_of_ne hij with hlt | hgt
+    · exact hp i j hlt
+    · rw [B_hermitian (gs j) (gs i), Complex.conj_re, hsym i j, add_comm]
+      exact hp j i hgt
+  have hb := actual_mixed_defect_le_of_signed_symmetric_row gs c (16413/65536) hsym
+    hcross row_pairCost
+  have hd := fine_mixed_defect_lower_bound n gs hdiag
+  have he :
+      (B (packetSum (fun _ => (1:ℂ)) gs) (packetSum (fun _ => (1:ℂ)) gs)).re =
+        (∑ i, ∑ j, B (gs i) (gs j)).re := by
+    rw [B_packetSum]
+    simp
+  rw [he]
+  linarith only [hb,hd]
+
+def q16Cost (k : ℕ) : ℕ := ⌈65536 * pairCost k⌉₊
+
+private theorem q16_cost_row {n : ℕ} (i : Fin (n+1)) :
+    (∑ j ∈ (Finset.univ : Finset (Fin (n+1))).erase i, q16Cost (Nat.dist i j)) ≤ 16413+n := by
+  have he (j : Fin (n+1)) :
+      (q16Cost (Nat.dist i j) : ℝ) ≤ 65536 * pairCost (Nat.dist i j) + 1 :=
+    (Nat.ceil_lt_add_one (mul_nonneg (by norm_num) (pairCost_nonneg _))).le
+  have h := (Finset.sum_le_sum fun j (_ : j ∈ Finset.univ.erase i) => he j)
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum] at h
+  have hc : (∑ _j ∈ (Finset.univ : Finset (Fin (n+1))).erase i, (1:ℝ)) = n := by simp
+  rw [hc] at h
+  have hreal := row_pairCost i
+  have hb : (∑ j ∈ (Finset.univ : Finset (Fin (n+1))).erase i,
+      (q16Cost (Nat.dist i j) : ℝ)) ≤ (16413:ℝ)+n := by linarith only [h,hreal]
+  exact_mod_cast hb
+
+theorem independent_triadic_node_six
+    {n : ℕ} (gs : Fin (n+1) → WeilCompactSmoothGV1) (center : Fin (n+1) → ℝ)
+    (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
+    (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
+    (hm : ∀ i, WeilMomentConditionsV1 (gs i))
+    (hw : ∀ i, HalfWidthAt (gs i) r (center i))
+    (hgap : ∀ i j, i < j → center j-center i = ((4*Nat.dist i j:ℕ):ℝ)*Real.log 3)
+    (i j : Fin (n+1)) (hij : i < j) :
+    0 ≤ WeilTwoPointValueV1
+      (((q16Cost (Nat.dist i j) : ℝ)/65536) * energy (gs i).1 +
+       ((q16Cost (Nat.dist j i) : ℝ)/65536) * energy (gs j).1)
+      (B (gs i) (gs j)) (AbjadPhaseV1 6) := by
+  apply (negative_one_phase_iff _ _).mpr
+  have hpair := (Complex.re_le_norm _).trans
+    (independent_triadic_pairs gs center r hr hrFine hscale hm hw hgap i j hij)
+  have hc : pairCost (Nat.dist i j) ≤ (q16Cost (Nat.dist i j) : ℝ)/65536 := by
+    apply (le_div_iff₀ (by norm_num)).mpr
+    rw [mul_comm]
+    exact Nat.le_ceil _
+  rw [Nat.dist_comm j i, ← mul_add]
+  exact hpair.trans (mul_le_mul_of_nonneg_right hc
+    (add_nonneg (energy_nonnegative _) (energy_nonnegative _)))
+
+/-- The rounded independent-atom rows instantiate the existing node-six Q16 consumer. -/
+theorem independent_triadic_q16_coercive
+    {n : ℕ} (hn : n ≤ 41017) (gs : Fin (n+1) → WeilCompactSmoothGV1)
+    (center : Fin (n+1) → ℝ) (r : ℝ) (hr : 0 < r) (hrFine : r ≤ 1/256)
+    (hscale : 2*r ≤ 1/(2*(3:ℝ)^(4*n)))
+    (hm : ∀ i, WeilMomentConditionsV1 (gs i))
+    (hw : ∀ i, HalfWidthAt (gs i) r (center i))
+    (hgap : ∀ i j, i < j → center j-center i = ((4*Nat.dist i j:ℕ):ℝ)*Real.log 3) :
+    (B (packetSum (fun _ => (1:ℂ)) gs) (packetSum (fun _ => (1:ℂ)) gs)).re ≤
+      -(641 / 32768 : ℝ) * (∑ i, energy (gs i).1) := by
+  apply actual_weil_weighted_q16_of_abjad_minus_upper_rows gs Fin.val
+    (fun i j => q16Cost (Nat.dist i j)) (fun _ => 1) 0 (16413+n)
+  · intro i
+    simp
+  · intro i
+    exact AEGIS.RHFineDiagonalUpgradeV3.fine_diagonal_5671_over_3200_v3
+      (gs i) (center i) (fine_width hrFine (hw i))
+  · intro i j hij
+    simpa using independent_triadic_node_six gs center r hr hrFine hscale hm hw hgap i j hij
+  · intro i
+    simp only [zero_mul]
+    apply le_of_eq
+    apply sum_eq_zero
+    intro j hj
+    have hne : i.val ≠ j.val := fun he => (Finset.mem_erase.mp hj).1 (Fin.ext he.symm)
+    simp [hne]
+  · intro i
+    simp only [mul_one]
+    refine (sum_le_sum fun j _ => ?_).trans (q16_cost_row i)
+    split_ifs <;> simp
+  · omega
+
+#print axioms independent_triadic_coercive
+#print axioms independent_triadic_node_six
+#print axioms independent_triadic_q16_coercive
+
+#print axioms distinct_prime_at_triadic_gap
+#print axioms independent_triadic_pairs
+end AEGIS.RHAbjadIndependentTriadicV1

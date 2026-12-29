@@ -1,0 +1,149 @@
+{
+ "AuditEta": {
+  "rc": 0,
+  "seconds": 21.6,
+  "sorryAx": false,
+  "pathsRc": 0,
+  "typesSame": true,
+  "roots": 59,
+  "rootsSame": true,
+  "fieldMismatches": [
+   [
+    "AegisERH.EtaRay108.coefficient",
+    "constants"
+   ],
+   [
+    "AegisERH.EtaRay108.coefficient",
+    "sortedNamesSha256"
+   ],
+   [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "constants"
+   ],
+   [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "sortedNamesSha256"
+   ],
+   [
+    "AegisERH.EtaRay108.eta108_psi",
+    "constants"
+   ],
+   [
+    "AegisERH.EtaRay108.eta108_psi",
+    "sortedNamesSha256"
+   ],
+   [
+    "AegisERH.EtaRay108.exact_conductor",
+    "constants"
+   ],
+   [
+    "AegisERH.EtaRay108.exact_conductor",
+    "sortedNamesSha256"
+   ],
+   [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "constants"
+   ],
+   [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "sortedNamesSha256"
+   ]
+  ],
+  "jsonIdentical": false,
+  "tsvSha": "87001fad742b67c5efa4eec42580758b058fc95fef88b9c921ccae4b91531479"
+ },
+ "AuditMasks": {
+  "rc": 0,
+  "seconds": 14.2,
+  "sorryAx": false,
+  "pathsRc": 0,
+  "typesSame": true,
+  "roots": 16,
+  "rootsSame": true,
+  "fieldMismatches": [],
+  "jsonIdentical": true,
+  "tsvSha": "f6802700fc9ae2e2f9e7d3cf75295ff7f65db73124021f18ca0c154231ddfff4"
+ },
+ "AuditArtin": {
+  "rc": 0,
+  "seconds": 22.7,
+  "sorryAx": false,
+  "pathsRc": 0,
+  "typesSame": true,
+  "roots": 76,
+  "rootsSame": true,
+  "fieldMismatches": [],
+  "jsonIdentical": false,
+  "tsvSha": "49ea44fc0b5bbcab6ea30ef3e6244b0863e3c50ecc29238860f437722cea2649"
+ },
+ "overlay": {
+  "rc": 0,
+  "seconds": 36.4,
+  "changed": [
+   "changed _private.TauCeti.NumberTheory.ClassFieldTheory.Brauer.MaximalUnramified.0.TauCeti.ClassFieldTheory.exists_relBrInfl_eq_layerInv_eq",
+   "new _private.TauCeti.NumberTheory.ClassFieldTheory.Brauer.MaximalUnramified.0.TauCeti.ClassFieldTheory.infl_between_subfields"
+  ],
+  "replayed": true
+ },
+ "AuditOverlay": {
+  "rc": 0,
+  "seconds": 26.9,
+  "sorryAx": false,
+  "pathsRc": 0,
+  "typesSame": true,
+  "roots": 65,
+  "rootsSame": true,
+  "fieldMismatches": [
+   [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "constants"
+   ],
+   [
+    "AegisERH.EtaRay108.conductor_and_coefficients",
+    "sortedNamesSha256"
+   ],
+   [
+    "AegisERH.EtaRay108.eta108_psi",
+    "constants"
+   ],
+   [
+    "AegisERH.EtaRay108.eta108_psi",
+    "sortedNamesSha256"
+   ],
+   [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "constants"
+   ],
+   [
+    "AegisERH.EtaRay108.negative_coefficient",
+    "sortedNamesSha256"
+   ]
+  ],
+  "jsonIdentical": false,
+  "tsvSha": "63c9169b413690c5016d951e63041e5c4bb0a351d2cce908bd9baad2755ba401"
+ },
+ "AuditProof": {
+  "rc": 0,
+  "seconds": 27.9,
+  "sorryAx": false,
+  "pathsRc": 0,
+  "typesSame": true,
+  "roots": 83,
+  "rootsSame": true,
+  "fieldMismatches": [],
+  "jsonIdentical": false,
+  "tsvSha": "a7395b7c56a9bdd7a66e5934632246a9fb5bc810a80498c4afc9ac06ea002028"
+ },
+ "AuditAlt": {
+  "rc": 0,
+  "seconds": 22.2,
+  "sorryAx": false,
+  "pathsRc": 0,
+  "typesSame": true,
+  "roots": 24,
+  "rootsSame": true,
+  "fieldMismatches": [],
+  "jsonIdentical": false,
+  "tsvSha": "c65cf19dcbd09fe7a8fec3c160295e8cf48fe9e5ae3572c3e324fbf06a455ef0"
+ }
+}

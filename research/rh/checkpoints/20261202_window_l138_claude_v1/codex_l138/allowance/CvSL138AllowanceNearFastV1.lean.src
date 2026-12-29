@@ -1,0 +1,91 @@
+import CvSL138AllowanceNearEvalV1
+import CvSL138AllowanceRadiusBoundV1
+
+/-! Evaluate the near perturbation with cached fixed-point endpoints and positive products. -/
+
+namespace AEGIS.CvSL138AllowanceNearFastV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138AllowanceBlocksV1
+open AEGIS.CvSL138AllowanceNearEvalV1 AEGIS.CvSL138AllowanceUpperV1
+open AEGIS.CvSL138AllowanceRadiusBoundV1
+open AEGIS.CvSL138CentreScalarsV1 (precision twoPiIv offScaleIv invInt)
+
+local notation "P" => precision
+
+def posMul (I J : Iv) : Iv := ⟨fdiv P (I.lo * J.lo), cdiv P (I.hi * J.hi)⟩
+
+theorem posMul_eq {I J : Iv} (hI : Nonnegative I) (hJ : Nonnegative J) :
+    posMul I J = I.mul P J := by
+  have ha := mul_le_mul_of_nonneg_left hJ.2 hI.1
+  have hb := mul_le_mul_of_nonneg_left hJ.2 (hI.1.trans hI.2)
+  have hc := mul_le_mul_of_nonneg_right hI.2 hJ.1
+  have hd := mul_le_mul_of_nonneg_right hI.2 (hJ.1.trans hJ.2)
+  simp only [posMul, Iv.mul, min_eq_left ha, min_eq_left hb, min_eq_left hc,
+    max_eq_right ha, max_eq_right hb, max_eq_right hd]
+
+structure Tables where
+  tauRad : Fin 721 → Iv
+  diagRad : Fin 721 → Iv
+  reprInv : ℕ → Iv
+  off : Iv
+  circle : Iv
+
+def distance (j k : Fin 721) : ℕ := ((j.val : ℤ) - k.val).natAbs
+
+def radiusFast (t : Tables) (j k : Fin 721) : Iv :=
+  if j = k then t.diagRad j else
+    posMul (posMul t.off ((t.tauRad j).add (t.tauRad k))) (t.reprInv (distance j k))
+
+def rawFast (t : Tables) (units : Bool → Fin 721 → Iv) (b : Bool) (k : Fin 721) : Iv :=
+  Iv.sum univ fun j => posMul (units b j) (posMul t.circle (radiusFast t j k))
+
+theorem radiusFast_eq (t : Tables) (hτ : ∀ j, t.tauRad j = tauRadiusIv (bandIndex j))
+    (hd : ∀ j, t.diagRad j = entryRadiusIv (bandIndex j) (bandIndex j))
+    (hInv : ∀ i, 0 < i → i ≤ 720 → t.reprInv i = invInt (i : ℤ))
+    (hOff : t.off = offScaleIv.abs)
+    (hj : ∀ j, Nonnegative (t.tauRad j)) (ho : Nonnegative t.off)
+    (j k : Fin 721) : radiusFast t j k = entryRadiusIv (bandIndex j) (bandIndex k) := by
+  by_cases h : j = k
+  · subst k
+    unfold radiusFast
+    rw [if_pos rfl, hd]
+  · have hn : (bandIndex j).val ≠ (bandIndex k).val :=
+      fun he => h (bandIndex.injective (Subtype.ext he))
+    have hf : distance j k = ((bandIndex j).val - (bandIndex k).val).natAbs := by
+      change ((j.val : ℤ) - k.val).natAbs = ((j.val : ℤ) - 360 - ((k.val : ℤ) - 360)).natAbs
+      congr 1
+      ring
+    have hp : 0 < distance j k := by rw [hf]; omega
+    have hcap : distance j k ≤ 720 := by
+      have hj := j.isLt
+      have hk := k.isLt
+      unfold distance
+      omega
+    have hnon : Nonnegative (t.reprInv (distance j k)) := by
+      rw [hInv _ hp hcap]
+      unfold invInt
+      rw [if_pos (by positivity), Int.natAbs_natCast]
+      exact rat_nonnegative (by decide) hp
+    have hsum := nonnegative_add (hj j) (hj k)
+    unfold radiusFast entryRadiusIv
+    rw [if_neg h, if_neg hn, posMul_eq ho hsum,
+      posMul_eq (nonnegative_mul P ho hsum) hnon, hInv _ hp hcap, hOff, hτ, hτ, hf]
+
+theorem rawFast_eq (t : Tables) (units : Bool → Fin 721 → Iv)
+    (hRadius : ∀ j k, radiusFast t j k = entryRadiusIv (bandIndex j) (bandIndex k))
+    (hCircle : t.circle = twoPiIv) (hC : Nonnegative t.circle)
+    (hU : ∀ b j, Nonnegative (units b j))
+    (b : Bool) (k : Fin 721) :
+    rawFast t units b k = nearRawUsing units b (bandIndex k) := by
+  unfold rawFast nearRawUsing
+  congr 1
+  funext j
+  have hR : Nonnegative (radiusFast t j k) := by
+    rw [hRadius]
+    exact entryRadius_nonnegative _ _
+  rw [posMul_eq hC hR, posMul_eq (hU b j) (nonnegative_mul P hC hR), hCircle, hRadius]
+
+end AEGIS.CvSL138AllowanceNearFastV1
+
+#print axioms AEGIS.CvSL138AllowanceNearFastV1.rawFast_eq

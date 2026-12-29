@@ -1,0 +1,123 @@
+P3 numerical check (HANDOFF §5 Q23), 2026-12-28, PR #104
+
+Target: the open premise P3 of AegisERH.EtaRay108.after_dirichlet (Bagua-Eta108-Artin package, Lean 4.37.0-rc1 pin; HANDOFF §5 Q22):
+  P3 := forall s : C, 1/2 < s.re -> s.re < 1 -> 5/4 < s.im -> mellin EtaFricke108.phi s != 0
+Definition used, from the package file src/AegisERH/EtaFricke108.lean l.79 (sha256 661ff22f0cec25acc574a8f51fe829d1da54059c18afb5ff0b17da4c2233306d, same as original/):
+  phi t = F (I * (t / sqrt 108)),  F z = eta (6 z) * eta (18 z)   (Mathlib ModularForm.eta)
+  so phi(t) = sum_m c(m) exp(-a m t), a = 2 pi / sqrt 108, sum_m c(m) q^m = q prod_n (1 - q^(6n)) (1 - q^(18n)),
+  and mellin phi s = Gamma(s) a^(-s) L(s), L(s) = sum_m c(m) m^(-s): the package's L_eta, the L-function of the
+  weight-1 form eta(6z) eta(18z) of level 108 (zeta of Q(2^(1/3)) divided by zeta).
+The script reads no package file; it rebuilds c(m) and a from the definition above.
+
+Command (Python 3.13.18, mpmath 1.4.1, backend gmpy):
+  python3 -I p3_zeros.py 100 130 64 > p3_zeros_T100.json      exit status 0, 34.7 s
+  (height 100 requested, 130 digits, 64 Gauss-Legendre nodes per panel of width 0.25 on [0, 6.5])
+
+Checks inside the run ("checks" in the JSON):
+  * coefficients: pentagonal expansion = direct product for m <= 600; for all 303 primes p <= 2000,
+    c(p) follows the cubic-residue rule for 2 and c(p^2) = 1 for p = 5 mod 6 (mismatches: []);
+    c(m) = 0 unless m = 1 mod 6; c(7) = -1, c(31) = c(43) = 2.
+  * Fricke phi(1/t) = t phi(t) at t = 0.4, 0.7, 1.6: residuals 2.25e-131, 1.13e-131, 2.25e-131.
+  * Mellin integral vs Dirichlet series (m <= 60000) at Re s = 3, Im s = 0, 10, 37.5, 100: relative differences
+    2.21e-14, 2.24e-14, 2.67e-14, 7.05e-14.
+  * M(sigma) at sigma = 0, 1/4, 1/2, 3/4, 1: 1.3473773, 1.2595621, 1.2313947, 1.2595621, 1.3473773 (positive, symmetric).
+  * Two quadrature grids (1664 and 2800 nodes) give N(T) = 130.0 and 130.0;
+    values at all 260 bracket endpoints agree to relative 1.16e-45.
+
+Result at T = 99.6 (the sample in [99.5, 100] farthest from a zero):
+  N(T) = theta(T)/pi + S(T) = 130.123091790721... + (-0.12309179072155...) = 130
+    argument principle on the rectangle -1 <= Re s <= 2, 0 <= Im s <= T, with the reflection s -> 1 - conj(s);
+    theta(T) = Im logGamma(1/2 + iT) - T log a; arg L tracked from s = 2 (Re L(2 + it) > 0 since
+    sum_(m >= 2) |c(m)| m^-2 = 0.037267418 for m <= 60000, tail < 2e-4 by |c(m)| <= d(m)) to s = 1/2 + iT,
+    121 evaluations, largest arg step 0.005908.
+  sign changes of the real function mellin phi (1/2 + i tau) on (0, T]: 130.
+  => every zero of mellin phi with 0 < Im s < 99.6 is simple and on Re s = 1/2; P3 holds for 5/4 < Im s < 99.6.
+  first zero 2.82161410923512; smallest gap 0.19064705; all 130 ordinates in the JSON.
+  Since mellin phi (1/2 + i 2.8216...) = 0, the positivity argument of low_margin (Re mellin phi > 0 for |Im s| <= 5/4)
+  cannot be extended past height 2.82.
+
+Evidence kind: numerical (130-digit floating point, no interval arithmetic, no Lean). Not promoted.
+Not shown: P3 for Im s >= 99.6. With the low band and the two symmetries it is the Riemann hypothesis for this one
+L-function; a computation of this kind covers only bounded heights.
+
+Files: p3_zeros.py sha256 fe2879b69569444f739e8ce1c24068bb19e48dca25311ca5a91f93c38f5bde12
+       p3_zeros_T100.json sha256 69d02df23f3382fba14d7accf51af3b74cb3bb619b61b46188f6eb7de3b7c93e
+
+Extension to height 200 (HANDOFF §5 Q24), 2026-12-28
+
+Command (same script, sha256 fe2879b69569444f739e8ce1c24068bb19e48dca25311ca5a91f93c38f5bde12; same environment):
+  python3 -I p3_zeros.py 200 190 112 > p3_zeros_T200.json      exit status 0, 134.3 s
+  (190 digits; 112 Gauss-Legendre nodes per panel, 2912 nodes; second grid 4480 nodes)
+
+Result at T = 199.72 (the sample in [199.5, 200] farthest from a zero):
+  N(T) = 305.156419533296... + (-0.15641953329636...) = 305 on both grids (distance to the integer 7.18e-189),
+    121 evaluations on grid 1, largest arg step 0.008075.
+  sign changes of mellin phi (1/2 + i tau) on (0, T]: 305; values at all 610 bracket endpoints agree
+    between the two grids to relative 4.31e-40.
+  => every zero of mellin phi with 0 < Im s < 199.72 is simple and on Re s = 1/2; P3 holds for 5/4 < Im s < 199.72.
+  smallest gap 0.1726 (between 194.59222892782 and 194.76487031088); last zero below T: 199.42869303122.
+  The other checks repeat at 190 digits: coefficient mismatches [], Fricke residual <= 2.8e-191,
+  Mellin vs Dirichlet series at Re s = 3, Im s = 200: relative 2.96e-13.
+Cross-run check (outside the script): the first 130 ordinates in p3_zeros_T200.json are, digit for digit, the 130 ordinates
+  of p3_zeros_T100.json (computed at 130 digits on other grids).
+
+Evidence kind: numerical. Not promoted. Not shown: P3 for Im s >= 199.72.
+
+Files: p3_zeros_T200.json sha256 e9c8514133c8302653876b0ef78b4bef4fa8398a28a8036db65eb4c8c3e056f9
+
+Extension to height 500 (HANDOFF §5 Q25), 2026-12-28
+
+Script change: p3_zeros.py (now sha256 ca761e8fb0f493ba1325af30389f3f5079282fe3c41a0cd5150ecb506679c5c1, was fe2879b6...) takes optional grid
+  parameters [h1 U1 n2 h2 U2 stride refine], uses gmpy2 integers in the fixed-point scan when available (the same
+  integers), and can refine zeros on 10- and 14-point interpolants of the scan ("interp") instead of by direct
+  evaluation. Needed at height 500: the tail of the integral past U = 6.5 is about 1e-175 while the values there are
+  about 1e-341, and direct refinement of about 900 zeros at 400 digits would take hours.
+  Regression: `python3 -I p3_zeros.py 100 130 64` with the new script reproduces p3_zeros_T100.json in every field
+  except runtime_s (33.4 s against 34.7 s).
+
+Command (same environment):
+  python3 -I p3_zeros.py 500 400 320 0.5 7.5 352 0.4 8 10 interp > p3_zeros_T500.json      exit status 0, 210.9 s
+  (400 digits; grid 1: 320 nodes per panel of width 0.5 on [0, 7.5], 4800 nodes; grid 2: 352 nodes per panel of
+   width 0.4 on [0, 8.0], 7040 nodes; grid-2 values at every 10th bracket; zeros by interpolation)
+
+Result at T = 499.54 (the sample in [499.5, 500] farthest from a zero):
+  N(T) = 909.032056763402... + (-0.03205676340217...) = 909 on both grids (distance to the integer 0.0 at 400 digits),
+    121 evaluations on each grid, largest arg step 0.001952.
+  sign changes of mellin phi (1/2 + i tau) on (0, T]: 909; at the 182 checked bracket endpoints the two grids
+    agree to relative 4.47e-38.
+  => every zero of mellin phi with 0 < Im s < 499.54 is simple and on Re s = 1/2; P3 holds for 5/4 < Im s < 499.54.
+  smallest gap 0.0823 (between 428.59736594768 and 428.6796761832), 4.1 scan steps; last zero below T: 499.14166870261.
+  ordinates: the 10- and 14-point interpolants agree to 1.45e-13 (14-point values recorded).
+  The other checks repeat at 400 digits: coefficient mismatches [], Fricke residual <= 0.0e+00,
+  Mellin vs Dirichlet series at Re s = 3, Im s = 500: relative 1.56e-13.
+Cross-run check (outside the script): the first 305 ordinates in p3_zeros_T500.json are, string for string, the 305
+  ordinates of p3_zeros_T200.json (direct refinement at 190 digits).
+
+Evidence kind: numerical. Not promoted. Not shown: P3 for Im s >= 499.54.
+
+Files: p3_zeros.py sha256 ca761e8fb0f493ba1325af30389f3f5079282fe3c41a0cd5150ecb506679c5c1
+       p3_zeros_T500.json sha256 2c8b4da848532e4a74013a76f8b2e58d61e3f9937b9fae61d281ccbd77f6b835
+
+Extension to height 1000 (HANDOFF §5 Q26), 2026-12-28
+
+Command (script unchanged since Q25, sha256 ca761e8fb0f493ba1325af30389f3f5079282fe3c41a0cd5150ecb506679c5c1; same environment):
+  python3 -I p3_zeros.py 1000 760 896 1.0 8 960 0.8 8.8 20 interp > p3_zeros_T1000.json      exit status 0, 1053.1 s
+  (760 digits; grid 1: 896 nodes per panel of width 1.0 on [0, 8.0], 7168 nodes; grid 2: 960 nodes per panel of
+   width 0.8 on [0, 8.8], 10560 nodes; grid-2 values at every 20th bracket; zeros by interpolation)
+
+Result at T = 999.5 (the sample in [999.5, 1000] farthest from a zero):
+  N(T) = 2039.487364349686... + (-0.48736434968658...) = 2039 on both grids (distance to the integer 2.03e-758),
+    121 evaluations on each grid, largest arg step 0.09786.
+  sign changes of mellin phi (1/2 + i tau) on (0, T]: 2039; at the 204 checked bracket endpoints the two grids
+    agree to relative 4.07e-79.
+  => every zero of mellin phi with 0 < Im s < 999.5 is simple and on Re s = 1/2; P3 holds for 5/4 < Im s < 999.5.
+  smallest gap 0.0662 (between 908.77465426864 and 908.84086206973), 3.3 scan steps; last zero below T: 999.07632251023.
+  ordinates: the 10- and 14-point interpolants agree to 6.05e-13 (14-point values recorded).
+  The other checks repeat at 760 digits: coefficient mismatches [], Fricke residual <= 0.0e+00,
+  Mellin vs Dirichlet series at Re s = 3, Im s = 1000: relative 4.01e-13.
+Cross-run check (outside the script): the first 909 ordinates in p3_zeros_T1000.json are, string for string, the 909
+  ordinates of p3_zeros_T500.json (400 digits, other grids).
+
+Evidence kind: numerical. Not promoted. Not shown: P3 for Im s >= 999.5.
+
+Files: p3_zeros_T1000.json sha256 af858dc0143ddf6845e83dd5e30b64375a58ea5d15c044bbc2a75f6ca14ad77e

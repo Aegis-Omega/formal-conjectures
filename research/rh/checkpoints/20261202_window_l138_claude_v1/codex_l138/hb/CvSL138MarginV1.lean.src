@@ -1,0 +1,76 @@
+import CvSL138CertificateScaleV1
+import CvSL138GapBoundV1
+
+/-! The checked integer residual leaves a quantitative margin in the unscaled Hermitian form. -/
+
+namespace AEGIS.CvSL138MarginV1
+
+open Finset
+open scoped BigOperators ComplexConjugate
+open AEGIS.CvSL138IntegerCheckV1 AEGIS.CvSL138CertificateScaleV1
+open AEGIS.CvSResidualCertificateV1 AEGIS.CvSL138GramFormV1 AEGIS.CvSL138GapBoundV1
+open AEGIS.CvSL138PerturbationV1 (energy)
+
+noncomputable section
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- Keep the original per-coordinate scaling in the certified lower margin. -/
+theorem scaled_margin (A D R : ι → ι → ℝ) (u : ι → ℕ)
+    (hR : ∀ i j, R i j = R j i)
+    (hrow : ∀ i, ∑ j, R i j ≤ (eta : ℝ))
+    (hentry : ∀ i j,
+      |(2 : ℝ) ^ gramBits * (A i j / ((2 : ℝ) ^ u i * (2 : ℝ) ^ u j)) -
+        ((∑ k, D i k * D j k) + if i = j then (shift : ℝ) else 0)| ≤ R i j)
+    (z : ι → ℂ) :
+    (margin : ℝ) * energy (fun i => ((2 : ℝ) ^ u i : ℝ) * z i) ≤
+      (2 : ℝ) ^ gramBits * form A z := by
+  let N (i j : ι) := (2 : ℝ) ^ gramBits * (A i j / (2 ^ u i * 2 ^ u j))
+  let G (i j : ι) := (∑ k, D i k * D j k) + if i = j then (eta : ℝ) else 0
+  let C := diagonal (margin : ℝ) (ι := ι)
+  let w : ι → ℂ := fun i => ((2 : ℝ) ^ u i : ℝ) * z i
+  have he (i j : ι) : |(N i j - C i j) - G i j| ≤ R i j := by
+    have hh : (N i j - C i j) - G i j =
+        N i j - ((∑ k, D i k * D j k) + if i = j then (shift : ℝ) else 0) := by
+      by_cases h : i = j
+      · simp only [C, G, diagonal, if_pos h, margin, Int.cast_sub]
+        ring
+      · simp only [C, G, diagonal, if_neg h, sub_zero, add_zero]
+    rw [hh]
+    exact hentry i j
+  have hG (x : ι → ℝ) :
+      (eta : ℝ) * ∑ i, x i ^ 2 ≤ ∑ i, ∑ j, x i * x j * G i j := by
+    have hd :
+        (∑ i, ∑ j, x i * x j * (if i = j then (eta : ℝ) else 0)) =
+          (eta : ℝ) * ∑ i, x i ^ 2 := by
+      rw [mul_sum]
+      refine sum_congr rfl fun i _ => ?_
+      rw [sum_eq_single i]
+      · simp
+        ring
+      · intro j _ hj
+        simp [Ne.symm hj]
+      · simp
+    simp only [G, mul_add, sum_add_distrib, hd]
+    linarith only [gram_quadratic_nonneg D x]
+  have hpos := actual_hermitian_nonneg (fun i j => N i j - C i j)
+    G R (eta : ℝ) he hR hrow hG w
+  rw [← form_conj_first, form_sub, diagonal_form] at hpos
+  have hc : (∑ i, ∑ j, w i * conj (w j) * (N i j : ℂ)) =
+      ((2 : ℝ) ^ gramBits : ℝ) * ∑ i, ∑ j, z i * conj (z j) * (A i j : ℂ) := by
+    simp only [mul_sum]
+    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+    simp only [N, w, map_mul, Complex.conj_ofReal]
+    push_cast
+    field_simp
+  have hs : form N w = (2 : ℝ) ^ gramBits * form A z := by
+    unfold form
+    rw [hc, Complex.re_ofReal_mul]
+  rw [hs] at hpos
+  exact sub_nonneg.mp hpos
+
+end
+
+end AEGIS.CvSL138MarginV1
+
+#print axioms AEGIS.CvSL138MarginV1.scaled_margin

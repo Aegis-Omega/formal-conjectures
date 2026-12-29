@@ -1,0 +1,7 @@
+import CvSL138CentredTransferV1
+
+open AEGIS.CvSL138CentredMatrixV1
+
+set_option pp.fullNames true in
+example : requiredAllowance ≤ allowance := by
+  done

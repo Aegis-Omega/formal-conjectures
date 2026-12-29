@@ -1,0 +1,100 @@
+import CvSL138AllowanceNearRadiusV1
+
+/-! Evenness under reflection of the band halves the exact near-row checks. -/
+
+namespace AEGIS.CvSL138AllowanceNearReflectionV1
+
+open Finset
+open AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138AllowanceRangeV1
+open AEGIS.CvSL138AllowanceNearFastV1 AEGIS.CvSL138AllowanceNearDataV1
+open AEGIS.CvSL138AllowanceNearRadiusV1 AEGIS.CvSL138FixedPointV1
+
+set_option maxRecDepth 12000
+
+private theorem distance_rev (j k : Fin 721) : distance j.rev k.rev = distance j k := by
+  have hrev (i : Fin 721) : (i.rev.val : ℤ) = 720 - (i.val : ℤ) := by
+    rw [Fin.val_rev]
+    have hi := i.isLt
+    omega
+  unfold distance
+  rw [hrev, hrev, show (720 : ℤ) - j.val - (720 - k.val) = -((j.val : ℤ) - k.val) by ring,
+    Int.natAbs_neg]
+
+private theorem radius_rev (t : Tables)
+    (ht : ∀ j, t.tauRad j.rev = t.tauRad j)
+    (hd : ∀ j, t.diagRad j.rev = t.diagRad j)
+    (j k : Fin 721) : radiusFast t j.rev k.rev = radiusFast t j k := by
+  have h : j.rev = k.rev ↔ j = k := by
+    constructor
+    · intro h
+      simpa only [Fin.rev_rev] using congrArg Fin.rev h
+    · intro h
+      rw [h]
+  simp only [radiusFast, h, hd, ht, distance_rev]
+
+theorem rawFast_rev (t : Tables) (units : Bool → Fin 721 → Iv)
+    (ht : ∀ j, t.tauRad j.rev = t.tauRad j)
+    (hd : ∀ j, t.diagRad j.rev = t.diagRad j)
+    (hu : ∀ b j, units b j.rev = units b j)
+    (b : Bool) (k : Fin 721) : rawFast t units b k.rev = rawFast t units b k := by
+  let f (j : Fin 721) := posMul (units b j) (posMul t.circle (radiusFast t j k.rev))
+  calc
+    rawFast t units b k.rev = Iv.sum univ (fun j : Fin 721 => f j.rev) :=
+      (sum_index (Fin.revPerm : Equiv.Perm (Fin 721)) f).symm
+    _ = rawFast t units b k := by
+      unfold f rawFast
+      simp only [hu, radius_rev t ht hd]
+
+def reflectionCheck (i : ℕ) : Bool :=
+  if hi : i < 721 then
+    let j : Fin 721 := ⟨i, hi⟩
+    decide (tables.tauRad j.rev = tables.tauRad j ∧ tables.diagRad j.rev = tables.diagRad j ∧
+      unit false j.rev = unit false j ∧ unit true j.rev = unit true j ∧
+      raw false j.rev = raw false j ∧ raw true j.rev = raw true j)
+  else false
+
+private theorem checked_reflection (h : checkRange reflectionCheck 0 721 = true) (j : Fin 721) :
+    tables.tauRad j.rev = tables.tauRad j ∧ tables.diagRad j.rev = tables.diagRad j ∧
+      unit false j.rev = unit false j ∧ unit true j.rev = unit true j ∧
+      raw false j.rev = raw false j ∧ raw true j.rev = raw true j := by
+  have hj := range_sound h (Nat.zero_le j.val) j.isLt
+  rw [reflectionCheck, dif_pos j.isLt] at hj
+  exact of_decide_eq_true hj
+
+theorem fastCheck_rev (hR : checkRange reflectionCheck 0 721 = true)
+    (b : Bool) (j : Fin 721) : fastCheck b j.rev.val = fastCheck b j.val := by
+  have hraw (b : Bool) (i : Fin 721) : raw b i.rev = raw b i := by
+    cases b
+    · exact (checked_reflection hR i).2.2.2.2.1
+    · exact (checked_reflection hR i).2.2.2.2.2
+  have hu (b : Bool) (i : Fin 721) : unit b i.rev = unit b i := by
+    cases b
+    · exact (checked_reflection hR i).2.2.1
+    · exact (checked_reflection hR i).2.2.2.1
+  have he := rawFast_rev tables unit (fun i => (checked_reflection hR i).1)
+    (fun i => (checked_reflection hR i).2.1) hu b j
+  simp only [fastCheck, dif_pos j.rev.isLt, dif_pos j.isLt]
+  change decide (raw b j.rev = rawFast tables unit b j.rev) =
+    decide (raw b j = rawFast tables unit b j)
+  rw [hraw b j, he]
+
+theorem fastCheck_of_half
+    (hR : checkRange reflectionCheck 0 721 = true) (b : Bool)
+    (hh : checkRange (fastCheck b) 0 361 = true) :
+    checkRange (fastCheck b) 0 721 = true := by
+  apply List.all_eq_true.mpr
+  intro k hk
+  have hk' : k < 721 := (List.mem_range'_1.mp hk).2
+  by_cases hlow : k < 361
+  · exact range_sound hh (Nat.zero_le k) hlow
+  let j : Fin 721 := ⟨k, hk'⟩
+  have hrev : j.rev.val < 361 := by
+    rw [Fin.val_rev]
+    change 721 - (k + 1) < 361
+    omega
+  have hf := range_sound hh (Nat.zero_le j.rev.val) hrev
+  rwa [fastCheck_rev hR b j] at hf
+
+end AEGIS.CvSL138AllowanceNearReflectionV1
+
+#print axioms AEGIS.CvSL138AllowanceNearReflectionV1.fastCheck_of_half

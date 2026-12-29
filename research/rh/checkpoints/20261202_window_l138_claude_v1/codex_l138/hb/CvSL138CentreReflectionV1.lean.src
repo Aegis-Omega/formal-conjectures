@@ -1,0 +1,258 @@
+import CvSL138CentreEvalV1
+
+/-! Exact reflection laws for the fixed-point far moments and diagonal. -/
+
+namespace AEGIS.CvSL138CentreReflectionV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138FastBoxDataV1
+open AEGIS.CvSL138CentreEvalV1
+open AEGIS.CvSL138CentreScalarsV1 (precision tIv entryIv invInt weightIv denomIv twoPiIv)
+open AEGIS.CvSL138CentredMatrixV1 (Band Far)
+open AEGIS.CvSL138FrequencyBasisV1 (modes)
+
+set_option maxRecDepth 12000
+
+/-- Reflect a low frequency about zero without changing the band. -/
+def reflect (n : Band) : Band := ⟨-n.val, by
+  have hn := n.property
+  simp only [modes, mem_Icc] at hn ⊢
+  omega⟩
+
+private theorem far_mem_neg (m : ℤ) : -m ∈ farIndices ↔ m ∈ farIndices := by
+  simp only [farIndices_eq, modes, mem_sdiff, mem_Icc]
+  omega
+
+private theorem far_image_neg : farIndices.image (fun m => -m) = farIndices := by
+  ext m
+  constructor
+  · intro h
+    obtain ⟨n, hn, rfl⟩ := mem_image.mp h
+    exact (far_mem_neg n).2 hn
+  · intro h
+    exact mem_image.mpr ⟨-m, (far_mem_neg m).2 h, neg_neg m⟩
+
+private theorem sum_far_reflect (f : ℤ → Iv) :
+    Iv.sum farIndices f = Iv.sum farIndices (fun m => f (-m)) := by
+  have hinj : Function.Injective (fun m : ℤ => -m) := by
+    intro m n h
+    exact neg_injective h
+  have h (g : ℤ → ℤ) : (∑ m ∈ farIndices, g m) = ∑ m ∈ farIndices, g (-m) := by
+    calc
+      _ = ∑ m ∈ farIndices.image (fun m => -m), g m := by rw [far_image_neg]
+      _ = _ := sum_image hinj.injOn
+  unfold Iv.sum
+  rw [h (fun m => (f m).lo), h (fun m => (f m).hi)]
+
+private def numerator (n : ℤ) : ℤ := (fastTauBox n).1 + (fastTauBox n).2
+
+private theorem numerator_neg (n : ℤ) : numerator (-n) = -numerator n := by
+  by_cases hz : n = 0
+  · subst n
+    decide +kernel
+  unfold numerator fastTauBox
+  rw [Int.natAbs_neg]
+  cases he : tauAt n.natAbs with
+  | mk lo hi =>
+    dsimp only
+    by_cases hn : n < 0
+    · rw [if_neg (by omega : ¬ -n < 0), if_pos hn]
+      dsimp
+      ring
+    · rw [if_pos (by omega : -n < 0), if_neg hn]
+      dsimp
+      ring
+
+private def ratio (a d : ℤ) (bits : ℕ) : Iv :=
+  Iv.rat precision (if 0 ≤ d then a else -a) (d.natAbs * 2 ^ bits)
+
+private theorem rat_neg (a : ℤ) (d : ℕ) :
+    Iv.rat precision (-a) d = (Iv.rat precision a d).neg := by
+  simp [Iv.rat, Iv.neg, neg_mul]
+
+private theorem ratio_neg_den (a d : ℤ) (bits : ℕ) (hd : d ≠ 0) :
+    ratio a (-d) bits = (ratio a d bits).neg := by
+  rcases lt_or_gt_of_ne hd with h | h
+  · simp only [ratio, if_pos (by omega : 0 ≤ -d), if_neg (not_le.mpr h), Int.natAbs_neg, rat_neg]
+    simp only [Iv.neg, neg_neg]
+  · simp only [ratio, if_neg (by omega : ¬ 0 ≤ -d), if_pos h.le, Int.natAbs_neg, rat_neg]
+
+private theorem ratio_neg_both (a d : ℤ) (bits : ℕ) (hd : d ≠ 0) :
+    ratio (-a) (-d) bits = ratio a d bits := by
+  rcases lt_or_gt_of_ne hd with h | h
+  · simp only [ratio, if_pos (by omega : 0 ≤ -d), if_neg (not_le.mpr h), Int.natAbs_neg]
+  · simp only [ratio, if_neg (by omega : ¬ 0 ≤ -d), if_pos h.le, Int.natAbs_neg, neg_neg]
+
+private theorem far_denom_ne {m : ℤ} (hm : m ∈ farIndices) (n : Band) : m - n.val ≠ 0 :=
+  far_sub_ne (⟨m, farIndices_eq ▸ hm⟩ : Far) n
+
+private theorem sum_iv_congr {f g : ℤ → Iv} (h : ∀ m ∈ farIndices, f m = g m) :
+    Iv.sum farIndices f = Iv.sum farIndices g := by
+  unfold Iv.sum
+  congr 1
+  · exact sum_congr rfl fun m hm => congrArg Iv.lo (h m hm)
+  · exact sum_congr rfl fun m hm => congrArg Iv.hi (h m hm)
+
+private theorem sum_iv_neg (f : ℤ → Iv) :
+    Iv.sum farIndices (fun m => (f m).neg) = (Iv.sum farIndices f).neg := by
+  simp only [Iv.sum, Iv.neg, sum_neg_distrib]
+
+/-- The even-power numerators give odd moments in the low frequency. -/
+theorem moment_even_reflect (p : ℕ) (hp : p = 0 ∨ p = 2) (n : Band) :
+    momentIv p (reflect n) = (momentIv p n).neg := by
+  change Iv.sum farIndices (fun m => ratio (numerator m ^ p) (m - -n.val) (49 * p)) =
+    (Iv.sum farIndices (fun m => ratio (numerator m ^ p) (m - n.val) (49 * p))).neg
+  rw [sum_far_reflect (fun m => ratio (numerator m ^ p) (m - -n.val) (49 * p)), ← sum_iv_neg]
+  apply sum_iv_congr
+  intro m hm
+  have h : numerator (-m) ^ p = numerator m ^ p := by
+    rcases hp with rfl | rfl <;> simp [numerator_neg]
+  rw [h, show -m - -n.val = -(m - n.val) by ring]
+  exact ratio_neg_den _ _ _ (far_denom_ne hm n)
+
+/-- The first moment is even because its numerator and denominator both change sign. -/
+theorem moment_one_reflect (n : Band) : momentIv 1 (reflect n) = momentIv 1 n := by
+  change Iv.sum farIndices (fun m => ratio (numerator m ^ 1) (m - -n.val) (49 * 1)) =
+    Iv.sum farIndices (fun m => ratio (numerator m ^ 1) (m - n.val) (49 * 1))
+  rw [sum_far_reflect (fun m => ratio (numerator m ^ 1) (m - -n.val) (49 * 1))]
+  apply sum_iv_congr
+  intro m hm
+  rw [pow_one, pow_one, numerator_neg, show -m - -n.val = -(m - n.val) by ring]
+  exact ratio_neg_both _ _ _ (far_denom_ne hm n)
+
+/-- The squared divided differences on the far diagonal are even. -/
+theorem farDiag_reflect (n : Band) : farDiagIv (reflect n) = farDiagIv n := by
+  change Iv.sum farIndices (fun m => ratio ((numerator m - numerator (-n.val)) ^ 2)
+      ((m - -n.val) ^ 2) 98) =
+    Iv.sum farIndices (fun m => ratio ((numerator m - numerator n.val) ^ 2)
+      ((m - n.val) ^ 2) 98)
+  rw [sum_far_reflect (fun m => ratio ((numerator m - numerator (-n.val)) ^ 2) ((m - -n.val) ^ 2) 98)]
+  apply sum_iv_congr
+  intro m _
+  rw [numerator_neg, numerator_neg]
+  congr 1 <;> ring
+
+private theorem mul_neg_left (I J : Iv) :
+    I.neg.mul precision J = (I.mul precision J).neg := by
+  simp only [Iv.mul, Iv.neg, neg_mul, min_neg_neg, max_neg_neg, fdiv, cdiv, neg_neg]
+  congr 1 <;> congr 1 <;> ac_rfl
+
+private theorem mul_neg_right (I J : Iv) :
+    I.mul precision J.neg = (I.mul precision J).neg := by
+  simp only [Iv.mul, Iv.neg, mul_neg, min_neg_neg, max_neg_neg, fdiv, cdiv, neg_neg]
+  congr 1 <;> congr 1 <;> ac_rfl
+
+private theorem mul_neg_both (I J : Iv) : I.neg.mul precision J.neg = I.mul precision J := by
+  rw [mul_neg_left, mul_neg_right]
+  simp only [Iv.neg, neg_neg]
+
+private theorem exact_neg (a : ℤ) : Iv.exact precision (-a) = (Iv.exact precision a).neg := by
+  simp only [Iv.exact, Iv.neg, neg_mul]
+
+private theorem tIv_neg (n : ℤ) : tIv (-n) = (tIv n).neg := by
+  change Iv.rat precision (numerator (-n)) (2 ^ 49) =
+    (Iv.rat precision (numerator n) (2 ^ 49)).neg
+  rw [numerator_neg, rat_neg]
+
+private theorem invInt_neg (n : ℤ) (hn : n ≠ 0) : invInt (-n) = (invInt n).neg := by
+  simpa only [ratio, invInt, pow_zero, mul_one] using ratio_neg_den 1 n 0 hn
+
+private theorem sub_neg_neg_iv (I J : Iv) : I.neg.sub J.neg = (I.sub J).neg := by
+  simp only [Iv.sub, Iv.add, Iv.neg, neg_neg]
+  congr 1 <;> ring
+
+/-- Simultaneous reflection leaves the exact mid-point entry evaluator invariant. -/
+theorem entry_reflect (n m : ℤ) : entryIv (-n) (-m) = entryIv n m := by
+  by_cases h : n = m
+  · subst m
+    simp only [entryIv, if_true, fastDiagBox, Int.natAbs_neg]
+  · have hn : -n ≠ -m := fun e => h (neg_injective e)
+    simp only [entryIv, if_neg h, if_neg hn, tIv_neg, sub_neg_neg_iv,
+      show -n - -m = -(n - m) by ring, invInt_neg (n - m) (sub_ne_zero.mpr h), mul_neg_both]
+
+private theorem weight_neg (n : ℤ) : weightIv (-n) = weightIv n := by
+  unfold weightIv denomIv
+  rw [exact_neg, mul_neg_right]
+  simp only [Iv.square, mul_neg_both]
+
+private theorem complement_false_reflect (n : Band) :
+    complementIv false (reflect n) = complementIv false n := by
+  change weightIv (-n.val) = weightIv n.val
+  exact weight_neg n.val
+
+private theorem complement_true_reflect (n : Band) :
+    complementIv true (reflect n) = (complementIv true n).neg := by
+  change (Iv.exact precision (-n.val)).mul precision (weightIv (-n.val)) =
+    ((Iv.exact precision n.val).mul precision (weightIv n.val)).neg
+  rw [weight_neg, exact_neg, mul_neg_left]
+
+private def reflectEquiv : Band ≃ Band where
+  toFun := reflect
+  invFun := reflect
+  left_inv n := Subtype.ext (neg_neg n.val)
+  right_inv n := Subtype.ext (neg_neg n.val)
+
+private theorem sum_band_reflect (f : Band → Iv) :
+    Iv.sum univ f = Iv.sum univ (fun n => f (reflect n)) := by
+  unfold Iv.sum
+  congr 1
+  · exact (Equiv.sum_comp reflectEquiv fun n => (f n).lo).symm
+  · exact (Equiv.sum_comp reflectEquiv fun n => (f n).hi).symm
+
+private theorem neg_band_sum (f : Band → Iv) :
+    Iv.sum univ (fun n => (f n).neg) = (Iv.sum univ f).neg := by
+  simp only [Iv.sum, Iv.neg, sum_neg_distrib]
+
+/-- The near numerator for the even complement needs only half of the band. -/
+theorem nearNumer_false_reflect (n : Band) : nearNumerIv false (reflect n) = nearNumerIv false n := by
+  have h (m : Band) : entryIv (reflect m) (reflect n) = entryIv m n := entry_reflect m n
+  unfold nearNumerIv
+  rw [sum_band_reflect (fun m => (complementIv false m).mul precision
+    (twoPiIv.mul precision (entryIv m (reflect n))))]
+  simp only [complement_false_reflect, h]
+
+/-- The near numerator for the odd complement is recovered by interval negation. -/
+theorem nearNumer_true_reflect (n : Band) : nearNumerIv true (reflect n) = (nearNumerIv true n).neg := by
+  have h (m : Band) : entryIv (reflect m) (reflect n) = entryIv m n := entry_reflect m n
+  unfold nearNumerIv
+  rw [sum_band_reflect (fun m => (complementIv true m).mul precision
+    (twoPiIv.mul precision (entryIv m (reflect n))))]
+  simp only [complement_true_reflect, h, mul_neg_left, neg_band_sum]
+
+private theorem neg_neg_iv (I : Iv) : I.neg.neg = I := by
+  simp only [Iv.neg, neg_neg]
+
+private theorem add_neg_both (I J : Iv) : I.neg.add J.neg = (I.add J).neg := by
+  simp only [Iv.add, Iv.neg, neg_add]
+
+/-- Reflection leaves the fixed-point far base entries invariant before projection. -/
+theorem farBase_reflect (n m : Band) :
+    farBaseIv (reflect n) (reflect m) = farBaseIv n m := by
+  by_cases h : n = m
+  · subst m
+    rw [farBaseIv, farBaseIv, if_pos (rfl : reflect n = reflect n), if_pos (rfl : n = n),
+      farDiag_reflect]
+  · have hn : reflect n ≠ reflect m := fun e => h (reflectEquiv.injective e)
+    have hd : (reflect n).val - (reflect m).val = -(n.val - m.val) := by
+      change -n.val - -m.val = -(n.val - m.val)
+      ring
+    have hz : n.val - m.val ≠ 0 := sub_ne_zero.mpr fun e => h (Subtype.ext e)
+    have ht (u : Band) : tIv (reflect u).val = (tIv u.val).neg := tIv_neg u.val
+    have hp0 (u : Band) : momentIv 0 (reflect u) = (momentIv 0 u).neg :=
+      moment_even_reflect 0 (.inl rfl) u
+    have hp2 (u : Band) : momentIv 2 (reflect u) = (momentIv 2 u).neg :=
+      moment_even_reflect 2 (.inr rfl) u
+    simp only [farBaseIv, if_neg h, if_neg hn, ht, hd, invInt_neg _ hz, hp0, hp2,
+      moment_one_reflect, sub_neg_neg_iv, add_neg_both, mul_neg_left, mul_neg_right, neg_neg_iv]
+
+end AEGIS.CvSL138CentreReflectionV1
+
+#print axioms AEGIS.CvSL138CentreReflectionV1.moment_even_reflect
+#print axioms AEGIS.CvSL138CentreReflectionV1.moment_one_reflect
+#print axioms AEGIS.CvSL138CentreReflectionV1.farDiag_reflect
+
+#print axioms AEGIS.CvSL138CentreReflectionV1.entry_reflect
+#print axioms AEGIS.CvSL138CentreReflectionV1.nearNumer_false_reflect
+#print axioms AEGIS.CvSL138CentreReflectionV1.nearNumer_true_reflect
+
+#print axioms AEGIS.CvSL138CentreReflectionV1.farBase_reflect

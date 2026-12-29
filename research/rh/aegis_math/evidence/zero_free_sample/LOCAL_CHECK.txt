@@ -1,0 +1,53 @@
+AegisZeroFreeSampleV1.lean, local check (no CI)
+
+file sha256   e6e544a7f39b2f1b85e917a7aa1b248ee6a97e48087ee8d80ffaf8e803ff0d0c
+lean          Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+mathlib       0df444a360eaa60ab8c11dca51a86af692955474
+sources       branch claude/quirky-babbage-cnneem at 9aabcd1321333d8240f0d2307b9cef6feeab1f70
+
+staging, in a Lean 4.33.1 project with this Mathlib whose lakefile.toml has
+lean_lib FormalConjecturesUtil with globs ["FormalConjecturesUtil.*"]:
+  1. copy from the branch the 18 modules of the import closure of
+     FormalConjecturesUtil.AegisQ20.AegisMeshV1 (list below) and
+     FormalConjecturesUtil/AegisQ20/Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean;
+  2. apply the hunks of ci/lean-4.33.1/q20-source.patch
+     (sha256 f18afc3cf3ad80449a2514b63982cb9c0501b09035a2181dc16870dd4c454bb4) for exactly
+     these files (git apply --include=<file> ...), as ci/lean-4.33.1/q20-support.sh does
+     for the whole tree;
+  3. copy research/rh/aegis_math/evidence/zero_free/AegisZeroFreeHalfPlaneV1.lean (Q15,
+     sha256 e9cfd1a9c119cbe4173aa5634a367a4ab6997bb45565a15b3753d9517eaa84b2) to
+     FormalConjecturesUtil/AegisEvidence/AegisZeroFreeHalfPlaneV1.lean;
+  4. lake build FormalConjecturesUtil.AegisQ20.AegisMeshV1
+       FormalConjecturesUtil.AegisQ20.Lib.Analytic.PrimeNumberTheorem.LFunctionGrowth
+       FormalConjecturesUtil.AegisEvidence.AegisZeroFreeHalfPlaneV1        (exit 0)
+  5. lake env lean AegisZeroFreeSampleV1.lean, with three #print axioms lines appended
+
+exit code     0, no errors, no warnings printed
+axioms        sampleInput_of_zeroFreeHalfPlane: [propext, Classical.choice, Quot.sound]
+              primeRemainder_le_rpow: [propext, Classical.choice, Quot.sound]
+              zeroFreeHalfPlane_iff: [propext, Classical.choice, Quot.sound]
+              no sorry, no native_decide
+
+negative control: the statement of zeroFreeHalfPlane_iff, written as a standalone example with
+9239 changed to 9238 in the second conjunct, is rejected by Iff.rfl (type mismatch, exit 1), so
+the identification of the Q15 statement with the New definitions is checked, not assumed.
+
+closure of AegisMeshV1 (18 modules, all under FormalConjecturesUtil.AegisQ20):
+  AegisDiscreteV1, Lib.Speed, Lib.Base, Lib.Adelic.Adeles.Basic,
+  Lib.General.Measure.IdempotentKernel, Lib.Adelic.QuotientMeasure.Basic,
+  Lib.General.Groups.CongruenceSubgroups, Lib.Adelic.Adeles.AdditiveCharacter,
+  Lib.General.NumberTheory.EmbeddingsAndDifferent, Lib.General.NumberTheory.ImaginaryQuadraticField,
+  Lib.Analytic.EntireLFunction, New.Reduction.Zeros.PrimeError, AegisObstructionV1,
+  Lib.Analytic.ZeroSymmetry, Lib.Analytic.PolyaVinogradov, Lib.Analytic.DirichletTheta,
+  Lib.Analytic.QuadraticTwist, AegisMeshV1
+
+source sha256 at 9aabcd13, before the patch (FormalConjecturesUtil/AegisQ20/...):
+  AegisMeshV1.lean                                   1c9ffc7c9d658e7c3c708afebb00a947f66fe0c9f69c2fe2ffc08fc49451b283
+  AegisObstructionV1.lean                            73a26e18aa3a0870378f7be1a21a62aa4f7d622aa4b4f64b0b3b955c749ed810
+  AegisDiscreteV1.lean                               c2f21ef8a11392c247c97dab656d428dc695edf2e05cafc80f7645d1d6aedc18
+  New/Reduction/Zeros/PrimeError.lean                be88321a962f54bdf1699018954db4292c03943fc2a36caa18d18a531604c4f7
+  Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean 4e8ded69154dafa2489d1210c323f7b6761b25d3a469e098e96ac2884467b8dc
+  Lib/Analytic/EntireLFunction.lean                  c1f9d07e13724b4fc992e7d440c356c504e344d9bcb313dbbdb5b649a9b712ae
+  Lib/General/NumberTheory/ImaginaryQuadraticField.lean cb280e722e07d3787e9a3bddb3cf0989f036ba594b273c72bb4a1f94d3486df3
+
+No file of FormalConjecturesUtil/AegisQ20 was changed; the Q20 tree pins are unaffected.

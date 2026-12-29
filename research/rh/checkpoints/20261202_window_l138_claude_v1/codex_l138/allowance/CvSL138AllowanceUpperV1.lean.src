@@ -1,0 +1,159 @@
+import CvSL138AllowanceBlocksV1
+
+/-! Upper bounds after regrouping the nonnegative interval products in the error rows. -/
+
+namespace AEGIS.CvSL138AllowanceUpperV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1
+
+variable (p : ℕ)
+
+def Nonnegative (I : Iv) : Prop := 0 ≤ I.lo ∧ I.lo ≤ I.hi
+
+noncomputable def upper (I : Iv) : ℝ := (I.hi : ℝ) / 2 ^ p
+
+theorem upper_nonneg {I : Iv} (h : Nonnegative I) : 0 ≤ upper p I := by
+  unfold upper
+  apply div_nonneg _ (two_pow_pos p).le
+  exact_mod_cast h.1.trans h.2
+
+theorem nonnegative_add {I J : Iv} (hI : Nonnegative I) (hJ : Nonnegative J) :
+    Nonnegative (I.add J) :=
+  ⟨add_nonneg hI.1 hJ.1, add_le_add hI.2 hJ.2⟩
+
+theorem upper_add (I J : Iv) : upper p (I.add J) = upper p I + upper p J := by
+  simp only [upper, Iv.add, Int.cast_add, add_div]
+
+theorem upper_sum {ι : Type*} (s : Finset ι) (f : ι → Iv) :
+    upper p (Iv.sum s f) = ∑ i ∈ s, upper p (f i) := by
+  simp only [upper, Iv.sum, Int.cast_sum, div_eq_mul_inv, sum_mul]
+
+theorem nonnegative_sum {ι : Type*} (s : Finset ι) (f : ι → Iv)
+    (h : ∀ i ∈ s, Nonnegative (f i)) : Nonnegative (Iv.sum s f) :=
+  ⟨sum_nonneg fun i hi => (h i hi).1, sum_le_sum fun i hi => (h i hi).2⟩
+
+theorem nonnegative_abs {I : Iv} (h : I.lo ≤ I.hi) : Nonnegative I.abs := by
+  constructor
+  · exact le_max_left _ _
+  · change max 0 (max I.lo (-I.hi)) ≤ max I.hi (-I.lo)
+    have hp : 0 ≤ max I.hi (-I.lo) := by
+      rcases le_total 0 I.hi with hi | hi
+      · exact hi.trans (le_max_left _ _)
+      · exact (neg_nonneg.mpr (h.trans hi)).trans (le_max_right _ _)
+    exact max_le hp (max_le_max h (neg_le_neg h))
+
+private theorem mul_lo {I J : Iv} (hI : Nonnegative I) (hJ : Nonnegative J) :
+    (I.mul p J).lo = fdiv p (I.lo * J.lo) := by
+  have ha := mul_le_mul_of_nonneg_left hJ.2 hI.1
+  have hb := mul_le_mul_of_nonneg_left hJ.2 (hI.1.trans hI.2)
+  have hc := mul_le_mul_of_nonneg_right hI.2 hJ.1
+  simp only [Iv.mul, min_eq_left ha, min_eq_left hb, min_eq_left hc]
+
+theorem mul_hi {I J : Iv} (hI : Nonnegative I) (hJ : Nonnegative J) :
+    (I.mul p J).hi = cdiv p (I.hi * J.hi) := by
+  have ha := mul_le_mul_of_nonneg_left hJ.2 hI.1
+  have hb := mul_le_mul_of_nonneg_left hJ.2 (hI.1.trans hI.2)
+  have hc := mul_le_mul_of_nonneg_right hI.2 (hJ.1.trans hJ.2)
+  simp only [Iv.mul, max_eq_right ha, max_eq_right hb, max_eq_right hc]
+
+theorem nonnegative_mul {I J : Iv} (hI : Nonnegative I) (hJ : Nonnegative J) :
+    Nonnegative (I.mul p J) := by
+  have ht : (0 : ℤ) < 2 ^ p := by positivity
+  constructor
+  · rw [mul_lo p hI hJ]
+    exact Int.ediv_nonneg (mul_nonneg hI.1 hJ.1) ht.le
+  · rw [mul_lo p hI hJ, mul_hi p hI hJ]
+    have hc : I.lo * J.lo ≤ I.hi * J.hi :=
+      mul_le_mul hI.2 hJ.2 hJ.1 (hI.1.trans hI.2)
+    have hround : ((fdiv p (I.hi * J.hi) : ℤ) : ℝ) ≤ ((cdiv p (I.hi * J.hi) : ℤ) : ℝ) :=
+      (fdiv_le p _).trans (le_cdiv p _)
+    exact (Int.ediv_le_ediv ht hc).trans (by exact_mod_cast hround)
+
+private theorem cdiv_scale_upper (a : ℤ) : cdiv p a * 2 ^ p ≤ a + 2 ^ p := by
+  have hs : (0 : ℤ) < 2 ^ p := by positivity
+  have h := (Int.ediv_le_iff_le_mul hs).mp (le_rfl : -a / 2 ^ p ≤ -a / 2 ^ p)
+  unfold cdiv
+  rw [neg_mul]
+  linarith
+
+theorem upper_mul_le {I J : Iv} (hI : Nonnegative I) (hJ : Nonnegative J) :
+    upper p (I.mul p J) ≤ upper p I * upper p J + 1 / 2 ^ p := by
+  have hs := two_pow_pos p
+  have hc := cdiv_scale_upper p (I.hi * J.hi)
+  have hd : ((cdiv p (I.hi * J.hi) : ℤ) : ℝ) * 2 ^ p ≤
+      (I.hi : ℝ) * (J.hi : ℝ) + 2 ^ p := by exact_mod_cast hc
+  unfold upper
+  rw [mul_hi p hI hJ]
+  have he := div_le_div_of_nonneg_right (div_le_div_of_nonneg_right hd hs.le) hs.le
+  convert he using 1 <;> first | rfl | field_simp
+
+theorem upper_sum_mul_le {ι : Type*} (s : Finset ι) (I : Iv) (f : ι → Iv)
+    (hI : Nonnegative I) (hf : ∀ i ∈ s, Nonnegative (f i)) :
+    upper p (Iv.sum s (fun i => I.mul p (f i))) ≤
+      upper p I * upper p (Iv.sum s f) + (s.card : ℝ) / 2 ^ p := by
+  rw [upper_sum, upper_sum, mul_sum]
+  refine (sum_le_sum fun i hi => upper_mul_le p hI (hf i hi)).trans_eq ?_
+  simp only [sum_add_distrib, sum_const, nsmul_eq_mul, mul_one_div]
+
+theorem ordered_of_mem {I : Iv} {x : ℝ} (h : I.Mem p x) : I.lo ≤ I.hi := by
+  have h' := (div_le_div_iff_of_pos_right (two_pow_pos p)).mp (h.1.trans h.2)
+  exact_mod_cast h'
+
+open AEGIS.CvSL138AllowanceEvalV1 (applyAbs compressAbs)
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+open AEGIS.CvSL138CentreEvalV1 (col0 col1 mem_col0 mem_col1)
+open AEGIS.CvSL138CentredMatrixV1 (Band)
+open AEGIS.CvSL138CentreGramV1 (pivot0 pivot1 bandMode)
+
+local notation "P" => precision
+local notation "U" => upper P
+
+theorem nonnegative_col0 (i : Fin 719) : Nonnegative (col0 i).abs :=
+  nonnegative_abs (ordered_of_mem P (mem_col0 i))
+
+theorem nonnegative_col1 (i : Fin 719) : Nonnegative (col1 i).abs :=
+  nonnegative_abs (ordered_of_mem P (mem_col1 i))
+
+theorem nonnegative_applyAbs (f : Band → Iv) (hf : ∀ n, Nonnegative (f n)) (i : Fin 719) :
+    Nonnegative (applyAbs f i) :=
+  nonnegative_add (nonnegative_add
+    (nonnegative_mul P (hf _) (nonnegative_col0 i))
+    (nonnegative_mul P (hf _) (nonnegative_col1 i))) (hf _)
+
+theorem upper_applyAbs_le (f : Band → Iv) (hf : ∀ n, Nonnegative (f n)) (i : Fin 719) :
+    U (applyAbs f i) ≤ U (f pivot0) * U (col0 i).abs + U (f pivot1) * U (col1 i).abs +
+      U (f (bandMode i)) + 2 / 2 ^ P := by
+  simp only [applyAbs, upper_add]
+  have h0 := upper_mul_le P (hf pivot0) (nonnegative_col0 i)
+  have h1 := upper_mul_le P (hf pivot1) (nonnegative_col1 i)
+  linarith only [h0, h1]
+
+theorem upper_row_applyAbs_le (f : Band → Iv) (hf : ∀ n, Nonnegative (f n)) :
+    U (Iv.sum univ (applyAbs f)) ≤
+      U (f pivot0) * (∑ j : Fin 719, U (col0 j).abs) +
+      U (f pivot1) * (∑ j : Fin 719, U (col1 j).abs) +
+      (∑ j : Fin 719, U (f (bandMode j))) + (1438 : ℝ) / 2 ^ P := by
+  rw [upper_sum, mul_sum, mul_sum]
+  refine (sum_le_sum fun i _ => upper_applyAbs_le f hf i).trans_eq ?_
+  simp only [sum_add_distrib, sum_const, nsmul_eq_mul, card_univ, Fintype.card_fin]
+  ring
+
+theorem upper_row_compressAbs_le (A : Band → Band → Iv) (hA : ∀ n m, Nonnegative (A n m))
+    (i : Fin 719) :
+    U (Iv.sum univ (compressAbs A i)) ≤
+      U (col0 i).abs * U (Iv.sum univ (applyAbs (A pivot0))) +
+      U (col1 i).abs * U (Iv.sum univ (applyAbs (A pivot1))) +
+      U (Iv.sum univ (applyAbs (A (bandMode i)))) + (1438 : ℝ) / 2 ^ P := by
+  rw [upper_sum, upper_sum, upper_sum, upper_sum, mul_sum, mul_sum]
+  refine (sum_le_sum fun j _ =>
+    upper_applyAbs_le (fun n => applyAbs (A n) j)
+      (fun n => nonnegative_applyAbs (A n) (hA n) j) i).trans_eq ?_
+  simp only [sum_add_distrib, sum_const, nsmul_eq_mul, card_univ, Fintype.card_fin, mul_comm]
+  ring
+
+end AEGIS.CvSL138AllowanceUpperV1
+
+#print axioms AEGIS.CvSL138AllowanceUpperV1.upper_sum_mul_le
+#print axioms AEGIS.CvSL138AllowanceUpperV1.upper_row_applyAbs_le
+#print axioms AEGIS.CvSL138AllowanceUpperV1.upper_row_compressAbs_le

@@ -1,0 +1,88 @@
+Q30 local check (HANDOFF §5 Q30), 2026-12-28, PR #104
+
+Independent replay of the Drive set "AEGIS Palomar 437" (Google Doc HANDOFF §7.30), requested with "Drajv".
+Five targets on Lean 4.37.0-rc1: AegisSubmission.rh : RiemannHypothesis (Mathlib), grh : AegisSpec.Generalized,
+dirichlet_strip : AegisSpec.DirichletLZerosOnLine, erh : AegisSpec.NumberFields, joint : AegisSpec.All.
+
+Inputs
+  00-AEGIS-Palomar-REPLAY-437.zip  Drive 1FPm8fEG1psTXCa59wogdK5qyy1JZcQxU, 24,326 bytes,
+    sha256 aaf8be2836d781a578c98ee4bca916da2dfb698b6f35c370c31c671fad1292b1. SHA256SUMS 26/26 OK.
+  AEGIS-Palomar-SOURCE-437.zip  Drive 178HG_0rD4vQVnbUbRpuv5r8hUojRaCZK, 5,074,777 bytes,
+    sha256 78b6cee733210ef89ad62a364039dcf0398f777eab22a24e3191d48351bfc118 (= §7.30). SHA256SUMS 1366/1366 OK.
+  AEGIS-Palomar-EVIDENCE-437.zip  Drive 1qZyCMwGK-saFau6iv3Zq99DzEmPuuveU, 8,577,295 bytes,
+    sha256 593700a6e2af7a7bb77f3f979da6e0545af3707e49724a02fb13b1ea403d33e8. SHA256SUMS 836/836 OK. Only its
+    exports/*.cmd and compile.py were read, for the exact compile and export commands.
+  The 34 export parts C01-C08, S01-S26 from Drive folder 16xQ6oLEAP0tEdYDRhOaD0X7QEZg3WJuv, 306,273,962 bytes.
+    scripts/move_parts.py names each download only by its size and sha256 in verified-drive.json (parts.sha256).
+  Lean: the local elan toolchain leanprover/lean4:v4.37.0-rc1. bin/lean d42bdbe5..., lake 2242a9c3..., leanchecker
+    437c52be..., leanexport 4f522668..., nanoda_bin 5c34d612... and the six lib/lean/*.so equal the package's
+    system.sha256 and isolated.sha256 (toolchain_rc1.sha256; replay.py --tools-only: "tools matched").
+  con-ron override: rc2/extract.py, unchanged, streamed the official release asset lean-4.37.0-rc2-linux.tar.zst
+    of leanprover/lean4 (661,206,118 bytes): archive 21f6c195..., con-ron ef724495..., both equal to
+    registry/checker-revisions.json. The source.json it wrote is identical to the package's (conron_rc2_source.json).
+  bubblewrap 0.9.0 was installed with apt (missing before; the package names 0.12.0). Work ran in /dev/shm because
+    the root disk had 720 MB free.
+
+1. python3 -IB replay.py --receipts --negative: exit status 0. The saved reports give stock 0, conron2 0,
+   nanoda 0, altered 1 and original_config 1, all as expected.
+
+2. python3 -IB restore.py parts --negative --out exports: exit status 0 (restore.log).
+     Challenge.ndjson       435,202,492 bytes,  8,083,004 lines, c8e3755470ca04c7...
+     Solution-bound.ndjson 1,438,851,872 bytes, 26,340,650 lines, 05583615263e807d...
+     Altered.ndjson         435,202,492 bytes,  8,083,004 lines, 2b8f8cd1872025449...
+
+3. First run as root (root_attempt/, scripts/run_replay.sh): replay.py exit status 1. Comparator reports
+   compare_statements success and check_axioms success, but its Lean kernel stage did not start:
+   "bwrap: Can't mount proc on /newroot/proc: Operation not permitted". A bare nested bwrap shows the same
+   difference: as root it fails, as an ordinary user it prints nested-ok. As root the outer bwrap covers /proc/sys
+   and similar paths read-only, so the inner sandbox may not mount proc. `lake comparator --help`, requirement 5:
+   "You are not running `lake comparator` as a privileged user." This is not a rejection of the proof.
+
+4. Run as the ordinary user palomar (scripts/run_replay_user.sh, run/). replay.py is unchanged:
+     python3 -IB replay.py --prefix <rc1> --conron <rc2 con-ron> --exports exports --logs run --negative
+   <rc1> is a read-only bind mount of the same toolchain (/root is not readable by the user). The con-ron is a copy
+   with the same sha256. The exports were made readable (chmod 644) with their content unchanged.
+   Exit status 0 in 704 s. The lowest MemAvailable was 7.6 GB.
+     stock            0  lake comparator: judgement accepted, sandboxed true; compare_statements, check_axioms
+                         and the Lean default kernel succeeded; builds and exports skipped (pre-exported inputs).
+                         440 s. run/stock.json is byte-identical to the package's previous/stock.json.
+     conron2          0  con-ron (rc2) --verified: "accepted 136018 declarations", 58 s.
+     nanoda           0  empty log, identical to the package's.
+     altered          1  "Const does not match between challenge and target 'AegisSpec.All'" (∧ changed to ∨),
+                         before any kernel ran.
+     original_config  1  "Challenge definition is not sorried: 'AegisSpec.trivialZeros'". original_config.json is
+                         byte-identical to the package's.
+   After the run replay.py rechecked the export hashes: "bound exports unchanged".
+
+5. Challenge binding (challenge/). Challenge.lean (c2900daa..., imports only Mathlib) was compiled with the pinned
+   lean and the package's flags (lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false
+   -DrelaxedAutoImplicit=false -o Challenge.olean Challenge.lean; the package's compile.py also drops
+   -DwarningAsError for the challenge). It was compiled against the existing Mathlib build in
+   /home/user/aegis-erh, read only. That checkout is at 31ce06eaadf4a200c0e1407c5f10953cf606b8f8 with 0
+   tracked changes, and its seven dependencies sit at the revisions in SOURCE/lake-manifest.json
+   (mathlib_pins.txt). Its olean and ir files were copied to /dev/shm first, because reading them from this disk ran
+   at about 1 MB/s; the paths and sizes were compared after the copy. The export command is the package's, with the
+   same target list (exports/Challenge.cmd): leanexport Challenge -- Quot Quot.mk ... outParam.
+   Compile 0, export 0 in 33 s. Challenge-own.ndjson: sha256 c8e3755470ca04c7..., 435,202,492 bytes,
+   8,083,004 lines, byte-identical to the Challenge.ndjson restored from the parts. So the challenge side that
+   Comparator matched comes from this Challenge.lean and the clean Mathlib 31ce06ea, not only from the package.
+
+Scope
+  Challenge.lean copies its AegisSpec definitions from FormalConjectures/Millennium/RiemannHypothesis.lean, blob
+  d61564428c03040e5d0161bc03721333dabdea19, which is the blob on this branch and on main (the official file is
+  unchanged). Solution.lean: rh is AegisOmega.Inert.inert_riemannHypothesis; grh, dirichlet_strip and erh are
+  components of AegisOmega.Moving.simultaneous; joint is AegisOmega.Moving.joint.
+  Comparator compares only the statements as written. Its help notes that it cannot judge whether they mean what the
+  author intended. The kernels check the exported declarations, with axioms propext, Quot.sound and
+  Classical.choice. SOURCE formalization.yaml lists as sources Alpöge, "Note on the Riemann Hypothesis"
+  (adapts), and the OpenAI ERH paper and openai/math OAI (adapts, builds-on; ported subset), with TauCeti
+  (builds-on). Priority and independence of the method are not assessed here.
+
+Not done here
+  A clean build of Solution from the SOURCE package, which would bind the solution export to the source text, and
+  registry review. Nothing was submitted, and nothing was pushed outside this branch. The other new Drive packages
+  were not processed: AEGIS-MOVING-02 (another session's Moving source replay, §7.29), AEGIS-Arithmetic-437-2812
+  with the quadratic_many proof (§7.28), AEGIS-Eta108-Join-437-2812, Bagua-Eta108-Artin fix1 and
+  AEGIS-JOIN-REVIEW-01.
+
+Evidence kind: lean_kernel, local replay. Not promoted.

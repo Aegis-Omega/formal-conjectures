@@ -1,0 +1,8 @@
++ lean --trust=0 -j1 --tstack=400000 -DwarningAsError=true -c BindTarget.c BindTarget.lean
++ [[ 34 == 33 ]]
++ gcc -isystem /tmp/aegis-public-2122/v34/lean-4.34.1-linux/include -O2 -DNDEBUG -Wl,-rpath,/tmp/aegis-public-2122/v34/lean-4.34.1-linux/lib/lean BindTarget.c -L/tmp/aegis-public-2122/v34/lean-4.34.1-linux/lib/lean -lInit_shared -lleanshared_2 -lleanshared_1 -lleanshared -lm -o BindTarget
++ sha256sum BindTarget.lean BindTarget.c BindTarget
+42aac9e18b1d1ccde5512c6deb2f980aeec419944a8db395c30b8c3ee485c69b  BindTarget.lean
+0f87d0ac8efd2452631de180d9a4cc263cb03793a810a7ba74c23534d4406e3e  BindTarget.c
+7b087b95a40ee820091fa4d9354e36cd4fc18f95d94dcb379849dbcb37dfaef4  BindTarget
++ set +x

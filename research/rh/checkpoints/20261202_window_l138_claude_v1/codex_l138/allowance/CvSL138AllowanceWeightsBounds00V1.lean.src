@@ -1,0 +1,17 @@
+import CvSL138AllowanceRangeV1
+
+namespace AEGIS.CvSL138AllowanceLowProofsV1
+
+open AEGIS.CvSL138AllowanceRangeV1
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+theorem weights0 : checkRange smallWeights 0 32 = true := by decide +kernel
+theorem weights32 : checkRange smallWeights 32 32 = true := by decide +kernel
+theorem weights64 : checkRange smallWeights 64 32 = true := by decide +kernel
+theorem weights96 : checkRange smallWeights 96 32 = true := by decide +kernel
+theorem weights128 : checkRange smallWeights 128 32 = true := by decide +kernel
+theorem weights160 : checkRange smallWeights 160 32 = true := by decide +kernel
+
+end AEGIS.CvSL138AllowanceLowProofsV1

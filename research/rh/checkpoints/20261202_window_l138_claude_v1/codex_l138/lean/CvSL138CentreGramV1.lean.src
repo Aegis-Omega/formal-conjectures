@@ -1,0 +1,217 @@
+import CvSL138CentredMatrixV1
+
+open Finset
+open scoped BigOperators
+
+noncomputable section
+
+namespace AEGIS.CvSL138CentreGramV1
+
+open AEGIS.CvSL138BoxDataV1 AEGIS.CvSL138CentredMatrixV1
+open AEGIS.CvSL138GramFormV1 AEGIS.CvSL138GapBoundV1
+open AEGIS.CvSL138FrequencyBasisV1 (modes mode basis)
+
+local notation "L" => (13 / 8 : ℝ)
+
+private theorem sum_div' {ι : Type*} [Fintype ι] (f : ι → ℝ) (a : ℝ) :
+    (∑ k, f k) / a = ∑ k, f k / a := by
+  simp only [div_eq_mul_inv, sum_mul]
+
+def t (m : ℤ) : ℝ := midpoint (tauBox m)
+
+def moment (p : ℕ) (n : Band) : ℝ :=
+  ∑ m : Far, t m ^ p / ((m.val : ℝ) - n.val)
+
+def farBase (n j : Band) : ℝ :=
+  (L / Real.pi) ^ 2 *
+    if n = j then
+      ∑ m : Far, ((t m - t n) / ((m.val : ℝ) - n.val)) ^ 2
+    else
+      (moment 2 n - moment 2 j -
+        (t n + t j) * (moment 1 n - moment 1 j) +
+        t n * t j * (moment 0 n - moment 0 j)) / ((n.val : ℝ) - j.val)
+
+theorem far_diff (m : Far) (n : Band) : (m.val : ℝ) - n.val ≠ 0 := by
+  apply sub_ne_zero.mpr
+  intro h
+  have he : m.val = n.val := by exact_mod_cast h
+  exact (Finset.mem_sdiff.mp m.property).2 (he ▸ n.property)
+
+theorem far_eq (m : Far) (n : Band) :
+    far m n = L / Real.pi * ((t m - t n) / ((m.val : ℝ) - n.val)) := by
+  have h : m.val ≠ n.val := fun he => (Finset.mem_sdiff.mp m.property).2 (he ▸ n.property)
+  unfold far entryMid t
+  rw [if_neg h]
+  have hπ := Real.pi_ne_zero
+  field_simp
+
+/-- A partial-fraction identity reduces the off-diagonal far Gram entries to
+three tabulated sums per frequency. The diagonal uses a single sum. -/
+theorem farBase_eq (n j : Band) : gram far n j = farBase n j := by
+  have hmul (m : Far) :
+      far m n * far m j = (L / Real.pi) ^ 2 *
+        (((t m - t n) / ((m.val : ℝ) - n.val)) * ((t m - t j) / ((m.val : ℝ) - j.val))) := by
+    rw [far_eq, far_eq]
+    ring
+  unfold gram farBase
+  simp_rw [hmul]
+  rw [← mul_sum]
+  refine congrArg (fun x : ℝ => (L / Real.pi) ^ 2 * x) ?_
+  by_cases h : n = j
+  · subst j
+    simp only [if_true, pow_two]
+  rw [if_neg h]
+  have hnj : (n.val : ℝ) - j.val ≠ 0 := by
+    apply sub_ne_zero.mpr
+    intro he
+    exact h (Subtype.ext (by exact_mod_cast he))
+  unfold moment
+  simp_rw [← sum_sub_distrib, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
+  rw [sum_div']
+  refine sum_congr rfl fun m _ => ?_
+  have hm := far_diff m n
+  have hm' := far_diff m j
+  field_simp
+  ring
+
+def nearDenom (b : Bool) : ℝ := ∑ m : Band, complement b m ^ 2
+def nearNumer (b : Bool) (n : Band) : ℝ :=
+  ∑ m : Band, complement b m * (2 * Real.pi * entryMid m n)
+
+def normNear (b : Bool) (i : Fin 719) : ℝ := ∑ n, nearNumer b n * coeffMatrix n i
+
+theorem nearDiv (b : Bool) (n : Band) : near b n = nearNumer b n / Real.sqrt (nearDenom b) := by
+  unfold near nearNumer nearDenom unitComplement
+  rw [sum_div']
+  exact sum_congr rfl fun _ _ => by ring
+
+theorem nearDenom_nonneg (b : Bool) : 0 ≤ nearDenom b :=
+  sum_nonneg fun _ _ => sq_nonneg _
+
+theorem compose_near (b : Bool) (i : Fin 719) :
+    composeRows near b i = normNear b i / Real.sqrt (nearDenom b) := by
+  unfold composeRows normNear
+  rw [sum_div']
+  refine sum_congr rfl fun n _ => ?_
+  rw [nearDiv]
+  ring
+
+/-- Squaring the real normalization cancels its square root in the Gram
+entries, including the zero-denominator case by totalized division. -/
+theorem near_gram (i j : Fin 719) :
+    gram (composeRows near) i j = ∑ b, normNear b i * normNear b j / nearDenom b := by
+  unfold gram
+  refine sum_congr rfl fun b _ => ?_
+  rw [compose_near, compose_near, div_mul_div_comm, ← pow_two,
+    Real.sq_sqrt (nearDenom_nonneg b)]
+
+def pivot0 : Band := ⟨0, by norm_num [modes]⟩
+def pivot1 : Band := ⟨1, by norm_num [modes]⟩
+def bandMode (i : Fin 719) : Band := ⟨mode i, by
+  have hi := i.isLt
+  simp only [modes, Finset.mem_Icc]
+  unfold mode
+  split_ifs <;> omega⟩
+
+private theorem mode_ne_zero (i : Fin 719) : mode i ≠ 0 := by
+  have hi := i.isLt
+  unfold mode
+  split_ifs <;> omega
+
+private theorem mode_ne_one (i : Fin 719) : mode i ≠ 1 := by
+  have hi := i.isLt
+  unfold mode
+  split_ifs <;> omega
+
+/-- Apply the three nonzero entries of one column of the basis. -/
+def applyColumn (f : Band → ℝ) (i : Fin 719) : ℝ :=
+  f pivot0 * coeffMatrix pivot0 i + f pivot1 * coeffMatrix pivot1 i + f (bandMode i)
+
+theorem applyColumn_map (f : Band → ℝ) (i : Fin 719) (g : ℝ → ℝ)
+    (hzero : g 0 = 0) (hone : g 1 = 1) :
+    (∑ n, f n * g (coeffMatrix n i)) =
+      f pivot0 * g (coeffMatrix pivot0 i) + f pivot1 * g (coeffMatrix pivot1 i) + f (bandMode i) := by
+  classical
+  have h01 : pivot0 ≠ pivot1 := by
+    intro h
+    have hv := congrArg Subtype.val h
+    norm_num [pivot0, pivot1] at hv
+  have h0 : pivot0 ≠ bandMode i := by
+    intro h
+    exact mode_ne_zero i (congrArg Subtype.val h).symm
+  have h1 : pivot1 ≠ bandMode i := by
+    intro h
+    exact mode_ne_one i (congrArg Subtype.val h).symm
+  let s : Finset Band := {pivot0, pivot1, bandMode i}
+  have hs : s ⊆ univ := subset_univ _
+  rw [← sum_subset hs]
+  · have h0s : pivot0 ∉ ({pivot1, bandMode i} : Finset Band) := by simp [h01, h0]
+    have h1s : pivot1 ∉ ({bandMode i} : Finset Band) := by simp [h1]
+    rw [show s = insert pivot0 (insert pivot1 {bandMode i}) from rfl,
+      sum_insert h0s, sum_insert h1s, sum_singleton]
+    simp only [coeffMatrix, basis, bandMode, if_neg (mode_ne_zero i),
+      if_neg (mode_ne_one i), if_true, hone, mul_one]
+    ring
+  · intro n _ hn
+    have hz : n.val ≠ 0 := fun h => hn (by simpa [s] using Or.inl (Subtype.ext h : n = pivot0))
+    have ho : n.val ≠ 1 := fun h => hn (by simp [s, show n = pivot1 from Subtype.ext h])
+    have hm : mode i ≠ n.val := fun h => hn (by simp [s, show n = bandMode i from Subtype.ext h.symm])
+    simp only [coeffMatrix, basis, if_neg hz, if_neg ho, if_neg hm, hzero, mul_zero]
+
+theorem applyColumn_eq (f : Band → ℝ) (i : Fin 719) :
+    (∑ n, f n * coeffMatrix n i) = applyColumn f i :=
+  applyColumn_map f i id rfl rfl
+
+theorem compress_sparse (A : Band → Band → ℝ) (i j : Fin 719) :
+    compress coeffMatrix A i j = applyColumn (fun n => applyColumn (A n) j) i := by
+  unfold compress
+  calc
+    _ = ∑ k, (∑ l, A k l * coeffMatrix l j) * coeffMatrix k i := by
+      refine sum_congr rfl fun k _ => ?_
+      rw [sum_mul]
+      exact sum_congr rfl fun l _ => by ring
+    _ = _ := by simp_rw [applyColumn_eq]
+
+/-- The finite far Frobenius norm uses just the diagonal of the compressed Gram matrix. -/
+theorem far_frobenius :
+    frobenius (composeRows far) =
+      Real.sqrt (∑ i, applyColumn (fun n => applyColumn (farBase n) i) i) := by
+  unfold frobenius
+  apply congrArg Real.sqrt
+  rw [Finset.sum_comm]
+  refine sum_congr rfl fun i _ => ?_
+  rw [← compress_sparse]
+  have hG : gram far = farBase := funext fun n => funext (farBase_eq n)
+  rw [← hG, compress_gram]
+  simp only [gram, composeRows, pow_two]
+
+/-- The near Frobenius norm needs one square root after summing normalized Gram entries. -/
+theorem near_frobenius :
+    frobenius (composeRows near) =
+      Real.sqrt (∑ i, ∑ b, normNear b i * normNear b i / nearDenom b) := by
+  unfold frobenius
+  apply congrArg Real.sqrt
+  rw [Finset.sum_comm]
+  refine sum_congr rfl fun i _ => ?_
+  rw [← near_gram]
+  simp only [gram, pow_two]
+
+/-- Exact expression for the stored centre with no far row products in a
+matrix entry and no square roots in the near Gram contribution. -/
+theorem lowerForm_eval (i j : Fin 719) :
+    lowerForm i j =
+      63 * compress coeffMatrix (fun n m => entryMid n m) i j -
+      (∑ b, normNear b i * normNear b j / nearDenom b) -
+      compress coeffMatrix farBase i j - compress coeffMatrix tailMid i j -
+      diagonal allowance i j := by
+  unfold lowerForm gap
+  rw [near_gram]
+  change _ - _ - gram (fun m i => ∑ n, far m n * coeffMatrix n i) i j - _ - _ = _
+  rw [← compress_gram, show gram far = farBase from funext fun n => funext (farBase_eq n)]
+
+end AEGIS.CvSL138CentreGramV1
+
+#print axioms AEGIS.CvSL138CentreGramV1.lowerForm_eval
+#print axioms AEGIS.CvSL138CentreGramV1.compress_sparse
+#print axioms AEGIS.CvSL138CentreGramV1.far_frobenius
+#print axioms AEGIS.CvSL138CentreGramV1.near_frobenius

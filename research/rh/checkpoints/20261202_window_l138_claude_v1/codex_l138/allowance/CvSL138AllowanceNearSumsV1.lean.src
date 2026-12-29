@@ -1,0 +1,22 @@
+import CvSL138AllowanceNearSquareFalse00V1
+import CvSL138AllowanceNearSquareFalse08V1
+import CvSL138AllowanceNearSquareFalse16V1
+import CvSL138AllowanceNearSquareTrue00V1
+import CvSL138AllowanceNearSquareTrue08V1
+import CvSL138AllowanceNearSquareTrue16V1
+open AEGIS.CvSL138AllowanceNearSquaresV1 AEGIS.CvSL138AllowanceBlocksV1 AEGIS.CvSL138FixedPointV1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+namespace AEGIS.CvSL138AllowanceNearSumsV1
+
+theorem sum_false : Iv.sum Finset.univ (nearSquare false) = ⟨273551980051114576597909111561238506332001, 273551980051114576597909111561238506332720⟩ := by
+  rw [← sumBlocks_all (nearSquare false) [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 15] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, false_0, false_32, false_64, false_96, false_128, false_160, false_192, false_224, false_256, false_288, false_320, false_352, false_384, false_416, false_448, false_480, false_512, false_544, false_576, false_608, false_640, false_672, false_704]
+  decide +kernel
+
+theorem sum_true : Iv.sum Finset.univ (nearSquare true) = ⟨12783401143027342462412506554581630712801274, 12783401143027342462412506554581630712801993⟩ := by
+  rw [← sumBlocks_all (nearSquare true) [32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 15] (by decide)]
+  simp only [sumBlocks, Nat.reduceAdd, true_0, true_32, true_64, true_96, true_128, true_160, true_192, true_224, true_256, true_288, true_320, true_352, true_384, true_416, true_448, true_480, true_512, true_544, true_576, true_608, true_640, true_672, true_704]
+  decide +kernel
+
+end AEGIS.CvSL138AllowanceNearSumsV1

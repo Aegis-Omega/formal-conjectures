@@ -1,0 +1,43 @@
+{
+ "patched": {
+  "AegisBrauerSeriesV1": {
+   "original": "6e56327ffe60b3dca550a73dc469fe026597ee14704b27bdc26195e5bcd11ecb",
+   "patched": "67507cda01d4eb7dc81e083213fdc214d5ebb5c83da16287cc2cdd04fa58549c",
+   "added": "import Mathlib.NumberTheory.LSeries.Dirichlet"
+  }
+ },
+ "repairCompiled": 45,
+ "repairFailed": [],
+ "repairOther": [
+  "AegisBrauerSeriesV1"
+ ],
+ "checked": 126,
+ "checkOk": 126,
+ "checkFail": [],
+ "audits": {
+  "AuditHecke": {
+   "rc": 0,
+   "seconds": 30.0,
+   "sorryAx": false,
+   "pathsRc": 0,
+   "typesSame": true,
+   "roots": 113,
+   "rootsSame": true,
+   "fieldMismatches": [],
+   "jsonIdentical": false,
+   "tsvSha": "2bc0dab6aa10158aa2bd0dca6db092de21084b2ca6f19d3393699eda4cb4d19f"
+  },
+  "AuditMerge": {
+   "rc": 0,
+   "seconds": 23.5,
+   "sorryAx": false,
+   "pathsRc": 0,
+   "typesSame": true,
+   "roots": 24,
+   "rootsSame": true,
+   "fieldMismatches": [],
+   "jsonIdentical": false,
+   "tsvSha": "bd2357f31ef5b9465049a32da0953c6f77f06af75efb00809eaf33503b28b3f1"
+  }
+ }
+}

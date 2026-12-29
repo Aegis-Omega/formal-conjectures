@@ -1,0 +1,26 @@
+import CvSL138AllowanceTailEvalV1
+import CvSL138AllowanceRangeV1
+
+/-! The adjacent harmonic increments and the diagonal terms used for a uniform tail bound. -/
+
+namespace AEGIS.CvSL138AllowanceTailDataV1
+
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceTailEvalV1 AEGIS.CvSL138AllowanceBlocksV1
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+
+def slopeCap : ℤ := (1419 * 2 ^ precision) / 1000000
+
+def curve (n : ℤ) : Iv := (fastH (1500 + n)).sub (fastH (1500 - n))
+
+def slopeCheck (i : ℕ) : Bool :=
+  let lo := curve ((i : ℤ) - 360)
+  let hi := curve ((i : ℤ) - 359)
+  decide (lo.hi ≤ hi.lo ∧ hi.hi - lo.lo ≤ slopeCap)
+
+def diagCheck (i : ℕ) : Bool :=
+  if h : i < 721 then
+    let n := bandIndex ⟨i, h⟩
+    decide (100000 * (tailGramFast n n).abs.hi ≤ 142 * 2 ^ precision)
+  else false
+
+end AEGIS.CvSL138AllowanceTailDataV1

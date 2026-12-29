@@ -1,0 +1,26 @@
+import Lean
+import Mathlib.NumberTheory.LSeries.RiemannZeta
+import FormalConjectures.Millennium.RiemannHypothesis
+
+/-! Verify the official theorem type, module ownership and axiom list. -/
+
+#check (_root_.RiemannHypothesis.riemannHypothesis : _root_.RiemannHypothesis)
+example : _root_.RiemannHypothesis := _root_.RiemannHypothesis.riemannHypothesis
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let expected := `RiemannHypothesis
+  let target := `RiemannHypothesis.riemannHypothesis
+  let some (.thmInfo thm) := env.find? target
+    | throwError "missing official theorem"
+  unless thm.type.isConstOf expected do
+    throwError "official theorem has the wrong type"
+  for (decl, owner) in [(expected, `Mathlib.NumberTheory.LSeries.RiemannZeta),
+                        (target, `FormalConjectures.Millennium.RiemannHypothesis)] do
+    let some idx := env.getModuleIdxFor? decl
+      | throwError "missing module for {decl}"
+    unless env.header.moduleNames[idx.toNat]! == owner do
+      throwError "unexpected module for {decl}"
+  IO.println "RH_EXACT_TYPE_AND_OWNER=PASS"
+#print axioms RiemannHypothesis.riemannHypothesis

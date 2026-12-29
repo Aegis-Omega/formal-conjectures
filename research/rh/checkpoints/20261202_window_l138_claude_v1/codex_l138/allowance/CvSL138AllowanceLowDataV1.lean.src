@@ -1,0 +1,76 @@
+import CvSL138AllowanceLowProofsV1
+
+/-! Uniform bounds for widths and for the small coefficients of the two-pivot basis. -/
+
+namespace AEGIS.CvSL138AllowanceLowDataV1
+
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138BoxDataV1 AEGIS.CvSL138FastBoxDataV1
+open AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138CentreEvalV1
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+open AEGIS.CvSL138AllowanceUpperV1 AEGIS.CvSL138AllowanceRangeV1
+open AEGIS.CvSL138AllowanceLowProofsV1
+
+local notation "P" => precision
+local notation "S" => ((2 : ℤ) ^ P)
+local notation "U" => upper P
+
+private theorem tauWidthAt_all (k : ℕ) : widthOk 30 (tauAt k) = true := by
+  by_cases h : k < 1501
+  · exact range_sound tau_ok (Nat.zero_le k) h
+  · simp only [tauAt, if_neg h]
+    decide +kernel
+
+private theorem diagWidthAt_all (k : ℕ) : widthOk 18 (diagAt k) = true := by
+  by_cases h : k < 361
+  · exact range_sound diag_ok (Nat.zero_le k) h
+  · simp only [diagAt, if_neg h]
+    decide +kernel
+
+theorem tau_width (n : ℤ) : 0 ≤ (fastTauBox n).2 - (fastTauBox n).1 ∧
+    (fastTauBox n).2 - (fastTauBox n).1 ≤ 30 := by
+  have h : 0 ≤ (tauAt n.natAbs).2 - (tauAt n.natAbs).1 ∧
+      (tauAt n.natAbs).2 - (tauAt n.natAbs).1 ≤ 30 :=
+    of_decide_eq_true (tauWidthAt_all n.natAbs)
+  unfold fastTauBox
+  cases he : tauAt n.natAbs with
+  | mk a b =>
+    rw [he] at h
+    split_ifs
+    · change 0 ≤ -a - -b ∧ -a - -b ≤ 30
+      omega
+    · change 0 ≤ b - a ∧ b - a ≤ 30
+      omega
+
+theorem diag_width (n : ℤ) : 0 ≤ (fastDiagBox n).2 - (fastDiagBox n).1 ∧
+    (fastDiagBox n).2 - (fastDiagBox n).1 ≤ 18 :=
+  of_decide_eq_true (diagWidthAt_all n.natAbs)
+
+theorem absCol_small (i : Fin 719) (hn : i ≠ 359) :
+    U (col0 i).abs ≤ 1 / 25 ∧ U (col1 i).abs ≤ 51 / 100 := by
+  have h := range_sound weights_ok (Nat.zero_le i.val) i.isLt
+  have hi : i.val ≠ 359 := by
+    intro h'
+    exact hn (Fin.ext h')
+  have hb : (i.val == 359) = false := by simp [hi]
+  rw [smallWeights, dif_pos i.isLt, hb, Bool.false_or] at h
+  have he : 25 * (col0 i).abs.hi ≤ S ∧ 100 * (col1 i).abs.hi ≤ 51 * S :=
+    of_decide_eq_true h
+  have h₁ : 25 * ((col0 i).abs.hi : ℝ) ≤ (2 : ℝ) ^ P := by exact_mod_cast he.1
+  have h₂ : 100 * ((col1 i).abs.hi : ℝ) ≤ 51 * (2 : ℝ) ^ P := by exact_mod_cast he.2
+  unfold upper
+  constructor
+  · rw [div_le_iff₀ (two_pow_pos P)]
+    calc
+      _ = (1 / 25 : ℝ) * (25 * (col0 i).abs.hi) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left h₁ (by positivity)
+  · rw [div_le_iff₀ (two_pow_pos P)]
+    calc
+      _ = (1 / 100 : ℝ) * (100 * (col1 i).abs.hi) := by ring
+      _ ≤ (1 / 100 : ℝ) * (51 * 2 ^ P) := mul_le_mul_of_nonneg_left h₂ (by positivity)
+      _ = _ := by ring
+
+end AEGIS.CvSL138AllowanceLowDataV1
+
+#print axioms AEGIS.CvSL138AllowanceLowDataV1.tau_width
+#print axioms AEGIS.CvSL138AllowanceLowDataV1.diag_width
+#print axioms AEGIS.CvSL138AllowanceLowDataV1.absCol_small

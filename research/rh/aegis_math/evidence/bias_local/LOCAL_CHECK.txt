@@ -1,0 +1,17 @@
+AegisBiasLocalNoGoV1.lean, local check (no CI)
+
+file sha256   3ae48be70946ab8101cbd012d11c1e238069dede427056e62df4dfc90afc8bf2
+lean          Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+mathlib       0df444a360eaa60ab8c11dca51a86af692955474
+command       lake env lean AegisBiasLocalNoGoV1.lean   (in a Lean 4.33.1 project with this Mathlib)
+exit code     0, no errors, no warnings printed
+axioms        no_local_recurrence: [propext, Classical.choice, Quot.sound]
+              not_windowed_recurrence: [propext, Classical.choice, Quot.sound]
+
+Copied definitions (moment, Growth, Regular, weight, acc, tilted, Good,
+BoundedStep) were compared line by line with the Bias sources below: identical.
+Source: Drive AEGIS-Bagua-Bias-2712.zip, sha256 bfcc5f793bd738a0bc3b309e07c6fb05d9c4bdd833c50f4933563f5976f08590
+9e40bf9b303b9febaf5a3937155d2c798508ab42f8361de2cfc9b84b3748909d  AegisBiasGrowthV1.lean
+2e74878bede722a0d9631080f3ba3b786fa95d04e53a27e25b7590660d2acfb2  AegisBiasRegularV1.lean
+5c369c08439f3db41b55c95e80d4088556594efdf22b16b849990b4fc91e0f95  AegisBiasEnvelopeV1.lean
+f6e7c0a58263a0a554ac94203d75751b9bdda4b4454dd3e0726ab308a75537ac  AegisBiasSmoothV1.lean

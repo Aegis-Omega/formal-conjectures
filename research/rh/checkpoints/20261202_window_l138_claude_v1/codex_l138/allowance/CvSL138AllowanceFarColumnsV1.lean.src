@@ -1,0 +1,238 @@
+import CvSL138AllowanceFarMaxV1
+import CvSL138AllowanceFarColumnSumsV1
+
+/-! The absolute far-column sums attain their maximum at mode -360. -/
+
+namespace AEGIS.CvSL138AllowanceFarColumnsV1
+
+open Finset
+open AEGIS.CvSL138AllowanceFarMaxV1 AEGIS.CvSL138AllowanceFarColumnSumsV1
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceUpperV1 AEGIS.CvSL138AllowanceBlocksV1
+open AEGIS.CvSL138AllowanceRangeV1 AEGIS.CvSL138AllowanceLowDataV1
+open AEGIS.CvSL138AllowanceEvalV1
+open AEGIS.CvSL138AllowanceHarmonicDataV1 (harmonicAt harmonicAt_eq)
+open AEGIS.CvSL138AllowanceNumeralsV1 (values)
+open AEGIS.CvSL138CentreEvalV1 (col0 col1 harmonicIv mem_harmonic)
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+open AEGIS.CvSL138CentreGramV1 (pivot0 pivot1 bandMode)
+open AEGIS.CvSL138CentredMatrixV1 (Band Far H)
+open AEGIS.CvSL138FrequencyBasisV1 (mode)
+
+set_option maxRecDepth 12000
+
+local notation "P" => precision
+local notation "U" => upper P
+local notation "D" => ((10 : ℝ) ^ 15)
+local notation "S" => ((2 : ℤ) ^ P)
+
+noncomputable def slice (a : ℕ) : ℝ :=
+  ∑ j : Fin 1140, (1 : ℝ) / ((a + j.val + 1 : ℕ) : ℝ)
+
+private theorem slice_eq (a : ℕ) : slice a = H (a + 1140 : ℕ) - H a := by
+  have hs (n : ℕ) : H n = ∑ k ∈ range n, (1 : ℝ) / ((k + 1 : ℕ) : ℝ) := by
+    simp only [H, Int.toNat_natCast, harmonic, Rat.cast_sum, Rat.cast_inv, Rat.cast_add, Rat.cast_natCast,
+      Rat.cast_one, one_div, Nat.cast_add, Nat.cast_one]
+  rw [hs, hs, eq_sub_iff_add_eq, add_comm (slice a)]
+  unfold slice
+  rw [Fin.sum_univ_eq_sum_range (fun j : ℕ => (1 : ℝ) / ((a + j + 1 : ℕ) : ℝ)) 1140]
+  exact (sum_range_add (fun k => (1 : ℝ) / ((k + 1 : ℕ) : ℝ)) a 1140).symm
+
+private theorem slice_le (a p q : ℕ) (ha : a + 1140 ≤ 1860) (hq : 0 < q)
+    (h : (q : ℤ) * ((harmonicAt (a + 1140)).sub (harmonicAt a)).hi ≤ (p : ℤ) * S) :
+    slice a ≤ (p : ℝ) / q := by
+  have hq' : (0 : ℝ) < q := by exact_mod_cast hq
+  rw [slice_eq]
+  have hm1 := mem_harmonic (a + 1140 : ℕ)
+  have hm0 := mem_harmonic (a : ℕ)
+  rw [← harmonicAt_eq ha] at hm1
+  rw [← harmonicAt_eq (show a ≤ 1860 by omega)] at hm0
+  refine (Iv.mem_sub P hm1 hm0).2.trans ?_
+  have hh : (q : ℝ) * (((harmonicAt (a + 1140)).sub (harmonicAt a)).hi : ℝ) ≤
+      (p : ℝ) * 2 ^ P := by exact_mod_cast h
+  rw [div_le_div_iff₀ (two_pow_pos P) hq']
+  simpa only [mul_comm _ (q : ℝ), mul_comm (2 ^ P : ℝ)] using hh
+
+private theorem slice1 : slice 1 ≤ 662 / 100 :=
+  slice_le 1 662 100 (by decide) (by decide) (by decide +kernel)
+private theorem slice10 : slice 10 ≤ 47 / 10 :=
+  slice_le 10 47 10 (by decide) (by decide) (by decide +kernel)
+private theorem slice359 : slice 359 ≤ 144 / 100 :=
+  slice_le 359 144 100 (by decide) (by decide) (by decide +kernel)
+private theorem slice360 : slice 360 ≤ 143 / 100 :=
+  slice_le 360 143 100 (by decide) (by decide) (by decide +kernel)
+private theorem slice710 : slice 710 ≤ 96 / 100 :=
+  slice_le 710 96 100 (by decide) (by decide) (by decide +kernel)
+
+private theorem distanceSum_le (n : Band) {a b : ℕ}
+    (ha : (a : ℤ) ≤ n.val + 360) (hb : (b : ℤ) ≤ 360 - n.val) :
+    (∑ m : Far, (1 : ℝ) / ((m.val - n.val).natAbs : ℝ)) ≤ slice a + slice b := by
+  let f (m : Far) := (1 : ℝ) / ((m.val - n.val).natAbs : ℝ)
+  rw [show (∑ m : Far, (1 : ℝ) / ((m.val - n.val).natAbs : ℝ)) = ∑ j : Fin 2280, f (farIndex j)
+    from (farIndex.sum_comp f).symm]
+  rw [Fin.sum_univ_add (a := 1140) (b := 1140)]
+  apply add_le_add
+  · rw [← Equiv.sum_comp (Fin.revPerm : Equiv.Perm (Fin 1140))
+      (fun j => f (farIndex (j.castAdd 1140)))]
+    refine sum_le_sum fun j _ => ?_
+    have hj := j.isLt
+    have hm : (farIndex ((Fin.rev j).castAdd 1140)).val = -361 - j.val := by
+      change (if (Fin.rev j).val < 1140 then ((Fin.rev j).val : ℤ) - 1500
+        else ((Fin.rev j).val : ℤ) - 779) = -361 - (j.val : ℤ)
+      rw [if_pos (Fin.rev j).isLt, Fin.val_rev]
+      omega
+    change f (farIndex ((Fin.rev j).castAdd 1140)) ≤ _
+    rw [show f (farIndex ((Fin.rev j).castAdd 1140)) =
+      (1 : ℝ) / ((-361 - j.val - n.val : ℤ).natAbs : ℝ) by simp only [f, hm]]
+    have hden : (((a + j.val + 1 : ℕ) : ℝ)) ≤ ((-361 - j.val - n.val : ℤ).natAbs : ℝ) := by
+      exact_mod_cast (show (a + j.val + 1 : ℕ) ≤ (-361 - j.val - n.val : ℤ).natAbs by omega)
+    exact div_le_div_of_nonneg_left zero_le_one (by positivity) hden
+  · refine sum_le_sum fun j _ => ?_
+    have hm : (farIndex (j.natAdd 1140)).val = 361 + j.val := by
+      change (if 1140 + j.val < 1140 then ((1140 + j.val : ℕ) : ℤ) - 1500
+        else ((1140 + j.val : ℕ) : ℤ) - 779) = 361 + (j.val : ℤ)
+      rw [if_neg (by omega)]
+      omega
+    rw [show f (farIndex (j.natAdd 1140)) =
+      (1 : ℝ) / ((361 + j.val - n.val : ℤ).natAbs : ℝ) by simp only [f, hm]]
+    have hden : (((b + j.val + 1 : ℕ) : ℝ)) ≤ ((361 + j.val - n.val : ℤ).natAbs : ℝ) := by
+      exact_mod_cast (show (b + j.val + 1 : ℕ) ≤ (361 + j.val - n.val : ℤ).natAbs by omega)
+    exact div_le_div_of_nonneg_left zero_le_one (by positivity) hden
+
+private theorem crossColumn_le (n : Band) {a b : ℕ} (ha : (a : ℤ) ≤ n.val + 360)
+    (hb : (b : ℤ) ≤ 360 - n.val) :
+    (∑ m : Far, U (cross m n)) ≤ (57 / D) * (slice a + slice b) := by
+  calc
+    _ ≤ ∑ m : Far, (57 / D) * (1 / ((m.val - n.val).natAbs : ℝ)) := by
+      refine sum_le_sum fun m _ => ?_
+      simpa only [mul_one_div] using cross_upper m n
+    _ ≤ _ := by
+      rw [← mul_sum]
+      exact mul_le_mul_of_nonneg_left (distanceSum_le n ha hb) (by positivity)
+
+private theorem pivot_le (n : Band) (hn : n.val = 0 ∨ n.val = 1) :
+    (∑ m : Far, U (cross m n)) ≤ 165 / D := by
+  refine (crossColumn_le n (a := 359) (b := 359) (by omega) (by omega)).trans ?_
+  refine (mul_le_mul_of_nonneg_left (add_le_add slice359 slice359) (by positivity : 0 ≤ 57 / D)).trans ?_
+  norm_num
+
+private theorem central_le (n : Band) (hn : -350 ≤ n.val ∧ n.val ≤ 350) :
+    (∑ m : Far, U (cross m n)) ≤ 350 / D := by
+  by_cases h : n.val < 0
+  · refine (crossColumn_le n (a := 10) (b := 360) (by omega) (by omega)).trans ?_
+    refine (mul_le_mul_of_nonneg_left (add_le_add slice10 slice360) (by positivity : 0 ≤ 57 / D)).trans ?_
+    norm_num
+  · refine (crossColumn_le n (a := 360) (b := 10) (by omega) (by omega)).trans ?_
+    refine (mul_le_mul_of_nonneg_left (add_le_add slice360 slice10) (by positivity : 0 ≤ 57 / D)).trans ?_
+    norm_num
+
+private theorem edge_le (n : Band) (hn : (-359 ≤ n.val ∧ n.val < -350) ∨ (350 < n.val ∧ n.val ≤ 359)) :
+    (∑ m : Far, U (cross m n)) ≤ 433 / D := by
+  rcases hn with hl | hr
+  · refine (crossColumn_le n (a := 1) (b := 710) (by omega) (by omega)).trans ?_
+    refine (mul_le_mul_of_nonneg_left (add_le_add slice1 slice710) (by positivity : 0 ≤ 57 / D)).trans ?_
+    norm_num
+  · refine (crossColumn_le n (a := 710) (b := 1) (by omega) (by omega)).trans ?_
+    refine (mul_le_mul_of_nonneg_left (add_le_add slice710 slice1) (by positivity : 0 ≤ 57 / D)).trans ?_
+    norm_num
+
+private def edgeWeights (i : ℕ) : Bool :=
+  if hi : i < 719 then
+    decide (200 * (col0 ⟨i, hi⟩).abs.hi ≤ S ∧ 200 * (col1 ⟨i, hi⟩).abs.hi ≤ S)
+  else false
+
+private theorem small_edge_weights (i : Fin 719)
+    (h : (bandMode i).val < -350 ∨ 350 < (bandMode i).val) :
+    U (col0 i).abs ≤ 1 / 200 ∧ U (col1 i).abs ≤ 1 / 200 := by
+  have hi : i.val < 10 ∨ 709 ≤ i.val := by
+    change mode i < -350 ∨ 350 < mode i at h
+    unfold mode at h
+    split_ifs at h <;> omega
+  have hb : edgeWeights i.val = true := by
+    rcases hi with hl | hr
+    · exact range_sound (by decide +kernel : checkRange edgeWeights 0 10 = true) (Nat.zero_le _) hl
+    · exact range_sound (by decide +kernel : checkRange edgeWeights 709 10 = true) hr i.isLt
+  rw [edgeWeights, dif_pos i.isLt] at hb
+  obtain ⟨h0, h1⟩ := of_decide_eq_true hb
+  have toBound (x : Iv) (hx : 200 * x.hi ≤ S) : U x ≤ 1 / 200 := by
+    have hc : 200 * (x.hi : ℝ) ≤ 2 ^ P := by exact_mod_cast hx
+    apply (div_le_iff₀ (two_pow_pos P)).mpr
+    apply (mul_le_mul_iff_left₀ (by norm_num : (0 : ℝ) < 200)).mp
+    convert hc using 1 <;> first | rfl | ring
+  exact ⟨toBound _ h0, toBound _ h1⟩
+
+private theorem column_bound (i : Fin 719) {a b q : ℝ}
+    (ha : U (col0 i).abs ≤ a) (hb : U (col1 i).abs ≤ b)
+    (hc : (∑ m : Far, U (cross m (bandMode i))) ≤ q) :
+    U (Iv.sum univ (fun m => farErrorIv m i)) ≤ (165 / D) * a + (165 / D) * b + q + 1 / D := by
+  have hcol0 := mul_le_mul (pivot_le pivot0 (.inl rfl)) ha (upper_nonneg P (nonnegative_col0 i)) (by positivity)
+  have hcol1 := mul_le_mul (pivot_le pivot1 (.inr rfl)) hb (upper_nonneg P (nonnegative_col1 i)) (by positivity)
+  rw [upper_sum]
+  have he (m : Far) := upper_applyAbs_le (cross m) (cross_nonnegative m) i
+  refine (sum_le_sum fun m _ => he m).trans ?_
+  have hcard : Fintype.card Far = 2280 := (Fintype.card_congr farIndex).symm.trans (Fintype.card_fin 2280)
+  simp only [sum_add_distrib, ← sum_mul, sum_const, nsmul_eq_mul, card_univ, hcard]
+  have hr : (2280 : ℝ) * (2 / 2 ^ P) ≤ 1 / D := by norm_num [precision]
+  linarith only [hcol0, hcol1, hc, hr]
+
+private theorem column_other (i : Fin 719) (h0 : i ≠ 0) (h359 : i ≠ 359) (h718 : i ≠ 718) :
+    U (Iv.sum univ (fun m => farErrorIv m i)) ≤ 445 / D := by
+  have hmid (n : Band) : n.val < -350 ∨ 350 < n.val ∨ (-350 ≤ n.val ∧ n.val ≤ 350) := by omega
+  rcases hmid (bandMode i) with hl | hr | hcenter
+  · have hmode : -359 ≤ (bandMode i).val := by
+      have h := i.isLt
+      have hI : i.val ≠ 0 := fun he => h0 (Fin.ext he)
+      change -359 ≤ mode i
+      unfold mode
+      split_ifs <;> omega
+    have hw := small_edge_weights i (.inl hl)
+    exact (column_bound i hw.1 hw.2 (edge_le _ (.inl ⟨hmode, hl⟩))).trans (by norm_num)
+  · have hmode : (bandMode i).val ≤ 359 := by
+      have h := i.isLt
+      have hI : i.val ≠ 718 := fun he => h718 (Fin.ext he)
+      change mode i ≤ 359
+      unfold mode
+      split_ifs <;> omega
+    have hw := small_edge_weights i (.inr hr)
+    exact (column_bound i hw.1 hw.2 (edge_le _ (.inr ⟨hr, hmode⟩))).trans (by norm_num)
+  · have hw := absCol_small i h359
+    exact (column_bound i hw.1 hw.2 (central_le _ hcenter)).trans (by norm_num)
+
+private theorem column_le_at0 (i : Fin 719) (hi : i ≠ 0) :
+    (Iv.sum univ (fun m => farErrorIv m i)).hi ≤ (Iv.sum univ (fun m => farErrorIv m 0)).lo := by
+  by_cases h359 : i = 359
+  · subst i
+    rw [column359, column0]
+    decide
+  by_cases h718 : i = 718
+  · subst i
+    rw [column718, column0]
+    decide
+  have h := column_other i hi h359 h718
+  have h0 : (445 : ℝ) / D ≤ ((Iv.sum univ (fun m => farErrorIv m 0)).lo : ℝ) / 2 ^ P := by
+    rw [column0]
+    norm_num [precision]
+  exact_mod_cast (div_le_div_iff_of_pos_right (two_pow_pos P)).mp (h.trans h0)
+
+private theorem column_ordered (i : Fin 719) :
+    (Iv.sum univ (fun m => farErrorIv m i)).lo ≤ (Iv.sum univ (fun m => farErrorIv m i)).hi := by
+  apply ordered_of_mem P (x := ∑ m, AEGIS.CvSL138CentredMatrixV1.farError m i)
+  exact Iv.mem_sum P univ _ _ fun m _ => mem_farError m i
+
+theorem farColumns_eq : maxRowIv (Function.swap farErrorIv) = values.farErrorColumns := by
+  trans Iv.sum univ (fun m => farErrorIv m 0)
+  · unfold maxRowIv Function.swap
+    refine sup_eq_at (fun i => Iv.sum univ (fun m => farErrorIv m i)) 0 ?_ ?_
+    · intro i
+      by_cases h : i = 0
+      · subst i; exact le_rfl
+      · exact (column_ordered i).trans (column_le_at0 i h)
+    · intro i
+      by_cases h : i = 0
+      · subst i; exact le_rfl
+      · exact (column_le_at0 i h).trans (column_ordered 0)
+  · rw [column0]
+    rfl
+
+end AEGIS.CvSL138AllowanceFarColumnsV1
+
+#print axioms AEGIS.CvSL138AllowanceFarColumnsV1.farColumns_eq

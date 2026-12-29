@@ -1,0 +1,204 @@
+import CvSL138AllowanceTailKernelV1
+import CvSL138AllowanceTailCompressionV1
+import CvSL138AllowanceTailRowChecksV1
+import CvSL138AllowanceTailMassV1
+
+/-! A uniform bound for the tail rows outside the six explicitly evaluated rows. -/
+
+namespace AEGIS.CvSL138AllowanceTailBoundV1
+
+open Finset
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138AllowanceUpperV1 AEGIS.CvSL138AllowanceEvalV1
+open AEGIS.CvSL138AllowanceTailKernelV1 AEGIS.CvSL138AllowanceTailCompressionV1
+open AEGIS.CvSL138AllowanceTailEvalV1 AEGIS.CvSL138AllowanceTailRowDataV1
+open AEGIS.CvSL138AllowanceTailRowChecksV1 AEGIS.CvSL138AllowanceTailMassV1
+open AEGIS.CvSL138AllowanceBlocksV1 (bandIndex)
+open AEGIS.CvSL138AllowanceRangeV1 AEGIS.CvSL138AllowanceRadiusBoundV1
+open AEGIS.CvSL138AllowanceLowDataV1 (tau_width)
+open AEGIS.CvSL138CentreScalarsV1 (precision mem_t)
+open AEGIS.CvSL138CentreEvalV1 (c1Iv tailGramIv col0 col1)
+open AEGIS.CvSL138CentredMatrixV1 (Band)
+
+set_option maxRecDepth 12000
+
+local notation "P" => precision
+local notation "U" => upper P
+local notation "S" => ((2 : ℝ) ^ P)
+local notation "ε" => ((1 : ℝ) / S)
+local notation "C" => ((643 : ℝ) / 1000 * (142 / 100000))
+local notation "T" => (fun n : Band => U (tAbs n))
+local notation "R" => (fun n : Band => U (tRad n))
+local notation "Tsum" => (3982 : ℝ)
+local notation "Rsum" => ((3753 : ℝ) / 10 ^ 14)
+
+private theorem t_nonneg (n : Band) : Nonnegative (tAbs n) :=
+  nonnegative_abs (ordered_of_mem P (mem_t n))
+
+private theorem r_nonneg (n : Band) : Nonnegative (tRad n) :=
+  rat_nonnegative (tau_width n).1 (by decide)
+
+private theorem t_upper (n : Band) : T n ≤ 18 := by
+  let i := bandIndex.symm n
+  have he : bandIndex i = n := bandIndex.apply_symm_apply n
+  have h := range_sound tCapCheck_all (Nat.zero_le i.val) i.isLt
+  rw [tCapCheck, dif_pos i.isLt] at h
+  change decide ((tAbs (bandIndex i)).hi ≤ 18 * 2 ^ P) = true at h
+  rw [he] at h
+  apply (div_le_iff₀ (two_pow_pos P)).mpr
+  exact_mod_cast (show (tAbs n).hi ≤ 18 * 2 ^ P from of_decide_eq_true h)
+
+private theorem r_upper (n : Band) : R n ≤ 1 := by
+  unfold tRad tauRadiusIv radiusIv
+  have h := (tau_width n).2
+  have hc : (((AEGIS.CvSL138FastBoxDataV1.fastTauBox n).2 -
+      (AEGIS.CvSL138FastBoxDataV1.fastTauBox n).1 : ℤ) : ℝ) ≤ 30 := by exact_mod_cast h
+  refine (rat_upper _ (by decide)).trans ?_
+  calc
+    _ ≤ (30 : ℝ) / ((2 ^ 49 : ℕ) : ℝ) + ε :=
+      add_le_add (div_le_div_of_nonneg_right hc (by positivity)) le_rfl
+    _ ≤ _ := by norm_num [precision]
+
+private theorem c1_nonneg : Nonnegative c1Iv := by
+  unfold Nonnegative
+  decide +kernel
+
+private theorem c1_upper : U c1Iv ≤ 643 / 1000 := by
+  have h : (1000 : ℤ) * c1Iv.hi ≤ 643 * 2 ^ P := by decide +kernel
+  have hc : (1000 : ℝ) * (c1Iv.hi : ℝ) ≤ 643 * S := by exact_mod_cast h
+  unfold upper
+  apply (div_le_iff₀ (two_pow_pos P)).mpr
+  apply (mul_le_mul_iff_left₀ (by norm_num : (0 : ℝ) < 1000)).mp
+  convert hc using 1 <;> first | rfl | ring
+
+private def core (n m : Band) : Iv :=
+  (((tAbs n).mul P (tRad m)).add ((tAbs m).mul P (tRad n))).add ((tRad n).mul P (tRad m))
+
+private theorem core_nonneg (n m : Band) : Nonnegative (core n m) :=
+  nonnegative_add (nonnegative_add (nonnegative_mul P (t_nonneg n) (r_nonneg m))
+    (nonnegative_mul P (t_nonneg m) (r_nonneg n))) (nonnegative_mul P (r_nonneg n) (r_nonneg m))
+
+private theorem raw_nonneg (n m : Band) : Nonnegative (tailRadiusUsing tailGramIv n m) :=
+  nonnegative_mul P (nonnegative_mul P c1_nonneg (tailKernel_nonneg n m)) (core_nonneg n m)
+
+private theorem raw_bound (n m : Band) :
+    U (tailRadiusUsing tailGramIv n m) ≤
+      C * (T n * R m + R n * T m + R n * R m) + 1000 * ε := by
+  let A := T n * R m + R n * T m + R n * R m
+  have hCore : U (core n m) ≤ A + 3 * ε := by
+    simp only [core, upper_add]
+    have h0 := upper_mul_le P (t_nonneg n) (r_nonneg m)
+    have h1 := upper_mul_le P (t_nonneg m) (r_nonneg n)
+    have h2 := upper_mul_le P (r_nonneg n) (r_nonneg m)
+    rw [mul_comm (T m) (R n)] at h1
+    linarith only [h0, h1, h2]
+  have hKernel := tailKernel_nonneg n m
+  have hK : U (c1Iv.mul P (tailGramIv n m).abs) ≤ C + ε :=
+    (upper_mul_le P c1_nonneg hKernel).trans (add_le_add
+      (mul_le_mul c1_upper (tailKernel_cap n m) (upper_nonneg P hKernel) (by positivity)) le_rfl)
+  have hA : A ≤ 37 := by
+    have h0 := mul_le_mul (t_upper n) (r_upper m) (upper_nonneg P (r_nonneg m)) (by norm_num)
+    have h1 := mul_le_mul (r_upper n) (t_upper m) (upper_nonneg P (t_nonneg m)) (by norm_num)
+    have h2 := mul_le_mul (r_upper n) (r_upper m) (upper_nonneg P (r_nonneg m)) (by norm_num)
+    dsimp only [A]
+    linarith only [h0, h1, h2]
+  change U ((c1Iv.mul P (tailGramIv n m).abs).mul P (core n m)) ≤ _
+  calc
+    _ ≤ U (c1Iv.mul P (tailGramIv n m).abs) * U (core n m) + ε :=
+      upper_mul_le P (nonnegative_mul P c1_nonneg hKernel) (core_nonneg n m)
+    _ ≤ (C + ε) * (A + 3 * ε) + ε :=
+      add_le_add (mul_le_mul hK hCore (upper_nonneg P (core_nonneg n m)) (by positivity)) le_rfl
+    _ = C * A + (A + 3 * C + 3 * ε + 1) * ε := by ring
+    _ ≤ _ := by
+      apply add_le_add le_rfl
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      have hE : ε ≤ 1 := by norm_num [precision]
+      have hC : C ≤ 1 := by norm_num
+      linarith only [hA, hE, hC]
+
+private theorem scalar_data (i : Fin 719) :
+    decide ((col0 i).abs.hi + (col1 i).abs.hi ≤ 2 * (2 : ℤ) ^ P) = true ∧
+      (exactRows.contains i.val ||
+        decide (((643 * 142) * ((tProjected i).hi * 3753 +
+          (rProjected i).hi * (3982 * 10 ^ 14 + 3753)) + 10 ^ 29) * 10 ^ 15 ≤
+            738 * (2 : ℤ) ^ P * 10 ^ 22)) = true := by
+  have h := range_sound rowCapCheck_all (Nat.zero_le i.val) i.isLt
+  rw [rowCapCheck, dif_pos i.isLt] at h
+  exact Bool.and_eq_true_iff.mp h
+
+private theorem weight_cap (i : Fin 719) : weighted (fun _ => 1) i ≤ 3 := by
+  have h := of_decide_eq_true (scalar_data i).1
+  have hc : ((col0 i).abs.hi : ℝ) + ((col1 i).abs.hi : ℝ) ≤ 2 * S := by exact_mod_cast h
+  have he := (div_le_iff₀ (two_pow_pos P)).mpr hc
+  unfold weighted upper
+  simp only [one_mul]
+  rw [← add_div]
+  linarith only [he]
+
+private theorem t_projected_sum : (∑ i : Fin 719, U (tProjected i)) ≤ Tsum := by
+  rw [← upper_sum, sum_t]
+  norm_num [upper, precision]
+
+private theorem r_projected_sum : (∑ i : Fin 719, U (rProjected i)) ≤ Rsum := by
+  rw [← upper_sum, sum_r]
+  norm_num [upper, precision]
+
+private theorem scalar_bound (i : Fin 719) (hi : exactRows.contains i.val = false) :
+    C * (U (tProjected i) * Rsum + U (rProjected i) * (Tsum + Rsum)) + 10 ^ 7 * ε ≤
+      (738 : ℝ) / 10 ^ 15 := by
+  have h := (scalar_data i).2
+  rw [hi, Bool.false_or] at h
+  have hZ := of_decide_eq_true h
+  have hR : (((643 * 142) * ((tProjected i).hi * 3753 +
+        (rProjected i).hi * (3982 * 10 ^ 14 + 3753)) : ℤ) : ℝ) ≤
+      ((738 * (2 : ℤ) ^ P * 10 ^ 22 : ℤ) : ℝ) / 10 ^ 15 - 10 ^ 29 := by
+    apply (le_sub_iff_add_le).mpr
+    apply (le_div_iff₀ (by positivity : (0 : ℝ) < 10 ^ 15)).mpr
+    exact_mod_cast hZ
+  have hs : 0 < S := two_pow_pos P
+  apply (mul_le_mul_iff_of_pos_right (by positivity : 0 < S * (10 : ℝ) ^ 22)).mp
+  unfold upper
+  push_cast at hR
+  convert (le_sub_iff_add_le.mp hR) using 1
+  all_goals
+    first | rfl | (field_simp; norm_num)
+
+private theorem weighted_nonnegative (f : Band → ℝ) (hf : ∀ n, 0 ≤ f n) (i : Fin 719) :
+    0 ≤ weighted f i := by
+  have h := weighted_le hf i
+  simpa only [weighted, zero_mul, zero_add] using h
+
+theorem tail_other_row (i : Fin 719) (hi : exactRows.contains i.val = false) :
+    U (Iv.sum univ (tailErrorIv i)) ≤ 738 / (10 : ℝ) ^ 15 := by
+  have hT := weighted_le_applyAbs tAbs t_nonneg
+  have hR := weighted_le_applyAbs tRad r_nonneg
+  have hT0 (j : Fin 719) := weighted_nonnegative T (fun n => upper_nonneg P (t_nonneg n)) j
+  have hR0 (j : Fin 719) := weighted_nonnegative R (fun n => upper_nonneg P (r_nonneg n)) j
+  have hTs : (∑ j : Fin 719, weighted T j) ≤ Tsum :=
+    (sum_le_sum (fun j _ => hT j)).trans t_projected_sum
+  have hRs : (∑ j : Fin 719, weighted R j) ≤ Rsum :=
+    (sum_le_sum (fun j _ => hR j)).trans r_projected_sum
+  have h (j : Fin 719) :
+      U (tailErrorIv i j) ≤ C * (weighted T i * weighted R j +
+        weighted R i * weighted T j + weighted R i * weighted R j) + 9008 * ε := by
+    convert compress_outer_le (tailRadiusUsing tailGramIv) raw_nonneg T R C (1000 * ε)
+      (by positivity) weight_cap raw_bound i j using 1 <;> first | rfl | ring
+  rw [upper_sum]
+  refine (sum_le_sum fun j _ => h j).trans ?_
+  simp only [sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul, card_univ, Fintype.card_fin,
+    Nat.cast_ofNat]
+  refine le_trans ?_ (scalar_bound i hi)
+  have h₁ := mul_le_mul (hT i) hRs (sum_nonneg (fun j _ => hR0 j))
+    (upper_nonneg P (nonnegative_applyAbs tAbs t_nonneg i))
+  have h₂ := mul_le_mul (hR i) hTs (sum_nonneg (fun j _ => hT0 j))
+    (upper_nonneg P (nonnegative_applyAbs tRad r_nonneg i))
+  have h₃ := mul_le_mul (hR i) hRs (sum_nonneg (fun j _ => hR0 j))
+    (upper_nonneg P (nonnegative_applyAbs tRad r_nonneg i))
+  refine add_le_add (mul_le_mul_of_nonneg_left ?_ (by positivity)) ?_
+  · rw [mul_add (U (rProjected i)) Tsum Rsum, ← add_assoc]
+    exact add_le_add (add_le_add h₁ h₂) h₃
+  · rw [← mul_assoc]
+    exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+
+end AEGIS.CvSL138AllowanceTailBoundV1
+
+#print axioms AEGIS.CvSL138AllowanceTailBoundV1.tail_other_row

@@ -1,0 +1,12 @@
+sum a_d/d = -1
+period L = 60  U = 31/150
+Cov(u_d,u_e) = (gcd^2-1)/(12de) failures for d,e <= 30: 0
+U via covariance formula = 31/150  equal: True
+J = 1393/50 = 27.86
+exact window sup J* = max S - min S = 92/75 = 1.2266666666666666
+exact tail                    = 0.000206464462271
+old bound sup r^2/(T+1)       = 0.0176224   (sup|r| bound (1+sum|a|)^2)
+new bound U/(T+1)+J/den       = 0.00023424
+with exact J*: U/(T+1)+J*/den = 0.000207683
+|tail - U/(T+1)| = 4.25581e-9  <=  J/den = 2.778e-05  and J*/den = 1.223e-06: True
+ratio old/new(J*) = 84.85220508225053

@@ -1,0 +1,24 @@
+import CvSL138AllowanceFarColumnsV1
+
+/-! The checked maxima discharge three of the seven inputs of the allowance checker. -/
+
+namespace AEGIS.CvSL138AllowanceRemainingV1
+
+open Finset
+open AEGIS.CvSL138AllowanceEvalV1 AEGIS.CvSL138AllowancePartsV1
+open AEGIS.CvSL138AllowanceNumeralsV1 AEGIS.CvSL138AllowanceFarMaxV1
+open AEGIS.CvSL138AllowanceFarColumnsV1 (farColumns_eq)
+open AEGIS.CvSL138CentreEvalV1 (normNearIv nearDenomIv farBaseIv)
+
+theorem allowance_ok_of_remaining
+    (hNearModel : nearModelSum normNearIv nearDenomIv = values.nearModelSquares)
+    (hNearError : nearErrorSum = values.nearErrorSquares)
+    (hFarModel : farModelSum farBaseIv = values.farModelSquares)
+    (hTail : maxRowIv tailErrorIv = values.tailRows) :
+    checkAllowance = true :=
+  checkAllowance_of_parts values lowRows_eq hNearModel hNearError hFarModel
+    farRows_eq farColumns_eq hTail scalarCheck
+
+end AEGIS.CvSL138AllowanceRemainingV1
+
+#print axioms AEGIS.CvSL138AllowanceRemainingV1.allowance_ok_of_remaining

@@ -1,0 +1,75 @@
+import CvSL138CertificateScaleV1
+import CvSL138PackSoundV1
+
+open Finset
+
+namespace AEGIS.CvSL138WitnessSoundV1
+
+open AEGIS.CvSL138IntegerCheckV1
+
+theorem pack_eq (base : ℕ) (r : List ℕ) :
+    CvSL138IntegerCheckV1.pack base r = CvSL138PackSoundV1.pack base r := by
+  induction r with
+  | nil => rfl
+  | cons a r ih => simp only [CvSL138IntegerCheckV1.pack, CvSL138PackSoundV1.pack, ih]
+
+/-- The checked packed values recover the dot product of the signed factor
+rows. A valid row includes its length, entry bound, sum and both packings. -/
+theorem dot_correct {bits B : ℕ} {a c : FactorRow} {r s : List ℤ}
+    (ha : a.valid bits B r = true) (hc : c.valid bits B s = true)
+    (hb : dim * dim * (2 * B * (2 * B)) < 2 ^ bits) :
+    dot bits B a c = ∑ k ∈ range dim, r.getD k 0 * s.getD k 0 := by
+  simp only [FactorRow.valid, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    pack_eq] at ha hc
+  obtain ⟨⟨⟨⟨hL, hbound⟩, hsum⟩, hfwd⟩, _⟩ := ha
+  obtain ⟨⟨⟨⟨hL', hbound'⟩, hsum'⟩, _⟩, hbwd⟩ := hc
+  rw [← hL]
+  simp only [dot, Nat.shiftRight_eq_div_pow, pow_mul, hfwd, hbwd, hsum, hsum']
+  have hbase : r.length * r.length * (2 * B * (2 * B)) < 2 ^ bits := by
+    simpa only [hL] using hb
+  have hlen : s.length = r.length := hL'.trans hL.symm
+  have hpos : 0 < r.length := by rw [hL]; decide
+  have hs := CvSL138PackSoundV1.gramEntry_eq (b := 2 ^ bits) (B := B)
+    (r := r) (r' := s) hpos hlen hbound hbound' hbase
+  simpa only [CvSL138PackSoundV1.gramEntry, CvSL138PackSoundV1.offRow, hL] using hs
+
+/-- The exact integer contribution of one boxed entry to a residual row. -/
+def entryError (bits B : ℕ) (a : FactorRow) (i u j : ℕ)
+    (c : FactorRow × ℕ) (e : Entry) : ℤ :=
+  let scale : ℤ := 2 ^ (gramBits - matrixBits - u - c.2)
+  let x := scale * e.mid - dot bits B a c.1 - (if i = j then shift else 0)
+  (x.natAbs : ℤ) + scale * e.rad
+
+theorem rowError_eq (bits B : ℕ) (a : FactorRow) (i u : ℕ) :
+    ∀ (j : ℕ) (cs : List (FactorRow × ℕ)) (es : List Entry),
+      es.length = cs.length →
+      rowError bits B a i u j cs es =
+        ∑ k ∈ range cs.length,
+          entryError bits B a i u (j + k) (cs.getD k ⟨⟨0, 0, 0⟩, 0⟩)
+            (es.getD k ⟨0, 0⟩)
+  | _, [], _, _ => by simp [rowError]
+  | _, _ :: _, [], h => by simp at h
+  | j, (c, v) :: cs, e :: es, h => by
+    rw [rowError, rowError_eq _ _ _ _ _ (j + 1) cs es (by simpa using h),
+      List.length_cons, sum_range_succ']
+    simp only [List.getD_cons_succ, List.getD_cons_zero, add_zero, entryError]
+    rw [add_comm]
+    congr 1
+    exact sum_congr rfl fun k _ => by rw [show j + 1 + k = j + (k + 1) by omega]
+
+/-- Each residual row is bounded against all boxed entries, with scale
+computed from both diagonal exponents. -/
+theorem checkRow_sound {bits B i u : ℕ} {a : FactorRow}
+    {cols : List (FactorRow × ℕ)} {entries : List Entry}
+    (h : checkRow bits B i u entries a cols = true) :
+    (∑ j ∈ range dim, entryError bits B a i u j
+      (cols.getD j ⟨⟨0, 0, 0⟩, 0⟩) (entries.getD j ⟨0, 0⟩)) ≤ eta := by
+  simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨hl, he⟩, _⟩, hr⟩ := h
+  rw [rowError_eq _ _ _ _ _ _ _ _ (he.trans hl.symm), hl] at hr
+  simpa only [zero_add] using hr
+
+end AEGIS.CvSL138WitnessSoundV1
+
+#print axioms AEGIS.CvSL138WitnessSoundV1.dot_correct
+#print axioms AEGIS.CvSL138WitnessSoundV1.checkRow_sound

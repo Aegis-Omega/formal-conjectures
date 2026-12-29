@@ -1,0 +1,15 @@
+tools matched
+Traceback (most recent call last):
+  File "/dev/shm/palomar/replay/replay.py", line 136, in <module>
+    run(parser.parse_args())
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/palomar/replay/replay.py", line 123, in run
+    expect(out,tag)
+    ~~~~~~^^^^^^^^^
+  File "/dev/shm/palomar/replay/replay.py", line 25, in expect
+    need(row['config']==cfg and r['judgement']=='accepted' and rc==0,'comparator failed')
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/palomar/replay/restore.py", line 18, in need
+    raise ValueError(msg)
+ValueError: comparator failed
+rc=1

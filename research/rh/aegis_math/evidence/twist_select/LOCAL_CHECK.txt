@@ -1,0 +1,112 @@
+twist_select (HANDOFF §5 Q19), local check (no CI)
+
+lean          Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+mathlib       0df444a360eaa60ab8c11dca51a86af692955474
+sources       branch claude/quirky-babbage-cnneem at 4e23623c13527bea660e719909ad83f49397d8fd
+TWIST-01/02   PR #92, branch fix/rh-live-evidence-provenance-20261024, added at e30a979f and
+              8c898c1d, unchanged at the head 1c33afa023b5ab76966338600154b3d766262b5e (sha256 of
+              the files fetched at 1c33afa0 equal to the ones used):
+                FormalConjecturesUtil/AegisQ20/AegisPolyaVinogradovV1.lean
+                  4587a666c9798d0b32a37c31bb26641c1735f9607c56c30cfdd040cfdeca83fc
+                FormalConjecturesUtil/AegisQ20/AegisDirichletThetaV1.lean
+                  b0c15b94cd87ff85e9f7859be166ae53349b22b2d1fb301ce3f9a72c1f73959d
+              They are AEGIS files of #92 and are not added to the Q20 tree of this branch.
+
+files (sha256)
+  AegisTwistDetectV1.lean      4f5810fe48e7b988d5df8af4428a0a448de5384a13cbc7e63eea9c7f1a32e2a7  (TWIST-03)
+  AegisTwistJacobiMeanV1.lean  0e4fc5726aff272a9cf3e4a5d9243fda3d378f28b83e669be495c2bd1dd347d1  (TWIST-04; AegisTwistMeanV1.lean until Q21)
+  AegisTwistSelectV1.lean      be9ca64c7267447b5f3f682282e52d660d9d7aa6893f1acbc15f2d3c9babf99b  (TWIST-05; e8fd24c8… until Q21)
+  AegisTwistConeCheckV1.lean   29958579533d862067a83938876dc0c57247777dc837aadb57bc0fe9470567db  (cone report)
+
+staging: the project of ../zl_landau/LOCAL_CHECK.txt (steps 1 to 8 there), plus
+  9. the two TWIST-01/02 files above copied to FormalConjecturesUtil/AegisQ20/ of the staging
+     project; lake build FormalConjecturesUtil.AegisQ20.AegisDirichletThetaV1
+                                                    (exit 0, 27 s, no warning)
+ 10. (steps 10 to 12 as run for Q19, before the Q21 rename below)
+     the three module files above copied to zl/ and added to the roots of the ZLLane library
+     ("AegisTwistDetectV1", "AegisTwistMeanV1", "AegisTwistSelectV1"); then
+       lake build AegisTwistDetectV1                (exit 0, 25 s)
+       lake build AegisTwistMeanV1                  (exit 0, 15 s)
+       lake build AegisTwistSelectV1                (exit 0, 6 s; 8719 jobs)
+     and lake env lean on each of the three files: exit 0, no message (no warning, no info)
+ 11. lake env leanchecker AegisTwistSelectV1 AegisTwistMeanV1 AegisTwistDetectV1 \
+       FormalConjecturesUtil.AegisQ20.AegisDirichletThetaV1 \
+       FormalConjecturesUtil.AegisQ20.AegisPolyaVinogradovV1
+                                                    (exit 0, no output)
+ 12. AegisTwistConeCheckV1.lean copied to zl/; lake env lean zl/AegisTwistConeCheckV1.lean
+                                                    (exit 0, 112 s; output below)
+
+axioms (#print axioms in step 12 and in a separate file): [propext, Classical.choice, Quot.sound]
+  for AegisOmega.DiscreteZL.Lift.twistSelection, AegisOmega.DiscreteZL.Lift.rh_of_sampleInput,
+  AegisOmega.TwistSelect.exists_good_prime, AegisOmega.TwistDensity.sum_tailMass_le and
+  AegisOmega.TwistDensity.mass_lt_of_zero. No sorry, no native_decide, no new axiom or
+  hypothesis-style assumption.
+
+statements:
+  AegisOmega.DiscreteZL.Lift.twistSelection : TwistSelection
+  AegisOmega.DiscreteZL.Lift.rh_of_sampleInput (h : SampleInput) : RiemannHypothesis
+    := rh_of_samples twistSelection h
+  TwistSelection is the definition of AegisMeshZLV1 (Q18), unchanged:
+    ∀ (s : ℂ) {β : ℝ}, 1/2 < β → β < s.re → ∃ d : Nat.Primes,
+      ((d : ℕ) : ZMod 18480) = ((9239 : ℕ) : ZMod 18480) ∧
+      (∀ x : ℝ, β < x → ∀ ξ : DirichletCharacter ℂ 18480, entL (quadTwist ξ d) x ≠ 0) ∧
+      ∀ ξ : DirichletCharacter ℂ 18480, entL (quadTwist ξ d) s ≠ 0
+  AegisOmega.TwistSelect.exists_good_prime (hβ : 1/2 < β) (H : ℝ) : ∃ d, ∃ hd : d.Prime,
+    (d : ZMod 18480) = ((9239 : ℕ) : ZMod 18480) ∧ ∀ ξ z, β ≤ z.re → |z.im| ≤ H →
+    entL (quadTwist ξ d) z ≠ 0      (the whole box, for one prime)
+  AegisOmega.TwistDensity.mass_lt_of_zero j (hδ : 0 < δ) H : ∀ᶠ T in atTop, ∀ q χ s,
+    χ.IsPrimitive → χ ≠ 1 → χ (-1) = (-1) ^ j → q ≤ T² → 1/2 + 9δ ≤ s.re → |s.im| ≤ H →
+    LFunction χ s = 0 → T ^ (2δ) < tailMass j χ T
+  AegisOmega.TwistDensity.sum_tailMass_le j (hδ : 0 < δ) : ∃ C, ∀ T > 0, ∀ α, (∀ n, ‖α n‖ ≤ 1) →
+    ∑_{v ∈ Ioc 0 ⌊T²⌋₊} tailMass j (α n · J(-v | n°)) T ≤ C T ^ (2 + δ)
+
+cone report of step 12 (constants reached through types and values, by module of origin; an
+"Alpoge" module is one under FormalConjecturesUtil whose name does not start with
+FormalConjecturesUtil.AegisQ20.Aegis; the two TWIST-01/02 files are counted on their own line):
+  AegisOmega.DiscreteZL.Lift.rh_of_sampleInput: 75048 constants
+    Lean core / Batteries / other: 7833
+    AEGIS Q18 (shim, copies): 146
+    AEGIS TWIST-01/02 (#92): 127
+    AEGIS TWIST-03..05: 72
+    Mathlib: 66842
+    AEGIS ZL lane: 28
+    Alpoge modules in the cone: 0
+  AegisOmega.DiscreteZL.Lift.twistSelection: 72749 constants
+    Lean core / Batteries / other: 7716
+    AEGIS Q18 (shim, copies): 4
+    AEGIS TWIST-01/02 (#92): 127
+    AEGIS TWIST-03..05: 71
+    Mathlib: 64822
+    AEGIS ZL lane: 9
+    Alpoge modules in the cone: 0
+  AegisOmega.Discrete.Lift.rh_of_samples (Q20, the control): 75457 constants
+    Lean core / Batteries / other: 7928
+    Alpoge (FormalConjecturesUtil, non-Aegis): 191
+    Mathlib: 67207
+    AEGIS Q20: 131
+    Alpoge modules in the cone: 7
+      FormalConjecturesUtil.AegisQ20.Lib.Analytic.DirichletTheta: 45
+      FormalConjecturesUtil.AegisQ20.New.Reduction.Zeros.PrimeError: 33
+      FormalConjecturesUtil.AegisQ20.Lib.Analytic.PolyaVinogradov: 25
+      FormalConjecturesUtil.AegisQ20.Lib.Analytic.EntireLFunction: 14
+      FormalConjecturesUtil.AegisQ20.Lib.Analytic.ZeroSymmetry: 2
+      FormalConjecturesUtil.AegisQ20.Lib.Analytic.QuadraticTwist: 64
+      FormalConjecturesUtil.AegisQ20.Lib.General.NumberTheory.ImaginaryQuadraticField: 8
+
+provenance: the plan follows grh-lean's Lib/Analytic/QuadraticTwist.lean (Alpöge et al.), which
+was read and not copied, and the classical argument of Jutila (1975) and Heath-Brown (1995). The
+statements and proofs of the three module files were written in this session on top of #92's
+TWIST-01/02; the cone report shows that they reach no grh-lean constant.
+
+No file of FormalConjecturesUtil/AegisQ20 of this branch was changed; the Q20 tree pins are
+unaffected. Nothing was run in CI.
+
+Q21 rename (2026-12-28): AegisTwistMeanV1 -> AegisTwistJacobiMeanV1, content unchanged (sha256
+0e4fc572…), because the Mean–Bagua package uses the module name AegisTwistMeanV1 for a different
+file. AegisTwistSelectV1 changed only in its import line (e8fd24c8… -> be9ca64c…).
+AegisTwistDetectV1 and AegisTwistConeCheckV1 are unchanged. After the rename, in the staging
+project (ZLLane root "AegisTwistJacobiMeanV1" in place of "AegisTwistMeanV1"):
+  lake build AegisTwistSelectV1                    (exit 0, 8719 jobs; AegisTwistJacobiMeanV1 280 s)
+  lake env leanchecker AegisTwistSelectV1 AegisTwistJacobiMeanV1   (exit 0, no output)
+and the cone of twistSelection is the one reported above (72749 constants, no Alpoge module);
+see ../twist_join/LOCAL_CHECK.txt.

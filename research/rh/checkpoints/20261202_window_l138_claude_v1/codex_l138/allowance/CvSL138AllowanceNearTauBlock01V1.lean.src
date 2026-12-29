@@ -1,0 +1,11 @@
+import CvSL138AllowanceNearRadiusV1
+open AEGIS.CvSL138AllowanceNearRadiusV1 AEGIS.CvSL138AllowanceRangeV1
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+namespace AEGIS.CvSL138AllowanceNearChecksV1
+
+theorem tau_256 : checkRange (tauCheck) 256 64 = true := by decide +kernel
+theorem tau_320 : checkRange (tauCheck) 320 64 = true := by decide +kernel
+theorem tau_384 : checkRange (tauCheck) 384 64 = true := by decide +kernel
+theorem tau_448 : checkRange (tauCheck) 448 64 = true := by decide +kernel
+end AEGIS.CvSL138AllowanceNearChecksV1

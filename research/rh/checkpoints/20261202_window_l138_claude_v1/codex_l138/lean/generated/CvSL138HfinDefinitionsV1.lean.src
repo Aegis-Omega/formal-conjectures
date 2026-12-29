@@ -1,0 +1,33 @@
+import CvSGramTail2V1
+
+open Finset
+open scoped BigOperators ComplexConjugate
+open AEGIS.CvSLowBlockMatrixV1 AEGIS.CvSMomentBasisV1
+open AEGIS.CvSCrossCertV1 AEGIS.CvSGramTail2V1
+
+noncomputable section
+
+namespace AEGIS.Hfin1500Binding
+
+def center (i : Fin 719) : ℤ := (i.val : ℤ) - 359
+
+noncomputable def lowForm {p : ℕ} (M : ℕ) (ι : Fin p → ℤ) (c : Fin p → ℂ) : ℝ :=
+  (∑ a ∈ lowFreq (fun i => sinSqSupport (ι i)), ∑ b ∈ lowFreq (fun i => sinSqSupport (ι i)),
+    lowCoeff (13 / 8) (fun i => sinSqSupport (ι i)) (fun i => sinSqWeight (ι i)) c a *
+      conj (lowCoeff (13 / 8) (fun i => sinSqSupport (ι i)) (fun i => sinSqWeight (ι i)) c b) *
+        (cvsEntry M (13 / 8) a b : ℂ)).re
+
+/-- Candidate shared budget at κ = 63. The certificate must bind to this
+normalization if it uses 63 times the unscaled low form. -/
+noncomputable def brow63 {p : ℕ} (M : ℕ) (ι : Fin p → ℤ) (c : Fin p → ℂ) : ℝ :=
+  63 * lowForm M ι c
+
+def rowBudget (lam : (Fin 719 → ℂ) → Fin 719 → ℂ) (c : Fin 719 → ℂ) : ℝ :=
+  let S := fun i => sinSqSupport (center i)
+  let β := fun i => sinSqWeight (center i)
+  let a := lowCoeff (13 / 8) S β c
+  (∑ j ∈ Icc (-1500 : ℤ) 1500,
+    ‖crossRow 5 (13 / 8) (lowFreq S) a j - ∑ i, lam c i * atomRow (13 / 8) S β i j‖ ^ 2) +
+    gramTail2 5 (13 / 8) (lowFreq S) a 19 (7 / 5) 1500
+
+end AEGIS.Hfin1500Binding

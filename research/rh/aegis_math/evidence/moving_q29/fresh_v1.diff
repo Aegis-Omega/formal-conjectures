@@ -1,0 +1,43 @@
+--- /tmp/claude-0/s/364382829702/scratchpad/dl/moving/x/AEGIS-Moving-2812/bind/fresh.py	2026-12-28 16:41:09.425926978 +0000
++++ /tmp/claude-0/s/364382829702/scratchpad/q29tools/fresh_v1.py	2026-12-28 16:52:50.529218159 +0000
+@@ -15,12 +15,29 @@
+     return sha(m)
+ seal=inputs()
+ cg=P('/sys/fs/cgroup')
++# Patch: cgroup v1 (hybrid) hosts expose the memory controller under memory/ instead of memory.events.
++v1=not (cg/'memory.events').is_file() and (cg/'memory/memory.stat').is_file()
++def v1read(n):
++    return (cg/'memory'/n).read_text()
+ def stat():
++    if v1:
++        s={k:int(v) for k,v in (l.split() for l in v1read('memory.stat').splitlines())}
++        k=cg/'memory/memory.kmem.usage_in_bytes'
++        return {'anon':s['total_rss'],'shmem':s['total_shmem'],'kernel':int(k.read_text()) if k.is_file() else 0,
++                'active_file':s['total_active_file'],'inactive_file':s['total_inactive_file']}
+     return {k:int(v) for k,v in (s.split() for s in (cg/'memory.stat').read_text().splitlines())}
+ def ev():
++    if v1:
++        o=dict(l.split() for l in v1read('memory.oom_control').splitlines())
++        return {'cgroup':'v1','failcnt':v1read('memory.failcnt').strip(),'oom_kill':o.get('oom_kill','?'),'under_oom':o['under_oom']}
+     return dict(l.split() for l in (cg/'memory.events').read_text().splitlines())
+-mem=(cg/'memory.max').read_text().strip()
+-cap=min(int(mem) if mem!='max' else 2**36,17179869184) - 900*1024**2
++def current():
++    return int(v1read('memory.usage_in_bytes') if v1 else (cg/'memory.current').read_text())
++mem=(v1read('memory.limit_in_bytes') if v1 else (cg/'memory.max').read_text()).strip()
++if v1 and int(mem)>=2**62:mem='max'
++# Patch: never budget above physical RAM when the cgroup itself is unlimited.
++ram=int(next(l for l in P('/proc/meminfo').read_text().splitlines() if l.startswith('MemTotal:')).split()[1])*1024
++cap=min(int(mem) if mem!='max' else 2**36,17179869184,ram) - 900*1024**2
+ resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+ soft,hard=resource.getrlimit(resource.RLIMIT_STACK)
+ check(hard==resource.RLIM_INFINITY or hard>=512*1024**2,'stack hard limit')
+@@ -48,7 +65,7 @@
+         m=max(m,s.get('RssAnon',0))
+         if t-last>=5.0 or risk>=cap:
+             print('%.3f'%t,s.get('VmRSS',0),s.get('RssAnon',0),s.get('RssFile',0),risk//1024,sep='\t',file=mon,flush=True);last=t
+-        if risk>=cap or int((cg/'memory.current').read_text())-(v['active_file']+v['inactive_file'])>=cap:
++        if risk>=cap or current()-(v['active_file']+v['inactive_file'])>=cap:
+             why='local_nonreclaimable_budget';child.terminate();break
+         time.sleep(.15)
+     rc=child.wait()

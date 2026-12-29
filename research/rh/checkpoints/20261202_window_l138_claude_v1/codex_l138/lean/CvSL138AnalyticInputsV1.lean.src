@@ -1,0 +1,65 @@
+import CvSL138BoxPremisesV1
+import CvSTauFinalInclL138V1
+import CvSDiagL138V1
+
+namespace AEGIS.CvSL138AnalyticInputsV1
+
+open AEGIS.CvSL138BoxPremisesV1 AEGIS.CvSL138BoxDataV1
+open AEGIS.CvSTauFinalInclL138V1 AEGIS.CvSTauV2InclL138V1
+open AEGIS.CvSDiagL138DataV1 AEGIS.CvSDiagL138V1
+
+private def tauMatch (n : ℕ) : Bool :=
+  decide (tauData[n]?.getD (0, 0) = (v2Lo n, hi n))
+
+private def diagMatch (n : ℕ) : Bool :=
+  decide (diagData[n]?.getD (0, 0) = ((dLoN.getD n 0 : ℤ) - 2 ^ 56, (dHiN.getD n 0 : ℤ) - 2 ^ 56))
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private theorem diagonal_data : (List.range 361).all diagMatch = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private theorem tau_data : (List.range' 1 1500).all tauMatch = true := by decide +kernel
+
+private theorem tauData_eq (n : ℕ) (hn₁ : 1 ≤ n) (hn₂ : n ≤ 1500) :
+    tauData[n]?.getD (0, 0) = (v2Lo n, hi n) := by
+  have h := (List.all_eq_true.mp tau_data) n (List.mem_range'.mpr (by omega))
+  exact of_decide_eq_true h
+
+theorem tauBoxes : TauBoxes := by
+  intro k hk
+  have h := signed_tau_mem (M := 5) le_rfl k hk
+  unfold signedLo signedHi at h
+  by_cases hz : k = 0
+  · subst k
+    simpa [Mem, tauBox] using h
+  have hn : 1 ≤ k.natAbs := by omega
+  unfold Mem tauBox
+  rw [tauData_eq _ hn hk]
+  by_cases hs : k < 0
+  · simp only [if_pos hs] at h ⊢
+    push_cast at h ⊢
+    simpa only [S48, neg_div] using h
+  · simp only [if_neg hs, if_neg hz] at h ⊢
+    push_cast at h ⊢
+    simpa only [S48] using h
+
+theorem diagonalBoxes : DiagonalBoxes := by
+  intro n hn
+  have h := (List.all_eq_true.mp diagonal_data) n.natAbs (List.mem_range.mpr (by omega))
+  have hmatch :
+      diagData[n.natAbs]?.getD (0, 0) =
+        ((dLoN.getD n.natAbs 0 : ℤ) - 2 ^ 56, (dHiN.getD n.natAbs 0 : ℤ) - 2 ^ 56) :=
+    of_decide_eq_true h
+  unfold Mem diagonalBox
+  rw [hmatch]
+  have hm := diag_mem_v2 (M := 5) le_rfl hn
+  unfold dLo dHi at hm
+  push_cast at hm
+  exact hm
+
+end AEGIS.CvSL138AnalyticInputsV1
+
+#print axioms AEGIS.CvSL138AnalyticInputsV1.tauBoxes
+#print axioms AEGIS.CvSL138AnalyticInputsV1.diagonalBoxes

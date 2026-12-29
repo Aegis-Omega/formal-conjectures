@@ -1,0 +1,49 @@
+import CvSL138AllowanceNearMidpointV1
+import CvSL138AllowanceNearRaw0Block00V1
+import CvSL138AllowanceNearRaw0Block01V1
+import CvSL138AllowanceNearRaw0Block02V1
+import CvSL138AllowanceNearRaw0Block03V1
+import CvSL138AllowanceNearRaw0Block04V1
+import CvSL138AllowanceNearRaw0Block05V1
+import CvSL138AllowanceNearRaw0Block06V1
+import CvSL138AllowanceNearRaw0Block07V1
+import CvSL138AllowanceNearRaw0Block08V1
+import CvSL138AllowanceNearRaw0Block09V1
+import CvSL138AllowanceNearRaw0Block10V1
+import CvSL138AllowanceNearRaw0Block11V1
+import CvSL138AllowanceNearRaw0Block12V1
+import CvSL138AllowanceNearRaw0Block13V1
+import CvSL138AllowanceNearRaw0Block14V1
+import CvSL138AllowanceNearRaw1Block00V1
+import CvSL138AllowanceNearRaw1Block01V1
+import CvSL138AllowanceNearRaw1Block02V1
+import CvSL138AllowanceNearRaw1Block03V1
+import CvSL138AllowanceNearRaw1Block04V1
+import CvSL138AllowanceNearRaw1Block05V1
+import CvSL138AllowanceNearRaw1Block06V1
+import CvSL138AllowanceNearRaw1Block07V1
+import CvSL138AllowanceNearRaw1Block08V1
+import CvSL138AllowanceNearRaw1Block09V1
+import CvSL138AllowanceNearRaw1Block10V1
+import CvSL138AllowanceNearRaw1Block11V1
+import CvSL138AllowanceNearRaw1Block12V1
+import CvSL138AllowanceNearRaw1Block13V1
+import CvSL138AllowanceNearRaw1Block14V1
+namespace AEGIS.CvSL138AllowanceNearChecksV1
+
+open AEGIS.CvSL138AllowanceNearRadiusV1 AEGIS.CvSL138AllowanceRangeV1
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+theorem raw0_half : checkRange (fastCheck false) 0 361 = true := by
+  rw [← show checkRanges (fastCheck false) 0 [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 1] = checkRange (fastCheck false) 0 361 from
+    checkRanges_eq (fastCheck false) 0 [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 1]]
+  simp only [checkRanges, Nat.reduceAdd, raw0_0, raw0_12, raw0_24, raw0_36, raw0_48, raw0_60, raw0_72, raw0_84, raw0_96, raw0_108, raw0_120, raw0_132, raw0_144, raw0_156, raw0_168, raw0_180, raw0_192, raw0_204, raw0_216, raw0_228, raw0_240, raw0_252, raw0_264, raw0_276, raw0_288, raw0_300, raw0_312, raw0_324, raw0_336, raw0_348, raw0_midpoint, Bool.and_self]
+
+theorem raw1_half : checkRange (fastCheck true) 0 361 = true := by
+  rw [← show checkRanges (fastCheck true) 0 [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 1] = checkRange (fastCheck true) 0 361 from
+    checkRanges_eq (fastCheck true) 0 [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 1]]
+  simp only [checkRanges, Nat.reduceAdd, raw1_0, raw1_12, raw1_24, raw1_36, raw1_48, raw1_60, raw1_72, raw1_84, raw1_96, raw1_108, raw1_120, raw1_132, raw1_144, raw1_156, raw1_168, raw1_180, raw1_192, raw1_204, raw1_216, raw1_228, raw1_240, raw1_252, raw1_264, raw1_276, raw1_288, raw1_300, raw1_312, raw1_324, raw1_336, raw1_348, raw1_midpoint, Bool.and_self]
+
+end AEGIS.CvSL138AllowanceNearChecksV1

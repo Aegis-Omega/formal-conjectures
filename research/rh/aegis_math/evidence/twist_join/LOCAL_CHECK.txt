@@ -1,0 +1,136 @@
+twist_join (HANDOFF §5 Q21), local check (no CI)
+
+lean          Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+mathlib       0df444a360eaa60ab8c11dca51a86af692955474
+sources       branch claude/quirky-babbage-cnneem at b53006e30a39e80eebd1d747f3978a6e7c978aae
+Q19           ../twist_select (TWIST-03..05); AegisTwistMeanV1 renamed AegisTwistJacobiMeanV1 in Q21
+TWIST-01/02   PR #92 at 1c33afa0, as in ../twist_select/LOCAL_CHECK.txt
+package       Drive AEGIS-Mean-Bagua-4331-2712.zip (file 1FnjT_9gXIsxQrBqX7svZ0A1wY5qcAnKw), 327985 bytes,
+              sha256 13ef0b64b5281b548042c1ba598d8cd329d0006809f68e3c122ba5e7f4d2c52c;
+              sha256sum -c SHA256SUMS: 270/270; Apache License 2.0 (LICENSE in the zip)
+TwistBox      Drive AEGIS-TwistBox-Q18-2712.patch (Google Doc 10oEDhFpcbKcCjWjf2R_exwqW5b7m4wzSqjRGC5WgQoA,
+              text export) and its verify log (Doc 15KMTHvwN8-6VTOp1NqI9IXH7Vf7gjJ0OyXmNRuh8mU8), which
+              records a build on the PR #92 ZL lane at 1c33afa0 and the Q18 shim at 4e23623c
+
+files (sha256)
+  AegisTwistJoinV1.lean       3fa5403646d5a29cda2df0246a0e26db49c9d5568512bc676235488bf7b1dce8  (the join)
+  AegisTwistJoinConeV1.lean   b2303ccc50100cda45d0ef2ea240194dde1daeeeba60cbe9accb235b12239f18  (cone report)
+  pkg/: the package's import closure of joint_selection without the ZL lane, Q18 and TWIST-01/02 files
+    785072d98d9b8556433cdb33bdd4cc3e544cfc78306e9f507d3efcc00b09632a  AegisClassConvolutionV1.lean
+    f7874b2486140a1fc3c22d91788162a67dffa96f8674bb2db2d33ded48bebb1f  AegisClassMertensV1.lean
+    af3a1babf5cb70b8f48e59f4b42b39c1a29944804e5b4b44dbd3bd064349cc50  AegisClassProgressionV1.lean
+    f4deb1f2bc0e3412c492ec08fac809217e84cac1879c1b01b6ebfb20a6baafe3  AegisClassSupplyV1.lean
+    c1e311d84e918fe059a79ceaf57deb2e1d6bddc40e5f492ad28235ee50e213d9  AegisClassTailV1.lean
+    d5058fe9bca3e279f406b3bce5bd953adef64d2e0e663c1983bfccfe17a92f3f  AegisDyadicCRTV1.lean
+    e181471141420f2176ab0823b152f77a6c7512201910dc52a4eebc411f2238f7  AegisDyadicGramV1.lean
+    5f04ffbc772c1adc6576dc98759020eca29f7cdd74b4ebdbadbf8a2052a6e1fa  AegisDyadicPeriodsV1.lean
+    a2bd31a047dcbbec22c28fe98a3a8c42bb8fde92b47b39021a0537477b74c01b  AegisDyadicPoolV1.lean
+    939f4f458cbca0d2675182720eee430e9f21ee65a66c9987308d4b67dcae7a7f  AegisDyadicPureV1.lean
+    ff61a000545047cae77923ddd303192d64a4c56c062f75cb2dc63d273d297a1a  AegisDyadicTwistV1.lean
+    1a3460ca461990fb424dbbd11129695d713bea2f0e556df0dd942f2e5cc7236e  AegisPure9239V1.lean
+    d13be935cd7689929d7f223cdd28df8a2df781f49317cc4105ed1e2eb6cc0dd7  AegisPureBoxV1.lean
+    22c48c3064971e34494cf21202d4cfd0a945268b1dc1a0b6efd6073fa1b81ddd  AegisPureJointV1.lean
+    7b1bc72cba33ecf3e039014eee7c1379625fc1453f6265835b00cd6c5c0062aa  AegisPureStrideV1.lean
+    1d3ea35db9a35988a34ab143a8ac846af642e8df4d9797a28a86c8e652395eb6  AegisPureWeightedV1.lean
+    e92cd4f81c5443c475b69bfebaa28dbcc38f9f12529f50afa3b08ef7ea1b0efb  AegisTwistDensityV1.lean
+    b4f1d52165aa7fd92e3ac85b06704b41cb475f9671a60358ef671b973cfd6572  AegisTwistMeanV1.lean
+    deccf8457c96f3c5df74747148079ef73e47695251185a0d443d3c7b97d5c754  AegisTwistPairsV1.lean
+    7a6afbb41efcdd06719a85c7ae729e444753639a9b45f9af1a3a022ac3171e52  AegisTwistStripV1.lean
+  pkg/AegisTwistDensityV1.lean is the version of AEGIS-TwistBox-Q18-2712 (e92cd4f8…, the sha256 in
+  its verify log), not the package's overlay (3175f77f…). The overlay adds `omit [NeZero M] in`
+  before `twist_weight` and `energy_eq`; on the PR #92 ZL lane, where `quadTwist_apply` carries
+  `[NeZero q]`, it fails (pkg/AegisTwistDensityV1.lean:96: failed to synthesize NeZero M). No other
+  file of the closure uses `twist_weight` or `energy_eq`. The other 19 pkg/ files are unchanged; each
+  has the sha256 of the package's SHA256SUMS.
+  Not copied: the package's AegisLandauZLShimV1 (2c30c0fa…), which differs from Q18's in one proof
+  line (`Gq_one_im` -> `GqContact.centre_im`, a lemma not in the #92 ZL lane); Q18's shim
+  (ddbdd341…) is used. The package's AegisDiscreteZLV1, AegisObstructionZLV1, AegisMeshZLV1 and
+  TWIST-01/02 files are byte-identical to the ones used.
+
+staging: the project of ../twist_select/LOCAL_CHECK.txt with the Q21 rename, plus
+ 13. pkg/ as a second lake library (MeanBaguaTwist, srcDir pkg, the 20 modules as roots);
+       lake build AegisPure9239V1                  (exit 0, 8736 jobs)
+ 14. AegisTwistJoinV1.lean in zl/, added to the ZLLane roots;
+       lake build AegisTwistJoinV1                 (exit 0, 8740 jobs)
+       lake env lean zl/AegisTwistJoinV1.lean      (exit 0, no message)
+ 15. lake env leanchecker on AegisTwistJoinV1, AegisTwistSelectV1, AegisTwistJacobiMeanV1 and the 20
+     pkg/ modules, in ten sequential calls of 1 to 3 modules (exit 0 for each, no output, 105 s);
+     one call with all 23 modules was killed for lack of memory (exit 137)
+ 16. AegisTwistJoinConeV1.lean in zl/; lake env lean zl/AegisTwistJoinConeV1.lean
+                                                   (exit 0, 183 s; output below)
+
+statements:
+  AegisOmega.DiscreteZL.Lift.twistSelection_eq_joint :
+    twistSelection = AegisOmega.KernelMean.Packet.Dyadic.joint_selection := rfl
+  AegisOmega.DiscreteZL.Lift.rh_of_sampleInput_joint (h : SampleInput) : RiemannHypothesis :=
+    rh_of_samples AegisOmega.KernelMean.Packet.Dyadic.joint_selection h
+  Both selections have the type AegisOmega.DiscreteZL.Lift.TwistSelection of AegisMeshZLV1 (Q18);
+  rfl type-checks only because of that.
+
+axioms (step 16): [propext, Classical.choice, Quot.sound] for twistSelection, joint_selection,
+  twistSelection_eq_joint and rh_of_sampleInput_joint. No sorry, no native_decide.
+
+cone report of step 16 (classes as in ../twist_select/LOCAL_CHECK.txt; "Mean-Bagua twist" = the 20
+pkg/ modules; "TWIST-03..05 (Q19)" = AegisTwistDetectV1, AegisTwistJacobiMeanV1, AegisTwistSelectV1):
+  AegisOmega.DiscreteZL.Lift.twistSelection: 72749 constants
+    Lean core / Batteries / other: 7716
+    AEGIS Q18 (shim, copies): 4
+    AEGIS TWIST-01/02 (#92): 127
+    Mathlib: 64822
+    AEGIS TWIST-03..05 (Q19): 71
+    AEGIS ZL lane: 9
+    Alpoge modules in the cone: 0
+  AegisOmega.KernelMean.Packet.Dyadic.joint_selection: 73061 constants
+    Lean core / Batteries / other: 7757
+    AEGIS Q18 (shim, copies): 8
+    AEGIS TWIST-01/02 (#92): 127
+    Mathlib: 64951
+    AEGIS Mean-Bagua twist (package): 209
+    AEGIS ZL lane: 9
+    Alpoge modules in the cone: 0
+  shared by AegisOmega.DiscreteZL.Lift.twistSelection and AegisOmega.KernelMean.Packet.Dyadic.joint_selection: 72309 constants
+    Lean core / Batteries / other: 7692
+    AEGIS Q18 (shim, copies): 4
+    AEGIS TWIST-01/02 (#92): 127
+    Mathlib: 64477
+    AEGIS ZL lane: 9
+  AegisOmega.DiscreteZL.Lift.twistSelection_eq_joint: 73502 constants
+    Lean core / Batteries / other: 7781
+    AEGIS Q18 (shim, copies): 8
+    AEGIS TWIST-01/02 (#92): 127
+    Mathlib: 65296
+    AEGIS Mean-Bagua twist (package): 209
+    AEGIS TWIST-03..05 (Q19): 71
+    AEGIS twist join: 1
+    AEGIS ZL lane: 9
+    Alpoge modules in the cone: 0
+  AegisOmega.DiscreteZL.Lift.rh_of_sampleInput_joint: 75410 constants
+    Lean core / Batteries / other: 7845
+    AEGIS Q18 (shim, copies): 146
+    AEGIS TWIST-01/02 (#92): 127
+    Mathlib: 67054
+    AEGIS Mean-Bagua twist (package): 209
+    AEGIS twist join: 1
+    AEGIS ZL lane: 28
+    Alpoge modules in the cone: 0
+  AegisOmega.Discrete.Lift.rh_of_samples: 75457 constants
+    Lean core / Batteries / other: 7928
+    Alpoge (FormalConjecturesUtil, non-Aegis): 191
+    Mathlib: 67207
+    AEGIS Q20: 131
+    Alpoge modules in the cone: 7
+      FormalConjecturesUtil.AegisQ20.Lib.Analytic.DirichletTheta: 45
+      FormalConjecturesUtil.AegisQ20.New.Reduction.Zeros.PrimeError: 33
+      FormalConjecturesUtil.AegisQ20.Lib.Analytic.PolyaVinogradov: 25
+      FormalConjecturesUtil.AegisQ20.Lib.Analytic.EntireLFunction: 14
+      FormalConjecturesUtil.AegisQ20.Lib.Analytic.ZeroSymmetry: 2
+      FormalConjecturesUtil.AegisQ20.Lib.Analytic.QuadraticTwist: 64
+      FormalConjecturesUtil.AegisQ20.Lib.General.NumberTheory.ImaginaryQuadraticField: 8
+
+The package records 73067 constants for joint_selection in its own base; here 73061, with Q18's
+shim and the TwistBox-Q18 TwistDensity. The two selections share 72309 constants (Mathlib, core,
+the ZL lane, 4 Q18 constants and all 127 TWIST-01/02 constants) and no constant of TWIST-03..05 or
+of the pkg/ twist modules.
+
+No file of FormalConjecturesUtil/AegisQ20 of this branch was changed; the Q20 tree pins are
+unaffected. Nothing was run in CI.

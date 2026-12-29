@@ -1,0 +1,133 @@
+CHECKED_TYPE AegisOmega.PrimeOrbit.residual_formula : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K]
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree K) →₀ ℤ},
+  AegisERH.DirichletLZerosOnLine →
+    AegisOmega.PrimeOrbit.satisfies K a →
+      ∀ {s : ℂ},
+        AegisOmega.PrimeOrbit.OffLine s →
+          AegisOmega.PrimeOrbit.residual a s = ↑(AegisOmega.PrimeOrbit.degree K) * AegisOmega.BrauerSum.mult K s
+CHECKED_TYPE AegisOmega.PrimeOrbit.residual_unique : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K]
+  {a b : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree K) →₀ ℤ},
+  AegisERH.DirichletLZerosOnLine →
+    AegisOmega.PrimeOrbit.satisfies K a →
+      AegisOmega.PrimeOrbit.satisfies K b →
+        ∀ {s : ℂ},
+          AegisOmega.PrimeOrbit.OffLine s → AegisOmega.PrimeOrbit.residual a s = AegisOmega.PrimeOrbit.residual b s
+CHECKED_TYPE AegisOmega.PrimeOrbit.residual_grid : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K]
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree K) →₀ ℤ},
+  AegisERH.DirichletLZerosOnLine →
+    AegisOmega.PrimeOrbit.satisfies K a →
+      ∀ {s : ℂ},
+        AegisOmega.PrimeOrbit.OffLine s →
+          ∃ n, AegisOmega.PrimeOrbit.residual a s = ↑(AegisOmega.PrimeOrbit.degree K) * ↑n
+CHECKED_TYPE AegisOmega.PrimeOrbit.residual_strict : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K]
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree K) →₀ ℤ},
+  AegisERH.DirichletLZerosOnLine →
+    AegisOmega.PrimeOrbit.satisfies K a →
+      ∀ {s : ℂ},
+        AegisOmega.PrimeOrbit.OffLine s →
+          (AegisOmega.PrimeOrbit.residual a s < ↑(AegisOmega.PrimeOrbit.degree K) ↔
+            AegisOmega.PrimeOrbit.residual a s = 0)
+CHECKED_TYPE AegisOmega.PrimeOrbit.residual_iff : ∀ {K : Type u_1} [inst : Field K] [inst_1 : NumberField K]
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree K) →₀ ℤ},
+  AegisERH.DirichletLZerosOnLine →
+    AegisOmega.PrimeOrbit.satisfies K a →
+      ∀ {s : ℂ},
+        AegisOmega.PrimeOrbit.OffLine s →
+          (AegisOmega.PrimeOrbit.residual a s = 0 ↔ TauCeti.LFunctions.dedekindZetaC K s ≠ 0)
+CHECKED_TYPE AegisERH.EtaRay108.eta_order : ∀ (s : ℂ),
+  ↑(AegisERH.EtaRay108.etaMultiplicity s) = meromorphicOrderAt AegisERH.EtaRay108.Lη s
+CHECKED_TYPE AegisERH.EtaRay108.eta_nonneg : ∀ (s : ℂ), 0 ≤ AegisERH.EtaRay108.etaMultiplicity s
+CHECKED_TYPE AegisERH.EtaRay108.double_index : ∀ (s : ℂ),
+  AegisERH.EtaRay108.cubicStep.index s = 2 * AegisERH.EtaRay108.etaMultiplicity s
+CHECKED_TYPE AegisERH.EtaRay108.double_order : ∀ (s : ℂ),
+  AegisOmega.BrauerSum.mult AegisERH.S3.K s - AegisOmega.BrauerSum.mult AegisERH.S3.F s =
+    2 * (AegisOmega.BrauerSum.mult (↥AegisERH.EtaRay108.E) s - AegisOmega.BrauerSum.mult ℚ s)
+CHECKED_TYPE AegisERH.EtaRay108.cubic_closure : IsNormalClosure ℚ (↥AegisERH.EtaRay108.E) AegisERH.S3.K
+CHECKED_TYPE AegisERH.EtaRay108.closure_degree : ∀ {L : Type} [inst : Field L] [inst_1 : NumberField L],
+  IsNormalClosure ℚ L AegisERH.S3.K → AegisOmega.PrimeOrbit.degree L = 6
+CHECKED_TYPE AegisERH.EtaRay108.six : AegisOmega.PrimeOrbit.degree ↥AegisERH.EtaRay108.E = 6 ∧
+  AegisOmega.PrimeOrbit.degree AegisERH.S3.K = 6
+CHECKED_TYPE AegisERH.EtaRay108.signed_gains : ∀
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree ↥AegisERH.EtaRay108.E) →₀ ℤ}
+  {b : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree AegisERH.S3.K) →₀ ℤ},
+  AegisOmega.PrimeOrbit.satisfies (↥AegisERH.EtaRay108.E) a →
+    AegisOmega.PrimeOrbit.satisfies AegisERH.S3.K b →
+      ∀ (s : ℂ),
+        AegisOmega.PrimeOrbit.gain a s = 6 * AegisERH.EtaRay108.etaMultiplicity s ∧
+          AegisOmega.PrimeOrbit.gain b s =
+            2 * AegisOmega.PrimeOrbit.gain a s +
+              6 * (AegisOmega.BrauerSum.mult AegisERH.S3.F s - AegisOmega.BrauerSum.mult ℚ s)
+CHECKED_TYPE AegisERH.EtaRay108.actual_gains : ∃ a b,
+  AegisOmega.PrimeOrbit.satisfies (↥AegisERH.EtaRay108.E) a ∧
+    AegisOmega.PrimeOrbit.satisfies AegisERH.S3.K b ∧
+      ∀ (s : ℂ),
+        AegisOmega.PrimeOrbit.gain a s = 6 * AegisERH.EtaRay108.etaMultiplicity s ∧
+          AegisOmega.PrimeOrbit.gain b s =
+            2 * AegisOmega.PrimeOrbit.gain a s +
+              6 * (AegisOmega.BrauerSum.mult AegisERH.S3.F s - AegisOmega.BrauerSum.mult ℚ s)
+CHECKED_TYPE AegisERH.EtaRay108.residual_six : ∀
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree ↥AegisERH.EtaRay108.E) →₀ ℤ},
+  AegisERH.DirichletLZerosOnLine →
+    AegisOmega.PrimeOrbit.satisfies (↥AegisERH.EtaRay108.E) a →
+      ∀ {s : ℂ},
+        AegisOmega.PrimeOrbit.OffLine s → AegisOmega.PrimeOrbit.residual a s = 6 * AegisERH.EtaRay108.etaMultiplicity s
+CHECKED_TYPE AegisERH.EtaRay108.residual_twelve : ∀
+  {b : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree AegisERH.S3.K) →₀ ℤ},
+  AegisERH.DirichletLZerosOnLine →
+    AegisOmega.PrimeOrbit.satisfies AegisERH.S3.K b →
+      ∀ {s : ℂ},
+        AegisOmega.PrimeOrbit.OffLine s → AegisOmega.PrimeOrbit.residual b s = 12 * AegisERH.EtaRay108.etaMultiplicity s
+CHECKED_TYPE AegisERH.EtaRay108.both_sums : ∀
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree ↥AegisERH.EtaRay108.E) →₀ ℤ}
+  {b : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree AegisERH.S3.K) →₀ ℤ},
+  AegisERH.DirichletLZerosOnLine →
+    AegisOmega.PrimeOrbit.satisfies (↥AegisERH.EtaRay108.E) a →
+      AegisOmega.PrimeOrbit.satisfies AegisERH.S3.K b →
+        ∀ {s : ℂ},
+          AegisOmega.PrimeOrbit.OffLine s →
+            AegisOmega.PrimeOrbit.residual b s = 2 * AegisOmega.PrimeOrbit.residual a s ∧
+              (AegisOmega.PrimeOrbit.residual b s < 12 ↔ AegisOmega.PrimeOrbit.residual a s = 0)
+CHECKED_TYPE AegisERH.EtaRay108.below_nine : ∀ {s : ℂ},
+  AegisOmega.PrimeOrbit.OffLine s → |s.im| ≤ 9 / 4 → AegisERH.EtaRay108.etaMultiplicity s = 0
+CHECKED_TYPE AegisERH.EtaRay108.signed_zero : ∀
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree ↥AegisERH.EtaRay108.E) →₀ ℤ}
+  {b : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree AegisERH.S3.K) →₀ ℤ} {s : ℂ},
+  AegisOmega.PrimeOrbit.OffLine s →
+    |s.im| ≤ 9 / 4 →
+      AegisOmega.PrimeOrbit.satisfies (↥AegisERH.EtaRay108.E) a →
+        AegisOmega.PrimeOrbit.satisfies AegisERH.S3.K b →
+          AegisOmega.PrimeOrbit.gain a s = 0 ∧
+            AegisOmega.PrimeOrbit.gain b s =
+              6 * (AegisOmega.BrauerSum.mult AegisERH.S3.F s - AegisOmega.BrauerSum.mult ℚ s)
+CHECKED_TYPE AegisERH.EtaRay108.paid_sums : ∀
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree ↥AegisERH.EtaRay108.E) →₀ ℤ}
+  {b : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree AegisERH.S3.K) →₀ ℤ},
+  AegisERH.DirichletLZerosOnLine →
+    AegisOmega.PrimeOrbit.satisfies (↥AegisERH.EtaRay108.E) a →
+      AegisOmega.PrimeOrbit.satisfies AegisERH.S3.K b →
+        ∀ {s : ℂ},
+          AegisOmega.PrimeOrbit.OffLine s →
+            |s.im| ≤ 9 / 4 → AegisOmega.PrimeOrbit.residual a s = 0 ∧ AegisOmega.PrimeOrbit.residual b s = 0
+CHECKED_TYPE AegisERH.EtaRay108.eta_threshold : ∀
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree ↥AegisERH.EtaRay108.E) →₀ ℤ},
+  AegisOmega.PrimeOrbit.satisfies (↥AegisERH.EtaRay108.E) a →
+    ∀ {s : ℂ}, 0 < s.re → (AegisOmega.PrimeOrbit.gain a s < 6 ↔ mellin EtaFricke108.φ s ≠ 0)
+CHECKED_TYPE AegisERH.EtaRay108.packet_and_sum : ∀
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree ↥AegisERH.EtaRay108.E) →₀ ℤ},
+  AegisOmega.PrimeOrbit.satisfies (↥AegisERH.EtaRay108.E) a →
+    ∀ {s : ℂ},
+      0 < s.re →
+        AegisOmega.PrimeOrbit.gain a s = 3 * AegisOmega.BrauerSum.primitiveIndex AegisERH.S3.GA3 ⊥ s ∧
+          (AegisOmega.PrimeOrbit.gain a s < 6 ↔ mellin EtaFricke108.φ s ≠ 0)
+CHECKED_TYPE AegisERH.EtaRay108.p3_of_sum : ∀
+  {a : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree ↥AegisERH.EtaRay108.E) →₀ ℤ},
+  AegisOmega.PrimeOrbit.satisfies (↥AegisERH.EtaRay108.E) a →
+    (∀ (s : ℂ), 1 / 2 < s.re → s.re < 1 → 9 / 4 < s.im → AegisOmega.PrimeOrbit.gain a s < 6) →
+      ∀ (s : ℂ), 0 < s.re → s.re < 1 → mellin EtaFricke108.φ s = 0 → s.re = 1 / 2
+CHECKED_TYPE AegisERH.EtaRay108.field_join : ∀
+  {b : AegisOmega.PrimeOrbit.Step (AegisOmega.PrimeOrbit.degree AegisERH.S3.K) →₀ ℤ},
+  AegisERH.DirichletLZerosOnLine →
+    AegisOmega.PrimeOrbit.satisfies AegisERH.S3.K b →
+      (∀ (s : ℂ), 1 / 2 < s.re → s.re < 1 → 9 / 4 < s.im → AegisOmega.PrimeOrbit.residual b s < 12) →
+        TauCeti.DedekindERH ↥AegisERH.EtaRay108.E ∧ TauCeti.DedekindERH AegisERH.S3.K
+UNION 135888

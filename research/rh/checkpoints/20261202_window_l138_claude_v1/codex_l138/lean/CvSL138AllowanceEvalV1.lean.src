@@ -1,0 +1,204 @@
+import CvSL138CentreEvalV1
+import Mathlib.Data.Nat.Sqrt
+
+open Finset
+open scoped BigOperators
+
+noncomputable section
+
+set_option maxRecDepth 20000
+
+namespace AEGIS.CvSL138AllowanceEvalV1
+
+open AEGIS.CvSL138CentredMatrixV1 AEGIS.CvSL138CentreGramV1
+open AEGIS.CvSL138CentreScalarsV1 AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138CentreEvalV1 AEGIS.CvSL138BoxDataV1
+open AEGIS.CvSL138FastBoxDataV1
+open AEGIS.CvSL138GramFormV1 (compress)
+
+local notation "P" => precision
+local notation "L" => (13 / 8 : ℝ)
+local notation:50 I " ∋ᵢ " x => Iv.Mem P I x
+local infixl:65 " +ᵢ " => Iv.add
+local infixl:70 " *ᵢ " => Iv.mul P
+
+def radiusIv (b : ℤ × ℤ) : Iv := Iv.rat P (b.2 - b.1) (2 ^ 49)
+
+theorem mem_radius (b : ℤ × ℤ) : radiusIv b ∋ᵢ radius b := by
+  have h := Iv.mem_rat P (b.2 - b.1) (d := 2 ^ 49) (by decide)
+  rw [show ((2 ^ 49 : ℕ) : ℝ) = (2 : ℝ) ^ 49 by norm_num, Int.cast_sub] at h
+  exact h
+
+def tauRadiusIv (n : ℤ) : Iv := radiusIv (fastTauBox n)
+
+theorem mem_tauRadius (n : ℤ) : tauRadiusIv n ∋ᵢ radius (tauBox n) := by
+  rw [tauRadiusIv, fastTauBox_eq]
+  exact mem_radius _
+
+def entryRadiusIv (n m : ℤ) : Iv :=
+  if n = m then radiusIv (fastDiagBox n)
+  else offScaleIv.abs *ᵢ
+    (tauRadiusIv n +ᵢ tauRadiusIv m) *ᵢ invInt (n - m).natAbs
+
+theorem mem_entryRadius (n m : ℤ) : entryRadiusIv n m ∋ᵢ entryRadius n m := by
+  by_cases h : n = m
+  · simpa only [entryRadiusIv, entryRadius, if_pos h, fastDiagBox_eq] using mem_radius (diagonalBox n)
+  · simp only [entryRadiusIv, entryRadius, if_neg h, div_eq_mul_inv, ← mul_assoc]
+    refine Iv.mem_mul P (Iv.mem_mul P (Iv.mem_abs P mem_offScale)
+      (Iv.mem_add P (mem_tauRadius n) (mem_tauRadius m))) ?_
+    have hn : ((n - m).natAbs : ℤ) ≠ 0 := by omega
+    have hs : ((((n - m).natAbs : ℕ) : ℤ) : ℝ) = |(n : ℝ) - m| := by
+      rw [Int.cast_natCast, Nat.cast_natAbs, Int.cast_abs, Int.cast_sub]
+    have he := mem_invInt hn
+    rw [hs] at he
+    exact he
+
+def applyAbs (f : Band → Iv) (i : Fin 719) : Iv :=
+  f pivot0 *ᵢ (col0 i).abs +ᵢ f pivot1 *ᵢ (col1 i).abs +ᵢ f (bandMode i)
+
+theorem mem_applyAbs (f : Band → Iv) (g : Band → ℝ) (i : Fin 719)
+    (h : ∀ n, f n ∋ᵢ g n) : applyAbs f i ∋ᵢ ∑ n, g n * |coeffMatrix n i| := by
+  rw [applyColumn_map g i abs abs_zero abs_one]
+  exact Iv.mem_add P (Iv.mem_add P (Iv.mem_mul P (h pivot0) (Iv.mem_abs P (mem_col0 i)))
+    (Iv.mem_mul P (h pivot1) (Iv.mem_abs P (mem_col1 i)))) (h (bandMode i))
+
+def compressAbs (A : Band → Band → Iv) (i j : Fin 719) : Iv :=
+  applyAbs (fun n => applyAbs (A n) j) i
+
+theorem mem_compressAbs (A : Band → Band → Iv) (B : Band → Band → ℝ)
+    (h : ∀ n m, A n m ∋ᵢ B n m) (i j : Fin 719) :
+    compressAbs A i j ∋ᵢ compress (fun n k => |coeffMatrix n k|) B i j := by
+  have he :
+      compress (fun n k => |coeffMatrix n k|) B i j =
+        ∑ n, (∑ m, B n m * |coeffMatrix m j|) * |coeffMatrix n i| := by
+    unfold compress
+    refine sum_congr rfl fun n _ => ?_
+    rw [sum_mul]
+    exact sum_congr rfl fun m _ => by ring
+  rw [he]
+  exact mem_applyAbs _ _ i fun n => mem_applyAbs _ _ j (h n)
+
+def lowErrorIv (i j : Fin 719) : Iv := compressAbs (fun n m => entryRadiusIv n m) i j
+
+theorem mem_lowError (i j : Fin 719) : lowErrorIv i j ∋ᵢ lowError i j :=
+  mem_compressAbs _ _ (fun n m => mem_entryRadius n m) i j
+
+def normDivisorIv (b : Bool) : Iv := (nearDenomIv b).sqrt P
+
+theorem normDivisorIv_pos (b : Bool) : 0 < (normDivisorIv b).lo := by
+  have h := nearDenomIv_pos b
+  unfold normDivisorIv Iv.sqrt
+  have hn : 0 < (nearDenomIv b).lo.toNat := by omega
+  have hs := Nat.sqrt_pos.mpr (Nat.mul_pos hn (by positivity : 0 < 2 ^ P))
+  exact Int.ofNat_lt.mpr hs
+
+def unitAbsIv (b : Bool) (n : Band) : Iv :=
+  (complementIv b n).abs.div P (normDivisorIv b)
+
+theorem mem_unitAbs (b : Bool) (n : Band) : unitAbsIv b n ∋ᵢ |unitComplement b n| := by
+  unfold unitComplement
+  change unitAbsIv b n ∋ᵢ |complement b n / Real.sqrt (nearDenom b)|
+  rw [abs_div, abs_of_nonneg (Real.sqrt_nonneg _)]
+  exact Iv.mem_div P (.inl (normDivisorIv_pos b)) (Iv.mem_abs P (mem_complement b n))
+    (Iv.mem_sqrt P (nearDenomIv_pos b).le (mem_nearDenom b))
+
+def nearErrorIv (b : Bool) (i : Fin 719) : Iv :=
+  applyAbs (fun n => Iv.sum univ fun m : Band =>
+    unitAbsIv b m *ᵢ (twoPiIv *ᵢ entryRadiusIv m n)) i
+
+theorem mem_nearError (b : Bool) (i : Fin 719) : nearErrorIv b i ∋ᵢ nearError b i := by
+  unfold nearError
+  refine mem_applyAbs _ _ _ fun n => Iv.mem_sum P _ _ _ fun m _ => ?_
+  exact Iv.mem_mul P (mem_unitAbs b m) (Iv.mem_mul P mem_twoPi (mem_entryRadius m n))
+
+def farErrorIv (m : Far) (i : Fin 719) : Iv :=
+  applyAbs (fun n => twoPiIv *ᵢ entryRadiusIv m n) i
+
+theorem mem_farError (m : Far) (i : Fin 719) : farErrorIv m i ∋ᵢ farError m i :=
+  mem_applyAbs _ _ _ fun n => Iv.mem_mul P mem_twoPi (mem_entryRadius m n)
+
+def tailErrorIv (i j : Fin 719) : Iv :=
+  compressAbs (fun n m => c1Iv *ᵢ (tailGramIv n m).abs *ᵢ
+    ((tIv n).abs *ᵢ tauRadiusIv m +ᵢ (tIv m).abs *ᵢ tauRadiusIv n +ᵢ
+      tauRadiusIv n *ᵢ tauRadiusIv m)) i j
+
+theorem mem_tailError (i j : Fin 719) : tailErrorIv i j ∋ᵢ tailError i j := by
+  refine mem_compressAbs _ _ (fun n m => ?_) i j
+  exact Iv.mem_mul P (Iv.mem_mul P mem_c1 (Iv.mem_abs P (mem_tailGram n m)))
+    (Iv.mem_add P (Iv.mem_add P (Iv.mem_mul P (Iv.mem_abs P (mem_t n)) (mem_tauRadius m))
+      (Iv.mem_mul P (Iv.mem_abs P (mem_t m)) (mem_tauRadius n)))
+      (Iv.mem_mul P (mem_tauRadius n) (mem_tauRadius m)))
+
+def maxRowIv {ι κ : Type*} [Fintype ι] [Fintype κ] [Nonempty ι] (Y : ι → κ → Iv) : Iv :=
+  Iv.sup univ univ_nonempty fun i => Iv.sum univ (Y i)
+
+theorem mem_maxRow {ι κ : Type*} [Fintype ι] [Fintype κ] [Nonempty ι]
+    (Y : ι → κ → Iv) (A : ι → κ → ℝ) (h : ∀ i j, Y i j ∋ᵢ A i j) :
+    maxRowIv Y ∋ᵢ maxRow A :=
+  Iv.mem_sup P _ _ _ _ fun i _ => Iv.mem_sum P _ _ _ fun j _ => h i j
+
+def frobIv {ι κ : Type*} [Fintype ι] [Fintype κ] (Y : ι → κ → Iv) : Iv :=
+  (Iv.sum univ fun i => Iv.sum univ fun j => (Y i j).square P).sqrt P
+
+theorem mem_frob {ι : Type*} [Fintype ι] (Y : ι → Fin 719 → Iv)
+    (A : ι → Fin 719 → ℝ) (h : ∀ i j, Y i j ∋ᵢ A i j) :
+    frobIv Y ∋ᵢ frobenius A := by
+  apply Iv.mem_sqrt P
+  · change 0 ≤ ∑ i : ι, ∑ j : Fin 719, max 0 (((Y i j).mul P (Y i j)).lo)
+    exact sum_nonneg fun _ _ => sum_nonneg fun _ _ => le_max_left _ _
+  · exact Iv.mem_sum P _ _ _ fun i _ => Iv.mem_sum P _ _ _ fun j _ => Iv.mem_square P (h i j)
+
+private instance : Nonempty Far :=
+  ⟨⟨1500, by norm_num [AEGIS.CvSL138FrequencyBasisV1.modes]⟩⟩
+
+def farErrorNormIv : Iv :=
+  (maxRowIv farErrorIv *ᵢ maxRowIv (Function.swap farErrorIv)).sqrt P
+
+theorem mem_farErrorNorm : farErrorNormIv ∋ᵢ farErrorNorm :=
+  Iv.mem_sqrt_total P
+    (Iv.mem_mul P (mem_maxRow _ _ mem_farError) (mem_maxRow _ _ fun i m => mem_farError m i))
+
+def nearModelNormIv : Iv := (Iv.sum univ fun i => nearGramIv i i).sqrt P
+
+theorem mem_nearModelNorm : nearModelNormIv ∋ᵢ frobenius (composeRows near) := by
+  rw [near_frobenius]
+  exact Iv.mem_sqrt_total P (Iv.mem_sum P _ _ _ fun i _ => mem_nearGram i i)
+
+def farModelNormIv : Iv := (Iv.sum univ fun i => compressIv farBaseIv i i).sqrt P
+
+theorem mem_farModelNorm : farModelNormIv ∋ᵢ frobenius (composeRows far) := by
+  rw [far_frobenius]
+  refine Iv.mem_sqrt_total P (Iv.mem_sum P _ _ _ fun i _ => ?_)
+  rw [← compress_sparse]
+  exact mem_compress _ _ mem_farBase i i
+
+def energyErrorIv (base err : Iv) : Iv := (Iv.exact P 2 *ᵢ base +ᵢ err) *ᵢ err
+
+theorem mem_energyError {base err : Iv} {x e : ℝ} (hx : base ∋ᵢ x) (he : err ∋ᵢ e) :
+    energyErrorIv base err ∋ᵢ (2 * x + e) * e :=
+  Iv.mem_mul P (Iv.mem_add P (Iv.mem_mul P (Iv.mem_exact P 2) hx) he) he
+
+def requiredAllowanceIv : Iv :=
+  Iv.exact P 63 *ᵢ maxRowIv lowErrorIv +ᵢ
+    energyErrorIv nearModelNormIv (frobIv nearErrorIv) +ᵢ
+    energyErrorIv farModelNormIv farErrorNormIv +ᵢ maxRowIv tailErrorIv
+
+theorem mem_requiredAllowance : requiredAllowanceIv ∋ᵢ requiredAllowance := by
+  exact Iv.mem_add P (Iv.mem_add P (Iv.mem_add P
+    (Iv.mem_mul P (Iv.mem_exact P 63) (mem_maxRow _ _ mem_lowError))
+    (mem_energyError mem_nearModelNorm (mem_frob _ _ mem_nearError)))
+    (mem_energyError mem_farModelNorm mem_farErrorNorm))
+    (mem_maxRow _ _ mem_tailError)
+
+def checkAllowance : Bool := decide (requiredAllowanceIv.hi ≤ allowanceIv.lo)
+
+theorem allowance_of_check (h : checkAllowance = true) : requiredAllowance ≤ allowance := by
+  have hₙ : requiredAllowanceIv.hi ≤ allowanceIv.lo := of_decide_eq_true h
+  have hₘ : (requiredAllowanceIv.hi : ℝ) ≤ allowanceIv.lo := by exact_mod_cast hₙ
+  exact mem_requiredAllowance.2.trans
+    ((div_le_div_of_nonneg_right hₘ (two_pow_pos P).le).trans mem_allowance.1)
+
+end AEGIS.CvSL138AllowanceEvalV1
+
+#print axioms AEGIS.CvSL138AllowanceEvalV1.mem_requiredAllowance
+#print axioms AEGIS.CvSL138AllowanceEvalV1.allowance_of_check

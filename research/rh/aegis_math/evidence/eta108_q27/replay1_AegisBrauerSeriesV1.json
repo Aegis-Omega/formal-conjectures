@@ -1,0 +1,16 @@
+{
+ "module": "AegisBrauerSeriesV1",
+ "rc": 1,
+ "seconds": 1.8,
+ "flags": [
+  "--trust=0",
+  "-j1",
+  "--tstack=400000",
+  "-DwarningAsError=true",
+  "-DautoImplicit=false"
+ ],
+ "source": "6e56327ffe60b3dca550a73dc469fe026597ee14704b27bdc26195e5bcd11ecb",
+ "object": null,
+ "recordedObject": "03523dd375db88f73c70bab0fbe92706b2845142f00273d811bfe6b5b02fee1b",
+ "output": "AegisBrauerSeriesV1.lean:46:60: error(lean.unknownIdentifier): Unknown constant `ArithmeticFunction.one_eq_delta`\n'AegisOmega.BrauerSum.prod_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AegisOmega.BrauerSum.prod_series' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n"
+}

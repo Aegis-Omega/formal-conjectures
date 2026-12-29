@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from rh_official_target_gate import (
-    GOAL, KERNEL_CHECK, OFFICIAL_AUDIT, TYPE_CHECK, classify, direct_source_disposition,
+    EXTERNAL_TYPE_CHECK, GOAL, KERNEL_CHECK, OFFICIAL, OFFICIAL_AUDIT, TYPE_CHECK, classify,
+    classify_external, direct_source_disposition, external_probe, main,
 )
 
 SOURCE = """import FormalConjecturesUtil
@@ -121,6 +122,22 @@ class TargetGateTests(unittest.TestCase):
         self.assertEqual(direct_source_disposition(stub), "OFFICIAL_RH_PLACEHOLDER")
         self.assertEqual(direct_source_disposition(bridge + stub), "OFFICIAL_RH_PLACEHOLDER")
         self.assertEqual(direct_source_disposition(bridge), "OFFICIAL_RH_DECLARATION_MISSING")
+    def test_preflight_records_placeholder_without_stopping_replay(self):
+        import json, tempfile
+        stub = SOURCE.replace("  apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13",
+                              "  sorry")
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / OFFICIAL
+            src.parent.mkdir(parents=True)
+            src.write_text(stub, encoding="utf-8")
+            receipt = Path(tmp) / "preflight.json"
+            for flag in ("--direct-source-preflight", "--source-preflight"):
+                self.assertEqual(main([flag, "--source", str(src), "--receipt", str(receipt)]), 0)
+                data = json.loads(receipt.read_text())
+                self.assertEqual(data["disposition"], "OFFICIAL_RH_PLACEHOLDER")
+                self.assertIsNone(data["rh_proven_unconditionally"])
+        # The final gate still rejects the same source.
+        self.assertEqual(classify(stub, "", 0)[0], "TARGET_SOURCE_INVALID")
     def test_placeholder_in_rh_rejected(self):
         source = SOURCE.replace("  apply AEGIS.RHRestrictedWeilCriterionV13.restricted_weil_criterion_v13", "  sorry")
         self.assertEqual(classify(source, "", 0)[0], "TARGET_SOURCE_INVALID")
@@ -128,6 +145,72 @@ class TargetGateTests(unittest.TestCase):
         self.assertEqual(classify(SOURCE, EXPECTED, 1)[0], "OPEN_UNIVERSAL_ZERO_QUADRATIC")
     def test_success_with_compiler_error_rejected(self):
         self.assertEqual(classify(SOURCE, "error: unknown identifier x", 0)[0], "COMPILER_OUTPUT_INVALID")
+
+    def test_external_term_gate_requires_upstream_source_type_axioms_and_kernel(self):
+        upstream = (Path(__file__).resolve().parents[1] / OFFICIAL).read_bytes()
+        term = "AegisOmega.fixed_riemannHypothesis"
+        good = (f"{EXTERNAL_TYPE_CHECK}\n'{term}' depends on axioms: "
+                "[propext, Classical.choice, Quot.sound]\n")
+        kernel = f"{KERNEL_CHECK}\n"
+        self.assertEqual(classify_external(upstream, term, good, 0, kernel),
+                         "EXTERNAL_RH_TERM_KERNEL_AND_AXIOM_PASS")
+        edited = upstream.replace(b"sorry", b"exact AegisOmega.fixed_riemannHypothesis")
+        self.assertNotEqual(edited, upstream)
+        self.assertEqual(classify_external(edited, term, good, 0, kernel),
+                         "OFFICIAL_RH_TARGET_SOURCE_DRIFT")
+        self.assertEqual(classify_external(upstream, term, good, 1, kernel),
+                         "EXTERNAL_TERM_COMPILE_FAILED")
+        self.assertEqual(classify_external(upstream, term, good + "x.lean:1:1: error: bad\n", 0, kernel),
+                         "EXTERNAL_TERM_COMPILE_FAILED")
+        self.assertEqual(classify_external(upstream, term, good.replace(EXTERNAL_TYPE_CHECK, ""), 0, kernel),
+                         "EXTERNAL_TERM_TYPE_UNVERIFIED")
+        self.assertEqual(classify_external(upstream, term, good.replace("Quot.sound", "sorryAx"), 0, kernel),
+                         "EXTERNAL_TERM_COMPILE_FAILED")
+        self.assertEqual(classify_external(upstream, term, good.replace("Quot.sound", "Foo.ax"), 0, kernel),
+                         "AXIOM_AUDIT_FAILED")
+        self.assertEqual(classify_external(upstream, term, f"{EXTERNAL_TYPE_CHECK}\n", 0, kernel),
+                         "AXIOM_AUDIT_MISSING")
+        self.assertEqual(classify_external(upstream, term, good, 0, None),
+                         "EXTERNAL_TERM_KERNEL_UNVERIFIED")
+        self.assertEqual(classify_external(upstream, term, good, 0, "error: x\n" + kernel),
+                         "EXTERNAL_TERM_KERNEL_UNVERIFIED")
+
+    def test_external_probe_targets_root_rh_and_rejects_bad_names(self):
+        text = external_probe("FormalConjecturesUtil.AegisQ20.AegisFixedRiemannV1",
+                              "AegisOmega.fixed_riemannHypothesis")
+        self.assertIn("example : _root_.RiemannHypothesis := AegisOmega.fixed_riemannHypothesis", text)
+        self.assertIn("#print axioms AegisOmega.fixed_riemannHypothesis", text)
+        self.assertIn(EXTERNAL_TYPE_CHECK, text)
+        with self.assertRaises(ValueError):
+            external_probe("M\naxiom bad : False", "T")
+
+    def test_external_mode_receipt_never_promotes(self):
+        import json, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            receipt = Path(d) / "r.json"
+            probe = Path(d) / "p.lean"
+            rc = main(["--source", OFFICIAL, "--external-term", "AegisOmega.fixed_riemannHypothesis",
+                       "--external-module", "FormalConjecturesUtil.AegisQ20.AegisFixedRiemannV1",
+                       "--receipt", str(receipt), "--write-external-probe", str(probe)])
+            self.assertEqual(rc, 0)
+            self.assertTrue(probe.is_file())
+            self.assertIsNone(json.loads(receipt.read_text())["rh_proven_unconditionally"])
+            self.assertIs(json.loads(receipt.read_text())["formal_lean_proof"], False)
+            log = Path(d) / "probe.log"
+            kernel = Path(d) / "kernel.log"
+            term = "AegisOmega.fixed_riemannHypothesis"
+            log.write_text(f"{EXTERNAL_TYPE_CHECK}\n'{term}' depends on axioms: "
+                           "[propext, Classical.choice, Quot.sound]\n")
+            kernel.write_text(f"{KERNEL_CHECK}\n")
+            args = ["--source", OFFICIAL, "--external-term", term,
+                    "--external-module", "FormalConjecturesUtil.AegisQ20.AegisFixedRiemannV1",
+                    "--receipt", str(receipt), "--log", str(log), "--axioms-log", str(kernel)]
+            self.assertEqual(main(args + ["--lean-exit", "0"]), 0)
+            data = json.loads(receipt.read_text())
+            self.assertIs(data["formal_lean_proof"], True)
+            self.assertIsNone(data["rh_proven_unconditionally"])
+            self.assertEqual(main(args + ["--lean-exit", "1"]), 1)
+            self.assertIs(json.loads(receipt.read_text())["formal_lean_proof"], False)
 
 if __name__ == "__main__":
     unittest.main()

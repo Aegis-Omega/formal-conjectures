@@ -1,0 +1,133 @@
+Q27 local check (HANDOFF §5 Q27), 2026-12-28, PR #104
+
+Package: AEGIS-Q27-Residual-Hecke-Eta108-2812.zip (Drive 1k0Z46vgV5vL2K21JAk1RSe1_c9Tl-TQ_, 270,077 bytes,
+  sha256 619076ba512ba489e5be7b2fc8b47e3e40b52b8ba32b9ebb8372da3bf67a0496), the delta after
+  AEGIS-Bagua-Eta108-Artin-437-2812.zip (Q22, sha256 a10cbe0ef9be88f28821c1a8a6ba752e60d73aed72477b28c5102f81ca4b7ccd)
+  and AEGIS-Mean-Bagua-4331-2712.zip (Q20, sha256 13ef0b64b5281b548042c1ba598d8cd329d0006809f68e3c122ba5e7f4d2c52c).
+  Contents: 42 new AEGIS modules, 9 TauCeti sources of the base archive that the base did not compile, the audits
+  AuditHecke/AuditMerge (exact pin) and AuditProof/AuditAlt (with the base's MaximalUnramified correction).
+No CI. Local machine, 4 cores, 15 GB; build objects on a RAM disk.
+
+1. Receipts, no compiler
+   sha256sum -c SHA256SUMS                                          72/72 OK
+   python3 -I verify.py --base <Q22 zip> --mean <Q20 zip>            exit status 0 (verify.out)
+
+2. Replay from source on the recorded pin
+   Scripts replay2.py, replay2b.py, replay3.py (this directory); per-module results in modules.tsv,
+   run logs replay_progress*.txt, summaries replay_summary*.json.
+   Toolchain: Lean 4.37.0-rc1, commit 0b77e12952ad39077d80d8bd6b66d601f225c321.
+   Each module: plain `lean` with its recorded argv flags (--trust=0 -j1 --tstack=400000 -DwarningAsError=true, plus
+   -DautoImplicit=false for AEGIS and the TauCeti linter options for TauCeti), LEAN_PATH=out:<Mathlib objects>,
+   LEAN_NUM_THREADS=1, ulimit -s 524288; then `leanchecker -v <module>`.
+   Mathlib 31ce06ea and its dependencies: objects of a local lake build at that commit; all 45,665 files listed in the
+   base's evidence/objhashes are byte-identical (replay_objhashes.json).
+   TauCeti 1fb0789b: the 2,201 .lean files of the base's tau-source.tar.xz equal the local checkout byte for byte.
+   All 2,266 recorded source hashes match (base 2,140 TauCeti + 75 AEGIS; Q27 9 TauCeti + 42 AEGIS).
+
+   a) Exact sources (replay2.py): 2,221 of 2,266 modules compile with exit status 0. 2,220 of these give an .olean
+      byte-identical to the recorded object, and every recorded part (.olean.private, .olean.server, .ir, .ir.sig)
+      is identical too. The two exceptions are both base modules:
+      * AegisBrauerSeriesV1 does not compile:
+          AegisBrauerSeriesV1.lean:46:60: error(lean.unknownIdentifier): Unknown constant `ArithmeticFunction.one_eq_delta`
+        The lemma is in Mathlib.NumberTheory.LSeries.Dirichlet. The module imports only AegisBrauerPrimesV1, whose import
+        closure loads 6,345 modules and not Dirichlet (probe_loaded_modules.*). The recorded receipt (exit status 0,
+        object 03523dd3…) is therefore not reproducible on this pin. The other 44 modules not built all import it:
+        20 base modules and 24 Q27 modules.
+        AegisPrimeSeriesV1 uses the same lemma and compiles to its recorded object.
+      * AegisEtaSevenV1 compiles with the recorded messages but gives object 287bf0fb… instead of the recorded
+        cdef2b74…. Five AuditEta roots and three AuditOverlay roots above it have one constant fewer than recorded
+        (see d).
+      The base's compile.py reuses an existing object when its cache key matches. The key covers the source, the flags
+      and the objects of the direct AEGIS/TauCeti imports, not the Mathlib objects. Both exceptions are consistent with
+      objects built against an earlier Mathlib object set.
+      A first attempt used the lake-built TauCeti objects (replay1.*). Those objects differ from plain-lean ones, and
+      that attempt stopped at the same AegisBrauerSeriesV1 error.
+   b) Diagnostic run (replay2b.py): AegisBrauerSeriesV1.lean gets one added line,
+        import Mathlib.NumberTheory.LSeries.Dirichlet
+      and no proof is changed (sha256 6e56327f… -> 67507cda…). With that line all 45 modules compile. The 44 dependent
+      modules give objects byte-identical to the recorded ones. Only AegisBrauerSeriesV1's own object differs, since
+      its header carries the extra import.
+   c) leanchecker -v: 126/126 runs give exit status 0 and print "replaying <module>". They cover the 75 base AEGIS
+      modules (AegisBrauerSeriesV1 with the added line, AegisEtaSevenV1 with its local object), the 42 Q27 AEGIS
+      modules and the 9 Q27 TauCeti modules.
+      The base's MaximalUnramified correction (its overlay.py, replay_overlay.log) exits with status 0: one private
+      theorem is changed and one private theorem is new. The public .olean and IR are unchanged, and leanchecker
+      replays the patched module.
+      Not run: leanchecker on the 2,140 base TauCeti modules (their objects are byte-identical to the recorded ones,
+      and the base carries their checker receipts), and the three 4.33.1 checker receipts (verify-three.sh).
+   d) Audits (replay_Audit*.log, audit_compare.json). For each audit: the CHECKED_TYPE lines, then per root rootOwner,
+      axioms, constants, sortedNamesSha256, sensitive and, for the Q27 audits, upstreamNewLib.
+        AuditHecke 113 roots, AuditMerge 24, AuditProof 83, AuditAlt 24 (Q27): types and all compared fields
+          identical to the package's evidence (AuditProof and AuditAlt compared without `references`). In
+          AuditHecke and AuditMerge only `references` (the sum of the dependency lists) differs, by -1, in the 7
+          and 15 roots that reach AegisERH.EtaRay108.same in AegisEtaSevenV1. Corrected on 2026-12-28 (see
+          eta108_q28): this was first written here as "by 1, through AegisBrauerSeriesV1".
+        AuditMasks 16 roots: identical, JSON byte for byte. AuditArtin 76 roots: all fields identical.
+        AuditEta 59 roots and AuditOverlay 65 roots: types and axioms identical. The roots above AegisEtaSevenV1 have
+          one constant fewer than recorded: coefficient, conductor_and_coefficients, eta108_psi, exact_conductor and
+          negative_coefficient in AuditEta; conductor_and_coefficients, eta108_psi and negative_coefficient in AuditOverlay.
+      Every root of all eight audits has the axioms [propext, Classical.choice, Quot.sound]; no log contains sorryAx.
+
+3. Statements (CHECKED_TYPE, identical in the package logs and here)
+   Here h stands for AegisERH.DirichletLZerosOnLine: every zero of every Dirichlet L-function in 0 < Re s < 1 lies on
+   Re s = 1/2. It is an explicit hypothesis wherever it occurs.
+   * EtaRay108.double_order (no hypothesis): for all s, mult K s - mult F s = 2 (mult E s - mult Q s). Here mult is
+     the order of the Dedekind zeta function (BrauerSum.mult), K is the splitting field of X^3 - 2, F = Q(sqrt -3),
+     E = Q(2^(1/3)). EtaRay108.eta_order: etaMultiplicity s = meromorphicOrderAt L_eta s.
+   * EtaRay108.nine_margin (no hypothesis): on Band s (1/2 <= Re s <= 1, 5/4 <= Im s <= 9/4; AegisEtaCellV1),
+       (mellin EtaFricke108.phi s).im >= 527/15000 * (2 Re s - 1) * exp(-4 a),  a = 2 pi / sqrt 108.
+     EtaRay108.nine_nonzero: mellin phi s != 0 for 1/2 < Re s <= 1, 5/4 <= Im s <= 9/4. Both are in AegisEtaNineV1,
+     which needs no added line.
+   * EtaRay108.after_nine (h): DedekindERH E <-> P3' and DedekindERH K <-> P3', where
+       P3' := forall s, 1/2 < Re s -> Re s < 1 -> 9/4 < Im s -> mellin phi s != 0.
+     This is Q22's P3 with 9/4 in place of 5/4.
+   * PrimeOrbit, for any number field K, a with `satisfies K a`, h, and s with OffLine s:
+       residual_unique: residual a s = residual b s for any b with `satisfies K b`;
+       residual_grid:   residual a s = degree K * n for some n;
+       residual_strict: residual a s < degree K <-> residual a s = 0;
+       residual_iff:    residual a s = 0 <-> dedekindZetaC K s != 0.
+   * EtaRay108.residual_six (E) and residual_twelve (K), with h and off the line: residual = 6 e resp. 12 e, where
+     e = etaMultiplicity s. actual_gains (no hypothesis): some witnesses a for E and b for K satisfy
+     gain a s = 6 e and gain b s = 2 gain a s + 6 (mult F s - mult Q s) for all s.
+   * EtaRay108.eta_threshold and packet_and_sum (no hypothesis, 0 < Re s): gain a s < 6 <-> mellin phi s != 0, and
+     gain a s = 3 * primitiveIndex GA3 bot s.
+     p3_of_sum: if gain a s < 6 whenever 1/2 < Re s < 1 and Im s > 9/4, then every zero of mellin phi with
+     0 < Re s < 1 has Re s = 1/2.
+     field_join (h): if residual b s < 12 on the same region, then DedekindERH E and DedekindERH K.
+   * NormalEuler.individual_field. Take r with r <= n for every divisor n >= 3 of D = degree K, and s with
+     Re s > 1 - r/D, s != 1, zeta s != 0 and zeta_K(s) = 0. Then there are a cyclic C and B < C with
+     [N^C : Q] * |C| = D, cost C B > 0, the field of L not contained in N^C, and IndividualZero C B s.
+     degree_six: the case D = 6 on 1/2 < Re s < 1.
+
+4. Numerical check of nine_margin (nine_check.py, nine_check.json; independent of Lean and of the package files)
+   phi(t) = sum c(m) exp(-a m t), with sum c(m) q^m = q prod (1 - q^(6n)) (1 - q^(18n)) for m <= 220, 30 digits.
+   The Fricke fold gives Im mellin phi(sigma + i tau) = int_1^oo phi(t) (t^(sigma-1) - t^(-sigma)) sin(tau log t) dt.
+   Normalisation: at s = 8, mellin phi and Gamma(s) a^(-s) sum c(m) m^(-s) differ by 6.8e-19 (relative).
+   At s = 3 they differ by 4.4e-7, which is the truncation of the Dirichlet series at m <= 220.
+   Grid: sigma = 1/2 + {1e-6, 1e-3, 0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5}, tau = 5/4 + k/16 for k = 0..16, 153 points.
+   The ratio Im mellin phi / ((2 sigma - 1) exp(-4a)) is everywhere above the proved constant 527/15000 = 0.03513.
+   Its minimum is 1.933, at sigma = 1, tau = 9/4.
+   For information: on 9/4 <= tau <= 3.25, Im mellin phi stays positive for sigma = 0.51 and 0.75; for sigma = 1 it
+   is no longer positive at tau = 3.25. This is a floating-point check, not a proof.
+
+5. Reading
+   * double_order holds unconditionally. It is the order form of the S3 Brauer relation zeta_K zeta^2 = zeta_F zeta_E^2,
+     including common zeros and the pole at 1.
+   * Under h, the residual hypothesis of PrimeOrbit.after_abelian is, point by point, residual < D, which is
+     equivalent to residual = 0 and to zeta_K(s) != 0. A bound residual < D is therefore already the whole ERH for K
+     off the line, and integrality alone gives nothing below it.
+   * nine_margin / nine_nonzero move the proved zero-free band of L_eta, off the line, from |Im s| <= 5/4 to
+     |Im s| <= 9/4. Under h, the open premise of Q22 becomes P3' (Im s > 9/4). P3' is open as a proof. Q23-Q26
+     check it numerically on 9/4 < Im s < 999.5.
+   * The 4.37 results use h as an explicit hypothesis. ERH for F = Q(sqrt -3) (RH for zeta and for L(s, chi_-3)) is
+     not proved here. Nothing here proves RH.
+
+Evidence kinds
+   lean_kernel, local (Lean 4.37.0-rc1, Mathlib 31ce06ea, TauCeti 1fb0789b; no CI):
+     * from the exact sources: the 27 Q27 modules that do not import AegisBrauerSeriesV1, including AegisEtaNineV1
+       (nine_margin, nine_nonzero), and the base modules except the 21 listed in a);
+     * with the one added import line in the base module AegisBrauerSeriesV1: the remaining 24 Q27 modules (residual_*,
+       double_order, eta_order, actual_gains, residual_six/twelve, eta_threshold, packet_and_sum, p3_of_sum, field_join,
+       after_nine, individual_field, degree_six) and 20 base modules; their objects are the recorded ones.
+   numerical: section 4.
+   Not promoted.

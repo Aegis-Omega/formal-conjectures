@@ -1,0 +1,158 @@
+import CvSL138BoxDataV1
+import CvSL138FrequencyBasisV1
+import CvSL138GapBoundV1
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.NumberTheory.Harmonic.Defs
+
+open Finset
+open scoped BigOperators
+
+noncomputable section
+
+namespace AEGIS.CvSL138CentredMatrixV1
+
+open AEGIS.CvSL138BoxDataV1 AEGIS.CvSL138FrequencyBasisV1
+open AEGIS.CvSL138GramFormV1 AEGIS.CvSL138GapBoundV1
+
+local notation "L" => (13 / 8 : ℝ)
+abbrev Band := ↥modes
+abbrev Far := ↥(Icc (-1500 : ℤ) 1500 \ modes)
+
+def midpoint (b : ℤ × ℤ) : ℝ := ((b.1 : ℝ) + (b.2 : ℝ)) / 2 ^ 49
+def radius (b : ℤ × ℤ) : ℝ := ((b.2 : ℝ) - (b.1 : ℝ)) / 2 ^ 49
+
+def frequencyWeight (n : ℤ) : ℝ := 1 / ((2 * Real.pi * (n : ℝ) / L) ^ 2 + 1 / 4)
+
+def coeffMatrix (n : Band) (i : Fin 719) : ℝ := basis frequencyWeight n i
+
+def entryMid (n m : ℤ) : ℝ :=
+  if n = m then midpoint (diagonalBox n) else
+    L / (2 * Real.pi ^ 2) * ((midpoint (tauBox n) - midpoint (tauBox m)) / (n - m))
+
+def entryRadius (n m : ℤ) : ℝ :=
+  if n = m then radius (diagonalBox n) else
+    |L / (2 * Real.pi ^ 2)| * ((radius (tauBox n) + radius (tauBox m)) / |(n : ℝ) - m|)
+
+def complement (b : Bool) (m : Band) : ℝ :=
+  if b then (m.val : ℝ) * frequencyWeight m else frequencyWeight m
+
+def unitComplement (b : Bool) (m : Band) : ℝ :=
+  complement b m / Real.sqrt (∑ k, complement b k ^ 2)
+
+def near (b : Bool) (n : Band) : ℝ :=
+  ∑ m, unitComplement b m * (2 * Real.pi * entryMid m n)
+
+def far (m : Far) (n : Band) : ℝ := 2 * Real.pi * entryMid m n
+
+def psi (x : ℝ) : ℝ := 1 / x + 1 / (2 * x ^ 2) + 1 / (6 * x ^ 3)
+
+def H (k : ℤ) : ℝ := (harmonic k.toNat : ℝ)
+
+def tailGram (n m : ℤ) : ℝ :=
+  if n = m then psi ((1500 : ℝ) - n + 1) + psi ((1500 : ℝ) + n + 1)
+  else (H (1500 - m) - H (1500 - n) + (H (1500 + n) - H (1500 + m))) / ((n : ℝ) - m)
+
+def c₁ : ℝ := (L / Real.pi) ^ 2 * (1 + 7 / 5)
+def c₀ : ℝ := (L / Real.pi) ^ 2 * (1 + 1 / (7 / 5 : ℝ)) * 19 ^ 2
+
+def tailMid : Band → Band → ℝ :=
+  tail (fun n m => tailGram n m) (fun n => midpoint (tauBox n)) c₁ c₀
+
+def composeRows {κ : Type*} (Y : κ → Band → ℝ) (k : κ) (i : Fin 719) : ℝ :=
+  ∑ n, Y k n * coeffMatrix n i
+
+def allowance : ℝ := 331193072669257693603099 / 2 ^ 112
+
+/-- The exact real centre expression enclosed by the stored intervals. -/
+def lowerForm (i j : Fin 719) : ℝ :=
+  gap (compress coeffMatrix fun n m => entryMid n m) (composeRows near)
+    (composeRows far) (compress coeffMatrix tailMid) i j - diagonal allowance i j
+
+def lowError : Fin 719 → Fin 719 → ℝ :=
+  compress (fun n i => |coeffMatrix n i|) (fun n m => entryRadius n m)
+
+def nearError (b : Bool) (i : Fin 719) : ℝ :=
+  ∑ n : Band, (∑ m : Band, |unitComplement b m| * (2 * Real.pi * entryRadius m n)) * |coeffMatrix n i|
+
+def farError (m : Far) (i : Fin 719) : ℝ :=
+  ∑ n : Band, (2 * Real.pi * entryRadius m n) * |coeffMatrix n i|
+
+def tailError : Fin 719 → Fin 719 → ℝ :=
+  compress (fun n i => |coeffMatrix n i|) fun n m =>
+    c₁ * |tailGram n m| *
+      (|midpoint (tauBox n)| * radius (tauBox m) +
+       |midpoint (tauBox m)| * radius (tauBox n) +
+       radius (tauBox n) * radius (tauBox m))
+
+private theorem far_nonempty : Nonempty Far := by
+  refine ⟨⟨1500, ?_⟩⟩
+  norm_num [modes]
+
+attribute [local instance] far_nonempty
+
+def frobenius {κ : Type*} [Fintype κ] (Y : κ → Fin 719 → ℝ) : ℝ :=
+  Real.sqrt (∑ i, ∑ j, Y i j ^ 2)
+
+def maxRow {κ μ : Type*} [Fintype κ] [Fintype μ] [Nonempty κ] (Y : κ → μ → ℝ) : ℝ :=
+  Finset.univ.sup' Finset.univ_nonempty fun i => ∑ j, Y i j
+
+def nearErrorNorm : ℝ := frobenius nearError
+def farErrorNorm : ℝ :=
+  Real.sqrt (maxRow farError * maxRow (fun i m => farError m i))
+
+def requiredAllowance : ℝ :=
+  63 * maxRow lowError +
+    (2 * frobenius (composeRows near) + nearErrorNorm) * nearErrorNorm +
+    (2 * frobenius (composeRows far) + farErrorNorm) * farErrorNorm +
+    maxRow tailError
+
+theorem entryMid_symm (n m : ℤ) : entryMid n m = entryMid m n := by
+  by_cases h : n = m
+  · rw [h]
+  simp only [entryMid, if_neg h, if_neg (Ne.symm h)]
+  rw [← neg_sub (midpoint (tauBox n)), ← neg_sub ((n : ℝ)), neg_div_neg_eq]
+
+theorem entryRadius_symm (n m : ℤ) : entryRadius n m = entryRadius m n := by
+  by_cases h : n = m
+  · rw [h]
+  simp only [entryRadius, if_neg h, if_neg (Ne.symm h)]
+  rw [abs_sub_comm, add_comm (radius (tauBox n))]
+
+theorem tailGram_symm (n m : ℤ) : tailGram n m = tailGram m n := by
+  by_cases h : n = m
+  · rw [h]
+  simp only [tailGram, if_neg h, if_neg (Ne.symm h)]
+  have he :
+      H (1500 - n) - H (1500 - m) + (H (1500 + m) - H (1500 + n)) =
+        -(H (1500 - m) - H (1500 - n) + (H (1500 + n) - H (1500 + m))) := by ring
+  rw [he, ← neg_sub ((n : ℝ)), neg_div_neg_eq]
+
+theorem compress_symm {κ ι : Type*} [Fintype κ]
+    (B : κ → ι → ℝ) (A : κ → κ → ℝ) (h : ∀ i j, A i j = A j i)
+    (i j : ι) : compress B A i j = compress B A j i := by
+  unfold compress
+  rw [sum_comm]
+  refine sum_congr rfl fun k _ => sum_congr rfl fun l _ => ?_
+  rw [h l k, mul_comm (B l i)]
+
+theorem gram_symm {κ ι : Type*} [Fintype κ] (Y : κ → ι → ℝ) (i j : ι) :
+    gram Y i j = gram Y j i := by
+  unfold gram
+  exact sum_congr rfl fun _ _ => mul_comm _ _
+
+theorem lowerForm_symm (i j : Fin 719) : lowerForm i j = lowerForm j i := by
+  have hlow := compress_symm coeffMatrix (fun n m => entryMid n m) (fun n m => entryMid_symm n m) i j
+  have htail := compress_symm coeffMatrix tailMid (fun n m => by
+    simp only [tailMid, tail]
+    rw [tailGram_symm n m]
+    ring) i j
+  unfold lowerForm gap
+  rw [hlow, gram_symm (composeRows near) i j, gram_symm (composeRows far) i j, htail]
+  by_cases hij : i = j
+  · subst j
+    rfl
+  · simp [diagonal, hij, Ne.symm hij]
+
+end AEGIS.CvSL138CentredMatrixV1
+
+#print axioms AEGIS.CvSL138CentredMatrixV1.lowerForm_symm

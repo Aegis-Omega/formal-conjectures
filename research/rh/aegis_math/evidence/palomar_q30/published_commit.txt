@@ -1,0 +1,29 @@
+Q30 addendum, 2026-12-29 (UTC), after the user's status message (SOURCE-437 public; official Palomar run 52412320096)
+
+Published repository  https://github.com/Aegis-Omega/AEGIS-RH-GRH-ERH, main = 3105cc502f7e723bb00230f82189b6aae05c7296
+  tree f1393733ec8105464192349f432e2a5678d388e5, the tree that Google Doc HANDOFF §7.30 recorded before publication.
+  git ls-tree -r against the unpacked AEGIS-Palomar-SOURCE-437 (sha256 78b6cee7..., checked in LOCAL_CHECK.txt):
+  1,367 files on each side, 1,367 identical git blobs, 0 different, 0 missing on either side; 1,351 *.lean files.
+  So the sources replayed in Q30 are exactly the published commit.
+  Branch palomar-preflight-source-437 (800968b4) adds only .github/workflows/palomar-source-437.yml (22 lines).
+
+Official run  https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/52412320096
+  Not readable from this session: the GitHub API and the web page of that repository answer 403 here
+  (only anonymous git reads are served). Its result (five targets, Lean, con-ron and NanoDa pass) is the
+  user's report: external_claim, not checked here.
+
+Public registry  https://data.palomar-registry.org (documented in https://palomar-registry.org/llms.txt)
+  /repositories/aegis-omega/aegis-rh-grh-erh.json: HTTP 404 (no entry).
+  /api/v1/results?q=AEGIS: 0 entries (registry revision 4680, 4,677 results in total).
+  Per the submission llms.txt, the review (GET /api/review) is private until registration and needs the
+  submission's Bearer token. Without the token: https://submit.palomar-registry.org/ -> "Find my submissions",
+  with a GitHub sign-in in the browser (account with write access to the repository). Here GET /submissions
+  answers 403 "Submission recovery did not begin here". POST /register publishes permanently and is only for
+  the user's explicit instruction after reading the review.
+
+Submission page (user's screenshot of submit.palomar-registry.org "Your submission", phone clock 00:56)
+  Repository Aegis-Omega/AEGIS-RH-GRH-ERH, commit 3105cc502f7e723bb00230f82189b6aae05c7296, Comparator
+  configuration comparator.json, submitted 2026-12-28T23:54:43Z, verification run 52412320096.
+  State shown: "Mechanically verifying your submission", progress "verification queued"; the page says the option
+  to register appears there only if verification succeeds and the review finds no blocking problems.
+  This ties run 52412320096 to commit 3105cc50 on Palomar's own page (external_claim, screenshot).

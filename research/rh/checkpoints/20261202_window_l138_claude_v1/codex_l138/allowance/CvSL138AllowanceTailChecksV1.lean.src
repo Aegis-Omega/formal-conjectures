@@ -1,0 +1,45 @@
+import CvSL138AllowanceTailSlopeCheck000V1
+import CvSL138AllowanceTailSlopeCheck048V1
+import CvSL138AllowanceTailSlopeCheck096V1
+import CvSL138AllowanceTailSlopeCheck144V1
+import CvSL138AllowanceTailSlopeCheck192V1
+import CvSL138AllowanceTailSlopeCheck240V1
+import CvSL138AllowanceTailSlopeCheck288V1
+import CvSL138AllowanceTailSlopeCheck336V1
+import CvSL138AllowanceTailSlopeCheck384V1
+import CvSL138AllowanceTailSlopeCheck432V1
+import CvSL138AllowanceTailSlopeCheck480V1
+import CvSL138AllowanceTailSlopeCheck528V1
+import CvSL138AllowanceTailSlopeCheck576V1
+import CvSL138AllowanceTailSlopeCheck624V1
+import CvSL138AllowanceTailSlopeCheck672V1
+import CvSL138AllowanceTailDiagCheck000V1
+import CvSL138AllowanceTailDiagCheck048V1
+import CvSL138AllowanceTailDiagCheck096V1
+import CvSL138AllowanceTailDiagCheck144V1
+import CvSL138AllowanceTailDiagCheck192V1
+import CvSL138AllowanceTailDiagCheck240V1
+import CvSL138AllowanceTailDiagCheck288V1
+import CvSL138AllowanceTailDiagCheck336V1
+import CvSL138AllowanceTailDiagCheck384V1
+import CvSL138AllowanceTailDiagCheck432V1
+import CvSL138AllowanceTailDiagCheck480V1
+import CvSL138AllowanceTailDiagCheck528V1
+import CvSL138AllowanceTailDiagCheck576V1
+import CvSL138AllowanceTailDiagCheck624V1
+import CvSL138AllowanceTailDiagCheck672V1
+import CvSL138AllowanceTailDiagCheck720V1
+open AEGIS.CvSL138AllowanceTailDataV1 AEGIS.CvSL138AllowanceRangeV1
+namespace AEGIS.CvSL138AllowanceTailChecksV1
+
+theorem slopeCheck_all : checkRange slopeCheck 0 720 = true := by
+  rw [← show checkRanges slopeCheck 0 [48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48] = checkRange slopeCheck 0 720
+    from checkRanges_eq slopeCheck 0 [48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48]]
+  simp only [checkRanges, Nat.reduceAdd, slopeCheck0, slopeCheck48, slopeCheck96, slopeCheck144, slopeCheck192, slopeCheck240, slopeCheck288, slopeCheck336, slopeCheck384, slopeCheck432, slopeCheck480, slopeCheck528, slopeCheck576, slopeCheck624, slopeCheck672, Bool.and_self]
+
+theorem diagCheck_all : checkRange diagCheck 0 721 = true := by
+  rw [← show checkRanges diagCheck 0 [48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 1] = checkRange diagCheck 0 721
+    from checkRanges_eq diagCheck 0 [48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 1]]
+  simp only [checkRanges, Nat.reduceAdd, diagCheck0, diagCheck48, diagCheck96, diagCheck144, diagCheck192, diagCheck240, diagCheck288, diagCheck336, diagCheck384, diagCheck432, diagCheck480, diagCheck528, diagCheck576, diagCheck624, diagCheck672, diagCheck720, Bool.and_self]
+
+end AEGIS.CvSL138AllowanceTailChecksV1

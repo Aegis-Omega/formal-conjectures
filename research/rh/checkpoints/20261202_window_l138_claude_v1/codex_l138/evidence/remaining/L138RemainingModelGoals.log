@@ -1,0 +1,11 @@
+work/L138RemainingModelGoals.lean:6:4: error: unsolved goals
+case hNearModel
+⊢ AEGIS.CvSL138AllowancePartsV1.nearModelSum AEGIS.CvSL138CentreEvalV1.normNearIv
+      AEGIS.CvSL138CentreEvalV1.nearDenomIv =
+    AEGIS.CvSL138AllowanceNumeralsV1.values.nearModelSquares
+work/L138RemainingModelGoals.lean:7:4: error: unsolved goals
+case hFarModel
+⊢ AEGIS.CvSL138AllowancePartsV1.farModelSum AEGIS.CvSL138CentreEvalV1.farBaseIv =
+    AEGIS.CvSL138AllowanceNumeralsV1.values.farModelSquares
+elapsed=3.41s peak_rss=3083212 KiB
+lean --trust=0 exit=1

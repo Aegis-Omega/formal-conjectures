@@ -1,0 +1,16 @@
+Palomar full mechanical preflight, read from the run artifact (not the user report)
+run https://github.com/Aegis-Omega/AEGIS-RH-GRH-ERH/actions/runs/52406235685 | pipeline PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+artifact mechanical-report-aegis0437001 (id 18097757477), zip sha256 cdffa6231c095c1a43641c5d918c77bd5cac29d6d3972cea604fb50f930dec9c
+profile palomar-standard-v1 | runner ubuntu-24.04 github-hosted | checked_at 2026-12-28T23:48:50Z
+source Aegis-Omega/AEGIS-RH-GRH-ERH 3105cc502f7e723bb00230f82189b6aae05c7296 14289126 bytes | files_checked 1351 | module_required True
+status pass | stage complete | phase verification | errors [] | warnings []
+challenge Challenge.lean c2900daa9d8f1dd628d3574a0e47c78148ce64802e8050ebd8fd0a0c6b3848f5 | trust_level high | dependencies ['leanprover-community/mathlib4:allowlisted'] | untrusted_sources []
+solution Solution.lean 0b45eaa8a2fbae6bafe9293350920d4c01acb287bf5b0828b5dff2730a4aa1e5
+comparator comparator.json 1563ebf0deb934d660c92af38d1e67a752a85491dc8a60c4829b95004f67003b | theorems ['AegisSubmission.rh', 'AegisSubmission.grh', 'AegisSubmission.dirichlet_strip', 'AegisSubmission.erh', 'AegisSubmission.joint'] | axioms ['propext', 'Quot.sound', 'Classical.choice'] | definition_names []
+comparator_log_tail: Running Lean default kernel on solution / Lean default kernel accepts the solution / Your solution is okay!
+kernel con-ron accepted exit 0 | con-ron: accepted 136018 declarations (--verified)
+kernel nanoda accepted exit 0 | 
+build_log_tail (last line): Build completed successfully (20994 jobs).
+mathlib [{'revision': '31ce06eaadf4a200c0e1407c5f10953cf606b8f8', 'toolchain': 'leanprover/lean4:v4.37.0-rc1'}] | cache {'available': True, 'required': True}
+tool_digests {"bwrap": "a9a84a4affbcdbaae62000e84596dcc93a5f2b676c8355ed95039c53b2c90f0d", "con-ron": "ef7244959fe53aa85dfab5ce08ae0d53c3830f24258871620c8c10957287d5de", "lake": "2242a9c340f63af2aab8b8475030e2fcffaa3f24a46ce6851747a797e9e6b429", "lean": "d42bdbe506509e88ecadfef183c0df6f55ddb4dd0c7a9933cb224000c0688490", "leanchecker": "437c52be453b0bd769f2c9f852f4a8f1668888a8e7c50b063722e534c5993dd0", "leanexport": "4f5226680a15811444273975284fcb78cf7f8e6af7afa6312ab41a5b945b8542", "nanoda_bin": "5c34d6124b19dfd23c7d0377b520893cf8adec5c23fa0c809dde9e38eb201ffe"}
+provenance result_origin source-based | formalization review_status self-assessed

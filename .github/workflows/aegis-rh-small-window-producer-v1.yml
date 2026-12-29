@@ -84,6 +84,8 @@ jobs:
           ROOT="$GITHUB_WORKSPACE/.aegis/sovereign-omega-v2/formal/bridges/lean"
           FROOT="$GITHUB_WORKSPACE/AegisRH/SmallWindow"
           OUT="$GITHUB_WORKSPACE/.build"
+          # The repository root pins a newer toolchain; use the one Mathlib was built with.
+          export ELAN_TOOLCHAIN="$LEAN_TOOLCHAIN"
           BASE_LEAN_PATH="$(cd "$GITHUB_WORKSPACE/.mathlib" && lake env printenv LEAN_PATH)"
           export LEAN_PATH="$OUT:$FROOT:$ROOT:$BASE_LEAN_PATH"
 
@@ -135,6 +137,10 @@ jobs:
           lean -o "$OUT/RHSmallWindowProducerV1.olean" "$FROOT/RHSmallWindowProducerV1.lean" 2>&1 |
             tee evidence/RHSmallWindowProducerV1.log
 
+          echo "=== FORK WindowPropagationV1 ==="
+          lean -o "$OUT/WindowPropagationV1.olean" "$FROOT/WindowPropagationV1.lean" 2>&1 |
+            tee evidence/WindowPropagationV1.log
+
       - name: Audit producer axioms
         shell: bash
         run: |
@@ -142,16 +148,20 @@ jobs:
           ROOT="$GITHUB_WORKSPACE/.aegis/sovereign-omega-v2/formal/bridges/lean"
           FROOT="$GITHUB_WORKSPACE/AegisRH/SmallWindow"
           OUT="$GITHUB_WORKSPACE/.build"
+          # The repository root pins a newer toolchain; use the one Mathlib was built with.
+          export ELAN_TOOLCHAIN="$LEAN_TOOLCHAIN"
           BASE_LEAN_PATH="$(cd "$GITHUB_WORKSPACE/.mathlib" && lake env printenv LEAN_PATH)"
           export LEAN_PATH="$OUT:$FROOT:$ROOT:$BASE_LEAN_PATH"
 
           cat > /tmp/RHSmallWindowProducerAudit.lean <<'EOF'
           import RHSmallWindowProducerV1
+          import WindowPropagationV1
           #print axioms AEGIS.RHSmallWindowProducerV1.window_one_over_64_implies_retained_v1
           #print axioms AEGIS.RHSmallWindowProducerV1.middle_three_block_eq_base_v1
           #print axioms AEGIS.RHSmallWindowProducerV1.windowArithmeticNonpositive_one_over_64_v1
           #print axioms AEGIS.RHSmallWindowProducerV1.windowArithmeticNonpositive_of_nonneg_le_one_over_64_v1
           #print axioms AEGIS.RHSmallWindowProducerV1.windowArithmeticNonpositive_one_over_128_v1
+          #print axioms AEGIS.WindowPropagationV1.negativity_of_propagation_from_one_over_64
           EOF
           lean /tmp/RHSmallWindowProducerAudit.lean 2>&1 | tee evidence/small-window-axioms.log
           ! grep -F 'sorryAx' evidence/small-window-axioms.log
