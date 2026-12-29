@@ -1,0 +1,58 @@
+CLOSURE AegisOmega.Paired.paired_riemannHypothesis: constants=218560 Lib=30459 New=18800 AEGIS=471 AEGIS modules=47
+  rank_charge: []
+  fee_scaled: []
+  fee_places: []
+  signed_cost: []
+  cap_all: []
+  pick_images: [AegisOmega.Discrete.Lift.pick_images]
+  two_log_square_cover: [New.Data.two_log_square_cover]
+  square_span: [New.Data.square_span]
+  indexLe_many_square: [New.Data.indexLe_many_square]
+  mul_rank_lt_two_pow: []
+  exists_entireL_quadTwist_ne_zero: [New.exists_entireL_quadTwist_ne_zero]
+  fibre_integer: [AegisOmega.Discrete.Lift.fibre_integer]
+  rh_of_samples: [AegisOmega.Discrete.Lift.rh_of_samples]
+  zero_exclusion: [AegisOmega.Discrete.Lift.zero_exclusion]
+  no_zero_of_cap: [AegisOmega.Discrete.Lift.no_zero_of_cap]
+  FibreFee modules reached: []
+'AegisOmega.Paired.paired_riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+names containing quadTwist_ne_zero or rank: [_private.Mathlib.Analysis.Normed.Module.Connected.0.Set.Countable.isPathConnected_compl_of_one_lt_rank._simp_1_5,
+ New.card_add_card_le_mul_finrank,
+ _private.FormalConjecturesUtil.AegisQ20.Lib.LocalGL.Shintani.LiftingGreenCharacters.0.New.rankInner_neg_one_pow_smul_mulMoebius_labelChar,
+ Submodule.finrank_sup_add_finrank_inf_eq,
+ NumberField.Units.finrank_modTorsion,
+ _private.FormalConjecturesUtil.AegisQ20.New.UpperBound.Objects.InsertBlock.0.New.CentreSystem.IsSeparated.lowering_eq_rank_emod_two._proof_1_2,
+ _private.FormalConjecturesUtil.AegisQ20.Lib.LocalGL.Green.TauFunctions.0.New.exists_le_rankInner_labelChar_mul_eq,
+ Module.exists_set_linearIndependent_of_lt_lift_rank,
+ Module.rank_lt_aleph0_iff,
+ _private.FormalConjecturesUtil.AegisQ20.Lib.Shimura.Deformation.TangentBound.0.New.Variety.finrank_tangent_le_card_index_sub_one._simp_1_9,
+ _private.FormalConjecturesUtil.AegisQ20.Lib.ClassField.Avatar.LocalGlobalCompatibility.0.New.GaloisRep.exists_eigenform_rank_one._simp_1_2,
+ Submodule.fg_iff_spanRank_eq_spanFinrank,
+ Module.rank_def,
+ _private.FormalConjecturesUtil.AegisQ20.New.UpperBound.Objects.CharactersAtLevel.0.New.Data.spaceChar_rankTwist._proof_1_1,
+ linearIndependent_of_top_le_span_of_card_le_finrank,
+ Module.finBasisOfFinrankEq,
+ _private.FormalConjecturesUtil.AegisQ20.Lib.Adelic.TraceFormula.LineDeterminant.0.New.charpoly_eq_of_finrank_maxGenEigenspace_eq._simp_1_1,
+ _private.Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition.0.rank_eq_one_iff.match_1_1,
+ Matrix.rank_transpose,
+ IsIntegralClosure.rank,
+ _private.FormalConjecturesUtil.AegisQ20.New.Determinant.Exchange.LargeTriple.0.New.Exchange.thetaLarge_eq_apply_one_of_even_rank.match_1_3,
+ Ideal.height_le_spanFinrank,
+ finrank_span_set_eq_card,
+ InnerProductSpace.rankOne._proof_2,
+ Subalgebra.adjoin_rank_le,
+ FixedPoints.finrank_eq_card,
+ _private.Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition.0.Submodule.rank_le_one_iff_isPrincipal._simp_1_2,
+ NumberField.Units.finrank_eq_rank,
+ New.exists_rankInner_labelChar_eq_finMean,
+ _private.Mathlib.LinearAlgebra.Dimension.Basic.0.Submodule.rank_mono.match_1_3,
+ Submodule.FG.exists_span_finset_card_eq_spanFinrank,
+ Submodule.finrank_add_finrank_le_of_disjoint,
+ Ideal.finrank_eq_finrank,
+ IntermediateField.adjoin.finrank,
+ Module.Basis.mk_eq_rank,
+ InnerProductSpace.rankOne._proof_6,
+ New.LineRelation.finrank_range_restrictGenEigenspace_eq,
+ exists_linearIndependent_of_le_finrank,
+ Module.nonempty_linearEquiv_of_finrank_eq_one,
+ _private.FormalConjecturesUtil.AegisQ20.Lib.PadicHodge.BlochKato.0.New.Period.rank_comap_frob_sub_prod_eq._simp_1_4]

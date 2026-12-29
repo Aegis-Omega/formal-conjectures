@@ -1,0 +1,9 @@
+9d0f7abb8ec2213e976f0f2044d66325bb1038595abacdad99f6a8b3a3174ed0  AegisSharpPlacesV1.lean
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o /dev/shm/aegis-atoms21/obj/AegisSharpPlacesV1.olean AegisSharpPlacesV1.lean
+'AegisOmega.Sharp.tower_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Sharp.sharp_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_RC=0
+leanchecker -v AegisSharpPlacesV1
+replaying AegisSharpPlacesV1
+LEANCHECKER_RC=0

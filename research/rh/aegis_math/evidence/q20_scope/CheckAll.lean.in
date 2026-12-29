@@ -1,0 +1,61 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+SPDX-License-Identifier: Apache-2.0
+-/
+import Lean
+open Lean
+private def same (x y : ConstantInfo) : Bool :=
+  x.name == y.name && x.levelParams == y.levelParams && x.type.equal y.type &&
+    match x,y with
+    | .axiomInfo a,.axiomInfo b => a == b
+    | .defnInfo a,.defnInfo b => a == b && a.value.equal b.value
+    | .thmInfo a,.thmInfo b => a == b && a.value.equal b.value
+    | .opaqueInfo a,.opaqueInfo b => a == b && a.value.equal b.value
+    | .inductInfo a,.inductInfo b =>
+      a.numParams == b.numParams && a.numIndices == b.numIndices &&
+      a.all == b.all && a.ctors == b.ctors && a.numNested == b.numNested &&
+      a.isRec == b.isRec && a.isUnsafe == b.isUnsafe && a.isReflexive == b.isReflexive
+    | .ctorInfo a,.ctorInfo b => a == b
+    | .recInfo a,.recInfo b =>
+      a == b && (a.rules.zip b.rules).all (fun (c,d) => c.rhs.equal d.rhs)
+    | .quotInfo a,.quotInfo b => a.kind.ctorIdx == b.kind.ctorIdx
+    | _,_ => false
+
+def data (fn : String) : IO (Array ModuleData) := do
+  let parts ← readModuleDataParts (#[fn, fn ++ ".server", fn ++ ".private"].map System.FilePath.mk)
+  return parts.map (·.1)
+
+def comparePair (a b : String) : IO UInt32 := do
+  let first ← data a
+  let second ← data b
+  let mut bad := 0
+  let mut checked := 0
+  for x in first, y in second do
+    if x.isModule != y.isModule || x.imports != y.imports || x.constants.size != y.constants.size then
+      IO.println s!"different header or number of constants {x.constants.size} {y.constants.size}"
+      bad := bad + 1
+    let rhs := y.constants.foldl (fun (m : NameMap ConstantInfo) c => m.insert c.name c) {}
+    for c in x.constants do
+      checked := checked + 1
+      match rhs.find? c.name with
+      | none =>
+        IO.println s!"missing {c.name}"
+        bad := bad + 1
+      | some d =>
+        unless same c d do
+          IO.println s!"changed {c.name} type_equal={c.type.equal d.type}"
+          bad := bad + 1
+  IO.println s!"parts={first.size} compared={checked} mismatches={bad}"
+  if bad != 0 || checked == 0 || first.size != 3 || first.size != second.size then return 1
+  return 0
+
+def main (args : List String) : IO UInt32 := do
+  let [f] := args | throw <| IO.userError "spec"
+  let text ← IO.FS.readFile f
+  let mut rc : UInt32 := 0
+  for line in text.splitOn "\n" do
+    if line.isEmpty then continue
+    let [a,b] := line.splitOn "\t" | throw <| IO.userError "expected original and revised .olean"
+    IO.println s!"MODULE {b}"
+    if (← comparePair a b) != 0 then rc := 1
+  return rc

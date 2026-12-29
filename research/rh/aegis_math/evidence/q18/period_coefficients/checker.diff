@@ -1,0 +1,11 @@
+--- src/Lean4Lean/TypeChecker.lean	2026-12-20 17:32:28.804606782 +0000
++++ src2/Lean4Lean/TypeChecker.lean	2026-12-21 14:31:57.469463864 +0000
+@@ -411,7 +411,7 @@
+     return r
+   let rec save r := do
+     if !cheapProj then
+-      modify fun s => { s with whnfCoreCache := s.whnfCoreCache.insert e r }
++      pure () -- NOCACHE variant: whnfCoreCache never written (memoization only)
+     return r
+   match e with
+   | .bvar .. | .sort .. | .mvar .. | .forallE .. | .const .. | .lam .. | .lit ..

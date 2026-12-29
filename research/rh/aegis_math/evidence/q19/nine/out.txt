@@ -1,0 +1,18 @@
+NineConsumers.lean:99:68: warning: Variable name `hS` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hS
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'New.Filling.sieve_constant_le_of_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Filling.eight_mul_M_pow_mul_identitySecondMoment_le_of_nine' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'New.Filling.identitySecondMoment_le_target_of_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Filling.cellRankSecondMoment_le_mainSecondMoment_of_nine' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'New.Filling.pairCountScale_le_mainSecondMoment_of_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'New.Filling.div_tailScale_pow_mul_identitySecondMoment_le_cellRankSecondMoment_of_nine' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

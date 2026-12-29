@@ -1,0 +1,28 @@
+{
+  "term": "AegisOmega.Moving.joint",
+  "cmd": [
+    "stdbuf",
+    "-oL",
+    "-eL",
+    "/root/.elan/toolchains/leanprover--lean4---v4.34.1/bin/leanchecker",
+    "-v",
+    "--fresh",
+    "MovingRoot"
+  ],
+  "env": {
+    "PATH": "/root/.elan/toolchains/leanprover--lean4---v4.34.1/bin:/usr/bin:/bin",
+    "LEAN_NUM_THREADS": "1",
+    "LEAN_PATH": "/tmp/claude-0/s/684569232018/moving/run1/movingCone/closed",
+    "MIMALLOC_PURGE_DELAY": "0",
+    "TMPDIR": "/tmp/claude-0/s/684569232018/moving/run1/movingCone",
+    "LC_ALL": "C.UTF-8"
+  },
+  "exe_sha": "ccef1bfe9bfeecea65137d94a69033c1a89f360711f50fa3178e7ba3e696fcbe",
+  "input_sha": "cacd5a514a17ce256f94883060a87a7e6498b33f76f324023acc27f44ea918a2",
+  "input_after": "cacd5a514a17ce256f94883060a87a7e6498b33f76f324023acc27f44ea918a2",
+  "rc": 0,
+  "stop": null,
+  "elapsed_s": 384.276,
+  "peak_rss_observed_bytes": 1368899584,
+  "guard": "/proc VmRSS watcher, cap 13.0 GiB; host exposes cgroup v1 only"
+}

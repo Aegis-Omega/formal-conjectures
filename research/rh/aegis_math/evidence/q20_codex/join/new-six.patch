@@ -1,0 +1,1268 @@
+diff --git a/research/ideas/mbr/AEGIS2112/fixed/AegisFibreFeeV1.lean b/research/ideas/mbr/AEGIS2112/fixed/AegisFibreFeeV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/fixed/AegisFibreFeeV1.lean
+@@ -0,0 +1,222 @@
++import SplitDoubledV1
++import AegisLevelFeeV1
++import AegisTwoLogV1
++import AegisSquareChainV1
++import AegisFrameV1
++import AegisScaleSixthV1
++
++/-!
++# Nonsplit fees on the two-log cover, at the actual second scale
++
++Modified 21 Dec 2026 from Split 87 SplitIndexFeeV1, SplitIndexRankV1
++and the AEGIS weighted proof AegisWeightedPrimeV1. The geometric input
++is Levent Alpöge's proof, Anthropic readable edition, Apache 2.0 (72fead10).
++The same chosen translates and same image family enter both terms.
++-/
++noncomputable section
++namespace AegisOmega.FibreFee
++open New New.Data Real Filter Finset
++variable {P : Parameters}
++
++def FeeCap (D : Data P) (κ : ℝ) : Prop :=
++  ∀ U : Finset ℕ, ∑ p ∈ U, D.levelFee p * log p ≤
++    κ * (D.f * D.a) * (D.logX₁ + Real.exp 1000)
++
++/-- A finite test with the exact N cost. No limit or approximation here. -/
++lemma from_cut (D : Data P) {κ : ℝ} (hk : 0 ≤ κ)
++    (h : ∀ V : Finset ℕ, (∀ p ∈ V, (p:ℝ) < D.x₁ ∧ p.Prime ∧ chiK P.d p ≠ 1) →
++      15 * (∑ p ∈ V, log p / p) + 1 ≤ κ * log D.x₁) : FeeCap D κ := by
++  intro U
++  let K : ℝ := D.f * D.a
++  have hK : 0 ≤ K := by unfold K; positivity
++  have hN : 0 < log D.N := HasLogBound.pos D
++  have ht (p : ℕ) : D.levelFee p * log p ≤ K *
++      (15 * (if p ∈ D.smallNonsplitPrimes then log p / p else 0) +
++       if p = D.N then 1 else 0) := by
++    by_cases he : p = D.N
++    · rw [he,levelFee,if_pos rfl,div_mul_cancel₀ _ hN.ne',if_pos rfl]
++      change K ≤ K * _
++      apply le_mul_of_one_le_right hK
++      have hlog := hN.le
++      split <;> linarith only [div_nonneg hlog (Nat.cast_nonneg (α:=ℝ) D.N)]
++    · rw [levelFee,if_neg he,indexFee,if_neg he,if_neg he]
++      unfold K
++      apply le_of_eq
++      split <;> ring
++  have hU : (∑ p ∈ U, if p = D.N then (1:ℝ) else 0) ≤ 1 := by
++    rw [sum_ite_eq']
++    split <;> norm_num
++  have hC := h (U ∩ D.smallNonsplitPrimes) (fun p hp => by
++    simpa [Nat.lt_ceil] using (mem_inter.mp hp).2)
++  have hscale : log D.x₁ ≤ (D.logX₁ + Real.exp 1000) := by
++    change log (exp D.logX₁) ≤ _
++    rw [log_exp]
++    exact le_add_of_nonneg_right (exp_pos _).le
++  refine (sum_le_sum (fun p _ => ht p)).trans ?_
++  rw [← mul_sum,sum_add_distrib,← mul_sum,sum_ite_mem]
++  calc
++    _ ≤ K * (κ * log D.x₁) := mul_le_mul_of_nonneg_left
++      ((add_le_add le_rfl hU).trans hC) hK
++    _ ≤ K * (κ * (D.logX₁ + Real.exp 1000)) :=
++      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hscale hk) hK
++    _ = _ := by unfold K; ring
++
++/-- The threshold is uniform over ALL admitted data at the same x, not a chosen subsequence. -/
++theorem cap_all (P : Parameters) {κ : ℝ} (hk : 15/2 < κ) :
++    ∀ᶠ x : ℝ in atTop, ∀ D : Data P, D.x = x → FeeCap D κ := by
++  have hd : P.d ≠ 2 := by
++    have hc : P.q₀.Coprime P.d :=
++      Nat.Coprime.of_dvd_left (P.q₀.dvd_mul_right _) (P.coprime_q₁_d 0)
++    intro he
++    have hw := Nat.Coprime.of_dvd_left P.two_dvd_q₀ hc
++    rw [he] at hw
++    norm_num at hw
++  obtain ⟨Y,hY⟩ := eventually_atTop.mp (AegisOmega.SplitFee.arithmetic_cap P.d hd hk)
++  filter_upwards [eventually_ge_atTop Y] with x hx
++  intro D he
++  have hl : D.logX ≤ D.logX₁ := by
++    linarith only [D.logX_le_logX₁,D.large_scales.1]
++  have hxy : x ≤ D.x₁ := he ▸ (show D.x ≤ D.x₁ from exp_le_exp.mpr hl)
++  exact from_cut D (by linarith) (hY D.x₁ (hx.trans hxy))
++
++open New New.Data Module Real Finset LevelPlaces.LevelForm Parameters AegisOmega.Discrete.Lift
++set_option synthInstance.maxHeartbeats 200000
++variable (D : Data P)
++
++lemma one_index {κ : ℝ} (hcap : FeeCap D κ) (s : D.chosenGL) {n : ℕ} {y : Fin n → D.targetForms}
++    (hy : ∀ i : Fin n, y i ∈ D.squarePoincare s '' D.integralRamified) :
++    D.targetLattice.IndexLe y (finrank ℂ D.SourceForm * (κ * (D.f * D.a) * (D.logX₁ + Real.exp 1000))) := by
++  -- This time the cost is tracked against the full source dimension.
++  refine TwistedLattice.indexLe_of_colengthDvd
++    (e := fun l ↦ finrank ℂ D.SourceForm * D.levelFee l)
++    (fun l ↦ mul_nonneg (by positivity) (D.levelFee_nonneg l)) (fun U _ ↦ ?_) fun ι ↦ ?_
++  · simp only [mul_assoc _ (D.levelFee _), ← mul_sum]
++    exact mul_le_mul_of_nonneg_left (hcap U) (by positivity)
++  let : PadicPlace ι.1 := ι.place
++  obtain ⟨j,S,hj,h_index,h_gauge⟩ :=
++    level_colength (D:=D) (p:=ι.1)
++  let A : D.ramifiedSourceForms →ₗ[ι.integers] D.targetForms :=
++    (D.squarePoincare s).restrictScalars _
++  let M : Submodule ι.integers D.ramifiedSourceForms :=
++    D.integralSourceForms.comap (D.ramifiedSourceForms.subtype.restrictScalars _)
++  have h_source : ColengthDvd M ((D.targetLattice.integralVectors ι).comap A) (ι.1 ^ j) :=
++    h_index.comap _ le_rfl fun φ _ hφ ↦
++      D.squarePoincare_mem_integralVectors s fun ϑ Ψ hΨ hQ ↦ h_gauge ϑ Ψ hΨ hQ φ hφ φ.prop
++  have h_subset : D.integralRamified ⊆ M := fun φ hφ ↦ hφ ι
++  exact ⟨j, M.map A, hj.trans_eq (mul_comm _ _), fun i ↦ Set.image_mono h_subset (hy i),
++    h_source.map A le_sup_left (Submodule.map_comap_le A _)⟩
++
++theorem family_index {κ : ℝ} (hcap : FeeCap D κ) (t : Finset D.chosenGL) {n : ℕ} {y : Fin n → D.targetForms}
++    (hy : ∀ i : Fin n, ∃ s ∈ t, y i ∈ D.squarePoincare s '' D.integralRamified) :
++    D.targetLattice.IndexLe y (#t * finrank ℂ D.SourceForm * (κ * (D.f * D.a) * (D.logX₁ + Real.exp 1000))) := by
++  -- Sort the family by translates; indices add over a union of families.
++  rw [mul_assoc]
++  exact TwistedLattice.indexLe_card_mul t
++    (fun s _ n z ↦ one_index D hcap s) hy
++
++theorem rank_charge {κ : ℝ} (hk₀ : 0 ≤ κ) (hcap : FeeCap D κ) :
++    ∃ n : ℕ, 0 < n ∧ n ≤ D.targetDim ∧
++      (n:ℝ) * (D.m * D.totalRemainder) +
++        (D.targetDim - (n:ℝ)) * (D.mainAmount + 5 * D.squareUnit) ≤
++          D.targetDim * ((27 + 4 * κ) * D.squareUnit) := by
++  obtain ⟨t,hi,hf⟩ := D.two_log_square_cover
++  let price : ℝ := D.mainAmount - D.m * D.totalRemainder + 5 * D.squareUnit
++  let short : Set D.ramifiedSourceForms :=
++    {v ∈ D.integralRamified | ∀ (i : D.chosenGL) (σ : ℂ ≃+* ℂ),
++      (D.Θ 1 (D.squarePoincare i v)).normSqAt σ ≤ exp price}
++  have hs : Submodule.span ℂ short = ⊤ := D.square_span
++  let τ := (1 - 4 / D.b ^ 2) * D.targetDim
++  have ht : 0 < τ := by
++    have h : 4 / D.b ^ 2 ≤ 2⁻¹ := D.le_of_hasLogBound
++    exact mul_pos (by linarith only [h]) (Nat.cast_pos.mpr D.targetDim_pos)
++  obtain ⟨k,u,he,hfree,hn,hmem⟩ :=
++    @pick_images ↥D.ramifiedSourceForms ↥D.targetForms D.chosenGL
++      (Module.addCommMonoidToAddCommGroup ℂ) (Module.addCommMonoidToAddCommGroup ℂ)
++      _ _ _ D.squarePoincare t short hs
++  rw [← he] at hf
++  have hlarge : τ ≤ (k:ℝ) := hf
++  refine ⟨k,Nat.cast_pos.mp (ht.trans_le hlarge),?_,?_⟩
++  · change k ≤ finrank ℂ ↥D.targetForms
++    exact_mod_cast hn
++  have hindex := family_index D hcap t (y:=u) (by
++    intro j
++    obtain ⟨i,hj,v,hv,e⟩ := hmem j
++    exact ⟨i,hj,v,hv.1,e⟩)
++  have hcov : D.targetLattice.CovolumeLe u (k * price) := by
++    refine TwistedLattice.covolumeLe_of_normSqAt_le fun j σ => ?_
++    obtain ⟨i,_,v,hv,e⟩ := hmem j
++    rw [New.Data.normSqAt_targetLattice, ← e]
++    exact hv.2 i σ
++  have hlong := New.Data.square_long (D := D) hfree hlarge hindex hcov
++  have hx₁ : 0 < D.logX₁ := HasLogBound.pos D
++  have hbill := mul_le_mul_of_nonneg_right hi (show 0 ≤ (κ * (D.f * D.a) * (D.logX₁ + Real.exp 1000)) by positivity)
++  unfold price at hlong
++  unfold squareUnit at hlong ⊢
++  linarith only [hbill,hlong]
++
++theorem signed_cost {κ : ℝ} (hk₀ : 0 ≤ κ) (h₃₁ : κ ≤ 31) (hcap : FeeCap D κ) : D.m * D.totalRemainder ≤ (27 + 4 * κ) * (D.f * D.a * (D.logB * (D.logX₁ + Real.exp 1000))) := by
++  obtain ⟨k,hk,hn,hbal⟩ := rank_charge D hk₀ hcap
++  have hn' : (k:ℝ) ≤ D.targetDim := by exact_mod_cast hn
++  have hL : 0 < D.logB := HasLogBound.pos D
++  have hx₁ : 0 < D.logX₁ := HasLogBound.pos D
++  have hu : 0 ≤ D.squareUnit := by unfold squareUnit; positivity
++  have hh : (27 + 4 * κ) * D.squareUnit ≤ D.mainAmount := by
++    have ho : 275 * D.squareUnit ≤ D.mainAmount :=
++      le_trans (show 275 * D.squareUnit ≤ D.x^4 * D.f * D.a by
++        unfold squareUnit
++        exact D.le_of_hasLogBound) D.le_mainAmount
++    exact (mul_le_mul_of_nonneg_right (by linarith only [h₃₁] : 27 + 4 * κ ≤ 275) hu).trans ho
++  have hc : (27 + 4 * κ) * D.squareUnit ≤ D.mainAmount + 5 * D.squareUnit := by
++    linarith only [hh,hu]
++  change D.m * D.totalRemainder ≤ (27 + 4 * κ) * D.squareUnit
++  apply le_of_mul_le_mul_left _ (show (0:ℝ) < k by exact_mod_cast hk)
++  linarith only [hbal,mul_le_mul_of_nonneg_left hc (sub_nonneg.mpr hn')]
++
++
++theorem fee_places {P : Parameters} (D : Data P)
++    {κ : ℝ} (hk₀ : 0 ≤ κ) (h₃₁ : κ ≤ 31) (hcap : FeeCap D κ) :
++    (D.m:ℝ) * (#D.bPlaces * (primeRemainder P.d P.q₀ D.x -
++        primeRemainder P.d P.q₀ (exp D.logX₁)) +
++        #D.aPlaces * primeRemainder P.d 1 (exp D.logX₁)) ≤
++    (27 + 4 * κ) * ((#D.aPlaces : ℝ) * (P.q₀.totient:ℝ) * (D.logB * (D.logX₁ + Real.exp 1000))) := by
++  have h := signed_cost D hk₀ h₃₁ hcap
++  have ha : (0:ℝ) < D.a := HasLogBound.pos D
++  apply le_of_mul_le_mul_left _ ha
++  rw [D.totalRemainder_eq,D.f_eq_card_aPlaces_mul,Nat.cast_mul] at h
++  unfold x₁ at h
++  exact (le_of_eq (by ring)).trans (h.trans (le_of_eq (by ring)))
++
++theorem fee_scaled {P : Parameters} (D : Data P)
++    {κ : ℝ} (hk₀ : 0 ≤ κ) (h₃₁ : κ ≤ 31) (hcap : FeeCap D κ)
++    (hU : D.x * primeRemainder P.d P.q₀ (exp D.logX₁) ≤ 1)
++    (hV : -(D.x * primeRemainder P.d 1 (exp D.logX₁)) ≤ 1) :
++    D.x * primeRemainder P.d P.q₀ D.x ≤
++      (27 + 4 * κ) * (P.q₀.totient:ℝ) * (D.logB^2*(D.logX₁ + Real.exp 1000)) * √D.x + (1 + D.logB) := by
++  have hm : √D.x ≤ D.m := sqrt_le_iff.mpr ⟨by positivity, D.m_sq_mem_Icc.1⟩
++  have hL : 0 < D.logB := HasLogBound.pos D
++  have hcard : (#D.aPlaces:ℝ) ≤ #D.bPlaces * D.logB :=
++    D.card_aPlaces.symm ▸ D.towerDeg_le_card_bPlaces_mul
++  have hA : (0:ℝ) < #D.aPlaces := by
++    rw [D.card_aPlaces, towerDeg]
++    positivity
++  have hB : (0:ℝ) < #D.bPlaces := pos_of_mul_pos_left (hA.trans_le hcard) hL.le
++  -- Reuse the old scaling lemma with an exact rescaling of Z.
++  have hx₁ : 0 < D.logX₁ := HasLogBound.pos D
++  have hZ : 0 ≤ ((27 + 4 * κ)/275:ℝ) * (D.logX₁ + Real.exp 1000) := by positivity
++  have hh := normalize_sixth _ hA.le hB (HasLogBound.pos D) hL.le hZ
++    (Nat.cast_nonneg P.q₀.totient) hcard hm hU hV
++    (R := primeRemainder P.d P.q₀ D.x) (by
++      apply (fee_places D hk₀ h₃₁ hcap).trans
++      exact le_of_eq (by ring))
++  exact hh.trans (le_of_eq (by ring))
++
++#print axioms from_cut
++#print axioms cap_all
++#print axioms one_index
++#print axioms family_index
++#print axioms rank_charge
++#print axioms signed_cost
++#print axioms fee_places
++#print axioms fee_scaled
++end AegisOmega.FibreFee
++end
+diff --git a/research/ideas/mbr/AEGIS2112/fixed/AegisFibreFeeRealV1.lean b/research/ideas/mbr/AEGIS2112/fixed/AegisFibreFeeRealV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/fixed/AegisFibreFeeRealV1.lean
+@@ -0,0 +1,342 @@
++import AegisFibreFeeV1
++import AegisTwoScaleV1
++import AegisFibrePlacesV1
++import AegisWidePrimesV1
++import AegisFibreScaleV1
++import AegisCoupledPriceV1
++import AegisChordV1
++
++/-!
++# One-sided inequality with a separate degree for the secondary argument
++
++Derived from AEGIS AegisFibreIntegerV1 / AegisFibreRealV1 and
++SplitFeeIntegerV1 (Split 87). All applications keep the arithmetic
++function, conductor, secondary conductor and sign fixed.
++The underlying geometry is Levent Alpöge's (Anthropic edition, Apache 2.0).
++-/
++namespace AegisOmega.FibreFee
++open AegisOmega.Discrete.Lift New New.Data Real Filter Finset
++noncomputable section
++
++def aux (r : ℕ) (y : ℝ) := (r : ℝ) * log (3*y)
++def cut (r : ℕ) (y : ℝ) := (3*y)^r + 1
++def premium (r : ℕ) (x : ℝ) := exp (12 * fibreBudget (log x) + aux r (log x))
++
++def Tail (P : Parameters) (r : ℕ) : Prop :=
++  ∀ᶠ x : ℝ in atTop, ∀ v : ℝ, (3 * log x)^r ≤ v →
++    x * primeRemainder P.d P.q₀ (exp v) ≤ 1 ∧
++    -(x * primeRemainder P.d 1 (exp v)) ≤ 1
++
++theorem formula (r : ℕ) {x : ℝ} (hx : 1 < x) :
++    premium r x = (3*log x)^r * (exp (fibreBudget (log x)))^12 := by
++  unfold premium aux
++  rw [exp_add, exp_nat_mul, exp_log (by have := log_pos hx; positivity), ← exp_nat_mul,mul_comm]
++  norm_num
++
++theorem fits {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26) :
++    ∀ᶠ y : ℝ in atTop, 2e6*y ≤ cut r y ∧ cut r y ≤ exp (fibreBudget y) := by
++  filter_upwards [eventually_ge_atTop (2e6 : ℝ), fibre_cut_fits] with y hy h
++  have hp : 0 < y := by linarith only [hy]
++  have h₁ : 1 ≤ 3*y := by linarith only [hy]
++  constructor
++  · calc
++      _ ≤ y * y := mul_le_mul_of_nonneg_right hy hp.le
++      _ ≤ (3*y)^r := by
++        rw [← sq]
++        exact (pow_le_pow_left₀ hp.le (by linarith : y ≤ 3*y) 2).trans
++          (pow_le_pow_right₀ h₁ hr)
++      _ ≤ _ := le_add_of_nonneg_right zero_le_one
++  · exact (add_le_add_left (pow_le_pow_right₀ h₁ hu) 1).trans h.2
++
++lemma choose_fee (P : Parameters) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
++    ∃ κ : ℝ, 15/2 < κ ∧ κ ≤ 31 ∧ (27 + 4 * κ) * (P.q₀.totient:ℝ) < c := by
++  have hq : (0:ℝ) < P.q₀.totient := by
++    exact_mod_cast Nat.totient_pos.mpr (NeZero.pos _)
++  have hb := (lt_div_iff₀ hq).mpr hc
++  have hg : (15:ℝ)/2 < min 31 ((c / P.q₀.totient - 27) / 4) :=
++    lt_min (by norm_num) (by linarith)
++  obtain ⟨κ,hk,h⟩ := exists_between hg
++  obtain ⟨h₁,h₂⟩ := lt_min_iff.mp h
++  exact ⟨κ,hk,h₁.le, (lt_div_iff₀ hq).mp (by linarith only [h₂])⟩
++
++private theorem fibre_box {W Z L v K : ℝ} (hW : 1 ≤ W) (hZ : 0 ≤ Z)
++    (hZW : Z ≤ W) (hL : 0 ≤ L) (hL' : L ≤ W^6 + 1)
++    (hv : v ≤ Z + 1) (hK : 0 ≤ K) :
++    L^2 * (v + K) ≤ W^12 * (Z + (4 * (K+1) + 3)) := by
++  have h₁ := one_le_pow₀ hW (n := 6)
++  have h₂ : W^6 ≤ W^12 := pow_le_pow_right₀ hW (by norm_num)
++  have h₃ : Z ≤ W^6 := hZW.trans (le_self_pow₀ hW (by norm_num))
++  have h₄ : L^2 ≤ W^12 + 3*W^6 := calc
++    _ ≤ (W^6+1)^2 := pow_le_pow_left₀ hL hL' _
++    _ ≤ _ := by linarith only [h₁]
++  calc
++    _ ≤ L^2 * (Z + 1 + K) := mul_le_mul_of_nonneg_left (by linarith only [hv]) (sq_nonneg _)
++    _ ≤ (W^12 + 3*W^6) * (Z + 1 + K) := mul_le_mul_of_nonneg_right h₄ (by positivity)
++    _ ≤ _ := by
++      linarith only [mul_le_mul_of_nonneg_left h₃ (zero_le_one.trans h₁),
++        mul_le_mul_of_nonneg_right h₂ (show 0 ≤ K+1 by positivity)]
++
++theorem quote_bound (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
++    {κ : ℝ} (hk : 15/2 < κ) {c : ℝ} (hc : (27 + 4 * κ) * (P.q₀.totient:ℝ) < c) :
++    ∀ᶠ x : ℝ in atTop, ∀ L v : ℝ, 0 ≤ L → L ≤ exp (fibreBudget (log x)) ^ 6 + 1 →
++      v ≤ cut r (log x) →
++      (27 + 4 * κ) * (P.q₀.totient:ℝ) * (L^2 * (v + exp 1000)) * √x + (1 + L) ≤
++        c * premium r x * √x := by
++  let a := (27 + 4 * κ) * (P.q₀.totient:ℝ)
++  let u := 4 * (exp 1000 + 1) + 3
++  have hκ : 0 < κ := by linarith only [hk]
++  have ha : 0 ≤ a := by unfold a; positivity
++  have hd : 0 < c - a := sub_pos.mpr hc
++  filter_upwards [eventually_gt_atTop (1:ℝ), Real.tendsto_log_atTop.eventually (fits hr hu),
++    Real.tendsto_log_atTop.eventually_ge_atTop ((a*u+3)/(c-a)+1)] with x hx hf he
++  intro L v hL hL' hv
++  let W := exp (fibreBudget (log x))
++  let Z := (3 * log x)^r
++  have hZ : 0 ≤ Z := by unfold Z; have hxlog := Real.log_pos hx; positivity
++  have hv' : Z + 1 ≤ W := hf.2
++  have hW : 1 ≤ W := by linarith only [hv',hZ]
++  have hz : Z ≤ W := by linarith only [hv']
++  have hb : L^2 * (v + exp 1000) ≤ W^12 * (Z + u) :=
++    fibre_box hW hZ hz hL hL' hv (exp_pos _).le
++  have h₁ : 1 + L ≤ 3 * W^12 := by
++    change L ≤ W^6 + 1 at hL'
++    linarith only [hL', one_le_pow₀ hW (n:=12),
++      show W^6 ≤ W^12 from pow_le_pow_right₀ hW (by norm_num)]
++  have h₂ : 1 + L ≤ 3 * W^12 * √x :=
++    h₁.trans (le_mul_of_one_le_right (by positivity) (Real.one_le_sqrt.mpr hx.le))
++  have h₃ : a*(Z + u) + 3 ≤ c*Z := by
++    have hfit : 2e6 * log x ≤ Z + 1 := hf.1
++    have hd' : (a*u+3)/(c-a) ≤ Z := by linarith only [he,hfit,Real.log_pos hx]
++    linarith only [(div_le_iff₀ hd).mp hd']
++  have hid : premium r x = W^12 * Z := by
++    rw [formula r hx, mul_comm]
++  rw [hid]
++  change a * _ * _ + _ ≤ _
++  calc
++    _ ≤ a * (W^12 * (Z+u)) * √x + 3 * W^12 * √x :=
++      add_le_add (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hb ha) (sqrt_nonneg _)) h₂
++    _ = (a*(Z + u)+3) * (W^12 * √x) := by ring
++    _ ≤ (c*Z) * (W^12 * √x) := mul_le_mul_of_nonneg_right h₃ (by positivity)
++    _ = _ := by ring
++
++/-- The rank choices, least multiple and both auxiliary logarithms
++accompany the price of the exact signed sum on each integer. -/
++theorem fee_witness (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
++    (htail : Tail P r) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
++    ∀ᶠ x : ℕ in atTop,
++      let W := exp (fibreBudget (log x))
++      let V := cut r (log x)
++      ∃ D : Data P, D.natX = x ∧
++        D.natX₁ = ⌊exp V⌋₊ ∧
++        IsLeast {b : ℕ | D.q₁ * D.natX₁ ∣ b ∧ exp (W ^ 6) < b} D.natB ∧
++        IsLeast {m : ℕ | (∃ j : ℕ, m = 2 ^ j) ∧ √x ≤ m} D.m ∧
++        IsLeast {r : ℕ | (∃ j : ℕ, r = 3 ^ j) ∧ (x : ℝ) ^ 5 ≤ r} D.r ∧
++        D.logX₁ ∈ Set.Icc (V - 1) V ∧ D.logB ∈ Set.Icc (W ^ 6) (W ^ 6 + 1) ∧
++        (#D.aPlaces : ℝ) ≤ #D.bPlaces * W ^ 6 ∧
++        D.x * primeRemainder P.d P.q₀ D.x ≤ c * premium r x * √(x:ℝ) := by
++  obtain ⟨κ,hk,h₃₁,hrate⟩ := choose_fee P hc
++  have ht := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
++  have hf : 4 ∣ P.q₀ * P.d := Dvd.dvd.mul_right (.trans (by norm_num) P.dvd_q₀) P.d
++  filter_upwards [ht.eventually (fibre_prime_scale P), ht.eventually_ge_atTop 1000,
++    (fibreBudget_top.comp ht).eventually (wide_primes _ hf),
++    (tendsto_natCast_atTop_atTop (R:=ℝ)).eventually htail,
++    (tendsto_natCast_atTop_atTop (R:=ℝ)).eventually (quote_bound P hr hu hk hrate),
++    (tendsto_natCast_atTop_atTop (R:=ℝ)).eventually (cap_all P hk),
++    ht.eventually (fits hr hu)] with x hq hy hwindow htail hquote hcap hfit
++  obtain ⟨j,hj,hs⟩ := hq
++  obtain ⟨D,hxD,_,hsec,hb,hm,hr,hv,hL,hcard⟩ :=
++    hs.exists_two_scale_fields (fibre_places hs hy) hfit.1 hfit.2 (hwindow j hj)
++  have hdx : D.x = (x:ℝ) := D.exp_logX.trans (congrArg Nat.cast hxD)
++  have hsmall := htail D.logX₁ (by
++    have hlow := hv.1
++    unfold cut at hlow
++    simpa only [Function.comp_apply,add_sub_cancel_right] using hlow)
++  have ha := fee_scaled D (by linarith only [hk]) h₃₁ (hcap D hdx) (hdx.symm ▸ hsmall.1) (hdx.symm ▸ hsmall.2)
++  refine ⟨D,hxD,hsec,hb,hm,hr,hv,hL,hcard,ha.trans ?_⟩
++  rw [hdx]
++  exact hquote D.logB D.logX₁ (HasLogBound.pos D).le hL.2 hv.2
++
++/-- One-sided estimate at every sufficiently large integer, for fixed parameters. -/
++theorem fee_integer (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
++    (htail : Tail P r) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
++    ∀ᶠ n : ℕ in atTop, (n:ℝ) * primeRemainder P.d P.q₀ n ≤
++      c * premium r n * √(n:ℝ) := by
++  filter_upwards [fee_witness P hr hu htail hc] with n h
++  obtain ⟨D,hd,_,_,_,_,_,_,_,h⟩ := h
++  have hdn : D.x = (n:ℝ) := D.exp_logX.trans (congrArg Nat.cast hd)
++  rw [hdn] at h
++  exact h
++
++
++theorem mono (r : ℕ) {y z : ℝ} (hy : 0 < y) (hz : y ≤ z) :
++    aux r y ≤ aux r z := by
++  unfold aux
++  gcongr
++
++theorem next_aux (r : ℕ) {δ : ℝ} (hd : 0 < δ) :
++    ∀ᶠ y : ℝ in atTop, aux r (y+1) ≤ aux r y + δ := by
++  filter_upwards [eventually_ge_atTop ((r:ℝ)/δ),eventually_gt_atTop (0:ℝ)] with y hy hp
++  rw [div_le_iff₀ hd] at hy
++  have hi := Real.log_le_sub_one_of_pos (show 0 < (y+1)/y by positivity)
++  rw [Real.log_div (by positivity) hp.ne',add_div,div_self hp.ne'] at hi
++  have hδ : (r:ℝ) * (1/y) ≤ δ := by rw [← mul_div_assoc,mul_one,div_le_iff₀ hp]; linarith only [hy]
++  unfold aux
++  rw [Real.log_mul (by norm_num) (by positivity),Real.log_mul (by norm_num) hp.ne']
++  linarith only [hδ,mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg (α:=ℝ) r)]
++
++private theorem base_mono {y z : ℝ} (hy : 1 ≤ y) (hle : y ≤ z) :
++    splitBudget y ≤ splitBudget z := by
++  have hp : 0 < y := zero_lt_one.trans_le hy
++  have hz := hp.trans_le hle
++  have he : ell y ≤ ell z := Real.log_le_log (by positivity) (by gcongr)
++  have h₀ : 0 ≤ ell y := Real.log_nonneg (by linarith)
++  unfold splitBudget side
++  gcongr
++
++private theorem base_next {δ : ℝ} (hd : 0 < δ) :
++    ∀ᶠ y : ℝ in atTop, splitBudget (y+1) ≤ splitBudget y + δ := by
++  have ht : Tendsto ell atTop atTop := Real.tendsto_log_atTop.comp
++    (tendsto_id.const_mul_atTop (by norm_num : (0:ℝ) < 20736))
++  filter_upwards [eventually_ge_atTop (1:ℝ), ht.eventually_ge_atTop 1,
++    splitBudget_small hd] with y hy he hh
++  have hp := zero_lt_one.trans_le hy
++  have h₀ := zero_le_one.trans he
++  let r := 1 + 1 / y
++  have hr : 0 < r := by unfold r; positivity
++  have hry : r * y = y + 1 := by unfold r; field_simp
++  have he' : ell (y+1) ≤ r * ell y := by
++    rw [← hry, show ell (r*y) = log r + ell y by
++      unfold ell; rw [mul_left_comm, log_mul hr.ne' (by positivity)]]
++    have ha := Real.log_le_sub_one_of_pos hr
++    have hb := mul_le_mul_of_nonneg_left he (show (0:ℝ) ≤ 1/y by positivity)
++    unfold r at ha ⊢
++    linarith only [ha,hb]
++  have hu : 22 * (y+1) + 44 ≤ r * (22*y+44) := by
++    have h₁ : 1 ≤ r := by unfold r; exact le_add_of_nonneg_right (by positivity)
++    linarith only [hry,h₁]
++  have hs : side (y+1) ≤ r * side y := by
++    rw [side, side, Real.sqrt_le_iff]
++    refine ⟨by positivity, ?_⟩
++    rw [mul_pow, sq_sqrt (by positivity)]
++    calc
++      _ ≤ (r * (22*y+44)) * (r * ell y) := mul_le_mul hu he'
++        (Real.log_nonneg (by linarith)) (by positivity)
++      _ = _ := by ring
++  have hb : splitBudget (y+1) ≤ r * splitBudget y := by
++    unfold splitBudget
++    linarith only [he',hs]
++  have h := (div_le_iff₀ hp).mpr hh
++  unfold r at hb
++  rw [add_mul, one_mul, one_div, inv_mul_eq_div] at hb
++  exact hb.trans (add_le_add_right h _)
++
++
++private theorem price_mono {y z : ℝ} (hy : 2 ≤ y) (hle : y ≤ z) :
++    fibreBudget y ≤ fibreBudget z := by
++  apply base_mono
++  · unfold shorter; linarith only [hy]
++  · unfold shorter; linarith only [hle]
++
++private theorem price_next {δ : ℝ} (hd : 0 < δ) :
++    ∀ᶠ y : ℝ in atTop, fibreBudget (y+1) ≤ fibreBudget y + δ := by
++  filter_upwards [shorter_top.eventually (base_next hd),
++    eventually_ge_atTop (2:ℝ)] with y h hy
++  exact (base_mono (by unfold shorter; linarith only [hy] : 1 ≤ shorter (y+1))
++    (show shorter (y+1) ≤ shorter y + 1 by unfold shorter; linarith)).trans h
++
++/-- The estimate with the visible interpolation loss. -/
++theorem fee_between (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
++    (htail : Tail P r) {b : ℝ} (hb : 57 * (P.q₀.totient:ℝ) < b) :
++    ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
++      b * premium r (x+1) * √x + density P.q₀ * (1/(4*x)) := by
++  obtain ⟨R,hR⟩ := eventually_atTop.1 ((fee_integer P hr hu htail hb).and ((eventually_ge_atTop (1:ℕ)).and
++    ((Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))).eventually_ge_atTop 2)))
++  filter_upwards [eventually_ge_atTop (R:ℝ)] with x hx
++  have hr := Nat.le_floor hx
++  have hc : 0 < b := lt_of_le_of_lt (by positivity) hb
++  have ha (n : ℕ) (hn : R ≤ n) (hle : (n:ℝ) ≤ x+1) :
++      (n:ℝ) * primeRemainder P.d P.q₀ n ≤ b * premium r (x+1) * (n:ℝ)^((1:ℝ)/2) := by
++    obtain ⟨hp,h₁,h₂⟩ := hR _ hn
++    rw [← Real.sqrt_eq_rpow]
++    have hpos : (0:ℝ) < n := by exact_mod_cast h₁
++    change 2 ≤ log (n:ℝ) at h₂
++    have hcost := price_mono h₂ (Real.log_le_log hpos hle)
++    apply hp.trans
++    have hlow := mono r ((by norm_num : (0:ℝ) < 2).trans_le h₂) (Real.log_le_log hpos hle)
++    unfold premium
++    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
++      (Real.exp_le_exp.mpr (by linarith only [hcost,hlow])) hc.le) (sqrt_nonneg _)
++  have hl := Nat.floor_le (le_trans (by positivity) hx)
++  have h₁ := ha _ hr (by linarith)
++  have h₂ := ha (⌊x⌋₊+1) (by omega) (by push_cast; linarith)
++  have hp : 0 < (⌊x⌋₊:ℝ) := by exact_mod_cast (hR _ hr).2.1
++  push_cast at h₂
++  have h₀ : 0 ≤ b * premium r (x+1) := by unfold premium; positivity
++  simpa only [add_sub_cancel_left,one_pow,← Real.sqrt_eq_rpow] using
++    signed_between P.d P.q₀ hp (lt_add_one _) hl (Nat.lt_floor_add_one x).le
++      h₀ (by norm_num) (by norm_num) h₁ h₂
++
++theorem premium_next (r : ℕ) {a b : ℝ} (ha : 0 < a) (hab : a < b) :
++    ∀ᶠ x : ℝ in atTop, a * premium r (x+1) ≤ b * premium r x := by
++  have hd : 0 < log (b/a) / 13 := div_pos (Real.log_pos ((one_lt_div ha).mpr hab)) (by norm_num)
++  filter_upwards [tendsto_log_atTop.eventually (price_next hd),
++    tendsto_log_atTop.eventually (next_aux r hd),
++    tendsto_log_atTop.eventually_ge_atTop 2, eventually_ge_atTop (1:ℝ)] with x hn hδ ht hx
++  have hp := zero_lt_one.trans_le hx
++  have hlog : log (x+1) ≤ log x + 1 := by
++    have he : 2 ≤ exp 1 := by linarith [Real.add_one_le_exp (1:ℝ)]
++    rw [Real.log_le_iff_le_exp (by positivity), exp_add, exp_log hp]
++    nlinarith only [hx,mul_le_mul_of_nonneg_left he hp.le]
++  have hh := (price_mono (ht.trans (log_le_log hp (le_add_of_nonneg_right zero_le_one))) hlog).trans hn
++  have hs := (mono r ((by norm_num : (0:ℝ) < 2).trans_le
++    (ht.trans (log_le_log hp (le_add_of_nonneg_right zero_le_one)))) hlog).trans hδ
++  unfold premium
++  calc
++    _ ≤ a * exp (log (b/a) + (12 * fibreBudget (log x) + aux r (log x))) :=
++      mul_le_mul_of_nonneg_left (exp_le_exp.mpr (by linarith only [hh,hs])) ha.le
++    _ = _ := by
++      rw [exp_add, exp_log (div_pos (ha.trans hab) ha)]
++      field_simp
++
++/-- The bound is at x itself. The threshold may depend on P and c. -/
++theorem all_real (P : Parameters) {r : ℕ} (hr : 2 ≤ r) (hu : r ≤ 26)
++    (htail : Tail P r) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
++    ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
++      c * premium r x * √x := by
++  obtain ⟨a,ha,hac⟩ := exists_between hc
++  obtain ⟨b,hab,hbc⟩ := exists_between hac
++  have hp : 0 < a := lt_of_le_of_lt (by positivity) ha
++  have hg := sub_pos.mpr hbc
++  filter_upwards [fee_between P hr hu htail ha, premium_next r hp hab,
++    eventually_ge_atTop (density P.q₀ / (c-b)),
++    (fibreBudget_top.comp tendsto_log_atTop).eventually_ge_atTop 0, tendsto_log_atTop.eventually_ge_atTop 2,
++    eventually_ge_atTop (1:ℝ)] with x hs hm hd htop hlog hx
++  have hpos := zero_lt_one.trans_le hx
++  have hrem : density P.q₀ * (1/(4*x)) ≤ c-b := by
++    rw [← mul_div_assoc, mul_one, div_le_iff₀ (by positivity)]
++    linarith only [(div_le_iff₀ hg).mp hd,mul_pos hg hpos]
++  have hlarge : 1 ≤ premium r x * √x :=
++    one_le_mul_of_one_le_of_one_le (one_le_exp (by
++      change 0 ≤ fibreBudget (log x) at htop
++      have he : 0 ≤ log (3*log x) := Real.log_nonneg (by linarith only [hlog])
++      unfold aux
++      positivity)) (one_le_sqrt.mpr hx)
++  have hrest := le_mul_of_one_le_right hg.le hlarge
++  linarith only [hs, mul_le_mul_of_nonneg_right hm (sqrt_nonneg x),hrem,hrest]
++
++
++/-- Direct comparison on the identical profile used in AegisFibreRealV1. -/
++theorem fee_real (P : Parameters) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
++    ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤ c * fibrePremium x * √x := by
++  have h : Tail P 26 := poly_tail P
++  simpa only [premium,aux,fibrePremium,auxExponent,Nat.cast_ofNat] using
++    all_real P (by norm_num : 2 ≤ 26) le_rfl h hc
++
++#print axioms quote_bound
++#print axioms fee_witness
++#print axioms fee_integer
++#print axioms fee_between
++#print axioms all_real
++#print axioms fee_real
++end
++end AegisOmega.FibreFee
+diff --git a/research/ideas/mbr/AEGIS2112/fixed/AegisFixedRegionV1.lean b/research/ideas/mbr/AEGIS2112/fixed/AegisFixedRegionV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/fixed/AegisFixedRegionV1.lean
+@@ -0,0 +1,292 @@
++/-
++Copyright 2026 Anthropic, PBC.
++Licensed under Apache 2.0. Modified for AEGIS on 21 Dec 2026.
++Source: Levent Alpöge's proof, readable edition by Anthropic, PBC, at
++lsernau/grh-lean@72fead102f663d5c7a407964a13dc0cf9d977207.
++Adapted from Lib/Analytic/PrimeNumberTheorem/{LFunctionGrowth,ZeroFreeRegion}.
++-/
++import Lib.Analytic.PrimeNumberTheorem.ZeroFreeRegion
++
++/-!
++# Fixed conductor. Keep the constants instead of paying powers of the logarithm.
++
++On the far region use one fixed radius for each character throughout the
++argument. This removes five powers from the comparison of the Dirichlet
++series with the regularized functions. The three-lines theorem actually
++gives linear growth, and the derivative then costs only two powers.
++-/
++noncomputable section
++open New Complex Real Set Filter Topology MeasureTheory Metric Asymptotics DirichletCharacter
++  HadamardThreeLines
++open scoped Classical
++namespace AegisOmega.FixedRegion
++variable {N : ℕ} [NeZero N]
++section
++variable (χ : DirichletCharacter ℂ N) {s : ℂ} {l : ℝ}
++
++lemma growth (hl : 10 ^ 10 ≤ l) (hN : N ≤ rexp l) (h_re : 1 - 1 / l ≤ s.re)
++    (h_norm : ‖s‖ ≤ 3 * rexp l) : ‖regularL χ s‖ ≤ 2000000000 * l := by
++  -- Apply the three-lines theorem to `g(z) = 𝖿_χ(z) / (z - s + 2)` on the strip
++  -- `a ≤ re z ≤ a + 1 / 3` whose right edge lies at `re s + 2 / l ≥ 1 + 1 / l`. The left edge,
++  -- where `|g| ≤ e^(3 l)`, has the weight `6 / l` at `s`. The denominator makes `g` bounded; it
++  -- has modulus at least `1` on the strip and is `2` at `s`.
++  have inv_pos : 0 < 1 / l := by positivity
++  have inv_le : 1 / l ≤ 1 / 6 := one_div_le_one_div_of_le (by norm_num) (by linarith)
++  have exp_ge : l + 1 ≤ rexp l := add_one_le_exp l
++  set a : ℝ := s.re + 2 * (1 / l) - 1 / 3 with ha
++  let g (z : ℂ) : ℂ := regularL χ z / (z - (s - 2))
++  have denom_ge (z : ℂ) (hz : a ≤ z.re) : 1 ≤ ‖z - (s - 2)‖ :=
++    le_trans (by simp; linarith) (re_le_norm _)
++  have g_le_exp_cube (z : ℂ) (hz : a ≤ z.re) : ‖g z‖ ≤ rexp l ^ 3 := by
++    have h_denom : 1 ≤ ‖z - (s - 2)‖ := denom_ge z hz
++    have hz_norm : ‖z‖ ≤ 4 * rexp l * ‖z - (s - 2)‖ := by
++      nlinarith [norm_le_norm_sub_add z (s - 2), norm_sub_le s 2, Complex.norm_two]
++    rw [norm_div, div_le_iff₀ (by linarith)]
++    calc
++      ‖regularL χ z‖ ≤ 1 + 4 * N * ‖z‖ := norm_regularL_le_linear χ (by linarith)
++      _ ≤ 1 * ‖z - (s - 2)‖ + 4 * rexp l * (4 * rexp l * ‖z - (s - 2)‖) := by
++        gcongr
++        linarith
++      _ = (1 + 16 * rexp l ^ 2) * ‖z - (s - 2)‖ := by ring
++      _ ≤ rexp l ^ 3 * ‖z - (s - 2)‖ := by
++        gcongr
++        nlinarith [sq_nonneg (rexp l), mul_le_mul exp_ge exp_ge]
++  have right_edge (z : ℂ) (hz : z.re = a + 1 / 3) : ‖g z‖ ≤ 1 + l := by
++    have hz_norm : 0 < ‖z‖ := by linarith [re_le_norm z]
++    calc
++      ‖g z‖ ≤ ‖regularL χ z‖ :=
++        (norm_div _ _).trans_le (div_le_self (norm_nonneg _) (denom_ge z (by linarith)))
++      _ ≤ ‖LSeries (χ ·) z‖ / ‖z‖ * ‖z‖ := by
++        rw [regularL_eq χ (by linarith), norm_mul, norm_div]
++        gcongr
++        exact norm_sub_ite_le (by linarith)
++      _ = ‖LSeries (χ ·) z‖ := div_mul_cancel₀ _ hz_norm.ne'
++      _ ≤ 1 + l := by
++        have h_re_right : 1 + 1 / l ≤ z.re := by linarith
++        exact norm_LSeries_char_le χ (by linarith) h_re_right
++  have g_diff : DiffContOnCl ℂ g (verticalStrip a (a + 1 / 3)) := by
++    refine DifferentiableOn.diffContOnCl fun z hz ↦ ?_
++    rw [verticalStrip, closure_preimage_re, closure_Ioo (by linarith)] at hz
++    obtain ⟨hz_left, -⟩ : a ≤ z.re ∧ z.re ≤ a + 1 / 3 := hz
++    have hz_pos : 0 < z.re := by linarith
++    have h_denom : z - (s - 2) ≠ 0 := norm_pos_iff.1 (one_pos.trans_le (denom_ge z hz_left))
++    exact ((differentiableAt_regularL χ hz_pos).fun_div (by fun_prop)
++      h_denom).differentiableWithinAt
++  have weight : (s.re - a) / (a + 1 / 3 - a) = 1 - 6 / l := by rw [ha]; ring
++  have three_lines : ‖g s‖ ≤ (rexp l ^ 3) ^ (1 - (1 - 6 / l)) * (1 + l) ^ (1 - 6 / l) := by
++    have hs_strip : s ∈ verticalClosedStrip a (a + 1 / 3) := ⟨by linarith, by linarith⟩
++    have g_bdd : BddAbove ((norm ∘ g) '' verticalClosedStrip a (a + 1 / 3)) :=
++      ⟨rexp l ^ 3, forall_mem_image.2 fun z ⟨hz, _⟩ ↦ g_le_exp_cube z hz⟩
++    rw [← weight]
++    exact norm_le_interp_of_mem_verticalClosedStrip' (by linarith) hs_strip g_diff g_bdd
++      (fun z hz ↦ g_le_exp_cube z hz.ge) right_edge
++  have left_factor : (rexp l ^ 3) ^ (1 - (1 - 6 / l)) ≤ 3 ^ 18 := by
++    have h_exp : ((3 : ℕ) * l) * (1 - (1 - 6 / l)) = (18 : ℕ) * 1 := by field
++    rw [← Real.exp_nat_mul, ← Real.exp_mul, h_exp, Real.exp_nat_mul]
++    exact pow_le_pow_left₀ (exp_nonneg 1) exp_one_lt_three.le 18
++  have right_factor : (1 + l) ^ (1 - 6 / l) ≤ 1 + l :=
++    rpow_le_self_of_one_le (by linarith) (sub_le_self 1 (by positivity))
++  calc
++    ‖regularL χ s‖ = 2 * ‖g s‖ := by simp [g, mul_div_cancel₀]
++    _ ≤ 2 * (3 ^ 18 * (1 + l)) := by grw [three_lines, left_factor, right_factor]
++    _ ≤ 2000000000 * l := by linarith
++
++
++lemma derivative (hl : 10 ^ 10 ≤ l) (hN : N ≤ rexp l) (h_re : 1 - 1 / l / 2 ≤ s.re)
++    (h_norm : ‖s‖ ≤ 2 * rexp l) : ‖deriv (regularL χ) s‖ ≤ 4000000000 * l ^ 2 := by
++  have inv_le : 1 / l ≤ 1 / 6 := one_div_le_one_div_of_le (by norm_num) (by linarith)
++  have disc (z : ℂ) (hz : z ∈ closedBall s (1 / l / 2)) :
++      1 - 1 / l ≤ z.re ∧ ‖z‖ ≤ 3 * rexp l := by
++    rw [mem_closedBall_iff_norm] at hz
++    exact ⟨by linarith [neg_le_of_abs_le (abs_re_le_norm (z - s)), sub_re z s],
++      by linarith [norm_le_norm_sub_add z s, add_one_le_exp l]⟩
++  have h_diff : DiffContOnCl ℂ (regularL χ) (ball s (1 / l / 2)) :=
++    DifferentiableOn.diffContOnCl_ball (fun z hz ↦ (differentiableAt_regularL χ
++      (by linarith [(disc z hz).1])).differentiableWithinAt) subset_rfl
++  have h_sphere (z : ℂ) (hz : z ∈ sphere s (1 / l / 2)) : ‖regularL χ z‖ ≤ (2000000000 * l) := by
++    obtain ⟨hz_re, hz_norm⟩ := disc z (sphere_subset_closedBall hz)
++    exact growth χ hl hN hz_re hz_norm
++  calc
++    _ ≤ (2000000000 * l) / (1 / l / 2) :=
++      norm_deriv_le_of_forall_mem_sphere_norm_le (by positivity) h_diff h_sphere
++    _ = 4000000000 * l ^ 2 := by field
++
++
++end
++
++lemma product341 (χ : DirichletCharacter ℂ N) {s : ℂ} {l : ℝ}
++    {T : ℝ} (hT : 1 ≤ T) (hl : 10 ^ 10 ≤ l) (hN : N ≤ rexp l) {η : ℝ} (hη : 0 < η) (hη_le : η ≤ 1)
++    (h_far : χ ^ 2 = 1 → 1 / T ≤ ‖s - 1‖) (h_re : 1 + η ≤ s.re)
++    (h_norm : ‖s‖ ≤ 3 / 2 * rexp l) :
++    η ^ 3 ≤ (256 * T ^ 5 * 2000000000) * l * ‖regularL χ s‖ ^ 4 := by
++  have hl_one : 1 ≤ l := by linarith
++  -- the three points are `re s`, `s` and `s₂ = re s + 2 i im s`
++  let s₂ : ℂ := s + s.im * I
++  have re_s₂ : s₂.re = s.re := by simp [s₂]
++  have norm_s₂ : ‖s₂‖ ≤ 3 * rexp l := by
++    have h_im : ‖s.im * I‖ ≤ ‖s‖ := by simpa using abs_im_le_norm s
++    linarith [norm_add_le s (s.im * I)]
++  have dist_s₂ : ‖s - 1‖ ≤ ‖s₂ - 1‖ := by
++    have h_sq : ‖s₂ - 1‖ ^ 2 = ‖s - 1‖ ^ 2 + 3 * s.im ^ 2 := by
++      have im_s₂ : s₂.im = 2 * s.im := by simp [s₂, two_mul]
++      simp only [Complex.sq_norm, normSq_apply, sub_re, sub_im, re_s₂, im_s₂, one_im]
++      ring
++    exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 (by linarith [sq_nonneg s.im])
++  have product : 1 ≤ ‖LSeries ((1 : DirichletCharacter ℂ N) ·) s.re‖ ^ 3 * ‖LSeries (χ ·) s‖ ^ 4 *
++      ‖LSeries ((χ ^ 2) ·) s₂‖ := by
++    have at_re : (1 : ℂ) + (s.re - 1 : ℝ) = s.re := by simp
++    have at_s : s.re + I * s.im = s := by rw [mul_comm, re_add_im]
++    have at_s₂ : s.re + 2 * I * s.im = s₂ := by linear_combination at_s
++    simpa only [at_re, at_s, at_s₂, norm_mul, norm_pow, ge_iff_le] using
++      χ.norm_LSeries_product_ge_one (by linarith : 0 < s.re - 1) s.im
++  have trivial_char_le : ‖LSeries ((1 : DirichletCharacter ℂ N) ·) s.re‖ ≤ 2 / η := calc
++    _ ≤ 1 + 1 / η := norm_LSeries_char_le 1 (one_div_pos.2 hη) (by simpa using h_re)
++    _ ≤ 1 / η + 1 / η := by linarith [one_le_one_div hη hη_le]
++    _ = 2 / η := by ring
++  have char_le : ‖LSeries (χ ·) s‖ ≤ 2 * T * ‖regularL χ s‖ :=
++    norm_LSeries_le_mul_norm_regularL χ (by linarith) hT fun hχ ↦ h_far (by simp [hχ])
++  have sq_char_le : ‖LSeries ((χ ^ 2) ·) s₂‖ ≤ 2 * T * (2000000000 * l) := by
++    have h_far₂ : χ ^ 2 = 1 → 1 / T ≤ ‖s₂ - 1‖ := fun hχ ↦ (h_far hχ).trans dist_s₂
++    have re_s₂_ge : 1 - 1 / l ≤ s₂.re := by linarith [one_div_pos.2 (one_pos.trans_le hl_one)]
++    grw [norm_LSeries_le_mul_norm_regularL (χ ^ 2) (by linarith) hT h_far₂,
++      growth (χ ^ 2) hl hN re_s₂_ge norm_s₂]
++  calc η ^ 3 ≤ η ^ 3 * ((2 / η) ^ 3 * (2 * T * ‖regularL χ s‖) ^ 4 * (2 * T * (2000000000 * l))) := by
++        grw [← trivial_char_le, ← char_le, ← sq_char_le, ← product, mul_one]
++    _ = (256 * T ^ 5 * 2000000000) * l * ‖regularL χ s‖ ^ 4 := by field
++
++/-- A fixed constant K, any larger constant, or even K = l, is permitted. -/
++theorem regular_lower (χ : DirichletCharacter ℂ N) {s : ℂ} {l T K : ℝ}
++    (hl : 10 ^ 10 ≤ l) (hN : N ≤ rexp l) (hT : 1 ≤ T)
++    (h₁ : 1 ≤ K) (hk : (256 * T ^ 5 * 2000000000) * 24000000000 ^ 4 ≤ K)
++    (ht : 24000000000 * T ≤ l)
++    (h_near : ∀ z : ℂ, ‖z - 1‖ ≤ 1 / T → 1 / T ≤ ‖regularL χ z‖)
++    (h_re : 1 + 1 / (K * l ^ 9) ≤ s.re) (h_norm : ‖s‖ ≤ 3 / 2 * rexp l) :
++    24000000000 / (K * l ^ 7) ≤ ‖regularL χ s‖ := by
++  have hl_one : 1 ≤ l := by linarith
++  by_cases! h_far : χ ^ 2 = 1 → 1 / T ≤ ‖s - 1‖
++  · have hη_le : 1 / (K * l ^ 9) ≤ 1 :=
++      div_le_one_of_le₀ (one_le_mul_of_one_le_of_one_le h₁ (one_le_pow₀ hl_one)) (by positivity)
++    let C := 256 * T ^ 5 * 2000000000
++    have h_mul : C * l * (24000000000 / (K * l ^ 7)) ^ 4 ≤ C * l * ‖regularL χ s‖ ^ 4 := calc
++      _ = (C * 24000000000 ^ 4) / (K^4 * l^27) := by field
++      _ ≤ K / (K^4 * l^27) := div_le_div_of_nonneg_right hk (by positivity)
++      _ = (1 / (K * l ^ 9)) ^ 3 := by field
++      _ ≤ _ := product341 χ hT hl hN (by positivity) hη_le h_far h_re h_norm
++    exact le_of_pow_le_pow_left₀ four_ne_zero (norm_nonneg _)
++      (le_of_mul_le_mul_left h_mul (by unfold C; positivity))
++  · obtain ⟨_, h_close⟩ : χ ^ 2 = 1 ∧ ‖s - 1‖ < 1 / T := h_far
++    refine le_trans ?_ (h_near s h_close.le)
++    rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
++    exact ht.trans ((le_self_pow₀ hl_one (by norm_num : 7 ≠ 0)).trans
++      (le_mul_of_one_le_left (by positivity) h₁))
++
++lemma regular (χ : DirichletCharacter ℂ N) {s : ℂ} {l : ℝ}
++    (hl : 10 ^ 10 ≤ l) (hN : N ≤ rexp l)
++    {T K : ℝ} (hT : 1 ≤ T)
++    (h₁ : 1 ≤ K) (hk : (256 * T ^ 5 * 2000000000) * 24000000000 ^ 4 ≤ K)
++    (ht : 24000000000 * T ≤ l)
++    (h_near : ∀ z : ℂ, ‖z - 1‖ ≤ 1 / T → 1 / T ≤ ‖regularL χ z‖)
++    (h_re : 1 - 1 / (K * l ^ 9) ≤ s.re) (h_norm : ‖s‖ ≤ rexp l) :
++    regularL χ s ≠ 0 ∧ ‖logDeriv (regularL χ) s‖ ≤ (K * l ^ 9) := by
++  have hl_pos : 0 < l := by linarith
++  have exp_ge : l + 1 ≤ rexp l := add_one_le_exp l
++  have inv_le : 1 / l ≤ 1 / 6 := one_div_le_one_div_of_le (by norm_num) (by linarith)
++  let η : ℝ := 1 / (K * l ^ 9)
++  have hη_pos : 0 < η := by positivity
++  have hη_le : η ≤ 1 / l / 6 := calc
++    1 / (K * l ^ 9) ≤ 1 / l ^ 9 :=
++      one_div_le_one_div_of_le (by positivity) (le_mul_of_one_le_left (by positivity) h₁)
++    _ ≤ 1 / l ^ 2 := by gcongr <;> linarith
++    _ = 1 / l * (1 / l) := by ring
++    _ ≤ 1 / l / 6 := by grw [div_eq_mul_one_div (1 / l) 6, ← inv_le]
++  have bounds (z : ℂ) (hz : z ∈ closedBall s (2 * η)) :
++      1 - 1 / l / 2 ≤ z.re ∧ ‖z‖ ≤ 2 * rexp l := by
++    rw [mem_closedBall_iff_norm] at hz
++    have h_dist : |z.re - s.re| ≤ ‖z - s‖ := by simpa using abs_re_le_norm (z - s)
++    exact ⟨by linarith [(abs_le.1 h_dist).1], by linarith [norm_le_norm_sub_add z s]⟩
++  have deriv_le (z : ℂ) (hz : z ∈ closedBall s (2 * η)) : ‖deriv (regularL χ) z‖ ≤ 4000000000 * l ^ 2 :=
++    derivative χ hl hN (bounds z hz).1 (bounds z hz).2
++  have hs_mem : s ∈ closedBall s (2 * η) := mem_closedBall_self (by positivity)
++  let v : ℂ := s + (2 * η : ℝ)
++  have dist_v : ‖v - s‖ = 2 * η := by simp [v, hη_pos.le]
++  have re_v : v.re = s.re + 2 * η := by simp [v]
++  have change_le : ‖regularL χ v - regularL χ s‖ ≤ 8000000000 / (K * l ^ 7) := calc
++    _ ≤ 4000000000 * l ^ 2 * ‖v - s‖ :=
++      (convex_closedBall s (2 * η)).norm_image_sub_le_of_norm_deriv_le
++        (fun z hz ↦ differentiableAt_regularL χ (by linarith [(bounds z hz).1])) deriv_le hs_mem
++        (mem_closedBall_iff_norm.2 dist_v.le)
++    _ = 8000000000 / (K * l ^ 7) := by
++      rw [dist_v]
++      field
++  have large_v : 24000000000 / (K * l ^ 7) ≤ ‖regularL χ v‖ :=
++    regular_lower χ hl hN hT h₁ hk ht h_near (by linarith) (by linarith [norm_le_norm_sub_add v s])
++  have large_s : 16000000000 / (K * l ^ 7) ≤ ‖regularL χ s‖ := calc
++    _ = 24000000000 / (K * l ^ 7) - 8000000000 / (K * l ^ 7) := by ring
++    _ ≤ ‖regularL χ s‖ := by linarith [norm_sub_norm_le (regularL χ v) (regularL χ s)]
++  refine ⟨norm_pos_iff.1 (lt_of_lt_of_le (by positivity) large_s), ?_⟩
++  calc ‖logDeriv (regularL χ) s‖ ≤ 4000000000 * l ^ 2 / (16000000000 / (K * l ^ 7)) := by
++        grw [logDeriv_apply, norm_div, deriv_le s hs_mem, ← large_s]
++    _ = (K * l ^ 9) / 4 := by field
++    _ ≤ (K * l ^ 9) := div_le_self (by positivity) (by norm_num)
++
++lemma entire (χ : DirichletCharacter ℂ N) {s : ℂ} {l : ℝ}
++    (hl : 10 ^ 10 ≤ l) (hN : N ≤ rexp l)
++    {T K : ℝ} (hT : 1 ≤ T)
++    (h₁ : 1 ≤ K) (hk : (256 * T ^ 5 * 2000000000) * 24000000000 ^ 4 ≤ K)
++    (ht : 24000000000 * T ≤ l)
++    (h_near : ∀ z : ℂ, ‖z - 1‖ ≤ 1 / T → 1 / T ≤ ‖regularL χ z‖)
++    (h_re : 1 - 1 / (K * l ^ 9) ≤ s.re) (h_norm : ‖s‖ ≤ rexp l) :
++    entireL χ s ≠ 0 ∧ ‖logDeriv (entireL χ) s‖ ≤ 2 * (K * l ^ 9) := by
++  have two_le : 2 ≤ (K * l ^ 9) := by
++    exact le_trans (by linarith : 2 ≤ l)
++      ((le_self_pow₀ (by linarith : 1 ≤ l) (by norm_num : 9 ≠ 0)).trans
++        (le_mul_of_one_le_left (by positivity) h₁))
++  obtain ⟨h_ne, h_bound⟩ := regular χ hl hN hT h₁ hk ht h_near h_re h_norm
++  -- `regularL χ` is `entireL χ` divided by the factor `u`, which is `s` or `1`
++  let u (z : ℂ) : ℂ := if χ = 1 then z else 1
++  have h_eq : regularL χ = fun z : ℂ ↦ entireL χ z / u z := by
++    ext z
++    by_cases hχ : χ = 1 <;> simp [regularL, u, hχ]
++  obtain ⟨h_entire, hu⟩ : entireL χ s ≠ 0 ∧ u s ≠ 0 := by rwa [h_eq, div_ne_zero_iff] at h_ne
++  have u_diff : DifferentiableAt ℂ u s := by by_cases hχ : χ = 1 <;> simp [u, hχ]
++  have h_split : logDeriv (entireL χ) s = logDeriv (regularL χ) s + logDeriv u s := by
++    have h_div : logDeriv (fun z : ℂ ↦ entireL χ z / u z) s =
++        logDeriv (entireL χ) s - logDeriv u s :=
++      logDeriv_div s h_entire hu (analyticAt_entireL χ s).differentiableAt u_diff
++    rw [h_eq, h_div, sub_add_cancel]
++  have u_bound : ‖logDeriv u s‖ ≤ 2 := by
++    have hs_norm : 1 / 2 ≤ ‖s‖ := by
++      linarith [re_le_norm s, one_div_le_one_div_of_le two_pos two_le]
++    by_cases hχ : χ = 1
++    · simpa [u, hχ] using (one_div_le (by linarith) two_pos).2 hs_norm
++    · simp [u, hχ]
++  refine ⟨h_entire, ?_⟩
++  rw [h_split]
++  linarith [norm_add_le (logDeriv (regularL χ) s) (logDeriv u s)]
++
++theorem fixed_region (χ : DirichletCharacter ℂ N) :
++    ∃ M : ℝ, 1 ≤ M ∧ ∀ᶠ l : ℝ in atTop, ∀ K : ℝ, M ≤ K → ∀ s : ℂ,
++      1 - 1 / (K * l ^ 9) ≤ s.re → ‖s‖ ≤ rexp l →
++        entireL χ s ≠ 0 ∧ ‖logDeriv (entireL χ) s‖ ≤ 2 * (K * l ^ 9) := by
++  have inv_tendsto : Tendsto (fun l : ℝ ↦ 1 / l) atTop (𝓝 0) :=
++    tendsto_const_nhds.div_atTop tendsto_id
++  obtain ⟨T,hT,h_near⟩ := ((eventually_ge_atTop (1:ℝ)).and
++    (inv_tendsto.eventually (eventually_le_norm_regularL χ))).exists
++  refine ⟨max 1 ((256 * T ^ 5 * 2000000000) * 24000000000 ^ 4), le_max_left .., ?_⟩
++  filter_upwards [eventually_ge_atTop (10 ^ 10), eventually_ge_atTop (N : ℝ),
++    eventually_ge_atTop (24000000000 * T)] with l hl hN ht K hK s
++  exact entire χ hl (by linarith [add_one_le_exp l]) hT (max_le_iff.mp hK).1
++    (max_le_iff.mp hK).2 ht h_near
++
++theorem tenth (χ : DirichletCharacter ℂ N) :
++    ∀ᶠ l : ℝ in atTop, ∀ s : ℂ, 1 - 1 / l ^ 10 ≤ s.re → ‖s‖ ≤ rexp l →
++      entireL χ s ≠ 0 ∧ ‖logDeriv (entireL χ) s‖ ≤ 2 * l ^ 10 := by
++  obtain ⟨M,_,h⟩ := fixed_region χ
++  filter_upwards [eventually_ge_atTop M,h] with l hl hh
++  rw [pow_succ' l 9]
++  exact hh l hl
++
++#print axioms fixed_region
++#print axioms tenth
++end AegisOmega.FixedRegion
++end
+diff --git a/research/ideas/mbr/AEGIS2112/fixed/AegisFixedTailV1.lean b/research/ideas/mbr/AEGIS2112/fixed/AegisFixedTailV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/fixed/AegisFixedTailV1.lean
+@@ -0,0 +1,223 @@
++/-
++Copyright 2026 Anthropic, PBC
++Licensed under the Apache License, Version 2.0 (Apache-2.0).
++Adapted from AEGIS1912/extensions/AegisUniformTailV1.lean at 8db0e426
++and Levent Alpöge's grh-lean, readable edition by Anthropic, PBC, Apache-2.0,
++72fead102f663d5c7a407964a13dc0cf9d977207.
++Modified 21 December 2026, with FixedRegion.tenth at the smaller secondary cutoff.
++Keep the multiplier and the target remainder unchanged.
++-/
++import AegisPlacesV1
++import AegisFixedRegionV1
++
++/-! # The Taylor estimate at the requested multiplier -/
++namespace AegisOmega.FixedRegion
++open New Complex Filter MeasureTheory Metric Set Topology
++open scoped Nat Real
++
++set_option autoImplicit false
++set_option maxHeartbeats 2500000
++noncomputable section
++
++/-- Separate the zero-free width from the upper bound on the transform. -/
++theorem region {d q : ℕ} [Fact d.Prime] [NeZero q] : ∀ᶠ l : ℝ in atTop, ∀ s : ℂ,
++    1 - 1 / l ^ 10 ≤ s.re → ‖s‖ ≤ rexp l →
++      DifferentiableAt ℂ (fun z : ℂ ↦ logDerivMean d q z / z) s ∧
++        ‖logDerivMean d q s / s‖ ≤ l ^ 11 := by
++  set N : ℝ := (Fintype.card (DirichletCharacter ℂ q) : ℝ)
++  have h_char : ∀ᶠ l : ℝ in atTop, ∀ (ψ : DirichletCharacter ℂ q) (s : ℂ),
++      1 - 1 / l ^ 10 ≤ s.re → ‖s‖ ≤ rexp l →
++        entireL ψ s ≠ 0 ∧ ‖logDeriv (entireL ψ) s‖ ≤ 2 * l ^ 10 :=
++    eventually_all.2 tenth
++  have h_twist : ∀ᶠ l : ℝ in atTop, ∀ (ψ : DirichletCharacter ℂ q) (s : ℂ),
++      1 - 1 / l ^ 10 ≤ s.re → ‖s‖ ≤ rexp l →
++        entireL (quadTwist ψ d) s ≠ 0 ∧ ‖logDeriv (entireL (quadTwist ψ d)) s‖ ≤ 2 * l ^ 10 :=
++    eventually_all.2 fun ψ ↦ tenth (quadTwist ψ d)
++  filter_upwards [h_char, h_twist, eventually_ge_atTop (8 * N + 2)]
++    with l hl_char hl_twist hl s h_re h_norm
++  have hl_two : 2 ≤ l := by linarith [show 0 ≤ N from Nat.cast_nonneg _]
++  have hl_one : 1 ≤ l := one_le_two.trans hl_two
++  have h_half : 1 / 2 ≤ s.re := by
++    have h_pow : 2 ≤ l ^ 10 := hl_two.trans (le_self_pow₀ hl_one (by simp))
++    linarith [one_div_le_one_div_of_le two_pos h_pow]
++  obtain ⟨h_char_ne, h_char_le⟩ := forall_and.1 fun ψ ↦ hl_char ψ s h_re h_norm
++  obtain ⟨h_twist_ne, h_twist_le⟩ := forall_and.1 fun ψ ↦ hl_twist ψ s h_re h_norm
++  constructor
++  · exact (analyticAt_logDerivMean h_char_ne h_twist_ne).differentiableAt.fun_div
++      differentiableAt_id (ne_zero_of_re_pos (by linarith))
++  · calc ‖logDerivMean d q s / s‖ ≤ (N * (2 * (2 * l ^ 10)) + 1) / (1 / 2) := by
++          grw [norm_div, norm_logDerivMean_le h_char_le h_twist_le, ← re_le_norm s, ← h_half]
++      _ ≤ (8 * N + 2) * l ^ 10 := by linarith [one_le_pow₀ hl_one (n := 10)]
++      _ ≤ l ^ 11 := by grw [hl, pow_succ' l 10]
++
++/-- The discount is u/(2 l^10), with the amplitude priced separately.
++This keeps the analytic gain until the requested multiplier is known. -/
++private lemma sharpened_taylor {F : ℂ → ℂ} {u l H : ℝ} {B k : ℕ}
++    (hu : 0 < u) (hl : 1 ≤ l)
++    (hH_eq : H = (k + 1) / u) (hH : 1 < H) (hH_le : 4 * H ≤ u * u ^ (2 * B + 4))
++    (hbudget : (2 * (((3 * B + 8 : ℕ) : ℝ) * u.log)) * l ^ 10 ≤ u)
++    (hp : l ^ 11 ≤ u)
++    (hF : ∀ s ∈ closedBall (1 + H : ℂ) (H + 1 / l ^ 10), DifferentiableAt ℂ F s ∧ ‖F s‖ ≤ l ^ 11) :
++    ‖(-H) ^ k * H / k ! * iteratedDeriv k (dslope F 1) (1 + H)‖ ≤ 1 / u ^ (B + 1) := by
++  have hη_le : 1 / l ^ 10 ≤ H := by grw [← one_le_pow₀ hl, ← hH, div_one]
++  have hlp : 0 < l := zero_lt_one.trans_le hl
++  have hcost : l ^ 11 * l ^ 10 ≤ u^2 := by
++    rw [sq]
++    exact mul_le_mul hp ((pow_le_pow_right₀ hl (by norm_num : 10 ≤ 11)).trans hp)
++      (by positivity) hu.le
++  have hgain : u^(3*B+8) ≤ rexp ((k+1) * (1 / l^10 / (2 * H))) :=
++    calc
++      _ = rexp (((3*B+8:ℕ):ℝ)*u.log) := by rw [Real.exp_nat_mul,Real.exp_log hu]
++      _ ≤ rexp (u / (2*l^10)) := by
++        apply Real.exp_le_exp.mpr
++        rw [le_div_iff₀ (by positivity)]
++        linarith only [hbudget]
++      _ = _ := by rw [hH_eq]; congr 1; field
++  calc
++    _ ≤ 4 * l ^ 11 * H / (1 / l ^ 10) * rexp (-((k + 1) * (1 / l ^ 10 / (2 * H)))) :=
++      norm_taylorCoeff_dslope_le (by positivity) hη_le hF k
++    _ = (l ^ 11 * l ^ 10) * (4 * H) / rexp ((k + 1) * (1 / l ^ 10 / (2 * H))) := by
++      rw [Real.exp_neg]
++      field
++    _ ≤ u ^ 2 * (u * u ^ (2 * B + 4)) / u ^ (3 * B + 8) := by
++      grw [hcost,hH_le,← hgain]
++    _ = 1 / u ^ (B + 1) := by field
++
++/-- The Tauberian estimate with degree chosen separately at each point. -/
++private lemma transform_at_fixed_degree {R : ℝ → ℝ} {F : ℂ → ℂ} {L : ℝ} (hR : Measurable R)
++    (h_lip : ∀ u v : ℝ, 0 ≤ u → u ≤ v → v ≤ u + 1 → |R v - R u| ≤ L * (v - u))
++    (h_transform : ∀ s : ℂ, 2 < s.re →
++      (F s - F 1) / (s - 1) = ∫ v in Ioi (0 : ℝ), R v * cexp ((1 - s) * v))
++    (hF : ∀ᶠ l : ℝ in atTop, ∀ s : ℂ, 1 - 1 / l ^ 10 ≤ s.re → ‖s‖ ≤ rexp l →
++      DifferentiableAt ℂ F s ∧ ‖F s‖ ≤ l ^ 11) :
++    ∀ᶠ u : ℝ in atTop, ∀ B : ℕ,
++      (2 * (((3 * B + 8 : ℕ):ℝ) * u.log)) * ((2 * B + 5 : ℕ) * u.log)^10 ≤ u →
++      ((2 * B + 5 : ℕ) * u.log)^11 ≤ u → |R u| ≤ 1 / u ^ B := by
++  have hL : 0 ≤ L := by simpa using (abs_nonneg _).trans (h_lip 0 1 le_rfl zero_le_one (by simp))
++  have Φ_eq (s : ℂ) (hs : 2 < s.re) :
++      dslope F 1 s = ∫ v in Ioi (0 : ℝ), R v * cexp ((1 - s) * v) := by
++    have hs_ne : s ≠ 1 := fun h ↦ by norm_num [h] at hs
++    rw [← h_transform s hs, dslope_of_ne _ hs_ne, slope_def_field]
++  obtain ⟨C, hC⟩ := eventually_atTop.mp hF
++  filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop 1,
++    Real.tendsto_log_atTop.eventually_ge_atTop C, eventually_ge_atTop (2 * L + 8)] with u hu_log hu_C hu_large
++  intro B h_budget h_cost
++  set l : ℝ := (2 * B + 5 : ℕ) * u.log with l_def
++  have hll : u.log ≤ l := le_mul_of_one_le_left (zero_le_one.trans hu_log)
++    (by push_cast; linarith [Nat.cast_nonneg (α := ℝ) B])
++  have hl_one := hu_log.trans hll
++  have hF_region := hC l (hu_C.trans hll)
++  have hu_one : 1 ≤ u := by linarith
++  have hu_pos : 0 < u := one_pos.trans_le hu_one
++  let k : ℕ := ⌊u ^ (2 * B + 4)⌋₊
++  have hk_ge : u ^ (2 * B + 4) ≤ k + 1 := (Nat.lt_floor_add_one _).le
++  have hk_le : (k : ℝ) ≤ u ^ (2 * B + 4) := Nat.floor_le (by positivity)
++  let H : ℝ := (k + 1) / u
++  have hH_gt : 1 < H :=
++    (one_lt_div hu_pos).2 ((lt_self_pow₀ (by linarith) (by omega)).trans_le hk_ge)
++  have hH_le : H ≤ 2 * u ^ (2 * B + 4) :=
++    (div_le_self (by positivity) hu_one).trans (by linarith [one_le_pow₀ hu_one (n := 2 * B + 4)])
++  let η : ℝ := 1 / l ^ 10
++  have hη_le : η ≤ 1 := (div_le_one (by positivity)).2 (one_le_pow₀ hl_one)
++  let coeff : ℂ := (-H) ^ k * H / k ! * iteratedDeriv k (dslope F 1) (1 + H)
++  -- As `u ≥ 8`, the factor `u` absorbs the numerical constants below.
++  have h_const_mul_le : 8 * u ^ (2 * B + 4) ≤ u * u ^ (2 * B + 4) := by nlinarith
++  have h_close : ‖coeff - R u‖ ≤ 2 * L / u ^ (B + 1) :=
++    calc ‖coeff - R u‖ ≤ L * (1 / u ^ (B + 1) + u ^ 2 / (k + 1) / (1 / u ^ (B + 1))) :=
++          norm_taylorCoeff_transform_sub_le_of_lipschitz hR
++            (fun x hx y hy ↦ abs_sub_le_of_unit_steps h_lip hx hy) Φ_eq hu_pos (by positivity)
++            rfl hH_gt
++      _ ≤ L * (1 / u ^ (B + 1) + u ^ 2 / u ^ (2 * B + 4) / (1 / u ^ (B + 1))) := by gcongr
++      _ = 2 * L / u ^ (B + 1) := by field
++  have h_disc (s : ℂ) (hs : s ∈ closedBall (1 + H : ℂ) (H + η)) :
++      DifferentiableAt ℂ F s ∧ ‖F s‖ ≤ l ^ 11 := by
++    obtain ⟨h_re, h_norm⟩ := one_sub_le_re_and_norm_le_of_mem_closedBall (by positivity) hs
++    refine hF_region s h_re (h_norm.trans ?_)
++    rw [l_def, Real.exp_nat_mul, Real.exp_log hu_pos, pow_succ']
++    linarith
++  have h_small : ‖coeff‖ ≤ 1 / u ^ (B + 1) :=
++    sharpened_taylor hu_pos hl_one rfl hH_gt (by linarith) h_budget
++      h_cost h_disc
++  calc |R u| = ‖coeff - (coeff - R u)‖ := by simp
++    _ ≤ 1 / u ^ (B + 1) + 2 * L / u ^ (B + 1) := norm_sub_le_of_le h_small h_close
++    _ = (1 + 2 * L) / u / u ^ B := by field
++    _ ≤ 1 / u ^ B := by grw [(div_le_one hu_pos).2 (by linarith : 1 + 2 * L ≤ u)]
++
++/-- For the multiplier exp y it suffices to pay (3y)^11 in the
++logarithm of the secondary cutoff. The threshold is independent of y. -/
++theorem fixed_degree :
++    ∀ᶠ v : ℝ in atTop, ∀ y : ℝ, 0 ≤ y → (3*y)^11 ≤ v →
++      ∃ B : ℕ, y ≤ B * Real.log v ∧
++        (2 * (((3 * B + 8 : ℕ) : ℝ) * Real.log v)) *
++          (((2 * B + 5 : ℕ) : ℝ) * Real.log v)^10 ≤ v ∧
++        (((2 * B + 5 : ℕ) : ℝ) * Real.log v)^11 ≤ v := by
++  filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop 1,
++    ((Real.tendsto_exp_div_pow_atTop 11).comp Real.tendsto_log_atTop).eventually_ge_atTop
++      (42 ^ 11), eventually_gt_atTop (0:ℝ)] with v hl hu hv
++  intro y hy hsize
++  let R := max (3*y) (42*Real.log v)
++  let B := ⌈y / Real.log v⌉₊
++  have hlp : 0 < Real.log v := by linarith only [hl]
++  have hceil : y ≤ B * Real.log v := (div_le_iff₀ hlp).mp (Nat.le_ceil _)
++  have hb : (B:ℝ)*Real.log v ≤ y + Real.log v := by
++    have h := mul_le_mul_of_nonneg_right (Nat.ceil_lt_add_one
++      (show 0 ≤ y / Real.log v by positivity)).le hlp.le
++    rwa [add_mul,div_mul_cancel₀ _ hlp.ne',one_mul] at h
++  have h₁ : 3*y ≤ R := le_max_left _ _
++  have h₂ : 42*Real.log v ≤ R := le_max_right _ _
++  have hr : 0 ≤ R := by linarith only [h₂,hl]
++  have hp : R ^ 11 ≤ v := by
++    change (42:ℝ)^11 ≤ rexp (Real.log v) / (Real.log v)^11 at hu
++    rw [Real.exp_log hv,le_div_iff₀ (by positivity),← mul_pow] at hu
++    unfold R
++    rcases max_choice (3*y) (42 * Real.log v) with h | h
++    · rw [h]; exact hsize
++    · rw [h]; exact hu
++  have hh : (((2 * B + 5 : ℕ) : ℝ) * Real.log v) ≤ (5/6)*R := by
++    push_cast
++    linarith only [h₁,h₂,hb]
++  have hg : 2 * (((3 * B + 8 : ℕ) : ℝ) * Real.log v) ≤ 3*R := by
++    push_cast
++    linarith only [h₁,h₂,hb,hl]
++  refine ⟨B,hceil,?_,?_⟩
++  · calc
++      _ ≤ 3 * R * ((5/6)*R)^10 :=
++        mul_le_mul hg (pow_le_pow_left₀ (by positivity) hh _) (by positivity) (by positivity)
++      _ = (3*(5/6)^10) * R^11 := by rw [mul_pow, pow_succ R 10]; ring
++      _ ≤ R^11 := mul_le_of_le_one_left (by positivity) (by norm_num)
++      _ ≤ _ := hp
++  · exact (pow_le_pow_left₀ (by positivity) (hh.trans (by linarith only [hr])) _).trans hp
++
++/-- A single threshold for all multipliers fitting the polynomial window. -/
++theorem tail {d q : ℕ} [Fact d.Prime] [NeZero q] (hd : d ≠ 2) (hc : q.Coprime d)
++    :
++    ∀ᶠ v : ℝ in atTop, ∀ x : ℝ, 1 ≤ x → (3 * Real.log x)^11 ≤ v →
++      x * |New.primeRemainder d q (Real.exp v)| ≤ 1 := by
++  let F : ℂ → ℂ := fun s ↦ logDerivMean d q s / s
++  have h_transform (s : ℂ) (hs : 2 < s.re) : (F s - F 1) / (s - 1) =
++      ∫ v : ℝ in Set.Ioi 0, (primeRemainder d q (rexp v) : ℂ) * cexp ((1 - s) * v) := by
++    simp [F, integral_primeRemainder hd hc hs, ofReal_re_logDerivMean_one hd hc]
++  have h_bound := transform_at_fixed_degree (R := fun v => primeRemainder d q (rexp v))
++      (by fun_prop [primeRemainder, lambdaKSum])
++      (fun u v ↦ abs_primeRemainder_exp_sub_le) h_transform region
++  filter_upwards [h_bound, fixed_degree,
++    eventually_ge_atTop (1 : ℝ)] with v hv hdeg hv₁
++  intro x hx hlog
++  obtain ⟨B,hB,h₁,h₂⟩ := hdeg (Real.log x) (Real.log_nonneg hx) hlog
++  have hh := hv B h₁ h₂
++  have hv_pos := zero_lt_one.trans_le hv₁
++  have hpow : x ≤ v ^ B := by
++    calc
++      x = rexp (Real.log x) := (Real.exp_log (zero_lt_one.trans_le hx)).symm
++      _ ≤ rexp ((B : ℝ) * v.log) := Real.exp_le_exp.mpr hB
++      _ = v ^ B := by rw [Real.exp_nat_mul, Real.exp_log hv_pos]
++  apply (mul_le_mul_of_nonneg_left hh (zero_le_one.trans hx)).trans
++  rw [← mul_div_assoc, mul_one]
++  exact (div_le_one (by positivity)).mpr hpow
++
++
++#print axioms region
++#print axioms fixed_degree
++#print axioms tail
++end
++end AegisOmega.FixedRegion
+diff --git a/research/ideas/mbr/AEGIS2112/fixed/AegisFixedRealV1.lean b/research/ideas/mbr/AEGIS2112/fixed/AegisFixedRealV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/fixed/AegisFixedRealV1.lean
+@@ -0,0 +1,68 @@
++import AegisFixedTailV1
++import AegisFibreFeeRealV1
++
++/-!
++# The same signed estimate, now paying the eleventh power at the auxiliary place.
++No assumption on the terminal zeta statement is made.
++-/
++namespace AegisOmega.FibreFee
++open AegisOmega.Discrete.Lift New Real Filter
++noncomputable section
++theorem fixed_tail (P : Parameters) : Tail P 11 := by
++  unfold Tail
++  have hc : P.q₀.Coprime P.d :=
++    Nat.Coprime.of_dvd_left (P.q₀.dvd_mul_right _) (P.coprime_q₁_d 0)
++  have hd : P.d ≠ 2 := by
++    intro h
++    have hw := Nat.Coprime.of_dvd_left P.two_dvd_q₀ hc
++    rw [h] at hw
++    norm_num at hw
++  obtain ⟨V,hV⟩ := eventually_atTop.mp
++    ((AegisOmega.FixedRegion.tail hd hc).and (AegisOmega.FixedRegion.tail hd (Nat.coprime_one_left _)))
++  filter_upwards [eventually_ge_atTop (1:ℝ), tendsto_log_atTop.eventually_ge_atTop (V+1),
++      tendsto_log_atTop.eventually (fits (by norm_num : 2 ≤ 11) (by norm_num))] with x hx hv hf
++  intro v h
++  have hh := hV v (by
++    have hfit := hf.1
++    unfold cut at hfit
++    linarith only [hfit,h,hv,Real.log_nonneg hx])
++  have hx' := zero_le_one.trans hx
++  refine ⟨(mul_le_mul_of_nonneg_left (le_abs_self _) hx').trans (hh.1 x hx h),?_⟩
++  rw [← mul_neg]
++  exact (mul_le_mul_of_nonneg_left (neg_le_abs _) hx').trans (hh.2 x hx h)
++
++
++/-- The new prefactor is strict, for fixed parameters, on every large real argument. -/
++theorem fixed_real (P : Parameters) {c : ℝ} (hc : 57 * (P.q₀.totient:ℝ) < c) :
++    ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
++      c * ((3*log x)^11 * exp (fibreBudget (log x))^12) * √x := by
++  filter_upwards [all_real P (by norm_num) (by norm_num) (fixed_tail P) hc,
++    eventually_gt_atTop (1:ℝ)] with x h hx
++  rwa [formula 11 hx] at h
++
++/-- The old, larger profile can now carry **any positive** constant.
++The factor by which the auxiliary price falls is exhibited, including at c=57φ. -/
++theorem vanishing_ratio (P : Parameters) {δ : ℝ} (hd : 0 < δ) :
++    ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
++      δ * fibrePremium x * √x := by
++  let c : ℝ := 57 * (P.q₀.totient:ℝ) + 1
++  filter_upwards [fixed_real P (lt_add_one (57 * (P.q₀.totient:ℝ))),
++    Real.tendsto_log_atTop.eventually_ge_atTop (c/δ+1),
++    Real.tendsto_log_atTop.eventually_ge_atTop 1, eventually_gt_atTop (1:ℝ)] with x h hc hy hx
++  have hcx : c ≤ δ * (3 * log x)^15 := by
++    rw [mul_comm, ← div_le_iff₀ hd]
++    exact le_trans (by linarith only [hc,hy] : c / δ ≤ 3 * log x)
++      (le_self_pow₀ (by linarith only [hy]) (by norm_num))
++  apply h.trans
++  rw [fibre_formula hx]
++  have hlog : 0 < log x := log_pos hx
++  calc
++    _ ≤ (δ * (3 * log x)^15) * ((3 * log x)^11 * exp (fibreBudget (log x))^12) * √x :=
++      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hcx (by positivity)) (by positivity)
++    _ = _ := by ring
++
++#print axioms fixed_tail
++#print axioms fixed_real
++#print axioms vanishing_ratio
++end
++end AegisOmega.FibreFee
+diff --git a/research/ideas/mbr/AEGIS2112/fixed/AegisFixedRiemannV1.lean b/research/ideas/mbr/AEGIS2112/fixed/AegisFixedRiemannV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/fixed/AegisFixedRiemannV1.lean
+@@ -0,0 +1,91 @@
++import AegisFixedRealV1
++import AegisFibreBoundV1
++
++/-!
++# Transfer to the existing mesh of fourth powers
++
++Derived from the pinned AegisFibreBoundV1, AegisFibreRiemannV1, and
++AEGIS2012/split/proof/AegisSplitRiemannV1.lean at 8db0e426.
++The arithmetic geometry and initial analytic lemmas are based on
++Levent Alpöge's argument, readable edition by Anthropic, PBC, Apache 2.0.
++No previous terminal declaration is imported.
++-/
++namespace AegisOmega
++namespace Discrete.Lift
++open New Real Filter
++
++theorem fixed_envelope (P : Parameters) {C : ℝ} (hc : 4 * √20 < C) :
++    ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
++      exp (C * √(log x * log (log x))) * √x := by
++  filter_upwards [FibreFee.vanishing_ratio P (δ:=1) zero_lt_one,
++    fibre_above hc] with x h hx
++  rw [one_mul] at h
++  exact h.trans (mul_le_mul_of_nonneg_right (exp_le_exp.mpr hx) (sqrt_nonneg x))
++
++/-- Same envelope for every P, with an absolute coefficient. -/
++theorem fixed_18 (P : Parameters) :
++    ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
++      exp (18 * √(log x * log (log x))) * √x := by
++  apply fixed_envelope
++  have h : √(20:ℝ) < 18/4 := (Real.sqrt_lt (by norm_num) (by norm_num)).mpr (by norm_num)
++  linarith
++
++/-- Passing to a fixed power is only done after proving the real estimate. -/
++theorem fixed_power (P : Parameters) {β : ℝ} (hb : 1/2 < β) :
++    ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤ x ^ β := by
++  have a := sub_pos.mpr hb
++  have hlog := Real.isLittleO_log_id_atTop.def (show 0 < ((β - 1/2)/18)^2 by positivity)
++  filter_upwards [fixed_18 P, tendsto_log_atTop.eventually hlog,
++    eventually_gt_atTop (1:ℝ)] with x h h₁ hx
++  have hp := zero_lt_one.trans hx
++  have hy := Real.log_pos hx
++  rw [id_eq,Real.norm_of_nonneg hy.le] at h₁
++  have h₂ : log (log x) ≤ ((β - 1/2)/18)^2 * log x :=
++    (le_norm_self _).trans h₁
++  have hs : √(log x * log (log x)) ≤ (β-1/2)/18 * log x := by
++    apply Real.sqrt_le_iff.mpr
++    refine ⟨by positivity,?_⟩
++    exact (mul_le_mul_of_nonneg_left h₂ hy.le).trans_eq (by ring)
++  apply h.trans
++  rw [Real.sqrt_eq_rpow x, Real.rpow_def_of_pos hp, Real.rpow_def_of_pos hp, ← exp_add, exp_le_exp]
++  linarith only [hs]
++
++theorem fixed_samples : SampleInput := by
++  intro d inst hd β hb _
++  let P : Parameters := ⟨18480, d, dvd_rfl, inst.out, by omega⟩
++  obtain ⟨X,hX⟩ := eventually_atTop.mp (fixed_power P hb)
++  let a := |centre d 18480| + density 18480
++  have ha : 0 ≤ a := add_nonneg (abs_nonneg _) (density_pos _).le
++  have hβ : 0 ≤ β := by linarith
++  refine ⟨2^β + a, by positivity, ?_⟩
++  filter_upwards [eventually_ge_atTop (1:ℕ),
++    (tendsto_natCast_atTop_atTop (R:=ℝ)).eventually_ge_atTop X] with r hr hx
++  let t := r^4
++  have ht : r ≤ t := Nat.le_self_pow (by decide : 4 ≠ 0) _
++  have ht1 : (1:ℝ) ≤ t := by exact_mod_cast hr.trans ht
++  have hr' : (r:ℝ) ≤ t := by exact_mod_cast ht
++  have hnode := (node_interval d 18480 t).2
++  have hz : ((t:ℝ)+1) * primeRemainder d 18480 ((t:ℝ)+1) ≤ (↑t+1)^β :=
++    hX _ ((hx.trans hr').trans (le_add_of_nonneg_right zero_le_one))
++  have hu : ((t:ℝ)+1)^β ≤ (2:ℝ)^β * (t:ℝ)^β := by
++    rw [← mul_rpow (by norm_num) (by positivity)]
++    exact rpow_le_rpow (by positivity) (by linarith) hβ
++  have ha' := le_mul_of_one_le_right ha (one_le_rpow ht1 hβ)
++  refine ⟨t, le_rfl, Nat.pow_le_pow_left (Nat.le_succ _) 4, ?_⟩
++  unfold a at *
++  linarith only [hnode, hz, hu, ha', le_abs_self (centre d 18480)]
++
++end Discrete.Lift
++
++/-- Application of the degree-eleven bound with the actual signed prime input. -/
++theorem fixed_riemannHypothesis : _root_.RiemannHypothesis := by
++  exact Discrete.Lift.rh_of_samples Discrete.Lift.fixed_samples
++
++#check @fixed_riemannHypothesis
++#print _root_.RiemannHypothesis
++#print fixed_riemannHypothesis
++#print axioms Discrete.Lift.fixed_envelope
++#print axioms Discrete.Lift.fixed_power
++#print axioms Discrete.Lift.fixed_samples
++#print axioms fixed_riemannHypothesis
++end AegisOmega

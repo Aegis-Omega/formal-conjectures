@@ -1,0 +1,36 @@
+# AEGIS modules in the import closure of AegisMovingEta108V1 (Join, Lean 4.37.0-rc1) that import OAI modules directly
+AegisDworkInterfaceV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI
+AegisInertFieldV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobRestrict
+AegisMovingERHV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobHecke
+AegisMovingExcessV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Proof OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI
+AegisMovingOrderV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobZeta OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Zeta
+AegisMovingRelativeV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
+AegisMovingTransportV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
+AegisOAIWindowSliceV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Statement
+AegisPersistentBandV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Proof
+AegisPositiveShadowV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Select.Dominance
+AegisQuietPrimeV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ChebotarevProof OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Exists OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Theorem OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.UnboundedGain
+AegisSingleExcessV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Proof OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI
+
+# Same check for AegisMovingJointV1 in AEGIS-Moving-2812 (Lean 4.34.1) with the Inert base
+AegisDworkInterfaceV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI
+AegisInertFieldV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobRestrict
+AegisMovingERHV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobHecke
+AegisMovingExcessV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Proof OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI
+AegisMovingOrderV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobZeta OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Zeta
+AegisMovingRelativeV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
+AegisMovingTransportV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
+AegisOAIWindowSliceV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Statement
+AegisPersistentBandV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Proof
+AegisPositiveShadowV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Select.Dominance
+AegisQuietPrimeV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ChebotarevProof OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Exists OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Theorem OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.UnboundedGain
+AegisSingleExcessV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Proof OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI
+
+# AegisInertRiemannV1 in AEGIS-Inert-9239-2812
+AegisDworkInterfaceV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI
+AegisInertFieldV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobRestrict
+AegisOAIWindowSliceV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Statement
+AegisPersistentBandV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Proof
+AegisPositiveShadowV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Select.Dominance
+AegisQuietPrimeV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ChebotarevProof OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Exists OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Theorem OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.UnboundedGain
+AegisSingleExcessV1 <- OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Proof OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI

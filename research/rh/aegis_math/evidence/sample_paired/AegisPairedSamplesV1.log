@@ -1,0 +1,6 @@
+'AegisOmega.Paired.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Paired.arithmetic_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Paired.paired_riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem AegisOmega.Paired.paired_riemannHypothesis : RiemannHypothesis :=
+rh_of_samples arithmetic_samples
+replaying AegisPairedSamplesV1

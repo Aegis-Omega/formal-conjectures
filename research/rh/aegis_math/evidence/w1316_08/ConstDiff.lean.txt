@@ -1,0 +1,25 @@
+import Lean
+open Lean
+def main (args : List String) : IO Unit := do
+  let a := args[0]!; let b := args[1]!
+  let (ma, _) ← readModuleData a
+  let (mb, _) ← readModuleData b
+  let toMap (md : ModuleData) : Std.HashMap Name ConstantInfo :=
+    md.constants.foldl (fun m c => m.insert c.name c) {}
+  let A := toMap ma; let B := toMap mb
+  IO.println s!"imports A: {ma.imports.map (·.module)}"
+  IO.println s!"imports B: {mb.imports.map (·.module)}"
+  IO.println s!"constants A {A.size} B {B.size}"
+  let mut onlyA := 0; let mut onlyB := 0; let mut tyDiff := 0; let mut valDiff := 0; let mut kindDiff := 0
+  for (n, ca) in A.toList do
+    match B.get? n with
+    | none => onlyA := onlyA + 1; IO.println s!"ONLY_A {n}"
+    | some cb =>
+      if ca.type != cb.type then tyDiff := tyDiff + 1; IO.println s!"TYPE_DIFF {n}"
+      match ca, cb with
+      | .thmInfo _, .thmInfo _ => pure ()
+      | _, _ =>
+        if ca.value? != cb.value? then valDiff := valDiff + 1; IO.println s!"VALUE_DIFF {n}"
+  for (n, _) in B.toList do
+    if !(A.contains n) then onlyB := onlyB + 1; IO.println s!"ONLY_B {n}"
+  IO.println s!"SUMMARY onlyA={onlyA} onlyB={onlyB} typeDiff={tyDiff} nonThmValueDiff={valDiff}"

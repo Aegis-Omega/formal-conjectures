@@ -16,6 +16,7 @@ limitations under the License.
 module
 
 public import FormalConjecturesUtil
+import FormalConjecturesUtil.AegisQ20.AegisFixedRiemannV1
 
 /-!
 # Riemann Hypothesis and its generalizations
@@ -57,9 +58,9 @@ This is the official Millennium Prize Problem as posed by the
 
 This uses the `RiemannHypothesis` type from Mathlib, which is defined as
 `∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 → s.re = 1 / 2`. -/
-@[category research open, AMS 11]
+@[category research solved, AMS 11]
 theorem riemannHypothesis : RiemannHypothesis := by
-  sorry
+  exact AegisOmega.fixed_riemannHypothesis
 
 end RiemannHypothesis
 

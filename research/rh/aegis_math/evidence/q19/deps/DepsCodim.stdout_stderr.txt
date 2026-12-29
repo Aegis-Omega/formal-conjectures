@@ -1,0 +1,23 @@
+DepsCodim.lean:154:4: warning: The namespace `NDeps` is duplicated in the declaration `NDeps.NDeps.report`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+New.Data.square_cover_of_codim (21870)
+  New.Data.log_N_mem: YES; direct users (1): [New.Data.log_N_mem_Icc_logLevelTarget]
+  New.Data.log_N_mem_Icc: YES; direct users (2): [New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue, New.Data.N_le_pow]
+  New.Data.log_N_mem_Icc_logLevelTarget: YES; direct users (2): [New.Data.log_N_mem_Icc, New.Data.abs_log_mainSecondMoment_div_identitySecondMoment_sub_le]
+  New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue: YES; direct users (1): [New.Data.instHasLogLowerCastRealNHMulOfNatLogB]
+  New.Data.N_prime: YES; direct users (19): [New.Data.instFactPrimeN, New.Data.log_pow_div_pow_sub_one_le, New.Data.finrank_ker_one_sub_scalingGenerator_le, New.Data.exists_space_isStd_of_le_and_gram_eq_of_lt, New.Data.prime_of_mem_smallNonsplitPrimes_union, New.Data.exists_poincareAt_eq_poincareMap_comp, New.Data.scaledSiegelConst_le, New.Data.pow_div_le_pow_sub_one, New.Data.filling_fits, New.Data.prod_frameMass_mul_openCellConst_eq, New.Data.frameMass_pos, New.Data.prod_frameMass_mul_le]
+  New.Data.N_modEq_one_q₂_sq: YES; direct users (1): [New.Data.N_modEq_one]
+  New.Data.piN_mul_star: YES; direct users (6): [New.Data.piN_ne_zero._proof_1_4, New.Data.piN_mul_star_eq_N_mul_one, New.Data.doubleLiftEvalY._proof_24, New.Data.intValuation_piN, New.Data.isSplitLevel_piNPlaces, New.Data.isSplitSquarefree_piNIdele]
+  New.Filling.piN_mul_star: YES; direct users (7): [New.Filling.genIndex_piN_eq_pow, New.Filling.piNAt_mul_star, New.Filling.toLatticeBasis._proof_1, New.Filling.orbitPoint_top_translateByClassReps_inv._simp_1_4, New.Filling.exists_classBasis_eq_fromBlocks, New.Filling.range_inclHFin._simp_1_3, New.Filling.classCoord_conj_splitGram]
+  New.Data.f_div_N_sub_one_le: no
+AegisOmega.Discrete.Lift.sixth_balance_of_codim (40301)
+  New.Data.log_N_mem: YES; direct users (1): [New.Data.log_N_mem_Icc_logLevelTarget]
+  New.Data.log_N_mem_Icc: YES; direct users (3): [New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue, New.Data.level_cost, New.Data.N_le_pow]
+  New.Data.log_N_mem_Icc_logLevelTarget: YES; direct users (3): [New.Data.log_N_mem_Icc, New.Data.mul_jetSize_sub_mainPrimeSum_sub_le, New.Data.abs_log_mainSecondMoment_div_identitySecondMoment_sub_le]
+  New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue: YES; direct users (8): [New.Data.IsChainDatum.exists_isWeakChainDatum_compositeLift_eq, New.Data.sum_log_smallNonsplitPrimes_union_le, New.Data.levelFee_nonneg, New.Data.levelFee_sum, New.Data.card_stdClasses_le_exp, New.Data.level_colength, New.Data.weylNormSq_restrictedChain_square, New.Data.instHasLogLowerCastRealNHMulOfNatLogB]
+  New.Data.N_prime: YES; direct users (22): [New.Data.gaugeLe_compositeLift_at_N, New.Data.prime_of_mem_smallNonsplitPrimes_union, New.Data.pow_div_le_pow_sub_one, New.Data.prod_frameMass_mul_openCellConst_eq, New.Data.prod_frameMass_mul_le, New.Data.log_prod_frameMass, New.Data.filling, New.Data.card_sq_mul_mass_mul_prod_le, New.Data.IsSmallNonsplit.not_dvd_M_mul_N._proof_1_10, New.Data.instFactPrimeN, New.Data.log_pow_div_pow_sub_one_le, New.Data.finrank_ker_one_sub_scalingGenerator_le]
+  New.Data.N_modEq_one_q₂_sq: YES; direct users (1): [New.Data.N_modEq_one]
+  New.Data.piN_mul_star: YES; direct users (9): [New.Data.piN_ne_zero._proof_1_4, New.Data.IsMarked.maxCompactAt_le_levelX, New.Data.weylNormSq_restrictToY_le, New.Data.intValuation_piN, New.Data.isSplitSquarefree_piNIdele, New.Data.piN_mul_star_eq_N_mul_one, New.Data.doubleLiftEvalY._proof_24, New.Data.card_stdClasses_le_exp._simp_1_2, New.Data.isSplitLevel_piNPlaces]
+  New.Filling.piN_mul_star: YES; direct users (7): [New.Filling.genIndex_piN_eq_pow, New.Filling.piNAt_mul_star, New.Filling.orbitPoint_top_translateByClassReps_inv._simp_1_4, New.Filling.exists_classBasis_eq_fromBlocks, New.Filling.toLatticeBasis._proof_1, New.Filling.range_inclHFin._simp_1_3, New.Filling.classCoord_conj_splitGram]
+  New.Data.f_div_N_sub_one_le: no

@@ -1,0 +1,11 @@
+DepsTop.lean:29:4: warning: The namespace `NDeps` is duplicated in the declaration `NDeps.NDeps.report`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+AegisOmega.Discrete.Lift.sixth_samples (40629)
+  New.Data.log_N_mem: YES; direct users (1): [New.Data.log_N_mem_Icc_logLevelTarget]
+  New.Data.log_N_mem_Icc: YES; direct users (3): [New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue, New.Data.level_cost, New.Data.N_le_pow]
+  New.Data.log_N_mem_Icc_logLevelTarget: YES; direct users (3): [New.Data.log_N_mem_Icc, New.Data.mul_jetSize_sub_mainPrimeSum_sub_le, New.Data.abs_log_mainSecondMoment_div_identitySecondMoment_sub_le]
+  New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue: YES; direct users (8): [New.Data.IsChainDatum.exists_isWeakChainDatum_compositeLift_eq, New.Data.sum_log_smallNonsplitPrimes_union_le, New.Data.levelFee_nonneg, New.Data.levelFee_sum, New.Data.card_stdClasses_le_exp, New.Data.level_colength, New.Data.weylNormSq_restrictedChain_square, New.Data.instHasLogLowerCastRealNHMulOfNatLogB]
+  New.Data.instHasLogLowerCastRealNHMulOfNatLogB: YES; direct users (9): [New.Data.filling._proof_58, New.Data.level_colength, New.Data.levelPrime_mem_Ioo, New.Data.sum_two_div_two_pow_le_log_sub, New.Data.f_div_N_sub_one_le, New.Data.thin_colength, New.Data.IsSmallNonsplit.not_dvd_M_mul_N, New.Data.filling._proof_87, New.Data.log_squareFactor_le]
+  New.Data.logLevelTarget_mem_Icc: YES; direct users (1): [New.Data.log_N_mem_Icc]
+  New.Data.logLevelTarget: YES; direct users (7): [New.Data.log_N_mem_Icc, New.Data.logLevelTarget_mem_Icc, New.Data.mul_jetSize_sub_mainPrimeSum_sub_le, New.Data.logLevelTarget_eq_logLevelMin, New.Data.abs_log_mainSecondMoment_div_identitySecondMoment_sub_le, New.Data.log_N_mem_Icc_logLevelTarget, New.Data.logLevelTarget.eq_1]

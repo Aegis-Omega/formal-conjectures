@@ -1,0 +1,44 @@
+STATEMENT_EQUAL 52601 mismatch=0
+EDGES 4028421
+TYPE AegisOmega.Inert.inert_riemannHypothesis : _root_.RiemannHypothesis
+RH_IN_TYPE [AegisOmega.Inert.inert_riemannHypothesis, AegisOmega.Inert.reflect_upper]
+AXIOMS [propext, Classical.choice, Quot.sound]
+CLOSED 124087
+NODE AegisOmega.Inert.inert_riemannHypothesis owner=AegisInertRiemannV1 size=124087 rh=true
+USES AegisOmega.Inert.inert_riemannHypothesis AegisOmega.Inert.reflect_upper direct=true
+USES AegisOmega.Inert.inert_riemannHypothesis AegisOmega.Inert.inert_zero_exclusion direct=true
+NODE AegisOmega.Inert.reflect_upper owner=AegisInertRiemannV1 size=53518 rh=true
+NODE AegisOmega.Inert.inert_zero_exclusion owner=AegisInertRiemannV1 size=124061 rh=false
+USES AegisOmega.Inert.inert_zero_exclusion AegisOmega.Inert.detected_channel direct=true
+USES AegisOmega.Inert.inert_zero_exclusion AegisOmega.Inert.auxiliary direct=true
+NODE AegisOmega.Inert.detected_channel owner=AegisInertDetectorV1 size=87168 rh=false
+USES AegisOmega.Inert.detected_channel AegisOmega.Inert.exact_detector direct=false
+USES AegisOmega.Inert.detected_channel AegisOmega.Inert.both_weights direct=true
+USES AegisOmega.Inert.detected_channel AegisOmega.Inert.real_inert direct=true
+USES AegisOmega.Inert.detected_channel AegisOmega.Inert.persistent direct=false
+USES AegisOmega.Inert.detected_channel AegisOmega.Inert.one_row direct=false
+USES AegisOmega.Inert.detected_channel AegisOmega.Inert.single_excess direct=false
+NODE AegisOmega.Inert.auxiliary owner=AegisQuietPrimeV1 size=117416 rh=false
+USES AegisOmega.Inert.auxiliary OAI.NumberTheory.ExtendedRiemannHypothesis.arithmeticBound direct=false
+USES AegisOmega.Inert.auxiliary OAI.NumberTheory.ExtendedRiemannHypothesis.gainLowerBound direct=false
+NODE OAI.NumberTheory.ExtendedRiemannHypothesis.arithmeticBound owner=OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Theorem size=99586 rh=false
+NODE OAI.NumberTheory.ExtendedRiemannHypothesis.gainLowerBound owner=OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.UnboundedGain size=84442 rh=false
+NODE AegisOmega.Inert.exact_detector owner=AegisInertDetectorV1 size=74144 rh=false
+USES AegisOmega.Inert.exact_detector AegisOmega.KernelMean.Packet.Dyadic.joint_selection direct=true
+USES AegisOmega.Inert.exact_detector AegisOmega.Bagua.divisors_free direct=true
+NODE AegisOmega.Inert.both_weights owner=AegisInertResiduesV1 size=84627 rh=false
+USES AegisOmega.Inert.both_weights AegisOmega.Inert.third_abscissa direct=false
+USES AegisOmega.Inert.both_weights AegisOmega.Inert.frob_sign direct=false
+USES AegisOmega.Inert.both_weights AegisOmega.Inert.transfer direct=false
+NODE AegisOmega.Inert.real_inert owner=AegisInertResiduesV1 size=60198 rh=false
+NODE AegisOmega.Inert.persistent owner=AegisPersistentBandV1 size=64833 rh=false
+NODE AegisOmega.Inert.one_row owner=AegisPositiveShadowV1 size=16917 rh=false
+NODE AegisOmega.Inert.single_excess owner=AegisSingleExcessV1 size=50785 rh=false
+NODE AegisOmega.Inert.third_abscissa owner=AegisThirdTailV1 size=49067 rh=false
+NODE AegisOmega.Inert.frob_sign owner=AegisInertFrobV1 size=39012 rh=false
+NODE AegisOmega.Inert.transfer owner=AegisDworkInterfaceV1 size=48024 rh=false
+NODE AegisOmega.KernelMean.Packet.Dyadic.joint_selection owner=AegisPure9239V1 size=73488 rh=false
+NODE AegisOmega.Bagua.divisors_free owner=AegisBaguaLevelsV1 size=57691 rh=false
+REBIND AegisOmega.Inert.detected_channel 87168 external_imports=0 parts=58 deltas=0
+REBIND AegisOmega.Inert.inert_zero_exclusion 124061 external_imports=0 parts=83 deltas=0
+REBIND AegisOmega.Inert.inert_riemannHypothesis 124087 external_imports=0 parts=84 deltas=0

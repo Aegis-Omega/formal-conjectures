@@ -1,0 +1,33 @@
+DepsLevel.lean:29:4: warning: The namespace `NDeps` is duplicated in the declaration `NDeps.NDeps.report`.
+
+Note: This linter can be disabled with `set_option linter.dupNamespace false`
+New.Data.levelFee_nonneg (4107)
+  New.Data.log_N_mem: YES; direct users (1): [New.Data.log_N_mem_Icc_logLevelTarget]
+  New.Data.log_N_mem_Icc: YES; direct users (1): [New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue]
+  New.Data.log_N_mem_Icc_logLevelTarget: YES; direct users (1): [New.Data.log_N_mem_Icc]
+  New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue: YES; direct users (1): [New.Data.levelFee_nonneg]
+  New.Data.N_prime: no
+  New.Data.N_modEq_one_q₂_sq: no
+  New.Data.piN_mul_star: no
+  New.Filling.piN_mul_star: no
+  New.Data.f_div_N_sub_one_le: no
+New.Data.levelFee_sum (4116)
+  New.Data.log_N_mem: YES; direct users (1): [New.Data.log_N_mem_Icc_logLevelTarget]
+  New.Data.log_N_mem_Icc: YES; direct users (1): [New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue]
+  New.Data.log_N_mem_Icc_logLevelTarget: YES; direct users (1): [New.Data.log_N_mem_Icc]
+  New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue: YES; direct users (1): [New.Data.levelFee_sum]
+  New.Data.N_prime: no
+  New.Data.N_modEq_one_q₂_sq: no
+  New.Data.piN_mul_star: no
+  New.Filling.piN_mul_star: no
+  New.Data.f_div_N_sub_one_le: no
+New.Data.level_colength (10005)
+  New.Data.log_N_mem: YES; direct users (1): [New.Data.log_N_mem_Icc_logLevelTarget]
+  New.Data.log_N_mem_Icc: YES; direct users (1): [New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue]
+  New.Data.log_N_mem_Icc_logLevelTarget: YES; direct users (1): [New.Data.log_N_mem_Icc]
+  New.Data.instHasLogBoundLogCastRealNHAddHDivLogXOfNatLogBIteEqBoolTrue: YES; direct users (3): [New.Data.level_colength, New.Data.IsChainDatum.exists_isWeakChainDatum_compositeLift_eq, New.Data.instHasLogLowerCastRealNHMulOfNatLogB]
+  New.Data.N_prime: YES; direct users (5): [New.Data.IsSmallNonsplit.not_dvd_M_mul_N._proof_1_10, New.Data.instFactPrimeN, New.Data.cast_N_sub_one_ne_zero, New.Data.gaugeLe_compositeLift_at_N, New.Data.schrodingerOpAt_directDatum_mem_raises]
+  New.Data.N_modEq_one_q₂_sq: YES; direct users (1): [New.Data.N_modEq_one]
+  New.Data.piN_mul_star: YES; direct users (5): [New.Data.piN_ne_zero._proof_1_4, New.Data.isSplitLevel_piNPlaces, New.Data.piN_mul_star_eq_N_mul_one, New.Data.IsMarked.maxCompactAt_le_levelX, New.Data.intValuation_piN]
+  New.Filling.piN_mul_star: no
+  New.Data.f_div_N_sub_one_le: no

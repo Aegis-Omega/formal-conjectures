@@ -1,0 +1,1188 @@
+diff --git a/Q17/Full.lean b/Q17/Full.lean
+new file mode 100644
+--- /dev/null
++++ b/Q17/Full.lean
+@@ -0,0 +1,171 @@
++import Lean4Lean.Replay
++
++/-! Q16 follow-up. Use the original AEGIS1912 second-driver checks and the
++    exact AEGIS2012/split proof traversal. Load no modules from the proof
++    into the starting kernel. This is a local comparison, with the explicit
++    one-line lookup change in Lean4Lean.TypeChecker. -/
++
++open Lean
++
++private def reject {α} (s : String) : IO α := throw <| IO.userError s
++
++private def standardAxioms : List Name := [`propext, `Classical.choice, `Quot.sound]
++
++private def blocked : List Name :=
++  [`sorryAx, `Lean.ofReduceBool, `Lean.ofReduceNat, `Lean.trustCompiler, `OAI, `AegisOmega.riemannHypothesis,
++    `AegisOmega.quadratic_riemannHypothesis, `AegisOmega.seven_sixths_riemannHypothesis]
++
++/-- For the generated constructors and recursors, use Lean4Lean's own comparison
++(which identifies alpha-equivalent expressions). Compare every source body,
++including opaque and theorem bodies, by exact expression equality. -/
++private def matchesInput (x y : ConstantInfo) : Bool :=
++  x.name == y.name && x.levelParams == y.levelParams && x.type == y.type &&
++    match x, y with
++    | .axiomInfo a, .axiomInfo b => a == b && a.type.equal b.type
++    | .defnInfo a, .defnInfo b => a == b && a.type.equal b.type && a.value.equal b.value
++    | .thmInfo a, .thmInfo b => a == b && a.type.equal b.type && a.value.equal b.value
++    | .opaqueInfo a, .opaqueInfo b => a == b && a.type.equal b.type && a.value.equal b.value
++    | .inductInfo a, .inductInfo b =>
++        a.numParams == b.numParams && a.numIndices == b.numIndices &&
++        a.all == b.all && a.ctors == b.ctors && a.numNested == b.numNested &&
++        a.isRec == b.isRec && a.isUnsafe == b.isUnsafe && a.isReflexive == b.isReflexive
++    | .ctorInfo a, .ctorInfo b => a == b
++    | .recInfo a, .recInfo b => a == b
++    | .quotInfo a, .quotInfo b => a.kind.ctorIdx == b.kind.ctorIdx
++    | _, _ => false
++
++private def inspectGoal (root target : Name) (get : Name → Option ConstantInfo) :
++    IO TheoremVal := do
++  let some (.thmInfo th) := get root | reject s!"not a theorem: {root}"
++  unless th.levelParams.isEmpty && th.type.equal (mkConst target) do
++    reject s!"unexpected theorem type: {root}"
++  let some (.defnInfo pred) := get target | reject s!"not a definition: {target}"
++  unless pred.levelParams.isEmpty && pred.type.equal (.sort .zero) do
++    reject s!"expected a closed proposition: {target}"
++  return th
++
++private def readChecked (path : System.FilePath) (imports : Array Import) : IO ModuleData := do
++  let (data, _) ← readModuleData path
++  unless data.imports == imports do reject s!"unexpected import list: {path}"
++  unless !data.isModule && data.entries.isEmpty && data.extraConstNames.isEmpty &&
++      data.constNames == data.constants.map (·.name) do
++    reject s!"unexpected ModuleData fields: {path}"
++  return data
++
++private def deps (c : ConstantInfo) : List Name :=
++  let extra := match c with
++    | .inductInfo i => i.all
++    | .ctorInfo k => [k.induct]
++    | .recInfo r => r.rules.flatMap (fun u => u.rhs.getUsedConstantsAsSet.toList)
++    | .quotInfo _ => [`Eq]
++    | _ => []
++  extra ++ c.getUsedConstantsAsSet.toList
++
++
++private partial def walk (tab : Std.HashMap Name ConstantInfo) (queue : List Name)
++    (seen : Std.HashSet Name := {}) : IO (Std.HashSet Name) := do
++  match queue with
++  | [] => return seen
++  | n :: ns =>
++    if seen.contains n then return ← walk tab ns seen
++    let some ci := tab[n]? | reject s!"missing dependency {n}"
++    return ← walk tab (deps ci ++ ns) (seen.insert n)
++
++private def loadRoot (base : System.FilePath) (root : Name) :
++    IO (Array (Array ConstantInfo)) := do
++  let imports : Array Import := (Array.range 32).map fun i =>
++    { module := (if [24,26,27,28,29,30,31].contains i then s!"SixthCommon{i}" else s!"AegisRHPiece{i}").toName }
++  let delta ← readChecked (base / "AegisSplitDelta.olean") imports
++  unless delta.constants.size == 346 do reject "split delta count"
++  let mut blocks := #[]
++  let mut table : Std.HashMap Name ConstantInfo := .emptyWithCapacity 218509
++  for i in imports do
++    let data ← readChecked (base / (i.module.toString ++ ".olean")) #[]
++    blocks := blocks.push data.constants
++  blocks := blocks.push delta.constants
++  for block in blocks do
++    for c in block do
++      if table.contains c.name then reject s!"duplicate {c.name}"
++      table := table.insert c.name c
++  unless table.size == 218509 do reject s!"wrong pool size {table.size}"
++  let needed ← walk table [root]
++  unless needed.size == 218465 do reject s!"wrong reachable count {needed.size}"
++  unless delta.constants.all (fun c => needed.contains c.name) do reject "unused delta"
++  let types ← walk table [`RiemannHypothesis]
++  unless types.size == 52533 do reject s!"wrong statement cone {types.size}"
++  IO.println s!"POOL files=33 constants={table.size} root_cone={needed.size} unused={table.size-needed.size} statement={types.size}"
++  return blocks.map (fun b => b.filter fun c => needed.contains c.name)
++
++def main (args : List String) : IO Unit := do
++  let [_sysroot, dir, period] := args | reject "expected sysroot, slice folder, PeriodCoefficients object"
++  let root := `AegisOmega.split_riemannHypothesis
++  let target := `RiemannHypothesis
++  let tilt := `New.Variety.tiltTheory
++  let blocks ← loadRoot dir root
++  let total := blocks.foldl (fun n cs => n + cs.size) 0
++  unless total == 218465 do reject "incomplete cone"
++  let (raw, _) ← readModuleData period
++  let some original := raw.constants.find? (·.name == tilt) | reject "no tilt in original"
++  let some copy := (blocks.flatMap id).find? (·.name == tilt) | reject "no tilt in proof cone"
++  unless (copy matches .defnInfo _) && matchesInput original copy do reject "tilt differs"
++  IO.println "TILT_REACHABLE true MODULE_MATCH exact_type=true exact_body=true"
++  let mut decls : Std.HashMap Name ConstantInfo := .emptyWithCapacity total
++  let mut direct := 0
++  let mut families := 0
++  let mut quotEntries := 0
++  let mut ax := 0
++  for block in blocks do
++    for ci in block do
++      if ci.isUnsafe || ci.isPartial then reject s!"unsafe or partial declaration: {ci.name}"
++      if blocked.any (·.isPrefixOf ci.name) then reject s!"forbidden dependency: {ci.name}"
++      if decls.contains ci.name then reject s!"duplicate: {ci.name}"
++      decls := decls.insert ci.name ci
++      match ci with
++      | .axiomInfo a =>
++        unless standardAxioms.contains a.name do reject s!"unexpected axiom: {a.name}"
++        IO.println s!"AXIOM {a.name}"
++        ax := ax + 1
++        direct := direct + 1
++      | .defnInfo _ | .opaqueInfo _ | .thmInfo _ => direct := direct + 1
++      | .inductInfo i =>
++        unless i.all.contains i.name do reject s!"malformed inductive: {i.name}"
++        if i.all.head? == some i.name then families := families + 1
++      | .quotInfo _ => quotEntries := quotEntries + 1
++      | .ctorInfo _ | .recInfo _ => pure ()
++  unless ax == standardAxioms.length do reject "expected all three standard axioms"
++  unless decls.size == total do reject "declaration table incomplete"
++
++  let before ← inspectGoal root target (fun n => decls[n]?)
++  let start := (← mkEmptyEnvironment (trustLevel := 0)).toKernelEnv
++  unless !start.constants.stage₁ && start.constants.fold (fun _ _ _ => false) true && !start.quotInit &&
++      start.header.imports.isEmpty && start.header.trustLevel == 0 do
++    reject "nonempty kernel environment"
++  IO.println s!"INPUT constants={decls.size} imports=0 unsafe=0 partial=0 duplicates=0 axioms={ax}"
++  IO.println s!"START checker=Lean4Lean empty=true trust=0 compare=false checkQuot=true root={root}"
++  (← IO.getStdout).flush
++  let ctx : Lean4Lean.Replay.Context := { newConstants := decls, checkQuot := true, verbose := true }
++  let (added, result) ← Lean4Lean.Replay.replay ctx start
++  unless added == direct + families + quotEntries do
++    reject s!"replay count mismatch: {added}, expected {direct + families + quotEntries}"
++  let mut found := 0
++  for block in blocks do
++    for ci in block do
++      let some got := result.find? ci.name | reject s!"missing from result: {ci.name}"
++      unless matchesInput ci got do reject s!"changed in result: {ci.name}"
++      found := found + 1
++  unless found == total do reject "incomplete coverage"
++  let mut extras := 0
++  for (n, ci) in result.constants do
++    if !decls.contains n then
++      match ci with
++      | .recInfo _ | .quotInfo _ => extras := extras + 1
++      | _ => reject s!"unexpected generated entry: {n}"
++  let some tiltAfter := result.find? tilt | reject "no tilt in final kernel"
++  unless matchesInput original tiltAfter do reject "tilt changed in kernel"
++  IO.println "TILT_RECHECK exact_type=true exact_body=true"
++  let after ← inspectGoal root target result.find?
++  unless before.value.equal after.value do reject "terminal proof changed"
++  IO.println s!"REPLAY add_calls={added} direct={direct} inductive_blocks={families} quotient_calls={quotEntries}"
++  IO.println s!"COVERAGE matched={found} missing=0 mismatches=0 generated_extra={extras}"
++  IO.println s!"ACCEPTED theorem={root} type={target} exact_type=true exact_body=true"
++
+diff --git a/Q17/Control.lean b/Q17/Control.lean
+new file mode 100644
+--- /dev/null
++++ b/Q17/Control.lean
+@@ -0,0 +1,40 @@
++import Lean4Lean.Replay
++
++/-! Negative control on the actual header and type. Deliberately replace only the
++    value with a closed proof of True, without importing the target itself. -/
++open Lean
++
++private def failTest {α} (msg : String) : IO α := throw (IO.userError msg)
++
++unsafe def main (args : List String) : IO Unit := do
++  let [sysroot] := args | failTest "expected sysroot"
++  initSearchPath sysroot
++  let moduleName := `Lib.PadicComparison.Primitive.PeriodCoefficients
++  let name := `New.Variety.tiltTheory
++  let (md, _) ← readModuleData (← findOLean moduleName)
++  let (_, is) ← (importModulesCore md.imports).run
++  let start ← match Kernel.Environment.finalizeImport is md.imports moduleName 0 with
++    | .ok k => pure k
++    | .error _ => failTest "import error"
++  unless (start.find? name).isNone do failTest "target already present"
++  let some (.defnInfo target) := md.constants.find? (·.name == name) | failTest "target missing"
++  let deps := target.type.getUsedConstants
++  let mut table : Std.HashMap Name ConstantInfo := {}
++  for ci in md.constants do
++    if ci.name != name then table := table.insert ci.name ci
++  let mut k := start
++  for n in deps do
++    if (k.find? n).isNone then
++      let remaining := table.filter fun x _ => (k.find? x).isNone
++      let (_, out) ← Lean4Lean.Replay.replay { newConstants := remaining } k (some n)
++      k := out
++    unless (k.find? n).isSome do failTest s!"missing type dependency {n}"
++  unless (k.find? name).isNone && target.safety == .safe do failTest "not clean"
++  let wrong := {target with value := mkConst ``True.intro}
++  unless wrong.type.equal target.type && !wrong.value.equal target.value do failTest "bad mutation"
++  match Lean4Lean.addDecl k (.defnDecl wrong) true with
++  | .error (.declTypeMismatch _ (.defnDecl bad) ty) =>
++    unless bad.name == name && ty.isConstOf ``True do failTest "unexpected type error"
++    IO.println s!"CONTROL_OK {name} value=True.intro type=unchanged rejected=declTypeMismatch"
++  | .error _ => failTest "unexpected exception"
++  | .ok _ => failTest "incorrect body accepted"
+diff --git a/Q17/One.lean b/Q17/One.lean
+new file mode 100644
+--- /dev/null
++++ b/Q17/One.lean
+@@ -0,0 +1,15 @@
++import Lean4Lean.Replay
++
++/-! Run Lean4Lean on the complete, fixed, Q16 outstanding module. -/
++
++open Lean
++
++unsafe def main (args : List String) : IO Unit := do
++  let [sysroot] := args | throw <| IO.userError "expected the pinned Lean sysroot"
++  initSearchPath sysroot
++  let mod := `Lib.PadicComparison.Primitive.PeriodCoefficients
++  IO.println s!"MODULE {mod} {← findOLean mod}"
++  IO.println "MODE Lean4Lean.Replay.replayFromImports verbose=true compare=false fuel=default"
++  let count ← Lean4Lean.Replay.replayFromImports mod (verbose := true) (compare := false)
++  unless count > 0 do throw <| IO.userError "no declarations checked"
++  IO.println s!"ACCEPTED {mod} add_calls={count}"
+diff --git a/Q17/RestoreDelta.lean b/Q17/RestoreDelta.lean
+new file mode 100644
+--- /dev/null
++++ b/Q17/RestoreDelta.lean
+@@ -0,0 +1,74 @@
++import Lean.Replay
++
++/-!
++This utility is separate from the proof. Run in a clean directory with the
++delta .olean and removed.tsv. Verify the old SHA-256 manifest before reading,
++and DELTAVII.sha256 afterwards. It needs no Mathlib or project imports.
++-/
++open Lean
++private def requireTest (b : Bool) (s : String) : IO Unit := do
++  unless b do throw <| IO.userError s
++
++private def exportPart (i : Nat) (orig : System.FilePath) (nm : Name)
++    (discarded : Std.HashSet String) (newTerms : Std.HashSet Name) (cmp : Option System.FilePath) :
++    IO Nat := do
++  let old := s!"AegisRHPiece{i}"
++  if discarded.isEmpty then
++    requireTest (nm == old.toName) s!"bad reference {i}"
++    return 0
++  let stem := s!"SixthCommon{i}"
++  requireTest (nm == stem.toName) s!"bad filtered reference {i}"
++  let (p,_) ← readModuleData (orig / (old ++ ".olean"))
++  requireTest (!p.isModule && p.imports.isEmpty && p.entries.isEmpty &&
++    p.extraConstNames.isEmpty && p.constNames == p.constants.map (·.name)) s!"invalid header {old}"
++  let mut keep := #[]
++  let mut removed : Std.HashSet String := {}
++  for c in p.constants do
++    let str := c.name.toString
++    if discarded.contains str then
++      requireTest (!(removed.contains str)) s!"ambiguous name {str}"
++      removed := removed.insert str
++    else
++      requireTest (!newTerms.contains c.name && c.name != `AegisOmega.riemannHypothesis) s!"overlap {str}"
++      keep := keep.push c
++  requireTest (removed.size == discarded.size) s!"unknown name {i}"
++  let f := stem ++ ".olean"
++  requireTest (!(← System.FilePath.pathExists f)) s!"refusing to overwrite {f}"
++  saveModuleData f nm { p with constants := keep, constNames := keep.map (·.name) }
++  if let some other := cmp then
++    let r ← IO.Process.output {cmd := "cmp", args := #["--", f, (other / f).toString]}
++    requireTest (r.exitCode == 0) s!"binary compare failed for {f}"
++    IO.FS.removeFile f
++  IO.println s!"{f} retained={keep.size} removed={removed.size} cmp={cmp.isSome}"
++  (← IO.getStdout).flush
++  return removed.size
++
++unsafe def main (args : List String) : IO Unit := do
++  let base :: rest := args | throw <| IO.userError "supply the base path"
++  let cmp : Option System.FilePath ← match rest with
++    | [] => pure none
++    | ["--compare-only", p] => pure (some p)
++    | _ => throw <| IO.userError "usage: base [--compare-only existing-output-dir]"
++  let stem := "AegisSixthDelta"
++  let (d,_) ← readModuleData (stem ++ ".olean")
++  requireTest (!d.isModule && d.imports.size == 32 && d.constants.size == 261 &&
++    d.constNames == d.constants.map (·.name) && d.entries.isEmpty && d.extraConstNames.isEmpty)
++    "bad delta"
++  let news := Std.HashSet.ofArray d.constNames
++  requireTest (news.size == 261 && news.contains `AegisOmega.seven_sixths_riemannHypothesis &&
++    !(news.contains `AegisOmega.riemannHypothesis) &&
++    !(news.contains `AegisOmega.quadratic_riemannHypothesis)) "unexpected new declarations"
++  let mut sets : Array (Std.HashSet String) := Array.replicate 32 {}
++  for row in ← IO.FS.lines (stem ++ ".removed.tsv") do
++    let [idx,name] := row.splitOn "\t" | throw <| IO.userError "bad row"
++    let some i := idx.toNat? | throw <| IO.userError "bad index"
++    if h : i < sets.size then
++      let s := sets[i]
++      requireTest (!s.contains name && !name.isEmpty) "invalid or repeated removal"
++      sets := sets.set i (s.insert name)
++    else throw <| IO.userError "index out of range"
++  let mut count := 0
++  for i in [:32] do
++    count := count + (← exportPart i base d.imports[i]!.module sets[i]! news cmp)
++  requireTest (count == 268) "incomplete deletion"
++  IO.println s!"RESTORED removed={count} added={news.size} compareOnly={cmp.isSome}"
+diff --git a/Q17/Compare.lean b/Q17/Compare.lean
+new file mode 100644
+--- /dev/null
++++ b/Q17/Compare.lean
+@@ -0,0 +1,33 @@
++import Lean.Replay
++import Lean.Util.FoldConsts
++
++/-! Check two versions of PeriodCoefficients, including hidden declarations. -/
++open Lean
++private def same (a b : ConstantInfo) : Bool :=
++  a.name == b.name && a.levelParams == b.levelParams &&
++    a.type.equal b.type &&
++    match a.value? (allowOpaque := true), b.value? (allowOpaque := true) with
++    | some x, some y => x.equal y
++    | none, none => true
++    | _, _ => false
++
++def main (args : List String) : IO Unit := do
++  let [a, b] := args | throw <| IO.userError "expected two .olean paths"
++  let (old, _) ← readModuleData a
++  let (new, _) ← readModuleData b
++  unless old.imports == new.imports do throw <| IO.userError "imports differ"
++  IO.println s!"ORIGINAL {old.constants.size} REVISED {new.constants.size} SAME_IMPORTS {old.imports.size}"
++  let mut ident := 0
++  for c in old.constants do
++    if let some d := new.constants.find? (·.name == c.name) then
++      unless same c d do
++        IO.println s!"DIFF {c.name} type_equal={c.type.equal d.type} levels_equal={c.levelParams == d.levelParams}"
++        let a := c.getUsedConstantsAsSet
++        let b := d.getUsedConstantsAsSet
++        for n in a.toList do if !b.contains n then IO.println s!"- {n}"
++        for n in b.toList do if !a.contains n then IO.println s!"+ {n}"
++      if same c d then ident := ident + 1
++    else IO.println s!"GONE {c.name}"
++  for c in new.constants do
++    unless old.constNames.contains c.name do IO.println s!"NEW {c.name}"
++  IO.println s!"EXACT_TYPES_AND_BODIES {ident}"
+diff --git a/direct/DirectIdentity.lean b/direct/DirectIdentity.lean
+new file mode 100644
+--- /dev/null
++++ b/direct/DirectIdentity.lean
+@@ -0,0 +1,49 @@
++import Lib.PadicComparison.Primitive.PeriodCoefficients
++import Lean.Util.FoldConsts
++
++/-! Name the six revised constants in a fresh namespace, using their
++actual types and values. The kernel checks them again before the equality. -/
++open Lean
++
++run_cmd Lean.Elab.Command.liftCoreM do
++  let file := "obj/Lib/PadicComparison/Primitive/PeriodCoefficients.olean"
++  let (m, _) ← readModuleData file
++  let t := `New.Variety.tiltTheory
++  let names := [t, t ++ `_proof_9, t ++ `_proof_11, t ++ `_proof_12, t ++ `_proof_13, t ++ `match_1]
++  let ren := fun n : Name => if names.contains n then `DirectProof ++ n else n
++  let castTerm := fun e : Expr => e.replace fun x => match x with
++    | .const n u => if names.contains n then some (mkConst (ren n) u) else none
++    | _ => none
++  let mut todo := names
++  for _ in names do
++    let mut next := []
++    for n in todo do
++      let some c := m.constants.find? (·.name == n) | throwError "not found {n}"
++      let some v := c.value? (allowOpaque := true) | throwError "no value {n}"
++      let ty := castTerm c.type
++      let val := castTerm v
++      let env ← getEnv
++      if (ty.getUsedConstants ++ val.getUsedConstants).all (env.contains ·) then
++        match c with
++        | .defnInfo d =>
++          unless d.safety == .safe do throwError "not safe"
++          addDecl (.defnDecl { d with name := ren n, type := ty, value := val, all := d.all.map ren })
++        | .thmInfo h =>
++          addDecl (.thmDecl { h with name := ren n, type := ty, value := val, all := h.all.map ren })
++        | _ => throwError "unexpected kind {n}"
++        logInfo m!"ADDED {ren n}"
++      else
++        next := n :: next
++    todo := next
++  unless todo.isEmpty do throwError "unmet dependency {todo}"
++  let some orig := (← getEnv).find? t | throwError "original absent"
++  let some alt := (← getEnv).find? (ren t) | throwError "direct absent"
++  unless alt.type.equal orig.type do throwError "different types"
++
++/-- The two theories agree definitionally, including their data. -/
++theorem AegisOmega.tiltTheory_direct_eq :
++    @DirectProof.New.Variety.tiltTheory = @New.Variety.tiltTheory := by
++  rfl
++
++#print AegisOmega.tiltTheory_direct_eq
++#print axioms AegisOmega.tiltTheory_direct_eq
+diff --git a/FullDirect.lean b/FullDirect.lean
+new file mode 100644
+--- /dev/null
++++ b/FullDirect.lean
+@@ -0,0 +1,228 @@
++import Lean4Lean.Replay
++
++/-! Check both AEGIS cones together using unmodified Lean4Lean.
++Use the direct Zariski descent proof. Require the stock declaration types and
++proof bodies of the two roots, and disallow any change outside tiltTheory. -/
++open Lean
++
++private def reject {α} (s : String) : IO α := throw <| IO.userError s
++
++private def standardAxioms : List Name := [`propext, `Classical.choice, `Quot.sound]
++
++private def blocked : List Name :=
++  [`sorryAx, `Lean.ofReduceBool, `Lean.ofReduceNat, `Lean.trustCompiler, `OAI, `AegisOmega.riemannHypothesis,
++    `AegisOmega.quadratic_riemannHypothesis, `AegisOmega.seven_sixths_riemannHypothesis]
++
++/-- For the generated constructors and recursors, use Lean4Lean's own comparison
++(which identifies alpha-equivalent expressions). Compare every source body,
++including opaque and theorem bodies, by exact expression equality. -/
++private def matchesInput (x y : ConstantInfo) : Bool :=
++  x.name == y.name && x.levelParams == y.levelParams && x.type == y.type &&
++    match x, y with
++    | .axiomInfo a, .axiomInfo b => a == b && a.type.equal b.type
++    | .defnInfo a, .defnInfo b => a == b && a.type.equal b.type && a.value.equal b.value
++    | .thmInfo a, .thmInfo b => a == b && a.type.equal b.type && a.value.equal b.value
++    | .opaqueInfo a, .opaqueInfo b => a == b && a.type.equal b.type && a.value.equal b.value
++    | .inductInfo a, .inductInfo b =>
++        a.numParams == b.numParams && a.numIndices == b.numIndices &&
++        a.all == b.all && a.ctors == b.ctors && a.numNested == b.numNested &&
++        a.isRec == b.isRec && a.isUnsafe == b.isUnsafe && a.isReflexive == b.isReflexive
++    | .ctorInfo a, .ctorInfo b => a == b
++    | .recInfo a, .recInfo b => a == b
++    | .quotInfo a, .quotInfo b => a.kind.ctorIdx == b.kind.ctorIdx
++    | _, _ => false
++
++private def inspectGoal (root target : Name) (get : Name → Option ConstantInfo) :
++    IO TheoremVal := do
++  let some (.thmInfo th) := get root | reject s!"not a theorem: {root}"
++  unless th.levelParams.isEmpty && th.type.equal (mkConst target) do
++    reject s!"unexpected theorem type: {root}"
++  let some (.defnInfo pred) := get target | reject s!"not a definition: {target}"
++  unless pred.levelParams.isEmpty && pred.type.equal (.sort .zero) do
++    reject s!"expected a closed proposition: {target}"
++  return th
++
++private def readChecked (path : System.FilePath) (imports : Array Import) : IO ModuleData := do
++  let (data, _) ← readModuleData path
++  unless data.imports == imports do reject s!"unexpected import list: {path}"
++  unless !data.isModule && data.entries.isEmpty && data.extraConstNames.isEmpty &&
++      data.constNames == data.constants.map (·.name) do
++    reject s!"unexpected ModuleData fields: {path}"
++  return data
++
++private def deps (c : ConstantInfo) : List Name :=
++  let extra := match c with
++    | .inductInfo i => i.all
++    | .ctorInfo k => [k.induct]
++    | .recInfo r => r.rules.flatMap (fun u => u.rhs.getUsedConstantsAsSet.toList)
++    | .quotInfo _ => [`Eq]
++    | _ => []
++  extra ++ c.getUsedConstantsAsSet.toList
++
++
++private partial def walk (tab : Std.HashMap Name ConstantInfo) (queue : List Name)
++    (seen : Std.HashSet Name := {}) : IO (Std.HashSet Name) := do
++  match queue with
++  | [] => return seen
++  | n :: ns =>
++    if seen.contains n then return ← walk tab ns seen
++    let some ci := tab[n]? | reject s!"missing dependency {n}"
++    return ← walk tab (deps ci ++ ns) (seen.insert n)
++
++private def loadRoot (base wPath pOld pNew : System.FilePath) (root wRoot : Name) :
++    IO (Array (Array ConstantInfo)) := do
++  let imports : Array Import := (Array.range 32).map fun i =>
++    { module := (if [24,26,27,28,29,30,31].contains i then s!"SixthCommon{i}" else s!"AegisRHPiece{i}").toName }
++  let delta ← readChecked (base / "AegisSplitDelta.olean") imports
++  unless delta.constants.size == 346 do reject "split delta count"
++  let mut blocks := #[]
++  let mut table : Std.HashMap Name ConstantInfo := .emptyWithCapacity 218509
++  for i in imports do
++    let data ← readChecked (base / (i.module.toString ++ ".olean")) #[]
++    blocks := blocks.push data.constants
++  blocks := blocks.push delta.constants
++  for block in blocks do
++    for c in block do
++      if table.contains c.name then reject s!"duplicate {c.name}"
++      table := table.insert c.name c
++  unless table.size == 218509 do reject s!"wrong pool size {table.size}"
++  let needed ← walk table [root]
++  unless needed.size == 218465 do reject s!"wrong reachable count {needed.size}"
++  unless delta.constants.all (fun c => needed.contains c.name) do reject "unused delta"
++  let types ← walk table [`RiemannHypothesis]
++  unless types.size == 52533 do reject s!"wrong statement cone {types.size}"
++  IO.println s!"POOL files=33 constants={table.size} root_cone={needed.size} unused={table.size-needed.size} statement={types.size}"
++  let w ← readChecked wPath imports
++  unless w.constants.size == 357 do reject "expected the weighted delta"
++  let mut shared := 0
++  for c in w.constants do
++    if let some ci := table[c.name]? then
++      unless matchesInput ci c do reject s!"different shared object {c.name}"
++      shared := shared + 1
++    else
++      table := table.insert c.name c
++  unless shared == 314 do reject s!"overlap {shared}"
++  let wc ← walk table [wRoot]
++  let tilt := `New.Variety.tiltTheory
++  unless wc.size == 218470 && wc.contains tilt && needed.contains tilt &&
++      !wc.contains root && !needed.contains wRoot do reject "weighted or split closure"
++  unless w.constants.all (fun c => wc.contains c.name) do reject "unused weighted delta"
++  let (old, _) ← readModuleData pOld
++  let (new, _) ← readModuleData pNew
++  unless old.imports == new.imports && old.constants.size == 74 && new.constants.size == 72 do
++    reject "unexpected module size or imports"
++  let some (.defnInfo d) := table[tilt]? | reject "expected tiltTheory"
++  let some (.defnInfo d') := new.constants.find? (·.name == tilt) | reject "expected revised tiltTheory"
++  unless d.type.equal d'.type && d.levelParams == d'.levelParams && !(d.value.equal d'.value) do
++    reject "tiltTheory type or value test"
++  let mut changed := 0
++  let mut removed := 0
++  for x in old.constants do
++    if let some orig := table[x.name]? then
++      unless matchesInput orig x do reject s!"old differs from data pool {x.name}"
++    if let some y := new.constants.find? (·.name == x.name) then
++      if !(matchesInput x y) then
++        unless tilt.isPrefixOf x.name && !types.contains x.name do reject s!"changed {x.name}"
++        changed := changed + 1
++        IO.println s!"DIRECT_CHANGED {x.name}"
++        table := table.insert x.name y
++    else
++      unless tilt.isPrefixOf x.name && !types.contains x.name do reject s!"removed {x.name}"
++      removed := removed + 1
++      IO.println s!"DIRECT_REMOVED {x.name}"
++      table := table.erase x.name
++  unless changed == 6 && removed == 2 do reject s!"change count {changed} {removed}"
++  for c in new.constants do
++    unless old.constNames.contains c.name do reject s!"unexpected {c.name}"
++  let split ← walk table [root]
++  let weighted ← walk table [wRoot]
++  unless !weighted.contains root && !split.contains wRoot && split.contains tilt &&
++      weighted.contains tilt && weighted.contains `New.Data.two_log_square_cover &&
++      weighted.contains `AegisOmega.Discrete.Lift.weighted_cost do reject "cone or cover"
++  let union := weighted.fold (init := split) (fun z n => z.insert n)
++  let mut only := #[]
++  for (n,ci) in table do
++    if union.contains n then only := only.push ci
++  unless union.size == only.size do reject "incomplete union"
++  IO.println s!"DIRECT weighted={weighted.size} split={split.size} union={union.size} shared={split.size+weighted.size-union.size} statement={types.size}"
++  IO.println s!"VARIANT tiltTheory type_equal=true value_equal=false changed={changed} removed={removed}"
++  IO.println "LINK both_reach_tilt=true neither_uses_other=true new_cover=true"
++  return #[only]
++
++def main (args : List String) : IO Unit := do
++  let [_sysroot, dir, wPath, pOld, pNew] := args | reject "expected sysroot, slice, weighted delta, old and new module paths"
++  let root := `AegisOmega.split_riemannHypothesis
++  let wRoot := `AegisOmega.weighted_split_riemannHypothesis
++  let target := `RiemannHypothesis
++  let tilt := `New.Variety.tiltTheory
++  let blocks ← loadRoot dir wPath pOld pNew root wRoot
++  let total := blocks.foldl (fun n cs => n + cs.size) 0
++  let (raw, _) ← readModuleData pNew
++  let some original := raw.constants.find? (·.name == tilt) | reject "no tilt in direct object"
++  let some copy := (blocks.flatMap id).find? (·.name == tilt) | reject "no tilt in proof cone"
++  unless (copy matches .defnInfo _) && matchesInput original copy do reject "direct tilt differs"
++  IO.println "TILT_REACHABLE true DIRECT_MATCH exact_type=true exact_body=true"
++  let mut decls : Std.HashMap Name ConstantInfo := .emptyWithCapacity total
++  let mut direct := 0
++  let mut families := 0
++  let mut quotEntries := 0
++  let mut ax := 0
++  for block in blocks do
++    for ci in block do
++      if ci.isUnsafe || ci.isPartial then reject s!"unsafe or partial declaration: {ci.name}"
++      if blocked.any (·.isPrefixOf ci.name) then reject s!"forbidden dependency: {ci.name}"
++      if decls.contains ci.name then reject s!"duplicate: {ci.name}"
++      decls := decls.insert ci.name ci
++      match ci with
++      | .axiomInfo a =>
++        unless standardAxioms.contains a.name do reject s!"unexpected axiom: {a.name}"
++        IO.println s!"AXIOM {a.name}"
++        ax := ax + 1
++        direct := direct + 1
++      | .defnInfo _ | .opaqueInfo _ | .thmInfo _ => direct := direct + 1
++      | .inductInfo i =>
++        unless i.all.contains i.name do reject s!"malformed inductive: {i.name}"
++        if i.all.head? == some i.name then families := families + 1
++      | .quotInfo _ => quotEntries := quotEntries + 1
++      | .ctorInfo _ | .recInfo _ => pure ()
++  unless ax == standardAxioms.length do reject "expected all three standard axioms"
++  unless decls.size == total do reject "declaration table incomplete"
++
++  let before ← inspectGoal root target (fun n => decls[n]?)
++  let beforeW ← inspectGoal wRoot target (fun n => decls[n]?)
++  let start := (← mkEmptyEnvironment (trustLevel := 0)).toKernelEnv
++  unless !start.constants.stage₁ && start.constants.fold (fun _ _ _ => false) true && !start.quotInit &&
++      start.header.imports.isEmpty && start.header.trustLevel == 0 do
++    reject "nonempty kernel environment"
++  IO.println s!"INPUT constants={decls.size} imports=0 unsafe=0 partial=0 duplicates=0 axioms={ax}"
++  IO.println s!"START checker=Lean4Lean_stock empty=true trust=0 compare=false checkQuot=true root={root}"
++  (← IO.getStdout).flush
++  let ctx : Lean4Lean.Replay.Context := { newConstants := decls, checkQuot := true, verbose := true }
++  let (added, result) ← Lean4Lean.Replay.replay ctx start
++  unless added == direct + families + quotEntries do
++    reject s!"replay count mismatch: {added}, expected {direct + families + quotEntries}"
++  let mut found := 0
++  for block in blocks do
++    for ci in block do
++      let some got := result.find? ci.name | reject s!"missing from result: {ci.name}"
++      unless matchesInput ci got do reject s!"changed in result: {ci.name}"
++      found := found + 1
++  unless found == total do reject "incomplete coverage"
++  let mut extras := 0
++  for (n, ci) in result.constants do
++    if !decls.contains n then
++      match ci with
++      | .recInfo _ | .quotInfo _ => extras := extras + 1
++      | _ => reject s!"unexpected generated entry: {n}"
++  let some tiltAfter := result.find? tilt | reject "no tilt in final kernel"
++  unless matchesInput original tiltAfter do reject "tilt changed in kernel"
++  IO.println "TILT_RECHECK exact_type=true exact_body=true"
++  let after ← inspectGoal root target result.find?
++  let afterW ← inspectGoal wRoot target result.find?
++  unless beforeW.value.equal afterW.value do reject "weighted proof changed"
++  unless before.value.equal after.value do reject "terminal proof changed"
++  IO.println s!"REPLAY add_calls={added} direct={direct} inductive_blocks={families} quotient_calls={quotEntries}"
++  IO.println s!"COVERAGE matched={found} missing=0 mismatches=0 generated_extra={extras}"
++  IO.println s!"ACCEPTED theorem={root} type={target} exact_type=true exact_body=true"
++
++  IO.println s!"ACCEPTED theorem={wRoot} type={target} exact_type=true exact_body=true"
+diff --git a/join/audit/BindFee.lean b/join/audit/BindFee.lean
+new file mode 100644
+--- /dev/null
++++ b/join/audit/BindFee.lean
+@@ -0,0 +1,268 @@
++import Lean.Replay
++import Lean.Util.FoldConsts
++
++/-!
++Modified from AEGIS2012/split/audit/DeltaSplit.lean.in at 8db0e426.
++Separate verifier, never imported by the proof. Based on the traversal in
++AEGIS ASTRA 13 FreshSieve.lean. Record declaration owners and the arithmetic
++interface, reject nonstandard axioms, compare serialized declarations with
++the originals, reuse only the exact common part of the fresh-checked 19/12 slice.
++A separate leanchecker call checks the difference from that part.
++-/
++open Lean
++
++private def deps (c : ConstantInfo) : List Name :=
++  let extra := match c with
++    | .inductInfo i => i.all
++    | .ctorInfo k => [k.induct]
++    | .recInfo r => r.rules.flatMap (fun u => u.rhs.getUsedConstantsAsSet.toList)
++    | .quotInfo _ => [`Eq]
++    | _ => []
++  extra ++ c.getUsedConstantsAsSet.toList
++
++private partial def collect (env : Environment) (queue : List Name)
++    (seen : Std.HashMap Name ConstantInfo) : IO (Std.HashMap Name ConstantInfo) := do
++  match queue with
++  | [] => return seen
++  | n :: ns =>
++    if seen.contains n then return ← collect env ns seen
++    let some ci := env.constants.map₁[n]? | throw <| IO.userError s!"missing {n}"
++    if ci.isUnsafe || ci.isPartial then throw <| IO.userError s!"unreplayed {n}"
++    return ← collect env (deps ci ++ ns) (seen.insert n ci)
++
++private def owner (env : Environment) (n : Name) : IO Name := do
++  let some i := env.getModuleIdxFor? n | throw <| IO.userError s!"unknown owner {n}"
++  return env.header.moduleNames[i.toNat]!
++
++private def kind (c : ConstantInfo) : String :=
++  match c with
++  | .axiomInfo _ => "axiom"
++  | .defnInfo _ => "def"
++  | .thmInfo _ => "thm"
++  | .opaqueInfo _ => "opaque"
++  | .inductInfo _ => "inductive"
++  | .ctorInfo _ => "ctor"
++  | .recInfo _ => "rec"
++  | .quotInfo _ => "quot"
++
++private def same (x y : ConstantInfo) : Bool :=
++  x.name == y.name && x.levelParams == y.levelParams && x.type.equal y.type &&
++    match x,y with
++    | .axiomInfo a,.axiomInfo b => a == b
++    | .defnInfo a,.defnInfo b => a == b && a.value.equal b.value
++    | .thmInfo a,.thmInfo b => a == b && a.value.equal b.value
++    | .opaqueInfo a,.opaqueInfo b => a == b && a.value.equal b.value
++    | .inductInfo a,.inductInfo b =>
++      a.numParams == b.numParams && a.numIndices == b.numIndices &&
++      a.all == b.all && a.ctors == b.ctors && a.numNested == b.numNested &&
++      a.isRec == b.isRec && a.isUnsafe == b.isUnsafe && a.isReflexive == b.isReflexive
++    | .ctorInfo a,.ctorInfo b => a == b
++    | .recInfo a,.recInfo b =>
++      a == b && (a.rules.zip b.rules).all (fun (c,d) => c.rhs.equal d.rhs)
++    | .quotInfo a,.quotInfo b => a.kind.ctorIdx == b.kind.ctorIdx
++    | _,_ => false
++
++private def allowed (n : Name) : Bool :=
++  [`propext, `Classical.choice, `Quot.sound].contains n
++
++private def bannedModules : List Name :=
++  [`AegisFibreRiemannV1, `SplitFeeRootV1, `SplitTightRootV1, `AegisSecondaryRiemannV1, `AegisSecondaryBoundV1, `AegisSecondaryIntegerV1, `AegisSplitPlacesV1,
++   `AegisWeightedRiemannV1,`AegisWeightedIntegerV1,`AegisSplitRiemannV1,`AegisSixthV1,`AegisSquareCoverV1,`AegisSplitIntegerV1,`AegisQuadraticRiemannV1,`AegisQuadraticV1,`AegisQuadraticSamplesV1,`AegisComparisonV1,`AegisRiemannV1,`AegisSharpRiemannV1,`AegisCubicRiemannV1,
++    `AegisCubicSamplesV1, `AegisCubicV1, `AegisNewBillV1, `AegisSixthRiemannV1, `AegisSplitGapV1, `OAI,`Main,`Statements,`Challenge,`New.Reduction.MainInequality,
++    `New.Reduction.OneSidedBound,`New.Reduction.Zeros.OneSidedBound,
++    `New.Reduction.Zeros.Criterion,`New.Reduction.Criterion,`Lib.Analytic.Landau,
++    `AegisAlpogeBridgeV1,`FormalConjectures]
++
++private def isLocal (m : Name) : Bool := m.toString.startsWith "Aegis" || m.toString.startsWith "Split"
++
++/-- Drop any declaration whose dependencies have been changed, recursively. -/
++private partial def dropAll (children : Std.HashMap Name (List Name)) (todo : List Name)
++    (keep : Std.HashSet Name) : Std.HashSet Name :=
++  match todo with
++  | [] => keep
++  | n :: ns =>
++    if keep.contains n then dropAll children (children.getD n [] ++ ns) (keep.erase n)
++    else dropAll children ns keep
++
++private def audit (env : Environment) (m n : Name) (out : String) (exactRH : Bool) (dir : System.FilePath) : IO Unit := do
++  let some (.thmInfo root) := env.constants.map₁[n]? | throw <| IO.userError "not a theorem"
++  unless (← owner env n) == m do throw <| IO.userError s!"wrong owner for {n}"
++  unless (← owner env `RiemannHypothesis) == `Mathlib.NumberTheory.LSeries.RiemannZeta do
++    throw <| IO.userError "wrong owner for RiemannHypothesis"
++  IO.println s!"ROOT {n} OWNER {m}"
++  if exactRH then
++    unless root.levelParams.isEmpty && root.type.equal (mkConst `RiemannHypothesis) do
++      throw <| IO.userError "TYPE_REJECTED: expected bare Mathlib RiemannHypothesis"
++    IO.println "EXACT_TYPE _root_.RiemannHypothesis OWNER Mathlib.NumberTheory.LSeries.RiemannZeta"
++  for mod in env.header.moduleNames do
++    if bannedModules.any (fun b => b.isPrefixOf mod) then
++      throw <| IO.userError s!"disallowed imported module {mod}"
++  let constants ← collect env [n] {}
++  let cis := (constants.toList.map Prod.snd).toArray.qsort (fun x y => x.name.quickCmp y.name == .lt)
++  IO.println s!"CLOSURE {cis.size}"
++  let mut fast : List Name := []
++  for c in cis do
++    if c.type.getUsedConstantsAsSet.contains `RiemannHypothesis then fast := c.name :: fast
++  unless fast.length == 2 && fast.contains n && fast.contains `AegisOmega.Discrete.Lift.rh_of_samples do
++    throw <| IO.userError s!"unexpected RH-typed declarations {fast}"
++  for input in [`AegisOmega.Discrete.Lift.fixed_samples,
++              `AegisOmega.Discrete.Lift.rh_of_samples,
++              `AegisOmega.Discrete.Lift.fixed_power, `AegisOmega.Discrete.Lift.fibre_above,
++              `AegisOmega.FibreFee.fixed_real, `AegisOmega.FibreFee.vanishing_ratio,
++              `AegisOmega.FibreFee.fixed_tail, `AegisOmega.FibreFee.all_real,
++              `AegisOmega.FibreFee.fee_between, `AegisOmega.FibreFee.fee_witness,
++              `AegisOmega.FibreFee.fee_scaled, `AegisOmega.FibreFee.signed_cost,
++              `AegisOmega.FibreFee.cap_all, `AegisOmega.SplitFee.arithmetic_cap,
++              `AegisOmega.FixedRegion.fixed_region, `AegisOmega.FixedRegion.product341,
++              `AegisOmega.FixedRegion.tenth, `AegisOmega.FixedRegion.tail,
++              `AegisOmega.FixedRegion.fixed_degree, `AegisOmega.Discrete.Lift.signed_between,
++              `New.Data.two_log_square_cover, `New.Data.totalRemainder_eq,
++              `New.Data.square_long, `New.Parameters.sparse_fibre, `New.Data.level_colength,
++              `New.Parameters.PrimeScale.exists_two_scale_fields,
++              `New.Filling.amplitudeSum, `New.Variety.tiltTheory] do
++    unless constants.contains input do throw <| IO.userError s!"not reached: {input}"
++    IO.println s!"CALIBRATED {input} OWNER {← owner env input}"
++  for reject in [`AegisOmega.fibre_riemannHypothesis, `AegisOmega.Discrete.Lift.fibre_real,
++                 `AegisOmega.Discrete.Lift.fibre_power, `AegisOmega.Discrete.Lift.poly_tail,
++                 `AegisOmega.Discrete.Lift.weighted_cost, `AegisOmega.FibreFee.fee_real,
++                 `AegisOmega.nonsplit_fee_riemannHypothesis, `AegisOmega.tight_split_riemannHypothesis,
++                 `AegisOmega.secondary_riemannHypothesis, `New.Parameters.exists_large_isSparse,
++                 `AegisOmega.Discrete.Lift.split_places, `AegisOmega.Discrete.Lift.secondary_integer,
++                 `AegisOmega.Discrete.Lift.secondary_power, `AegisOmega.Discrete.Lift.uniform_tail, `AegisOmega.Discrete.Lift.secondary_tail, `AegisOmega.weighted_split_riemannHypothesis, `New.Parameters.PrimeScale.exists_split_data_fields, `AegisOmega.split_riemannHypothesis, `AegisOmega.Discrete.Lift.split_integer,
++                 `New.Data.square_cover, `New.IsSpread.affine_cover, `AegisOmega.Discrete.Lift.sixth_cost,
++                 `New.Data.isSpread_goodPoincare, `AegisOmega.seven_sixths_riemannHypothesis, `New.Parameters.IsLargeScale,
++                 `New.eventually_exists_dense_data, `AegisOmega.Discrete.Lift.prime_bound_dense,
++                 `AegisOmega.Discrete.Lift.normalize_dense, `AegisOmega.Discrete.Lift.sixth_samples,
++                 `AegisOmega.quadratic_riemannHypothesis,`AegisOmega.Discrete.Lift.square_cost, `New.Data.indexFee_sum,`New.Data.enough_forms,`New.Data.span_short_integralRamified_eq_top,
++                 `New.Data.indexLe_normalizedPoincare,`New.Data.integral_forms_long,
++                 `AegisOmega.Discrete.Lift.rh_of_sparse,`AegisOmega.Discrete.Lift.fourth_power_cost, `AegisOmega.riemannHypothesis] do
++    if constants.contains reject then throw <| IO.userError s!"old step used {reject}"
++  IO.println "OLD_TERMINALS_AND_OLD_COVER absent"
++  let core ← collect env [`AegisOmega.FibreFee.fee_scaled] {}
++  if core.contains `RiemannHypothesis then throw <| IO.userError "RH in arithmetic core"
++  IO.println s!"FEE_SCALED_DECLARATIONS {core.size} rh_definition=false"
++  (← IO.getStdout).flush
++  let pre ← collect env [`AegisOmega.Discrete.Lift.fixed_power] {}
++  if pre.contains `RiemannHypothesis then throw <| IO.userError "RH in prime estimate"
++  IO.println s!"PRIME_BOUND_DECLARATIONS {pre.size} rh_definition=false"
++  let statement ← collect env [`RiemannHypothesis] {}
++  unless statement.size == 52533 do throw <| IO.userError "wrong statement size"
++  IO.println s!"STATEMENT_SIZE {statement.size}"
++  let all ← IO.FS.Handle.mk (out ++ ".owners.tsv") .write
++  let edge ← IO.FS.Handle.mk (out ++ ".edges.tsv") .write
++  let imports ← IO.FS.Handle.mk (out ++ ".imports.txt") .write
++  for mod in env.header.moduleNames do imports.putStrLn s!"{mod}"
++  let mut ax : List Name := []
++  for c in cis do
++    let src ← owner env c.name
++    if [`AegisPlacesV1, `AegisDensityV1, `AegisWindowPriceV1, `AegisPlaceChoiceV1, `AegisDenseScaleV1].contains src then
++      throw <| IO.userError s!"unwanted arithmetic proof step {src} {c.name}"
++    all.putStrLn s!"{src}\t{kind c}\t{c.name}"
++    if c matches .axiomInfo _ then
++      unless allowed c.name do throw <| IO.userError s!"unapproved axiom {c.name}"
++      ax := c.name :: ax
++    if [`OAI,`sorryAx,`Lean.ofReduceBool,`Lean.ofReduceNat,`Lean.trustCompiler].any
++        (fun x => x.isPrefixOf c.name) then
++      throw <| IO.userError s!"forbidden dependency {c.name}"
++    if c.type.getUsedConstantsAsSet.contains `RiemannHypothesis then
++      IO.println s!"RH_IN_TYPE {src} {c.name}"
++      unless isLocal src do throw <| IO.userError s!"foreign RH dependency {c.name}"
++    if isLocal src then
++      for k in deps c do
++        let dst ← owner env k
++        edge.putStrLn s!"{src}\t{c.name}\t{dst}\t{k}"
++  all.flush
++  edge.flush
++  imports.flush
++  IO.println s!"AXIOMS {ax}"
++  IO.println s!"IMPORTED_MODULES {env.header.moduleNames.size}"
++  (← IO.getStdout).flush
++  let mut prev : Std.HashSet Name := {}
++  let mut keep : Std.HashSet Name := {}
++  let mut parts : Array Import := #[]
++  let mut originals : Array (String × ModuleData) := #[]
++  let mut mismatch := 0
++  let drop ← IO.FS.Handle.mk (out ++ ".unused.tsv") .write
++  for line in (← IO.FS.readFile (dir / "high/FIBRE_INPUTS.sha256")).splitOn "\n" do
++    if line.isEmpty then continue
++    let [_, rel] := line.splitOn "  " | throw <| IO.userError "manifest"
++    let path := dir / rel
++    let some old := path.fileStem | throw <| IO.userError "bad file name"
++    let (piece,_) ← readModuleData path
++    unless !piece.isModule && (piece.imports.isEmpty || old == "AegisFibreDelta") &&
++        piece.entries.isEmpty && piece.extraConstNames.isEmpty &&
++        piece.constNames == piece.constants.map (·.name) do
++      throw <| IO.userError s!"bad part {rel}"
++    for a in piece.constants do
++      if prev.contains a.name then throw <| IO.userError s!"duplicate base {a.name}"
++      prev := prev.insert a.name
++      if let some b := constants[a.name]? then
++        if same a b then keep := keep.insert a.name
++        else mismatch := mismatch + 1
++    originals := originals.push (old,piece)
++  unless originals.size == 33 && mismatch == 0 do throw <| IO.userError "old input mismatch"
++  let mut children : Std.HashMap Name (List Name) := {}
++  let mut initial : List Name := []
++  for c in cis do
++    if keep.contains c.name then
++      for dep in deps c do
++        if keep.contains dep then
++          children := children.insert dep (c.name :: children.getD dep [])
++        else initial := c.name :: initial
++  let before := keep.size
++  keep := dropAll children initial keep
++  IO.println s!"DIFFERENT present={mismatch} callers={before-keep.size}"
++  for i in [:originals.size] do
++    let some (old,piece) := originals[i]? | throw <| IO.userError "piece index"
++    let reduced := piece.constants.filter (fun c => keep.contains c.name)
++    if reduced.size == piece.constants.size then
++      parts := parts.push {module := old.toName}
++    else
++      for c in piece.constants do
++        unless keep.contains c.name do drop.putStrLn s!"{i}\t{c.name}"
++      let nm := s!"FeeCommon{i}"
++      let file := nm ++ ".olean"
++      saveModuleData file nm.toName { piece with imports := #[], constants := reduced, constNames := reduced.map (·.name) }
++      let (rd,_) ← readModuleData file
++      unless rd.imports.isEmpty && rd.constNames == reduced.map (·.name) && rd.constants.size == reduced.size &&
++          rd.extraConstNames.isEmpty && rd.entries.isEmpty && !rd.isModule &&
++          (rd.constants.zip reduced).all (fun (a,b) => same a b) do
++        throw <| IO.userError "serialization changed part"
++      IO.println s!"PART {i} removed={piece.constants.size-reduced.size} remain={reduced.size}"
++      parts := parts.push {module := nm.toName}
++  drop.flush
++  unless prev.size == 218463 && prev.contains `AegisOmega.fibre_riemannHypothesis &&
++      !keep.contains `AegisOmega.fibre_riemannHypothesis && !prev.contains n &&
++      !keep.contains `AegisOmega.Discrete.Lift.fibre_power do
++    throw <| IO.userError "wrong parent or old terminal carried"
++  for c in cis do
++    if keep.contains c.name then
++      for dep in deps c do
++        unless keep.contains dep do throw <| IO.userError s!"open common set {c.name} -> {dep}"
++  for x in statement do
++    unless keep.contains x.1 do throw <| IO.userError s!"new statement entry {x.1}"
++  IO.println s!"STATEMENT_EXACT_THROUGH_COMMON {statement.size}"
++  let extra := cis.filter (fun c => !(keep.contains c.name))
++  let addition ← IO.FS.Handle.mk (out ++ ".added.tsv") .write
++  for c in extra do addition.putStrLn s!"{← owner env c.name}\t{kind c}\t{c.name}"
++  addition.flush
++  let delta : ModuleData := {
++    isModule := false, imports := parts, constNames := extra.map (·.name),
++    constants := extra, extraConstNames := #[], entries := #[] }
++  saveModuleData (out ++ ".olean") out.toName delta
++  let (d,_) ← readModuleData (out ++ ".olean")
++  unless !d.isModule && d.constNames == delta.constNames && d.imports == parts &&
++      d.entries.isEmpty && d.extraConstNames.isEmpty && d.constants.size == extra.size do
++    throw <| IO.userError "bad delta"
++  for a in extra, b in d.constants do
++    unless same a b do throw <| IO.userError s!"changed new term {a.name}"
++  IO.println s!"COMMON {keep.size} mismatches=0 open_dependencies=0"
++  IO.println s!"UNUSED {prev.size - keep.size} old_terminal_absent=true"
++  IO.println s!"NEW {extra.size} mismatches=0 terminal_exact=true"
++
++unsafe def main (args : List String) : IO Unit := do
++  let [dir] := args | throw <| IO.userError "supply verified working directory"
++  initSearchPath (← findSysroot)
++  let m := `AegisFixedRiemannV1
++  withImportModules #[{module := m}] {} fun env =>
++    audit env m `AegisOmega.fixed_riemannHypothesis "AegisFeeDelta" true dir
+diff --git a/sharp/BindSharp.lean b/sharp/BindSharp.lean
+new file mode 100644
+--- /dev/null
++++ b/sharp/BindSharp.lean
+@@ -0,0 +1,245 @@
++import Lean.Replay
++import Lean.Util.FoldConsts
++
++/-!
++Modified from AEGIS2012/split/audit/DeltaSplit.lean.in at 8db0e426.
++Separate verifier, never imported by the proof. Based on the traversal in
++AEGIS ASTRA 13 FreshSieve.lean. Record declaration owners and the arithmetic
++interface, reject nonstandard axioms, compare serialized declarations with
++the originals, compare with the Fixed and Cyclotomic receipts. The extracted
++module imports the checked pinned source modules for its base.
++-/
++open Lean
++
++private def deps (c : ConstantInfo) : List Name :=
++  let extra := match c with
++    | .inductInfo i => i.all
++    | .ctorInfo k => [k.induct]
++    | .recInfo r => r.rules.flatMap (fun u => u.rhs.getUsedConstantsAsSet.toList)
++    | .quotInfo _ => [`Eq]
++    | _ => []
++  extra ++ c.getUsedConstantsAsSet.toList
++
++private partial def collect (env : Environment) (queue : List Name)
++    (seen : Std.HashMap Name ConstantInfo) : IO (Std.HashMap Name ConstantInfo) := do
++  match queue with
++  | [] => return seen
++  | n :: ns =>
++    if seen.contains n then return ← collect env ns seen
++    let some ci := env.constants.map₁[n]? | throw <| IO.userError s!"missing {n}"
++    if ci.isUnsafe || ci.isPartial then throw <| IO.userError s!"unreplayed {n}"
++    return ← collect env (deps ci ++ ns) (seen.insert n ci)
++
++private def owner (env : Environment) (n : Name) : IO Name := do
++  let some i := env.getModuleIdxFor? n | throw <| IO.userError s!"unknown owner {n}"
++  return env.header.moduleNames[i.toNat]!
++
++private def kind (c : ConstantInfo) : String :=
++  match c with
++  | .axiomInfo _ => "axiom"
++  | .defnInfo _ => "def"
++  | .thmInfo _ => "thm"
++  | .opaqueInfo _ => "opaque"
++  | .inductInfo _ => "inductive"
++  | .ctorInfo _ => "ctor"
++  | .recInfo _ => "rec"
++  | .quotInfo _ => "quot"
++
++private def same (x y : ConstantInfo) : Bool :=
++  x.name == y.name && x.levelParams == y.levelParams && x.type.equal y.type &&
++    match x,y with
++    | .axiomInfo a,.axiomInfo b => a == b
++    | .defnInfo a,.defnInfo b => a == b && a.value.equal b.value
++    | .thmInfo a,.thmInfo b => a == b && a.value.equal b.value
++    | .opaqueInfo a,.opaqueInfo b => a == b && a.value.equal b.value
++    | .inductInfo a,.inductInfo b =>
++      a.numParams == b.numParams && a.numIndices == b.numIndices &&
++      a.all == b.all && a.ctors == b.ctors && a.numNested == b.numNested &&
++      a.isRec == b.isRec && a.isUnsafe == b.isUnsafe && a.isReflexive == b.isReflexive
++    | .ctorInfo a,.ctorInfo b => a == b
++    | .recInfo a,.recInfo b =>
++      a == b && (a.rules.zip b.rules).all (fun (c,d) => c.rhs.equal d.rhs)
++    | .quotInfo a,.quotInfo b => a.kind.ctorIdx == b.kind.ctorIdx
++    | _,_ => false
++
++private def allowed (n : Name) : Bool :=
++  [`propext, `Classical.choice, `Quot.sound].contains n
++
++private def bannedModules : List Name :=
++  [`AegisFixedRiemannV1, `AegisFibreCyclotomicV1, `AegisFibreConsumerV1, `AegisFibreStripV1, `AegisFibreRiemannV1, `SplitFeeRootV1, `SplitTightRootV1, `AegisSecondaryRiemannV1, `AegisSecondaryBoundV1, `AegisSecondaryIntegerV1, `AegisSplitPlacesV1,
++   `AegisWeightedRiemannV1,`AegisWeightedIntegerV1,`AegisSplitRiemannV1,`AegisSixthV1,`AegisSquareCoverV1,`AegisSplitIntegerV1,`AegisQuadraticRiemannV1,`AegisQuadraticV1,`AegisQuadraticSamplesV1,`AegisComparisonV1,`AegisRiemannV1,`AegisSharpRiemannV1,`AegisCubicRiemannV1,
++    `AegisCubicSamplesV1, `AegisCubicV1, `AegisNewBillV1, `AegisSixthRiemannV1, `AegisSplitGapV1, `OAI,`Main,`Statements,`Challenge,`New.Reduction.MainInequality,
++    `New.Reduction.OneSidedBound,`New.Reduction.Zeros.OneSidedBound,
++    `New.Reduction.Zeros.Criterion,`New.Reduction.Criterion,`Lib.Analytic.Landau,
++    `AegisAlpogeBridgeV1,`FormalConjectures]
++
++private def isLocal (m : Name) : Bool := m.toString.startsWith "Aegis" || m.toString.startsWith "Split"
++
++/-- Drop any declaration whose dependencies have been changed, recursively. -/
++private def audit (env : Environment) (m n : Name) (out : String) (exactRH : Bool) (dir : System.FilePath) : IO Unit := do
++  let some (.thmInfo root) := env.constants.map₁[n]? | throw <| IO.userError "not a theorem"
++  unless (← owner env n) == m do throw <| IO.userError s!"wrong owner for {n}"
++  unless (← owner env `RiemannHypothesis) == `Mathlib.NumberTheory.LSeries.RiemannZeta do
++    throw <| IO.userError "wrong owner for RiemannHypothesis"
++  IO.println s!"ROOT {n} OWNER {m}"
++  if exactRH then
++    unless root.levelParams.isEmpty && root.type.equal (mkConst `RiemannHypothesis) do
++      throw <| IO.userError "TYPE_REJECTED: expected bare Mathlib RiemannHypothesis"
++    IO.println "EXACT_TYPE _root_.RiemannHypothesis OWNER Mathlib.NumberTheory.LSeries.RiemannZeta"
++  for mod in env.header.moduleNames do
++    if bannedModules.any (fun b => b.isPrefixOf mod) then
++      throw <| IO.userError s!"disallowed imported module {mod}"
++  let mut constants : Std.HashMap Name ConstantInfo := {}
++  let roots := [n,`AegisOmega.Sharp.sharp_dirichlet,`AegisOmega.Sharp.sharp_cyclotomic,
++     `AegisOmega.Sharp.sharp_real,`AegisOmega.Sharp.sharp_unit,`AegisOmega.Sharp.gain]
++  for x in roots do
++    let subgraph ← collect env [x] {}
++    IO.println s!"GRAPH {x} {subgraph.size} owner={← owner env x} RH={subgraph.contains `RiemannHypothesis}"
++    if x != n && subgraph.contains `RiemannHypothesis then throw <| IO.userError "RH in sibling"
++    if x != `AegisOmega.Sharp.gain then
++      for k in [`AegisOmega.Sharp.sharp_real, `AegisOmega.Sharp.sharp_places,
++          `AegisOmega.Sharp.sharp_primes, `AegisOmega.Sharp.tower_width, `AegisOmega.Sharp.Large.cube_bound] do
++        unless subgraph.contains k do throw <| IO.userError s!"{x} missing {k}"
++    if x == `AegisOmega.Sharp.sharp_real then
++      for forbidden in [`AegisERH.DirichletLZerosOnLine,`AegisERH.ExtendedRiemannHypothesis,
++                         `AegisOmega.Discrete.Lift.allCaps,`AegisOmega.Sharp.sharp_dirichlet] do
++        if subgraph.contains forbidden then throw <| IO.userError "downstream in arithmetic"
++    if x == `AegisOmega.Sharp.sharp_cyclotomic then
++      for k in [`AegisOmega.Sharp.sharp_dirichlet,
++        `TauCeti.NumberField.dedekindZeta_eq_prod_LFunction_primitiveCharacter] do
++        unless subgraph.contains k do throw <| IO.userError s!"{x} missing {k}"
++    constants ← collect env [x] constants
++  let cis := (constants.toList.map Prod.snd).toArray.qsort (fun x y => x.name.quickCmp y.name == .lt)
++  IO.println s!"CLOSURE {cis.size}"
++  let mut fast : List Name := []
++  for c in cis do
++    if c.type.getUsedConstantsAsSet.contains `RiemannHypothesis then fast := c.name :: fast
++  unless fast.length == 2 && fast.contains n && fast.contains `AegisOmega.Discrete.Lift.rh_of_samples do
++    throw <| IO.userError s!"unexpected RH-typed declarations {fast}"
++  for input in [`AegisOmega.Sharp.sharp_caps,`AegisOmega.Sharp.samples_of_caps,
++              `AegisOmega.Sharp.sharp_integer,`AegisOmega.Sharp.sharp_power,
++              `AegisOmega.Discrete.Lift.rh_of_samples,`AegisOmega.Discrete.Lift.strip_of_caps,
++              `AegisERH.erh_cyclotomic,`AegisOmega.FibreFee.fixed_tail,
++              `AegisOmega.Sharp.Large.dimension,`AegisOmega.Sharp.Large.round_side,
++              `AegisOmega.FibreFee.fee_scaled, `AegisOmega.FibreFee.signed_cost,
++              `AegisOmega.FibreFee.cap_all, `AegisOmega.SplitFee.arithmetic_cap,
++              `AegisOmega.FixedRegion.fixed_region, `AegisOmega.FixedRegion.product341,
++              `AegisOmega.FixedRegion.tenth, `AegisOmega.FixedRegion.tail,
++              `AegisOmega.FixedRegion.fixed_degree, `AegisOmega.Discrete.Lift.signed_between,
++              `New.Data.two_log_square_cover, `New.Data.totalRemainder_eq,
++              `New.Data.square_long, `New.Parameters.sparse_fibre, `New.Data.level_colength,
++              `New.Parameters.PrimeScale.exists_two_scale_fields,
++              `New.Filling.amplitudeSum, `New.Variety.tiltTheory] do
++    unless constants.contains input do throw <| IO.userError s!"not reached: {input}"
++    IO.println s!"CALIBRATED {input} OWNER {← owner env input}"
++  for reject in [`AegisOmega.fixed_riemannHypothesis, `AegisOmega.FibreFee.fixed_real, `AegisOmega.Discrete.Lift.fibre_places, `AegisOmega.Discrete.Lift.fixed_power, `AegisOmega.fibre_riemannHypothesis, `AegisOmega.Discrete.Lift.fibre_real,
++                 `AegisOmega.Discrete.Lift.fibre_power, `AegisOmega.Discrete.Lift.poly_tail,
++                 `AegisOmega.Discrete.Lift.weighted_cost, `AegisOmega.FibreFee.fee_real,
++                 `AegisOmega.nonsplit_fee_riemannHypothesis, `AegisOmega.tight_split_riemannHypothesis,
++                 `AegisOmega.secondary_riemannHypothesis, `New.Parameters.exists_large_isSparse,
++                 `AegisOmega.Discrete.Lift.split_places, `AegisOmega.Discrete.Lift.secondary_integer,
++                 `AegisOmega.Discrete.Lift.secondary_power, `AegisOmega.Discrete.Lift.uniform_tail, `AegisOmega.Discrete.Lift.secondary_tail, `AegisOmega.weighted_split_riemannHypothesis, `New.Parameters.PrimeScale.exists_split_data_fields, `AegisOmega.split_riemannHypothesis, `AegisOmega.Discrete.Lift.split_integer,
++                 `New.Data.square_cover, `New.IsSpread.affine_cover, `AegisOmega.Discrete.Lift.sixth_cost,
++                 `New.Data.isSpread_goodPoincare, `AegisOmega.seven_sixths_riemannHypothesis, `New.Parameters.IsLargeScale,
++                 `New.eventually_exists_dense_data, `AegisOmega.Discrete.Lift.prime_bound_dense,
++                 `AegisOmega.Discrete.Lift.normalize_dense, `AegisOmega.Discrete.Lift.sixth_samples,
++                 `AegisOmega.quadratic_riemannHypothesis,`AegisOmega.Discrete.Lift.square_cost, `New.Data.indexFee_sum,`New.Data.enough_forms,`New.Data.span_short_integralRamified_eq_top,
++                 `New.Data.indexLe_normalizedPoincare,`New.Data.integral_forms_long,
++                 `AegisOmega.Discrete.Lift.rh_of_sparse,`AegisOmega.Discrete.Lift.fourth_power_cost, `AegisOmega.riemannHypothesis] do
++    if constants.contains reject then throw <| IO.userError s!"old step used {reject}"
++  IO.println "OLD_TERMINALS_AND_OLD_COVER absent"
++  let core ← collect env [`AegisOmega.FibreFee.fee_scaled] {}
++  if core.contains `RiemannHypothesis then throw <| IO.userError "RH in arithmetic core"
++  IO.println s!"FEE_SCALED_DECLARATIONS {core.size} rh_definition=false"
++  (← IO.getStdout).flush
++  let pre ← collect env [`AegisOmega.Sharp.sharp_power] {}
++  if pre.contains `RiemannHypothesis then throw <| IO.userError "RH in prime estimate"
++  IO.println s!"PRIME_BOUND_DECLARATIONS {pre.size} rh_definition=false"
++  let statement ← collect env [`RiemannHypothesis] {}
++  unless statement.size == 52533 do throw <| IO.userError "wrong statement size"
++  IO.println s!"STATEMENT_SIZE {statement.size}"
++  let all ← IO.FS.Handle.mk (out ++ ".owners.tsv") .write
++  let edge ← IO.FS.Handle.mk (out ++ ".edges.tsv") .write
++  let imports ← IO.FS.Handle.mk (out ++ ".imports.txt") .write
++  for mod in env.header.moduleNames do imports.putStrLn s!"{mod}"
++  let mut ax : List Name := []
++  for c in cis do
++    let src ← owner env c.name
++    if [`AegisPlacesV1, `AegisDensityV1, `AegisWindowPriceV1, `AegisPlaceChoiceV1, `AegisDenseScaleV1].contains src then
++      throw <| IO.userError s!"unwanted arithmetic proof step {src} {c.name}"
++    all.putStrLn s!"{src}\t{kind c}\t{c.name}"
++    if c matches .axiomInfo _ then
++      unless allowed c.name do throw <| IO.userError s!"unapproved axiom {c.name}"
++      ax := c.name :: ax
++    if [`OAI,`sorryAx,`Lean.ofReduceBool,`Lean.ofReduceNat,`Lean.trustCompiler].any
++        (fun x => x.isPrefixOf c.name) then
++      throw <| IO.userError s!"forbidden dependency {c.name}"
++    if c.type.getUsedConstantsAsSet.contains `RiemannHypothesis then
++      IO.println s!"RH_IN_TYPE {src} {c.name}"
++      unless isLocal src do throw <| IO.userError s!"foreign RH dependency {c.name}"
++    if isLocal src then
++      for k in deps c do
++        let dst ← owner env k
++        edge.putStrLn s!"{src}\t{c.name}\t{dst}\t{k}"
++  all.flush
++  edge.flush
++  imports.flush
++  IO.println s!"AXIOMS {ax}"
++  IO.println s!"IMPORTED_MODULES {env.header.moduleNames.size}"
++  (← IO.getStdout).flush
++  let mut keep : Std.HashSet Name := {}
++  for line in (← IO.FS.readFile (dir / "parents.sha256")).splitOn "\n" do
++    if line.isEmpty then continue
++    let [_,rel] := line.splitOn "  " | throw <| IO.userError "manifest"
++    let (piece,_) ← readModuleData (dir / rel)
++    let mut matched := 0
++    for a in piece.constants do
++      if let some b := constants[a.name]? then
++        unless same a b do throw <| IO.userError s!"different {rel} {a.name}"
++        matched := matched + 1
++        keep := keep.insert a.name
++    IO.println s!"PARENT {rel} equal={matched} total={piece.constants.size}"
++  for c in cis do
++    if keep.contains c.name then
++      for dep in deps c do
++        unless keep.contains dep do throw <| IO.userError s!"open common set {c.name} -> {dep}"
++  for x in statement do
++    unless keep.contains x.1 do throw <| IO.userError s!"new statement entry {x.1}"
++  IO.println s!"STATEMENT_EXACT_THROUGH_COMMON {statement.size}"
++  let parts : Array Import := #[{module:=`AegisFixedRealV1},{module:=`AegisCharactersV1},
++    {module:=`AegisERH.Cyclotomic}]
++  let extra := cis.filter (fun c => Id.run do
++    let some i := env.getModuleIdxFor? c.name | return false
++    return env.header.moduleNames[i.toNat]!.toString.startsWith "AegisSharp")
++  for c in extra do
++    if keep.contains c.name then throw <| IO.userError "overlap"
++  for r in roots do
++    unless extra.any (fun a => a.name == r) do throw <| IO.userError "missing root"
++  let other ← IO.FS.Handle.mk (out ++ ".other.tsv") .write
++  for c in cis do
++    if !(keep.contains c.name) && !((← owner env c.name).toString.startsWith "AegisSharp") then
++      other.putStrLn s!"{← owner env c.name}\t{kind c}\t{c.name}"
++  other.flush
++  IO.println s!"PREVIOUS_MATCH {keep.size} + OTHER_IMPORTS {cis.size - keep.size - extra.size} + DELTA {extra.size}"
++  let addition ← IO.FS.Handle.mk (out ++ ".added.tsv") .write
++  for c in extra do addition.putStrLn s!"{← owner env c.name}\t{kind c}\t{c.name}"
++  addition.flush
++  let delta : ModuleData := {
++    isModule := false, imports := parts, constNames := extra.map (·.name),
++    constants := extra, extraConstNames := #[], entries := #[] }
++  saveModuleData (out ++ ".olean") out.toName delta
++  let (d,_) ← readModuleData (out ++ ".olean")
++  unless !d.isModule && d.constNames == delta.constNames && d.imports == parts &&
++      d.entries.isEmpty && d.extraConstNames.isEmpty && d.constants.size == extra.size do
++    throw <| IO.userError "bad delta"
++  for a in extra, b in d.constants do
++    unless same a b do throw <| IO.userError s!"changed new term {a.name}"
++  IO.println s!"COMMON {keep.size} mismatches=0 open_dependencies=0"
++  IO.println s!"NEW {extra.size} mismatches=0 terminal_exact=true"
++
++unsafe def main (args : List String) : IO Unit := do
++  let [dir] := args | throw <| IO.userError "supply verified working directory"
++  initSearchPath (← findSysroot)
++  let m := `AegisSharpRootsV1
++  withImportModules #[{module := m}] {} fun env =>
++    audit env m `AegisOmega.Sharp.sharp_riemannHypothesis "AegisSharpDelta" true dir
+diff --git a/sharp/VerifySharp.lean b/sharp/VerifySharp.lean
+new file mode 100644
+--- /dev/null
++++ b/sharp/VerifySharp.lean
+@@ -0,0 +1,15 @@
++import Lean4Lean.Replay
++
++/-! Run Lean4Lean on the sharp deltas with the original checker. -/
++
++open Lean
++
++unsafe def main (args : List String) : IO Unit := do
++  let [sysroot, name] := args | throw <| IO.userError "expected Lean sysroot and module"
++  initSearchPath sysroot
++  let mod := name.toName
++  IO.println s!"MODULE {mod} {← findOLean mod}"
++  IO.println "MODE Lean4Lean.Replay.replayFromImports verbose=true compare=false fuel=default"
++  let count ← Lean4Lean.Replay.replayFromImports mod (verbose := true) (compare := false)
++  unless count > 0 do throw <| IO.userError "no declarations checked"
++  IO.println s!"ACCEPTED {mod} add_calls={count}"

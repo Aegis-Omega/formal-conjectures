@@ -1,0 +1,8 @@
+1b3553b5def6c8dfdba4184070b8e1708e4dbc9a0bbb554f84719a2ea403d2b8  AegisSharpIntegerV1.lean
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o /dev/shm/aegis-atoms21/obj/AegisSharpIntegerV1.olean AegisSharpIntegerV1.lean
+'AegisOmega.Sharp.sharp_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_RC=0
+leanchecker -v AegisSharpIntegerV1
+replaying AegisSharpIntegerV1
+LEANCHECKER_RC=0

@@ -1,0 +1,28 @@
+import AegisPure9239V1
+import AegisSampleStrengthV1
+import AegisPairedSamplesV1
+
+/-!
+# The Q20 sample input gives the ZL sample input
+
+`AegisOmega.Paired.arithmetic_samples` proves the Q20 `SampleInput` through
+`Discrete.Lift.fibre_integer`; its constant graph contains no `Band.rank_charge`.
+The ZL `SampleInput` has the same statement over the ZL copies of the weight, the
+twist, the entire `L`-function and `G_q`. This file passes the first to the second and
+feeds it to the ZL reductions.
+-/
+
+namespace AegisOmega.DiscreteZL.Lift
+
+theorem samples_of_paired : SampleInput := by
+  intro d _ hd β h₁ h₂
+  exact AegisOmega.Paired.arithmetic_samples d hd β h₁ h₂
+
+theorem paired_grh (ψ : DirichletCharacter ℂ 18480) {s : ℂ} (hs : 1/2 < s.re) :
+    AegisOmega.GqAnalytic.entL ψ s ≠ 0 :=
+  grh_of_samples samples_of_paired ψ hs
+
+theorem paired_zl_riemannHypothesis : _root_.RiemannHypothesis :=
+  rh_of_samples AegisOmega.KernelMean.Packet.Dyadic.joint_selection samples_of_paired
+
+end AegisOmega.DiscreteZL.Lift

@@ -1,0 +1,85 @@
+ROOT AegisOmega.Sharp.sharp_riemannHypothesis OWNER AegisSharpRootsV1
+EXACT_TYPE _root_.RiemannHypothesis OWNER Mathlib.NumberTheory.LSeries.RiemannZeta
+GRAPH AegisOmega.Sharp.sharp_riemannHypothesis 218538 owner=AegisSharpRootsV1 RH=true
+GRAPH AegisOmega.Sharp.sharp_dirichlet 218465 owner=AegisSharpRootsV1 RH=false
+GRAPH AegisOmega.Sharp.sharp_cyclotomic 218989 owner=AegisSharpRootsV1 RH=false
+GRAPH AegisOmega.Sharp.sharp_real 218061 owner=AegisSharpRealV1 RH=false
+GRAPH AegisOmega.Sharp.sharp_unit 218062 owner=AegisSharpRealV1 RH=false
+GRAPH AegisOmega.Sharp.gain 26669 owner=AegisSharpGainV1 RH=false
+CLOSURE 219079
+CALIBRATED AegisOmega.Sharp.sharp_caps OWNER AegisSharpRootsV1
+CALIBRATED AegisOmega.Sharp.samples_of_caps OWNER AegisSharpRootsV1
+CALIBRATED AegisOmega.Sharp.sharp_integer OWNER AegisSharpIntegerV1
+CALIBRATED AegisOmega.Sharp.sharp_power OWNER AegisSharpGainV1
+CALIBRATED AegisOmega.Discrete.Lift.rh_of_samples OWNER AegisMeshV1
+CALIBRATED AegisOmega.Discrete.Lift.strip_of_caps OWNER AegisCharactersV1
+CALIBRATED AegisERH.erh_cyclotomic OWNER AegisERH.Cyclotomic
+CALIBRATED AegisOmega.FibreFee.fixed_tail OWNER AegisFixedRealV1
+CALIBRATED AegisOmega.Sharp.Large.dimension OWNER AegisSharpScaleV1
+CALIBRATED AegisOmega.Sharp.Large.round_side OWNER AegisSharpCubeV1
+CALIBRATED AegisOmega.FibreFee.fee_scaled OWNER AegisFibreFeeV1
+CALIBRATED AegisOmega.FibreFee.signed_cost OWNER AegisFibreFeeV1
+CALIBRATED AegisOmega.FibreFee.cap_all OWNER AegisFibreFeeV1
+CALIBRATED AegisOmega.SplitFee.arithmetic_cap OWNER SplitDoubledV1
+CALIBRATED AegisOmega.FixedRegion.fixed_region OWNER AegisFixedRegionV1
+CALIBRATED AegisOmega.FixedRegion.product341 OWNER AegisFixedRegionV1
+CALIBRATED AegisOmega.FixedRegion.tenth OWNER AegisFixedRegionV1
+CALIBRATED AegisOmega.FixedRegion.tail OWNER AegisFixedTailV1
+CALIBRATED AegisOmega.FixedRegion.fixed_degree OWNER AegisFixedTailV1
+CALIBRATED AegisOmega.Discrete.Lift.signed_between OWNER AegisChordV1
+CALIBRATED New.Data.two_log_square_cover OWNER AegisTwoLogV1
+CALIBRATED New.Data.totalRemainder_eq OWNER New.Reduction.PrimeSums
+CALIBRATED New.Data.square_long OWNER AegisSquareChainV1
+CALIBRATED New.Parameters.sparse_fibre OWNER AegisFibreV1
+CALIBRATED New.Data.level_colength OWNER AegisLevelFeeV1
+CALIBRATED New.Parameters.PrimeScale.exists_two_scale_fields OWNER AegisTwoScaleV1
+CALIBRATED New.Filling.amplitudeSum OWNER New.Spanning.Unfolding.Setup
+CALIBRATED New.Variety.tiltTheory OWNER Lib.PadicComparison.Primitive.PeriodCoefficients
+OLD_TERMINALS_AND_OLD_COVER absent
+FEE_SCALED_DECLARATIONS 217293 rh_definition=false
+PRIME_BOUND_DECLARATIONS 218063 rh_definition=false
+STATEMENT_SIZE 52533
+RH_IN_TYPE AegisSharpRootsV1 AegisOmega.Sharp.sharp_riemannHypothesis
+RH_IN_TYPE AegisMeshV1 AegisOmega.Discrete.Lift.rh_of_samples
+AXIOMS [propext, Classical.choice, Quot.sound]
+IMPORTED_MODULES 11393
+PARENT slice/AegisRHPiece0.olean equal=6825 total=6825
+PARENT slice/AegisRHPiece1.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece2.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece3.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece4.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece5.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece6.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece7.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece8.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece9.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece10.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece11.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece12.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece13.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece14.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece15.olean equal=6826 total=6826
+PARENT flex/audit/SecondaryCommon16.olean equal=6823 total=6823
+PARENT flex/audit/SecondaryCommon17.olean equal=6821 total=6821
+PARENT flex/audit/SecondaryCommon18.olean equal=6821 total=6821
+PARENT slice/AegisRHPiece19.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece20.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece21.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece22.olean equal=6826 total=6826
+PARENT slice/AegisRHPiece23.olean equal=6826 total=6826
+PARENT flex/audit/SecondaryCommon24.olean equal=6791 total=6791
+PARENT slice/AegisRHPiece25.olean equal=6826 total=6826
+PARENT high/audit/FibreCommon26.olean equal=6745 total=6745
+PARENT slice/SixthCommon27.olean equal=6813 total=6813
+PARENT flex/audit/SecondaryCommon28.olean equal=6819 total=6819
+PARENT flex/audit/SecondaryCommon29.olean equal=6762 total=6762
+PARENT slice/SixthCommon30.olean equal=6788 total=6788
+PARENT flex/audit/SecondaryCommon31.olean equal=6707 total=6707
+PARENT join/audit/FeeCommon32.olean equal=346 total=361
+PARENT join/audit/AegisFeeDelta.olean equal=59 total=87
+PARENT cyc/closed/AegisLanesClosed.olean equal=616 total=638
+STATEMENT_EXACT_THROUGH_COMMON 52533
+PREVIOUS_MATCH 219006 + OTHER_IMPORTS 0 + DELTA 73
+COMMON 219006 mismatches=0 open_dependencies=0
+NEW 73 mismatches=0 terminal_exact=true
+RC=0

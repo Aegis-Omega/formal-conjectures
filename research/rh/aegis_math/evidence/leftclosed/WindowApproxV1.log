@@ -1,0 +1,17 @@
+WindowApproxV1.lean:101:0: warning: automatically included section variable(s) unused in theorem `AEGIS.WindowApproxV1.hasCompactSupport_dilψ`:
+  hψ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hψ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+WindowApproxV1.lean:144:0: warning: automatically included section variable(s) unused in theorem `AEGIS.WindowApproxV1.gs_contDiff`:
+  hrr
+  hri
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hrr hri in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'AEGIS.WindowApproxV1.windowApprox' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.WindowApproxV1.leftClosedAt_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.WindowApproxV1.first_fall_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+RC=0

@@ -1,0 +1,16 @@
+6c2dfc70fe123ae1dcf00f134156397b90b7ef8058ba6fb86793eb0ebb3948f3  AegisFixedRiemannV1.lean
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o ../obj/AegisFixedRiemannV1.olean AegisFixedRiemannV1.lean
+fixed_riemannHypothesis : RiemannHypothesis
+def RiemannHypothesis : Prop :=
+∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2
+theorem AegisOmega.fixed_riemannHypothesis : RiemannHypothesis :=
+Discrete.Lift.rh_of_samples Discrete.Lift.fixed_samples
+'AegisOmega.Discrete.Lift.fixed_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.fixed_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Discrete.Lift.fixed_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.fixed_riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_RC=0
+leanchecker -v AegisFixedRiemannV1
+replaying AegisFixedRiemannV1
+LEANCHECKER_RC=0

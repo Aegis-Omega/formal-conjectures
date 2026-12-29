@@ -1,0 +1,10 @@
+--- original/src/AegisBrauerSeriesV1.lean
++++ fix1/src/AegisBrauerSeriesV1.lean
+@@ -3,6 +3,7 @@
+ Each coefficient comparison uses prime powers, including the ramified primes.
+ -/
+ import AegisBrauerPrimesV1
++import Mathlib.NumberTheory.LSeries.Dirichlet
+ open AegisERH.Brauer NumberField ArithmeticFunction IsDedekindDomain TauCeti Finset
+ open scoped NumberField Classical
+ noncomputable section

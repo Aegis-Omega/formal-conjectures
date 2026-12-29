@@ -1,0 +1,31 @@
+f3c37ba6b7c1bfd2693b963e1b010eeec051a5b0969c3730bd2af1a6c7664f51  AegisSharpRootsV1.lean
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o /dev/shm/aegis-atoms21/obj/AegisSharpRootsV1.olean AegisSharpRootsV1.lean
+def RiemannHypothesis : Prop :=
+∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2
+def AegisERH.DirichletLZerosOnLine : Prop :=
+∀ (N : ℕ) [inst : NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),
+  0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
+def AegisERH.IsDedekindZeta.{u_1} : (K : Type u_1) → [inst : Field K] → [NumberField K] → (ℂ → ℂ) → Prop :=
+fun K [Field K] [NumberField K] Z ↦ DifferentiableOn ℂ Z {1}ᶜ ∧ ∀ (s : ℂ), 1 < s.re → Z s = NumberField.dedekindZeta K s
+def AegisERH.ExtendedRiemannHypothesis.{u_1} : (K : Type u_1) → [inst : Field K] → [NumberField K] → Prop :=
+fun K [Field K] [NumberField K] ↦
+  ∀ (Z : ℂ → ℂ), AegisERH.IsDedekindZeta K Z → ∀ (s : ℂ), 0 < s.re → s.re < 1 → Z s = 0 → s.re = 1 / 2
+theorem AegisOmega.Sharp.sharp_riemannHypothesis : RiemannHypothesis :=
+rh_of_samples (samples_of_caps sharp_caps)
+theorem AegisOmega.Sharp.sharp_dirichlet : AegisERH.DirichletLZerosOnLine :=
+fun x x_1 χ x_2 h₀ h₁ hz ↦ strip_of_caps sharp_caps χ h₀ h₁ hz
+theorem AegisOmega.Sharp.sharp_cyclotomic.{u_1} : ∀ (n : ℕ) [NeZero n] (K : Type u_1) [inst : Field K]
+  [inst_1 : NumberField K] [IsCyclotomicExtension {n} ℚ K],
+  (∃ Z, AegisERH.IsDedekindZeta K Z) ∧ AegisERH.ExtendedRiemannHypothesis K :=
+fun n [NeZero n] K [Field K] [NumberField K] [IsCyclotomicExtension {n} ℚ K] ↦
+  ⟨AegisERH.exists_isDedekindZeta n K, AegisERH.erh_cyclotomic sharp_dirichlet n K⟩
+'AegisOmega.Sharp.sharp_caps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Sharp.samples_of_caps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Sharp.sharp_riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Sharp.sharp_dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.Sharp.sharp_cyclotomic' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_RC=0
+leanchecker -v AegisSharpRootsV1
+replaying AegisSharpRootsV1
+LEANCHECKER_RC=0

@@ -1,0 +1,54 @@
+# PALOMAR-03 checks, 2026-12-29T02:04:14Z
+## public repository Aegis-Omega/AEGIS-RH-GRH-ERH (shallow clone of the default branch)
+HEAD: 3105cc502f7e723bb00230f82189b6aae05c7296
+HEAD commit: Tarik Skalić 2026-12-28T23:48:53+01:00 | SOURCE-437: approved pinned RH, GRH and ERH formalization sources
+HEAD tree: f1393733ec8105464192349f432e2a5678d388e5
+lean files: 1351, all files: 1367
+## SOURCE-437 zip (Drive, sha256 78b6cee733210ef89ad62a364039dcf0398f777eab22a24e3191d48351bfc118)
+files: 1367
+git tree of the unpacked files (hash-object + update-index + write-tree): f1393733ec8105464192349f432e2a5678d388e5
+## official report copy (Drive 1etmiX2F7uGuONwEW4eMdDPIJ-4uci0I7, mechanical-report-495ge8f9etx9.zip)
+zip sha256: 2ddd4cd761d60d2878aeccfc8e96faf20c542ba6357dfc28d49bead2c982108a
+mechanical-report.json sha256: 5def17ae617772829f56792542e92efc544e953d5d6b6a59637da75641c68145
+status: "pass"
+stage: "complete"
+phase: "verification"
+checked_at: "2026-12-29T00:09:17Z"
+workflow_url: "https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/52412320096"
+pipeline_commit: "e6254aed82dfc3bace3b4a7109c2c29a1cca56e8"
+execution_profile: "palomar-namespace-16x32-v1"
+toolchain_commit: "0b77e12952ad39077d80d8bd6b66d601f225c321"
+existing_id: null
+errors: []
+warnings: []
+source: {"bytes": 14289126, "commit": "3105cc502f7e723bb00230f82189b6aae05c7296", "repository": "Aegis-Omega/AEGIS-RH-GRH-ERH", "repository_url": "https://github.com/Aegis-Omega/AEGIS-RH-GRH-ERH", "tree_url": "https://github.com/Aegis-Omega/AEGIS-RH-GRH-ERH/tree/3105cc502f7e723bb00230f82189b6aae05c7296"}
+submission_id: 495ge8f9etx9 | review_status: self-assessed
+comparator theorem_names: ['AegisSubmission.rh', 'AegisSubmission.grh', 'AegisSubmission.dirichlet_strip', 'AegisSubmission.erh', 'AegisSubmission.joint'] | permitted_axioms: ['propext', 'Quot.sound', 'Classical.choice']
+comparator_log_tail: "Running Lean default kernel on solution\nLean default kernel accepts the solution\nYour solution is okay!"
+kernel_attempt: con-ron accepted exit 0 "con-ron: accepted 136018 declarations (--verified)"
+kernel_attempt: nanoda accepted exit 0 ""
+challenge: imports ['Mathlib'] trust_level high lines 93
+mathlib: [{'revision': '31ce06eaadf4a200c0e1407c5f10953cf606b8f8', 'toolchain': 'leanprover/lean4:v4.37.0-rc1'}]
+fingerprint Challenge.lean: equal to the repository file
+fingerprint Solution.lean: equal to the repository file
+fingerprint comparator.json: equal to the repository file
+fingerprint lake-manifest.json: equal to the repository file
+fingerprint lakefile.toml: equal to the repository file
+fingerprint LICENSE: equal to the repository file
+fingerprint formalization.yaml: equal to the repository file
+phase confinement-initial: 0.174 s, nonzero returncodes 4, oom kills 0
+phase source-requirements: 0.951 s, nonzero returncodes 0, oom kills 0
+phase comparator-preflight: 2.788 s, nonzero returncodes 6, oom kills 0
+phase module-resolution: 1.135 s, nonzero returncodes 0, oom kills 0
+phase trusted-cache: 25.529 s, nonzero returncodes 0, oom kills 0
+phase canonical-challenge: 1.574 s, nonzero returncodes 0, oom kills 0
+phase confinement-final: 0.181 s, nonzero returncodes 4, oom kills 0
+phase candidate-configuration: 1.645 s, nonzero returncodes 0, oom kills 0
+phase challenge-export: 14.986 s, nonzero returncodes 0, oom kills 0
+phase solution-build: 239.269 s, nonzero returncodes 0, oom kills 0
+phase solution-export: 53.123 s, nonzero returncodes 0, oom kills 0
+phase comparator: 281.799 s, nonzero returncodes 0, oom kills 0
+phase second-kernel: 34.25 s, nonzero returncodes 0, oom kills 0
+phase nanoda: 51.513 s, nonzero returncodes 0, oom kills 0
+## PalomarRegistry/PalomarSubmission (anonymous shallow clone)
+HEAD: e6254aed82dfc3bace3b4a7109c2c29a1cca56e8 2026-12-26T00:26:14+11:00 | fix: apply the tau ceti tag rule only to challenge imports (#258)

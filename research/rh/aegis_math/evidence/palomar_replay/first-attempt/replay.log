@@ -1,0 +1,14 @@
+Mon Dec 28 21:52:37 UTC 2026
+tools matched
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/684569232018/palomar_run/AEGIS-Palomar-REPLAY-437/replay.py", line 136, in <module>
+    run(parser.parse_args())
+  File "/tmp/claude-0/s/684569232018/palomar_run/AEGIS-Palomar-REPLAY-437/replay.py", line 123, in run
+    expect(out,tag)
+  File "/tmp/claude-0/s/684569232018/palomar_run/AEGIS-Palomar-REPLAY-437/replay.py", line 25, in expect
+    need(row['config']==cfg and r['judgement']=='accepted' and rc==0,'comparator failed')
+  File "/tmp/claude-0/s/684569232018/palomar_run/AEGIS-Palomar-REPLAY-437/restore.py", line 18, in need
+    raise ValueError(msg)
+ValueError: comparator failed
+REPLAY_RC=1
+Mon Dec 28 21:54:03 UTC 2026

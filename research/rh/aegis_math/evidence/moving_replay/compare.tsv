@@ -1,0 +1,9 @@
+# Replay outputs compared with the package's receipt/graph (AEGIS-Moving-2812, f5ebd4a9...)
+BOUND.sha256	cacd5a514a17ce256f94883060a87a7e6498b33f76f324023acc27f44ea918a2	identical
+parts.tsv	d227d1e14d3fbedd603d0d3bb28ff634b3c6409005ff4de208d83c4824aed85e	identical
+fresh.log	67f0279782f76206e01fcc60b42d431e303ed5a80e41524c6ca5f77436c2d6aa	identical
+proof-edges.tsv	70e88fcd56091257e1ba52dff27ce03187271d7610eba17eb4d2a9288ece72ed	identical
+proof-owners.tsv	6673898fa1be5d42017191a35e7bda4d9c354d2305aefcd22510222ceb4cff89	identical
+MathlibStatement.olean	313df8e5c111267932501f421cbf9a47bbfd3cdfef8a4eb5969561b93d6bd110	identical to ref.sha256
+objects.tsv	1107 modules	0 differ from receipt/build.json
+Moving*.olean.zst	compressed bytes differ from compressed.sha256 (zstd build); decompressed parts identical via BOUND.sha256

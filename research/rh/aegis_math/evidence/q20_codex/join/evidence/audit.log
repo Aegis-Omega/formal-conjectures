@@ -1,0 +1,46 @@
+ROOT AegisOmega.fixed_riemannHypothesis OWNER AegisFixedRiemannV1
+EXACT_TYPE _root_.RiemannHypothesis OWNER Mathlib.NumberTheory.LSeries.RiemannZeta
+CLOSURE 218509
+CALIBRATED AegisOmega.Discrete.Lift.fixed_samples OWNER AegisFixedRiemannV1
+CALIBRATED AegisOmega.Discrete.Lift.rh_of_samples OWNER AegisMeshV1
+CALIBRATED AegisOmega.Discrete.Lift.fixed_power OWNER AegisFixedRiemannV1
+CALIBRATED AegisOmega.Discrete.Lift.fibre_above OWNER AegisFibreBoundV1
+CALIBRATED AegisOmega.FibreFee.fixed_real OWNER AegisFixedRealV1
+CALIBRATED AegisOmega.FibreFee.vanishing_ratio OWNER AegisFixedRealV1
+CALIBRATED AegisOmega.FibreFee.fixed_tail OWNER AegisFixedRealV1
+CALIBRATED AegisOmega.FibreFee.all_real OWNER AegisFibreFeeRealV1
+CALIBRATED AegisOmega.FibreFee.fee_between OWNER AegisFibreFeeRealV1
+CALIBRATED AegisOmega.FibreFee.fee_witness OWNER AegisFibreFeeRealV1
+CALIBRATED AegisOmega.FibreFee.fee_scaled OWNER AegisFibreFeeV1
+CALIBRATED AegisOmega.FibreFee.signed_cost OWNER AegisFibreFeeV1
+CALIBRATED AegisOmega.FibreFee.cap_all OWNER AegisFibreFeeV1
+CALIBRATED AegisOmega.SplitFee.arithmetic_cap OWNER SplitDoubledV1
+CALIBRATED AegisOmega.FixedRegion.fixed_region OWNER AegisFixedRegionV1
+CALIBRATED AegisOmega.FixedRegion.product341 OWNER AegisFixedRegionV1
+CALIBRATED AegisOmega.FixedRegion.tenth OWNER AegisFixedRegionV1
+CALIBRATED AegisOmega.FixedRegion.tail OWNER AegisFixedTailV1
+CALIBRATED AegisOmega.FixedRegion.fixed_degree OWNER AegisFixedTailV1
+CALIBRATED AegisOmega.Discrete.Lift.signed_between OWNER AegisChordV1
+CALIBRATED New.Data.two_log_square_cover OWNER AegisTwoLogV1
+CALIBRATED New.Data.totalRemainder_eq OWNER New.Reduction.PrimeSums
+CALIBRATED New.Data.square_long OWNER AegisSquareChainV1
+CALIBRATED New.Parameters.sparse_fibre OWNER AegisFibreV1
+CALIBRATED New.Data.level_colength OWNER AegisLevelFeeV1
+CALIBRATED New.Parameters.PrimeScale.exists_two_scale_fields OWNER AegisTwoScaleV1
+CALIBRATED New.Filling.amplitudeSum OWNER New.Spanning.Unfolding.Setup
+CALIBRATED New.Variety.tiltTheory OWNER Lib.PadicComparison.Primitive.PeriodCoefficients
+OLD_TERMINALS_AND_OLD_COVER absent
+FEE_SCALED_DECLARATIONS 217293 rh_definition=false
+PRIME_BOUND_DECLARATIONS 218038 rh_definition=false
+STATEMENT_SIZE 52533
+RH_IN_TYPE AegisFixedRiemannV1 AegisOmega.fixed_riemannHypothesis
+RH_IN_TYPE AegisMeshV1 AegisOmega.Discrete.Lift.rh_of_samples
+AXIOMS [propext, Classical.choice, Quot.sound]
+IMPORTED_MODULES 11352
+DIFFERENT present=0 callers=0
+PART 32 removed=41 remain=361
+STATEMENT_EXACT_THROUGH_COMMON 52533
+COMMON 218422 mismatches=0 open_dependencies=0
+UNUSED 41 old_terminal_absent=true
+NEW 87 mismatches=0 terminal_exact=true
+RC=0

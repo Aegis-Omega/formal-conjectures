@@ -1,0 +1,12 @@
+STATEMENT_EQUAL 52533 mismatch=0
+EDGES 9740144
+NODE RiemannHypothesis.riemannHypothesis owner=FormalConjectures.Millennium.RiemannHypothesis size=218590
+NODE AegisOmega.fixed_riemannHypothesis owner=FormalConjecturesUtil.AegisQ20.AegisFixedRiemannV1 size=218589
+NODE AegisOmega.Discrete.Lift.rh_of_samples owner=FormalConjecturesUtil.AegisQ20.AegisMeshV1 size=75463
+NODE AegisOmega.Discrete.Lift.fixed_samples owner=FormalConjecturesUtil.AegisQ20.AegisFixedRiemannV1 size=218157
+NODE AegisOmega.Discrete.Lift.fixed_power owner=FormalConjecturesUtil.AegisQ20.AegisFixedRiemannV1 size=218118
+NODE AegisOmega.FibreFee.fixed_real owner=FormalConjecturesUtil.AegisQ20.AegisFixedRealV1 size=218106
+TYPE RiemannHypothesis.riemannHypothesis : _root_.RiemannHypothesis
+RH_IN_TYPE [AegisOmega.Discrete.Lift.rh_of_samples, RiemannHypothesis.riemannHypothesis, AegisOmega.fixed_riemannHypothesis]
+AXIOMS [propext, Classical.choice, Quot.sound]
+CLOSED 218590

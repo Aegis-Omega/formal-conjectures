@@ -1,0 +1,11 @@
+con-ron: reading /tmp/claude-0/s/684569232018/palomar_run/AEGIS-Palomar-REPLAY-437/exports/Solution-bound.ndjson
+con-ron: parse done: 136018 fold records — the file's 136018, 0 built-in prelude records synthesised; store 25356172 expression, 6506 level, 888526 name nodes t=13.611s (parse 13.611s)
+con-ron: checking: 136018 declarations on 2 workers t=13.611s
+con-ron: check 50845 (37%) t=23.611s
+con-ron: check 75573 (55%) t=33.611s
+con-ron: check 92713 (68%) t=43.616s
+con-ron: check 112132 (82%) t=53.616s
+con-ron: check 129846 (95%) t=63.618s
+con-ron: check done: 136018 declarations t=69.176s (check 55.565s)
+con-ron: done: parse 13.611s, check 55.565s, 2 workers t=69.176s
+con-ron: accepted 136018 declarations (--verified)

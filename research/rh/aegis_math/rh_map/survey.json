@@ -1,0 +1,517 @@
+[
+ {
+  "dir": "AegisRH/(top)",
+  "lean": 1,
+  "lines": 734,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 23,
+  "mentions_RH": 1,
+  "imports": {
+   "Mathlib": 3,
+   "RestrictedWeilCriterionResidueCoefficientV11": 1,
+   "RestrictedWeilCriterionPoleIsolationV10": 1,
+   "MeromorphicIdentityPreconnectedV11": 1,
+   "RHZeroKernelLaplaceAnalyticV12": 1,
+   "WeilRHImpliesFinalSignV11": 1
+  },
+  "rh_thms": [
+   "all_nontrivial_zeros_critical_of_final_sign_v13",
+   "final_sign_iff_rh_v13",
+   "final_sign_implies_rh_v13",
+   "universal_zero_quadratic_implies_rh_v13"
+  ]
+ },
+ {
+  "dir": "AegisRH/Overlay",
+  "lean": 19,
+  "lines": 4856,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 167,
+  "mentions_RH": 1,
+  "imports": {
+   "Mathlib": 44,
+   "WeilMomentKillerConstructionV1": 3,
+   "WeilAutocorrelationExplicitFormulaV10": 3,
+   "WeilThreeBlockTranslatedPacketsV22": 3,
+   "WeilLogLiftCompactSupportV10": 2,
+   "WeilCriterionCompactSmoothV1": 2
+  },
+  "rh_thms": [
+   "autocorrelation_critical_profile_convolution_v11",
+   "autocorrelation_mellin_critical_normSq_v11",
+   "critical_log_adjoint_integrable_v11",
+   "critical_log_profile_integrable_v11",
+   "critical_mellin_profile_eq_log_reflection_v11",
+   "fourier_critical_adjoint_v11",
+   "mellin_critical_eq_fourier_log_v11",
+   "rh_implies_final_sign_residual_v11",
+   "rh_zero_quadratic_nonnegative_v11",
+   "rh_zero_summand_nonnegative_v11"
+  ]
+ },
+ {
+  "dir": "AegisRH/PR606",
+  "lean": 209,
+  "lines": 45694,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 1572,
+  "mentions_RH": 11,
+  "other": 8,
+  "imports": {
+   "Mathlib": 395,
+   "WeilMixedAlgebraV2": 17,
+   "WeilAutocorrelationClosureV1": 16,
+   "WeilThreeBlockTranslatedPacketsV22": 16,
+   "WeilAutocorrelationPoleAggregationV1": 14,
+   "WeilPairedZeroEvaluationV9": 14
+  },
+  "rh_thms": [
+   "all_nontrivial_zeros_critical_of_final_sign_v13",
+   "all_zeros_critical_implies_rh",
+   "autocorrelation_critical_profile_convolution_v11",
+   "autocorrelation_mellin_critical_normSq_v11",
+   "critical_log_adjoint_integrable_v11",
+   "critical_log_profile_integrable_v11",
+   "critical_mellin_profile_eq_log_reflection_v11",
+   "final_sign_iff_rh_v13",
+   "final_sign_implies_rh_v13",
+   "fourier_critical_adjoint_v11",
+   "mellin_critical_eq_fourier_log_v11",
+   "millennium_certificate_implies_all_zeros_critical_v10"
+  ]
+ },
+ {
+  "dir": "AegisRH/SignedFour",
+  "lean": 2,
+  "lines": 424,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 34,
+  "imports": {
+   "Mathlib": 2,
+   "WeilCriterionCompactSmoothV1": 1,
+   "WeilMomentKillerConstructionV1": 1,
+   "WeilLogTransportCanonicalV1": 1,
+   "RHNarrowDiagonalUpgradeV2": 1,
+   "RHFourBlockConcreteV3": 1
+  },
+  "rh_thms": []
+ },
+ {
+  "dir": "AegisRH/SmallWindow",
+  "lean": 3,
+  "lines": 400,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 20,
+  "mentions_RH": 1,
+  "imports": {
+   "Mathlib": 5,
+   "RHSmallWindowProducerV1": 1,
+   "RHWindow693Over2000V1": 1,
+   "RHRestrictedWeilBridgeV13": 1,
+   "WeilWindowExhaustionV1": 1,
+   "RHNarrowDiagonalUpgradeV2": 1
+  },
+  "rh_thms": [
+   "riemannHypothesis_of_above_693_over_2000_v1"
+  ]
+ },
+ {
+  "dir": "research/rh/(top)",
+  "other": 6,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/aegis_math",
+  "other": 182,
+  "lean": 64,
+  "lines": 13174,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 668,
+  "alpoge_hdr": 6,
+  "imports": {
+   "New": 16,
+   "Mathlib": 7,
+   "AegisCertV1": 5,
+   "Lean4Lean": 5,
+   "AegisZetaLandauV1": 3,
+   "AegisSixthV1": 3
+  },
+  "rh_thms": [
+   "riemannZeta_ne_zero_of_le_mertens",
+   "riemannZeta_ne_zero_of_mertens_bound",
+   "riemannZeta_ne_zero_of_mertens_le",
+   "riemannZeta_ne_zero_of_psi_bound",
+   "riemannZeta_ne_zero_of_psi_lower",
+   "riemannZeta_ne_zero_of_signed_psi_bound",
+   "riemannZeta_ne_zero_of_theta_lower",
+   "riemannZeta_ne_zero_of_theta_upper",
+   "riemannZeta_ofReal_ne_zero",
+   "riemannZeta_re_le"
+  ]
+ },
+ {
+  "dir": "research/rh/aegis_pr594_f707302_original",
+  "other": 1,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/aegis_pr631_91250b2",
+  "other": 1,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/aegis_pr660_9061a95_original",
+  "other": 1,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/aegis_pr721_fb983fd",
+  "other": 21,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/aegis_recovered_20261016",
+  "other": 13,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/aegis_rh_weil",
+  "other": 8,
+  "lean": 2,
+  "lines": 109,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 6,
+  "alpoge_hdr": 2,
+  "mentions_RH": 1,
+  "imports": {
+   "WeilStrictSignMellinV1": 2,
+   "WeilFineChain43V1": 2,
+   "Main": 1
+  },
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/aegis_source_0c1477f",
+  "other": 80,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/aegis_source_4d7578e",
+  "other": 227,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/aegis_source_4f93fff",
+  "other": 16,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/assembly",
+  "other": 35,
+  "lean": 5,
+  "lines": 364,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 0,
+  "mentions_RH": 1,
+  "imports": {
+   "AEGISOverlay": 25,
+   "Lean": 3,
+   "FormalConjectures": 1,
+   "RHFourBlockConcreteV3": 1,
+   "RHCofinalActualTerminalV1": 1,
+   "RHExistingProofFusionV1": 1
+  },
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/checkpoints",
+  "other": 725,
+  "lean": 159,
+  "lines": 27990,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 910,
+  "mentions_RH": 10,
+  "imports": {
+   "Mathlib": 74,
+   "CvSRelativeRowCertificateL12V1": 15,
+   "CvSFirstColumnCheckerV1": 14,
+   "AEGISOverlay": 9,
+   "WeilSeparatedArchBridgeV31": 6,
+   "CvSActualMomentWindowJoinV1": 5
+  },
+  "rh_thms": [
+   "fineBudget_iff_rh_and_mellin",
+   "fineBudget_iff_rh_and_nondeg",
+   "fineBudget_of_rh_distinct",
+   "rh_and_nondeg_of_strictWeilSign",
+   "rh_iff_remaining_windows_actual_sharp_signed_budget",
+   "rh_iff_windows_above_eleven_sixteenths",
+   "rh_iff_windows_above_three_fifths",
+   "rh_iff_windows_above_three_quarters",
+   "rh_iff_windows_above_two_thirds",
+   "riemannHypothesis_of_one_fine_mixed_budget_43_10_per_packet",
+   "riemannHypothesis_of_strictWeilSign",
+   "strictWeilSign_iff_rh_and_mellin"
+  ]
+ },
+ {
+  "dir": "research/rh/consolidated_v1",
+  "other": 14,
+  "lean": 6,
+  "lines": 999,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 55,
+  "mentions_RH": 1,
+  "imports": {
+   "Mathlib": 4,
+   "RHWindowL105FinalV1": 1,
+   "WeilRHImpliesFinalSignV13": 1,
+   "RHNineZerosV1": 1,
+   "RHKreinPairingV13": 1,
+   "RHKreinDeltaPairingV1": 1
+  },
+  "rh_thms": [
+   "rh_iff_all_windows",
+   "rh_iff_windows_from_21_40"
+  ]
+ },
+ {
+  "dir": "research/rh/critical_line_v1",
+  "lean": 23,
+  "lines": 2539,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 160,
+  "other": 2,
+  "imports": {
+   "Mathlib": 6,
+   "RHXiSignV1": 3,
+   "RHRiemannThetaFormulaV1": 2,
+   "RHCellMomentsV1": 2,
+   "RHFirstZeroV1": 2,
+   "RHThetaTailV1": 1
+  },
+  "rh_thms": [
+   "completedRiemannZeta_eq"
+  ]
+ },
+ {
+  "dir": "research/rh/feasibility_v1",
+  "other": 1,
+  "lean": 2,
+  "lines": 148,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 5,
+  "imports": {
+   "Mathlib": 7
+  },
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/feshbach_lean_v1",
+  "lean": 125,
+  "lines": 36309,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 1840,
+  "other": 33,
+  "imports": {
+   "Mathlib": 38,
+   "CvSTauPrimeL12V1": 5,
+   "CvSRowTailV1": 5,
+   "CvSMomentBasisV1": 5,
+   "CvSTauL43V1": 4,
+   "CvSLowBlockMatrixV1": 4
+  },
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/finite_m8_v1",
+  "lean": 1,
+  "lines": 276,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 14,
+  "imports": {
+   "AEGISOverlay": 1
+  },
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/integration",
+  "other": 9,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/krein_L105_v1",
+  "lean": 13,
+  "lines": 2543,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 81,
+  "mentions_RH": 2,
+  "other": 9,
+  "imports": {
+   "AEGISOverlay": 8,
+   "RHKreinL105BridgeV1": 2,
+   "Mathlib": 2,
+   "RHKreinL105TailV1": 2,
+   "WeilWindowExhaustionV1": 1,
+   "RHRestrictedWeilBridgeV13": 1
+  },
+  "rh_thms": [
+   "rh_of_windows_from_21_40"
+  ]
+ },
+ {
+  "dir": "research/rh/krein_order19_v1",
+  "other": 9,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/krein_reflective_v1",
+  "lean": 237,
+  "lines": 20473,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 3688,
+  "other": 6,
+  "imports": {
+   "RHKreinCellBatchV1": 220,
+   "AEGISOverlay": 3,
+   "RHKreinRotTMV1": 2,
+   "RHKreinTrigTMV1": 2,
+   "RHKreinFifteenthCellDirectV1": 2,
+   "RHKreinTrigramAdaptiveCoreV1": 1
+  },
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/krein_ring_v1",
+  "lean": 7,
+  "lines": 929,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 29,
+  "other": 1,
+  "imports": {
+   "Mathlib": 3,
+   "RHKreinZetaBridgeV1": 2,
+   "RHKreinZetaBridgeV3": 1,
+   "RHKreinZetaBridgeV2": 1
+  },
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/m8_kernel_v1",
+  "lean": 24,
+  "lines": 5819,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 268,
+  "other": 11,
+  "imports": {
+   "AEGISOverlay": 11,
+   "Mathlib": 4,
+   "RHKreinCellAnalyticBridgeV1": 2,
+   "RHKreinFifthCellCompositionV1": 2,
+   "RHKreinFourteenthCellCompositionV1": 1,
+   "RHKreinFirstCellV1": 1
+  },
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/main_root_integration_v1",
+  "other": 2,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/moment_killer_v1",
+  "lean": 2,
+  "lines": 366,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 9,
+  "imports": {
+   "WeilMomentKillerConstructionV1": 1,
+   "WeilCriterionCompactSmoothV1": 1,
+   "WeilLogChangeOfVariablesV1": 1,
+   "WeilMomentKillerRangeV1": 1
+  },
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/pattern_phase2",
+  "other": 8,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/producer_census_v2",
+  "other": 3,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/verified_archive_sources",
+  "other": 5,
+  "imports": {},
+  "rh_thms": []
+ },
+ {
+  "dir": "research/rh/weil_character_split_v1",
+  "lean": 1,
+  "lines": 81,
+  "sorry": 0,
+  "axiom": 0,
+  "native": 0,
+  "thm": 3,
+  "imports": {
+   "Mathlib": 5,
+   "WeilCriterionCompactSmoothV1": 1
+  },
+  "rh_thms": []
+ }
+]

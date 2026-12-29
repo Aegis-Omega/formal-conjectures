@@ -1,0 +1,46 @@
+{
+  "cmd": [
+    "stdbuf",
+    "-oL",
+    "-eL",
+    "./Control",
+    "/tmp/aegis-lean-replay/lean-4.33.1-linux"
+  ],
+  "exe_sha": "b68f9d7113d443621d5969911f107acc8ccf4ddda6bce9fdbfea0573a53db524",
+  "time_utc": "2026-12-21T13:48:19Z",
+  "env": {
+    "PATH": "/tmp/aegis-lean-replay/lean-4.33.1-linux/bin:/usr/bin:/bin",
+    "LEAN_NUM_THREADS": "1",
+    "LEAN_PATH": "/dev/shm/q16/obj:/workspace/formal-conjectures/.lake/packages/batteries/.lake/build/lib/lean:/workspace/formal-conjectures/.lake/packages/Qq/.lake/build/lib/lean:/workspace/formal-conjectures/.lake/packages/aesop/.lake/build/lib/lean:/workspace/formal-conjectures/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/formal-conjectures/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/formal-conjectures/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/formal-conjectures/.lake/packages/plausible/.lake/build/lib/lean:/workspace/formal-conjectures/.lake/packages/mathlib/.lake/build/lib/lean",
+    "MIMALLOC_PURGE_DELAY": "0",
+    "TMPDIR": "/dev/shm/q16",
+    "LC_ALL": "C.UTF-8"
+  },
+  "before": {
+    "low": "0",
+    "high": "0",
+    "max": "3405",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "cap_bytes": 16236150784,
+  "cone_sha": "cd041139c2d4688f9769c2d32ff1258302fc2e601beb16c0df7e84f74a09a981",
+  "elapsed_s": 324.322,
+  "user_s": 20.865527,
+  "system_s": 112.936516,
+  "peak_rss_kib": 4881440,
+  "peak_anon_observed_kib": 129732,
+  "peak_risk_bytes": 12112187392,
+  "stop": null,
+  "rc": 0,
+  "after": {
+    "low": "0",
+    "high": "0",
+    "max": "884268",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "log_sha": "1b2c5f73ebd604e73bb548e9231a2f9c52b434e805f2461e4e8f2ac98b2140aa"
+}

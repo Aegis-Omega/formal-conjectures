@@ -1,0 +1,15 @@
+708b411d410c164d14e3976f5bd96be4770192c8c43c8c76ef2a54544ed9f95d  AegisFibreFeeV1.lean
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+lean --trust=0 -j1 --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -DmaxHeartbeats=4000000 -Dpp.unicode.fun=true -DwarningAsError=true -o ../obj/AegisFibreFeeV1.olean AegisFibreFeeV1.lean
+'AegisOmega.FibreFee.from_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.FibreFee.cap_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.FibreFee.one_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.FibreFee.family_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.FibreFee.rank_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.FibreFee.signed_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.FibreFee.fee_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AegisOmega.FibreFee.fee_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_RC=0
+leanchecker -v AegisFibreFeeV1
+replaying AegisFibreFeeV1
+LEANCHECKER_RC=0

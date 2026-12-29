@@ -1,0 +1,844 @@
+diff --git a/research/ideas/mbr/AEGIS2112/sharp/AegisSharpScaleV1.lean b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpScaleV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpScaleV1.lean
+@@ -0,0 +1,134 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++Licensed under the Apache License, Version 2.0. See LICENSE in the parent project.
++AEGIS research extension. See the accompanying note for the upstream inputs.
++-/
++import Mathlib.Analysis.Complex.ExponentialBounds
++import Mathlib.Analysis.SpecialFunctions.Pow.Real
++import Mathlib.Analysis.Real.Sqrt
++import Mathlib.Tactic.Linarith
++import Mathlib.Tactic.GCongr
++import Mathlib.Tactic.Positivity
++import Mathlib.Tactic.FieldSimp
++
++/-! # A two-sided dimension estimate at the arithmetic tower slope -/
++noncomputable section
++namespace AegisOmega.Sharp
++open Real Filter
++
++def slope : ℝ := 891 / log 2
++def ell (y : ℝ) := log (slope * y)
++def root (y : ℝ) := √(20 * y * ell y)
++def budget (y : ℝ) := (2 * root y - (log y + log (ell y))/2)/6
++def width (y : ℝ) := slope * y + 1782
++
++lemma slopes : 1000 ≤ slope ∧ slope < 1286 := by
++  have h : 0 < log 2 := Real.log_pos (by norm_num)
++  unfold slope
++  constructor
++  · rw [le_div_iff₀ h]
++    linarith only [Real.log_two_lt_d9]
++  · rw [div_lt_iff₀ h]
++    linarith only [Real.log_two_gt_d9]
++
++structure Large (y : ℝ) : Prop where
++  hy : 1000 ≤ y
++  he : 100 ≤ ell y
++  cube : 10000 * ell y ^ 3 ≤ y
++
++lemma large : ∀ᶠ y : ℝ in atTop, Large y := by
++  have h : 0 < slope := lt_of_lt_of_le (by norm_num) slopes.1
++  have ht : Tendsto (fun y : ℝ => slope * y) atTop atTop := tendsto_id.const_mul_atTop h
++  have hh := (Real.tendsto_pow_log_div_mul_add_atTop 1 0 3 one_ne_zero).comp ht
++  filter_upwards [eventually_ge_atTop (1000 : ℝ), (Real.tendsto_log_atTop.comp ht).eventually_ge_atTop 100,
++    hh.eventually (gt_mem_nhds (show (0:ℝ) < 1/(10000*slope) by positivity))] with y hy he hf
++  refine ⟨hy,he,?_⟩
++  have hy' : 0 < y := by linarith
++  change log (slope * y) ^ 3 / (1 * (slope * y) + 0) < _ at hf
++  rw [one_mul, add_zero, div_lt_div_iff₀ (by positivity) (by positivity)] at hf
++  unfold ell
++  apply le_of_mul_le_mul_left _ h
++  linarith only [hf]
++
++variable {y : ℝ}
++
++lemma Large.pos (h : Large y) : 0 < y := by linarith only [h.hy]
++lemma Large.ep (h : Large y) : 0 < ell y := by linarith only [h.he]
++lemma Large.wp (h : Large y) : 0 < width y := by
++  have := h.pos
++  have hs : 0 < slope := by linarith only [slopes.1]
++  unfold width
++  positivity
++lemma Large.rp (h : Large y) : 0 < root y := by
++  have := h.pos
++  have := h.ep
++  unfold root
++  positivity
++lemma Large.sqroot (h : Large y) : root y ^ 2 = 20*y*ell y :=
++  Real.sq_sqrt (mul_nonneg (by linarith only [h.hy]) h.ep.le)
++lemma Large.small (h : Large y) : 10000 * ell y ≤ y := by
++  have hp := pow_le_pow_right₀ (show 1 ≤ ell y by linarith only [h.he]) (show 1 ≤ 3 by omega)
++  rw [pow_one] at hp
++  linarith only [hp,h.cube]
++lemma Large.strong (h : Large y) : 100 * ell y ^ 2 ≤ root y := by
++  apply Real.le_sqrt_of_sq_le
++  linarith only [mul_le_mul_of_nonneg_right h.cube h.ep.le, pow_nonneg h.ep.le 4]
++lemma Large.slack (h : Large y) : 100 * ell y ≤ root y := by
++  linarith only [h.strong, mul_le_mul_of_nonneg_right h.he h.ep.le, h.he]
++lemma Large.ly (h : Large y) : log y ≤ ell y :=
++  Real.log_le_log h.pos (le_mul_of_one_le_left h.pos.le (by linarith only [slopes.1]))
++lemma Large.logell (h : Large y) : log (ell y) ≤ ell y := by
++  linarith only [Real.log_le_sub_one_of_pos h.ep]
++lemma Large.cost (h : Large y) : root y / 4 ≤ budget y ∧ budget y ≤ root y / 3 := by
++  unfold budget
++  constructor
++  · linarith only [h.ly,h.logell,h.slack,h.he]
++  · linarith only [Real.log_nonneg (show 1 ≤ y by linarith only [h.hy]),
++      Real.log_nonneg (show 1 ≤ ell y by linarith only [h.he])]
++lemma Large.width_bounds (h : Large y) :
++    ell y ≤ log (width y) ∧ log (width y) ≤ ell y + 2 / y := by
++  have hy := h.pos
++  have hs : 0 < slope := by linarith only [slopes.1]
++  have hsy : 0 < slope * y := by positivity
++  constructor
++  · exact Real.log_le_log hsy (by unfold width; linarith)
++  · have hd := Real.log_le_sub_one_of_pos (div_pos h.wp hsy)
++    rw [Real.log_div h.wp.ne' hsy.ne'] at hd
++    have ht : width y / (slope * y) ≤ 1 + 2 / y := by
++      rw [div_le_iff₀ hsy]
++      unfold width
++      field_simp
++      linarith only [slopes.1]
++    unfold ell
++    linarith only [hd,ht]
++
++/-- Keep both sides of rounding. The cost of a ceiling is at most ell/n,
++    rather than a whole extra factor exp(ell). -/
++lemma Large.dimension (h : Large y) :
++    ∃ n : ℕ, 5 * ell y ≤ n ∧ (n:ℝ)^2 * ell y ≤ 36 * y ∧
++      (n:ℝ)*ell y + 20*y/n ≤ 2*root y + ell y/n ∧
++      (n:ℝ)*ell y ≤ root y + ell y := by
++  let n := ⌈root y / ell y⌉₊
++  have ha : root y ≤ n * ell y := (div_le_iff₀ h.ep).mp (Nat.le_ceil _)
++  have hb : (n:ℝ) * ell y ≤ root y + ell y := by
++    have hh := Nat.ceil_lt_add_one (div_nonneg h.rp.le h.ep.le)
++    have ht := mul_le_mul_of_nonneg_right hh.le h.ep.le
++    rw [add_mul, div_mul_cancel₀ _ h.ep.ne', one_mul] at ht
++    exact ht
++  have hl : 5 * ell y ≤ n := by
++    apply le_of_mul_le_mul_right _ h.ep
++    linarith only [h.strong,ha,sq_nonneg (ell y)]
++  have hn : 0 < (n:ℝ) := by linarith only [hl,h.he]
++  refine ⟨n,hl,?_,?_,hb⟩
++  · have hh := pow_le_pow_left₀ (mul_nonneg hn.le h.ep.le)
++      (show n * ell y ≤ (6/5)*root y by linarith only [hb,h.slack,h.he]) 2
++    apply le_of_mul_le_mul_right _ h.ep
++    linarith only [hh,h.sqroot,mul_nonneg h.pos.le h.ep.le]
++  · have hh := pow_le_pow_left₀ (sub_nonneg.mpr ha)
++      (show n * ell y - root y ≤ ell y by linarith only [hb]) 2
++    apply le_of_mul_le_mul_right _ hn
++    rw [add_mul, add_mul, div_mul_cancel₀ _ hn.ne', div_mul_cancel₀ _ hn.ne']
++    apply le_of_mul_le_mul_right _ h.ep
++    linarith only [hh,h.sqroot]
++
++end AegisOmega.Sharp
+diff --git a/research/ideas/mbr/AEGIS2112/sharp/AegisSharpCubeV1.lean b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpCubeV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpCubeV1.lean
+@@ -0,0 +1,135 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++Licensed under the Apache License, Version 2.0. See LICENSE in the parent project.
++AEGIS research extension. See the accompanying note for the upstream inputs.
++-/
++import AegisSharpScaleV1
++
++/-! # Round the side to an integer and pay the exact loss of the sphere -/
++noncomputable section
++namespace AegisOmega.Sharp
++open Real Filter
++
++variable {y : ℝ}
++
++lemma Large.log_dimension (h : Large y) {n : ℝ} (hn : 0 < n) (hc : n^2 * ell y ≤ 36*y) :
++    log 3 + log n + 3 + (log y + log (ell y))/2 ≤ ell y := by
++  have hp := Real.log_le_log (mul_pos (pow_pos hn 2) h.ep) hc
++  rw [Real.log_mul (by positivity) h.ep.ne', Real.log_pow,
++    Real.log_mul (by norm_num) h.pos.ne',show (36:ℝ) = 6^2 by norm_num,Real.log_pow] at hp
++  push_cast at hp
++  have hs : 0 < slope := by linarith only [slopes.1]
++  have hl := Real.log_le_log (by norm_num : (0:ℝ) < 3*6*2^5)
++    (by linarith only [slopes.1] : 3*6*2^5 ≤ slope)
++  rw [Real.log_mul (by norm_num) (by norm_num), Real.log_pow,
++    Real.log_mul (by norm_num) (by norm_num)] at hl
++  push_cast at hl
++  rw [show ell y = log slope + log y from Real.log_mul hs.ne' h.pos.ne']
++  rw [show ell y = log slope + log y from Real.log_mul hs.ne' h.pos.ne'] at hp
++  linarith only [hl,hp,Real.log_two_gt_d9]
++
++lemma Large.dim_aux (h : Large y) {n : ℝ} (hc : n^2*ell y ≤ 36*y) :
++    n ≤ y/2 ∧ n * ell y ≤ y := by
++  have he := h.ep
++  have h₁ : n^2 ≤ y := by
++    linarith only [hc,mul_le_mul_of_nonneg_left h.he (sq_nonneg n),h.hy]
++  constructor
++  · nlinarith only [h₁, h.hy, sq_nonneg (n-1)]
++  · have ht := mul_le_mul_of_nonneg_right hc he.le
++    have hu := mul_le_mul_of_nonneg_left h.small h.pos.le
++    apply le_of_sq_le_sq _ h.pos.le
++    linarith only [ht,hu,mul_pos h.pos he]
++
++/-- n is large enough to make one step of the side cost at most 1 in the logarithm. -/
++lemma Large.round_side (h : Large y) {n M : ℝ} (hn : 0 < n) (hc : n^2 * ell y ≤ 36*y)
++    (hM : 10*y ≤ M) :
++    ∃ H : ℕ, 0 < (H:ℝ) ∧
++      n * (log (width y) + log H) ≤ M ∧
++      M ≤ n * (log (width y) + log H) + 1 := by
++  let z := M/n - log (width y)
++  obtain ⟨ha,hb⟩ := h.dim_aux hc
++  have ht : n * (2/y) ≤ 1 := by
++    rw [← mul_div_assoc, div_le_iff₀ h.pos]
++    linarith only [ha]
++  have hz : ell y ≤ z := by
++    unfold z
++    rw [le_sub_iff_add_le,le_div_iff₀ hn]
++    linarith only [hM,h.hy,hb,ht,mul_le_mul_of_nonneg_left h.width_bounds.2 hn.le]
++  have hm : n + 1 ≤ exp z := by
++    have hy := mul_le_mul_of_nonneg_right slopes.1 h.pos.le
++    have hx := Real.exp_le_exp.mpr hz
++    rw [ell,Real.exp_log (by linarith only [hy,h.hy])] at hx
++    linarith only [hx,ha,h.hy,hy]
++  let H := ⌊exp z⌋₊
++  have hh : exp z < H + (1:ℝ) := Nat.lt_floor_add_one _
++  have hH : n ≤ H := by linarith only [hh,hm]
++  have hp := hn.trans_le hH
++  have hlow : log H ≤ z := (Real.log_le_iff_le_exp hp).mpr (Nat.floor_le (Real.exp_pos _).le)
++  have hup : z ≤ log H + 1/n := by
++    rw [← Real.exp_le_exp, Real.exp_add, Real.exp_log hp]
++    refine hh.le.trans ?_
++    have hd : 1 ≤ H * (1/n) := by
++      rw [← mul_div_assoc, le_div_iff₀ hn]
++      linarith only [hH]
++    have he := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (1/n)) hp.le
++    linarith only [hd,he]
++  refine ⟨H,hp,?_,?_⟩
++  · unfold z at hlow
++    rw [le_sub_iff_add_le, le_div_iff₀ hn] at hlow
++    linarith only [hlow]
++  · unfold z at hup
++    rw [sub_le_iff_le_add,div_le_iff₀ hn,add_mul,add_mul,div_mul_cancel₀ _ hn.ne'] at hup
++    linarith only [hup]
++
++theorem Large.cube_bound (h : Large y) {u : ℕ}
++    (hl : exp (10*y) ≤ (2:ℝ)^u) (hu : (2:ℝ)^u ≤ 600000*y*exp (10*y)) :
++    ∃ n H : ℕ, 0 < n ∧ 0 < H ∧ (width y * H)^n ≤ (2:ℝ)^u ∧
++      3 * width y * n * (2:ℝ)^u ≤
++        (H:ℝ)^n / (H:ℝ)^2 * exp (budget y)^6 := by
++  let M := log ((2:ℝ)^u)
++  have hM : 10*y ≤ M := (Real.le_log_iff_exp_le (by positivity)).mpr hl
++  have hu' : M ≤ 10*y + 2*ell y := by
++    have hw : 600000*y ≤ (slope*y)^2 := by
++      have hh := mul_le_mul_of_nonneg_right slopes.1 h.pos.le
++      apply le_trans _ (pow_le_pow_left₀ (by linarith only [h.hy]) hh 2)
++      linarith only [mul_le_mul_of_nonneg_right h.hy h.pos.le,h.hy]
++    have hy := h.pos
++    have hs : 0 < slope := by linarith only [slopes.1]
++    unfold M ell
++    rw [Real.log_le_iff_le_exp (by positivity), Real.exp_add,
++      show (2:ℝ) * log (slope*y) = (↑(2:ℕ):ℝ) * log (slope*y) by norm_num,
++      Real.exp_nat_mul,Real.exp_log (by positivity),mul_comm (exp (10*y))]
++    exact hu.trans (mul_le_mul_of_nonneg_right hw (exp_pos _).le)
++  obtain ⟨n,hn,hq,hcost,_⟩ := h.dimension
++  have hnp : 0 < (n:ℝ) := by linarith only [hn,h.he]
++  obtain ⟨H,hH,hfit,hcover⟩ := h.round_side hnp hq hM
++  refine ⟨n,H,by exact_mod_cast hnp,by exact_mod_cast hH,?_,?_⟩
++  · rw [← Real.log_le_log_iff (pow_pos (mul_pos h.wp hH) n) (by positivity),
++      Real.log_pow,Real.log_mul h.wp.ne' hH.ne']
++    exact hfit
++  have haux : 2 * log H ≤ 20*y/n + 4*ell y/n - 2*ell y := by
++    apply le_of_mul_le_mul_right _ hnp
++    rw [sub_mul,add_mul,div_mul_cancel₀ _ hnp.ne',div_mul_cancel₀ _ hnp.ne']
++    linarith only [hfit,hu',mul_le_mul_of_nonneg_left h.width_bounds.1 hnp.le]
++  have hdim := h.log_dimension hnp hq
++  have hfrac : ell y/n + 4*ell y/n ≤ 1 := by
++    rw [← add_div, div_le_iff₀ hnp]
++    linarith only [hn]
++  have hb : (n+1:ℝ) * log (width y) ≤ (n+1:ℝ) * ell y + 1 := by
++    have ht : (n+1:ℝ) * (2/y) ≤ 1 := by
++      rw [← mul_div_assoc,div_le_iff₀ h.pos]
++      linarith only [show (n:ℝ)^2 ≤ y by linarith only [hq,mul_le_mul_of_nonneg_left h.he (sq_nonneg (n:ℝ)),h.hy],sq_nonneg ((n:ℝ)-2),h.hy]
++    linarith only [ht,mul_le_mul_of_nonneg_left h.width_bounds.2 (show 0 ≤ (n+1:ℝ) by positivity)]
++  have hw := h.wp
++  rw [← Real.log_le_log_iff (by positivity) (by positivity),
++    Real.log_mul (by positivity) (by positivity),Real.log_mul (by positivity) hnp.ne',
++    Real.log_mul (by norm_num) hw.ne',Real.log_mul (by positivity) (by positivity),
++    Real.log_div (by positivity) (by positivity), Real.log_pow (H:ℝ) n,
++    Real.log_pow (H:ℝ) 2,Real.log_pow _ 6,Real.log_exp]
++  push_cast
++  unfold budget
++  change _ + M ≤ _
++  linarith only [hcover,haux,hcost,h.width_bounds.1,hfrac,hb,hdim]
++
++#print axioms Large.cube_bound
++end AegisOmega.Sharp
+diff --git a/research/ideas/mbr/AEGIS2112/sharp/AegisSharpPlacesV1.lean b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpPlacesV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpPlacesV1.lean
+@@ -0,0 +1,73 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++Licensed under the Apache License, Version 2.0. See LICENSE in the parent project.
++AEGIS research extension. See the accompanying note for the upstream inputs.
++-/
++import AegisSharpCubeV1
++import AegisFibreScaleV1
++
++/-!
++# Use the upper half of the actual m interval in SparseScale
++
++The short quotient and lift to places use the existing AEGIS fibre proof,
++which uses Alpöge's method in the Anthropic readable edition (72fead10).
++Only the auxiliary short-order choice uses the old upper budget numerically.
++The output bound uses the new budget throughout.
++-/
++noncomputable section
++namespace AegisOmega.Sharp
++open Real Filter Finset NumberField New
++
++lemma tower_width {m s : ℕ} {y : ℝ} (hs₀ : s ≠ 0)
++    (hm : (m:ℝ) ≤ 2 * exp (y/2)) (hp : 2^s = m^22) :
++    (l₀ s:ℝ) ≤ width y := by
++  have hlog := Real.log_le_log (by positivity : (0:ℝ) < 2^s)
++    ((show (2:ℝ)^s = (m:ℝ)^22 by exact_mod_cast hp).le.trans
++      (pow_le_pow_left₀ (by positivity) hm 22))
++  rw [Real.log_pow, Real.log_pow, Real.log_mul (by norm_num) (exp_pos _).ne', log_exp] at hlog
++  push_cast at hlog
++  have ht : (l₀ s:ℝ) ≤ 81*s := by exact_mod_cast l₀_le_mul hs₀
++  have hl : 0 < log 2 := Real.log_pos (by norm_num)
++  unfold width slope
++  apply le_of_mul_le_mul_right _ hl
++  rw [add_mul, mul_right_comm _ y, div_mul_cancel₀ _ hl.ne']
++  linarith only [hlog,mul_le_mul_of_nonneg_right ht hl.le]
++
++lemma Large.places (P : Parameters) {y : ℝ} (h : Large y)
++    (hbig : 2e6 * y ≤ exp (Discrete.Lift.fibreBudget y))
++    (hsmall : Discrete.Lift.fibreBudget y ≤ y) : P.SparseScale y (exp (budget y)) := by
++  intro m r s hm hm' hr hp hs
++  obtain ⟨u,hu,hL,huL,huH⟩ := Discrete.Lift.short_order h.hy hm hr hp hs hbig hsmall
++  have hd := tower_width (by omega : s ≠ 0) hm' hp
++  obtain ⟨n,H,hn,hH,hroom,hpay⟩ := h.cube_bound huL huH
++  have hfit : (l₀ s * H)^n ≤ 2^u := by
++    have hle : ((l₀ s:ℝ) * H)^n ≤ (2:ℝ)^u := (pow_le_pow_left₀ (by positivity)
++      (mul_le_mul_of_nonneg_right hd (by positivity)) n).trans hroom
++    exact_mod_cast hle
++  obtain ⟨T,hclass,hcard,ht⟩ := P.sparse_fibre hu hfit hL
++  refine ⟨T,hclass,?_,ht⟩
++  have hcost : 3 * (l₀ s:ℝ) * n * (2:ℝ)^u ≤
++      (H:ℝ)^n / (H:ℝ)^2 * exp (budget y)^6 :=
++    le_trans (by gcongr) hpay
++  calc
++    (towerDeg s : ℝ) = 3 * l₀ s * 2^s := by simp [towerDeg_eq]
++    _ = (3 * l₀ s * n * 2^u) * (2^(s-u)/(n:ℝ)) := by
++      rw [show (2:ℝ)^s = 2^u * 2^(s-u) by
++        rw [← pow_add,Nat.add_sub_of_le (by omega : u ≤ s)]]
++      field_simp
++    _ ≤ ((H:ℝ)^n / (H:ℝ)^2 * exp (budget y)^6) * (2^(s-u)/(n:ℝ)) :=
++      mul_le_mul_of_nonneg_right hcost (by positivity)
++    _ = ((H:ℝ)^n / (n * (H:ℝ)^2) * 2^(s-u)) * exp (budget y)^6 := by field_simp
++    _ ≤ #T * exp (budget y)^6 := mul_le_mul_of_nonneg_right hcard (by positivity)
++
++theorem sharp_places (P : Parameters) :
++    ∀ᶠ y : ℝ in atTop, P.SparseScale y (exp (budget y)) := by
++  filter_upwards [large, Discrete.Lift.fibre_prime_scale P] with y h hp
++  obtain ⟨_,_,p⟩ := hp
++  have hh := p.log_W_le
++  rw [log_exp] at hh
++  exact h.places P p.mul_y_le_W (by linarith only [hh,h.hy])
++
++#print axioms tower_width
++#print axioms sharp_places
++end AegisOmega.Sharp
+diff --git a/research/ideas/mbr/AEGIS2112/sharp/AegisSharpPrimesV1.lean b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpPrimesV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpPrimesV1.lean
+@@ -0,0 +1,94 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++Licensed under the Apache License, Version 2.0. See LICENSE in the parent project.
++AEGIS research extension. See the accompanying note for the upstream inputs.
++-/
++import AegisSharpPlacesV1
++import AegisFixedRealV1
++
++/-! # Match the new price with all prime, level and auxiliary cut constraints -/
++noncomputable section
++namespace AegisOmega.Sharp
++open Real Filter Finset NumberField New ClassGroup
++
++theorem ell_top : Tendsto ell atTop atTop :=
++  Real.tendsto_log_atTop.comp (tendsto_id.const_mul_atTop
++    (by linarith only [slopes.1] : 0 < slope))
++
++theorem budget_top : Tendsto budget atTop atTop := by
++  apply tendsto_atTop_mono' atTop _ ell_top
++  filter_upwards [large] with y h
++  linarith only [h.cost.1,h.slack,h.he]
++
++variable {y : ℝ}
++
++lemma Large.low_cost (h : Large y) : 100 * (6 * budget y + 1) ≤ y := by
++  have hq : 2000000 * ell y ≤ y := by
++    have hp := pow_le_pow_left₀ (by norm_num) h.he 2
++    linarith only [h.cube,mul_le_mul_of_nonneg_right hp h.ep.le,h.he]
++  have hh : root y ≤ y / 300 := by
++    apply le_of_sq_le_sq _ (by linarith only [h.hy])
++    linarith only [h.sqroot,mul_le_mul_of_nonneg_right hq h.pos.le,sq_nonneg y]
++  linarith only [hh,h.cost.2,h.hy]
++
++lemma Large.cut_le (h : Large y) : FibreFee.cut 11 y ≤ exp (budget y) := by
++  have hp : 0 < 3*y := by linarith only [h.hy]
++  have hu : log (3*y) ≤ ell y := Real.log_le_log hp
++    (mul_le_mul_of_nonneg_right (by linarith only [slopes.1]) h.pos.le)
++  have hv : 1 ≤ (3*y)^11 := one_le_pow₀ (by linarith only [h.hy])
++  unfold FibreFee.cut
++  refine le_trans (show (3*y)^11 + 1 ≤ 2*(3*y)^11 by linarith only [hv]) ?_
++  rw [← Real.log_le_iff_le_exp (by positivity), Real.log_mul (by norm_num) (by positivity),
++    Real.log_pow]
++  push_cast
++  linarith only [hu, Real.log_two_lt_d9, h.he, h.cost.1, h.slack]
++
++theorem fits :
++    ∀ᶠ y : ℝ in atTop, 2e6 * y ≤ FibreFee.cut 11 y ∧ FibreFee.cut 11 y ≤ exp (budget y) := by
++  filter_upwards [large,FibreFee.fits (r:=11) (by norm_num) (by norm_num)] with y h hf
++  exact ⟨hf.1, h.cut_le⟩
++
++theorem sharp_primes (P : Parameters) :
++    ∀ᶠ y : ℝ in atTop, ∃ j : ℕ, (j:ℝ) ≤ 2 * budget y ∧
++      P.PrimeScale j y (exp (budget y)) := by
++  let a := 99 * (P.q₀:ℝ) * P.d
++  filter_upwards [large,fits, ell_top.eventually_ge_atTop a,
++    budget_top.eventually_ge_atTop (1e12 * P.constantBound),
++    budget_top.eventually_ge_atTop (2:ℝ),
++    (Real.tendsto_exp_atTop.comp budget_top).eventually_ge_atTop
++      (2 * (classNumber P.K:ℝ) + 2)] with y h hf ha hc hb hk
++  let j := ⌈budget y⌉₊
++  have hj : (j:ℝ) ≤ 2*budget y := by
++    have hq : (j:ℝ) < budget y + 1 :=
++      Nat.ceil_lt_add_one (by linarith only [hb] : 0 ≤ budget y)
++    linarith only [hq,hb]
++  have hl := hf.1.trans hf.2
++  refine ⟨j,hj,?_⟩
++  constructor
++  · rw [log_exp]
++    exact h.low_cost
++  · rwa [log_exp]
++  · exact hl
++  · exact hk
++  · exact Nat.ceil_pos.mpr (by linarith only [hb])
++  · linarith only [hl,h.hy,hj,h.low_cost]
++  · rw [log_exp]
++    have hh : a*y ≤ (root y / 4)^2 := by
++      rw [div_pow,h.sqroot]
++      linarith only [mul_le_mul_of_nonneg_right ha h.pos.le, mul_pos h.ep h.pos]
++    exact hh.trans ((pow_le_pow_left₀ (div_nonneg h.rp.le (by norm_num)) h.cost.1 2).trans
++      ((sq _).trans_le (mul_le_mul_of_nonneg_right (Nat.le_ceil _) (by linarith only [hb]))))
++
++theorem price_eq (h : Large y) :
++    exp (budget y)^12 * (3*y)^11 = 3^11 * y^10 * exp (4 * root y) / ell y := by
++  have hy := h.pos
++  have he := h.ep
++  rw [← Real.exp_nat_mul, show (↑(12:ℕ):ℝ)*budget y = 4*root y - (log y + log (ell y))
++      by unfold budget; push_cast; ring, Real.exp_sub, Real.exp_add,
++      Real.exp_log hy, Real.exp_log he]
++  field_simp
++
++
++#print axioms sharp_primes
++#print axioms price_eq
++end AegisOmega.Sharp
+diff --git a/research/ideas/mbr/AEGIS2112/sharp/AegisSharpIntegerV1.lean b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpIntegerV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpIntegerV1.lean
+@@ -0,0 +1,91 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++Licensed under the Apache License, Version 2.0. See LICENSE in the parent project.
++AEGIS research extension. See the accompanying note for the upstream inputs.
++-/
++import AegisSharpPrimesV1
++
++/-!
++# The signed arithmetic application on the original integer mesh
++
++Uses the choice of fields from AegisTwoScaleV1 and the fee and tail
++estimates from the AEGIS Fixed proof. Both costs are evaluated at the
++new price, with the original two signs.
++-/
++noncomputable section
++namespace AegisOmega.Sharp
++open Real Filter New New.Data Finset AegisOmega.Discrete.Lift
++
++def profile (y : ℝ) := y^10 * exp (4 * root y)
++def factor (P : Parameters) : ℝ := (472 * P.q₀.totient + 3) * 3^11
++
++lemma positive_factor (P : Parameters) : 0 < factor P := by unfold factor; positivity
++
++private lemma account (P : Parameters) {y x L v : ℝ} (h : Large y)
++    (hx : 1 ≤ x) (hcut : 1 + exp 1000 ≤ (3*y)^11)
++    (hl : 0 ≤ L) (hl' : L ≤ exp (budget y)^6 + 1)
++    (hv : v ≤ FibreFee.cut 11 y) :
++    (27 + 4 * 8) * (P.q₀.totient:ℝ) * (L^2*(v + exp 1000)) * √x + (1 + L) ≤
++      factor P * profile y / ell y * √x := by
++  let W := exp (budget y)
++  let Z := (3*y)^11
++  have hw : 1 ≤ W := Real.one_le_exp (by linarith only [h.cost.1,h.rp])
++  have hz : 1 ≤ Z := by unfold Z; linarith only [hcut,exp_pos 1000]
++  have hh : v + exp 1000 ≤ 2*Z := by
++    unfold FibreFee.cut at hv
++    unfold Z
++    linarith only [hv,hcut]
++  have hl₂ : L^2 ≤ 4*W^12 := calc
++    _ ≤ (2*W^6)^2 := pow_le_pow_left₀ hl
++      (show L ≤ 2*W^6 by
++        change L ≤ W^6 + 1 at hl'
++        linarith only [hl',one_le_pow₀ hw (n:=6)]) 2
++    _ = _ := by ring
++  have hd : 1 + L ≤ 3 * W^12 * Z * √x := by
++    change L ≤ W^6 + 1 at hl'
++    have hd' : 1 + L ≤ 3 * W^12 := by
++      linarith only [hl', one_le_pow₀ hw (n:=12),
++        show W^6 ≤ W^12 from pow_le_pow_right₀ hw (by norm_num)]
++    exact hd'.trans ((le_mul_of_one_le_right (by positivity) hz).trans
++      (le_mul_of_one_le_right (by positivity) (Real.one_le_sqrt.mpr hx)))
++  have hu : L^2 * (v + exp 1000) ≤ 4 * W^12 * (2 * Z) :=
++    (mul_le_mul_of_nonneg_left hh (sq_nonneg L)).trans
++      (mul_le_mul_of_nonneg_right hl₂ (by linarith only [hz]))
++  calc
++    _ ≤ (27 + 4 * 8) * (P.q₀.totient:ℝ) * (4 * W^12 * (2 * Z)) * √x +
++        3 * W^12 * Z * √x :=
++      add_le_add (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hu (by positivity))
++        (sqrt_nonneg x)) hd
++    _ = (472 * (P.q₀.totient:ℝ) + 3) * (W^12 * Z) * √x := by ring
++    _ = _ := by unfold W Z factor profile; rw [price_eq h]; ring
++
++theorem sharp_integer (P : Parameters) :
++    ∀ᶠ x : ℕ in atTop, (x:ℝ) * primeRemainder P.d P.q₀ x ≤
++      factor P * profile (log x) / ell (log x) * √(x:ℝ) := by
++  have nt := tendsto_natCast_atTop_atTop (R:=ℝ)
++  have ht := Real.tendsto_log_atTop.comp nt
++  have hf : 4 ∣ P.q₀ * P.d := Dvd.dvd.mul_right (.trans (by norm_num) P.dvd_q₀) P.d
++  filter_upwards [ht.eventually (sharp_primes P),ht.eventually (sharp_places P),
++    (budget_top.comp ht).eventually (wide_primes _ hf), nt.eventually (FibreFee.fixed_tail P),
++    nt.eventually (FibreFee.cap_all P (κ:=8) (by norm_num)),ht.eventually fits, ht.eventually large,
++    nt.eventually_ge_atTop 1,ht.eventually_ge_atTop (1+exp 1000)]
++    with x hq hs hwindow htail hcap hfit hlarge hx hhuge
++  obtain ⟨j,hj,hscale⟩ := hq
++  obtain ⟨D,hxD,_,_,_,_,_,hv,hL,_⟩ :=
++    hscale.exists_two_scale_fields hs hfit.1 hfit.2 (hwindow j hj)
++  have hdx : D.x = (x:ℝ) := D.exp_logX.trans (congrArg Nat.cast hxD)
++  have hsmall := htail D.logX₁ (by
++    have hlow := hv.1
++    unfold FibreFee.cut at hlow
++    simpa only [Function.comp_apply,add_sub_cancel_right] using hlow)
++  have ha := FibreFee.fee_scaled D (κ:=8) (by norm_num) (by norm_num)
++    (hcap D hdx) (hdx.symm ▸ hsmall.1) (hdx.symm ▸ hsmall.2)
++  have hh : 1 + exp 1000 ≤ (3 * log (x:ℝ))^11 := by
++    change 1 + exp 1000 ≤ log (x:ℝ) at hhuge
++    have hh' : 1 + exp 1000 ≤ 3 * log (x:ℝ) := by linarith only [hhuge, exp_pos 1000]
++    exact hh'.trans (le_self_pow₀ (by linarith only [hh',exp_pos 1000]) (by norm_num))
++  rw [hdx] at ha
++  exact ha.trans (account P hlarge hx hh (HasLogBound.pos D).le hL.2 hv.2)
++
++#print axioms sharp_integer
++end AegisOmega.Sharp
+diff --git a/research/ideas/mbr/AEGIS2112/sharp/AegisSharpRealV1.lean b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpRealV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpRealV1.lean
+@@ -0,0 +1,102 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++Licensed under the Apache License, Version 2.0. See LICENSE in the parent project.
++AEGIS research extension. See the accompanying note for the upstream inputs.
++-/
++import AegisSharpIntegerV1
++
++/-! # Transfer on the real axis, retaining the interpolation error -/
++noncomputable section
++namespace AegisOmega.Sharp
++open Real Filter New
++
++def stepCost : ℝ := 2^10 * exp 4
++lemma stepCost_pos : 0 < stepCost := by unfold stepCost; positivity
++
++lemma Large.step {y z : ℝ} (h : Large y) (hz : Large z) (hle : z ≤ y+1) :
++    profile z ≤ stepCost * profile y := by
++  have hy := h.pos
++  have hs : 0 < slope := by linarith only [slopes.1]
++  have hel : ell z ≤ ell y + 1/y := by
++    have hh := Real.log_le_sub_one_of_pos (div_pos hz.pos hy)
++    rw [Real.log_div hz.pos.ne' hy.ne'] at hh
++    have hc : z/y ≤ 1 + 1/y := by
++      rw [div_le_iff₀ hy,add_mul,div_mul_cancel₀ _ hy.ne']
++      linarith only [hle]
++    unfold ell
++    rw [Real.log_mul hs.ne' hz.pos.ne',Real.log_mul hs.ne' hy.ne']
++    linarith only [hh,hc]
++  have hstep : root z ≤ root y + 1 := by
++    have hz' := mul_le_mul hle hel hz.ep.le (by linarith only [hy])
++    have hi : 1/y ≤ 1 := by rw [div_le_iff₀ hy]; linarith only [h.hy]
++    have he : y * (1/y) = 1 := by field_simp
++    apply le_of_sq_le_sq _ (by linarith only [h.rp])
++    linarith only [hz.sqroot,h.sqroot,he,hi,hz',h.slack,h.he]
++  have ht := pow_le_pow_left₀ hz.pos.le
++    (show z ≤ 2*y by linarith only [hle,h.hy]) 10
++  have hh := Real.exp_le_exp.mpr (show 4 * root z ≤ 4 + 4 * root y by linarith only [hstep])
++  rw [exp_add] at hh
++  unfold profile stepCost
++  exact (mul_le_mul ht hh (exp_pos _).le (by positivity)).trans_eq (by ring)
++
++lemma Large.profile_one {y : ℝ} (h : Large y) : 1 ≤ profile y :=
++  one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith only [h.hy]))
++    (Real.one_le_exp (by linarith only [h.rp]))
++
++theorem sharp_real (P : Parameters) {δ : ℝ} (hd : 0 < δ) :
++    ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
++      δ * profile (log x) * √x := by
++  have nt := tendsto_natCast_atTop_atTop (R:=ℝ)
++  have ht := Real.tendsto_log_atTop.comp nt
++  obtain ⟨R,hR⟩ := eventually_atTop.mp ((sharp_integer P).and
++    ((eventually_ge_atTop (1:ℕ)).and ((ht.eventually large).and
++      ((ell_top.comp ht).eventually_ge_atTop (factor P * stepCost / (δ/2))))))
++  filter_upwards [eventually_ge_atTop (R:ℝ),eventually_ge_atTop (1:ℝ),
++    eventually_ge_atTop (Discrete.Lift.density P.q₀ / (2*δ)), Real.tendsto_log_atTop.eventually large]
++    with x hx hx1 hxq h
++  have hx0 : 0 < x := by linarith only [hx1]
++  have hlog : log (x+1) ≤ log x + 1 := by
++    rw [Real.log_le_iff_le_exp (by positivity),exp_add,exp_log hx0]
++    linarith only [hx1,mul_le_mul_of_nonneg_left (Real.add_one_le_exp 1) hx0.le]
++  have hprof := h.profile_one
++  have hp : 0 ≤ profile (log x) := zero_le_one.trans hprof
++  have hn (n : ℕ) (hn : R ≤ n) (hnx : (n:ℝ) ≤ x+1) :
++      (n:ℝ) * primeRemainder P.d P.q₀ n ≤
++        δ/2 * profile (log x) * (n:ℝ)^((1:ℝ)/2) := by
++    obtain ⟨hc,h₁,hz,hq⟩ := hR _ hn
++    have hn0 : (0:ℝ) < n := by exact_mod_cast h₁
++    change Large (log (n:ℝ)) at hz
++    change factor P * stepCost / (δ/2) ≤ ell (log (n:ℝ)) at hq
++    have hbound := (div_le_iff₀ (by positivity : 0 < δ/2)).mp hq
++    have hstep := h.step hz ((Real.log_le_log hn0 hnx).trans hlog)
++    rw [← Real.sqrt_eq_rpow]
++    apply hc.trans
++    apply mul_le_mul_of_nonneg_right _ (sqrt_nonneg _)
++    rw [div_le_iff₀ hz.ep]
++    linarith only [mul_le_mul_of_nonneg_right hbound hp,
++      mul_le_mul_of_nonneg_left hstep (positive_factor P).le]
++  have hr := Nat.le_floor hx
++  have h₁ := hn _ hr (by linarith only [Nat.floor_le hx0.le])
++  have h₂ := hn (⌊x⌋₊+1) (by omega) (by push_cast; linarith only [Nat.floor_le hx0.le])
++  have hfl : 0 < (⌊x⌋₊:ℝ) := by exact_mod_cast (hR _ hr).2.1
++  push_cast at h₂
++  have hc := Discrete.Lift.signed_between P.d P.q₀ hfl (lt_add_one _)
++    (Nat.floor_le hx0.le) (Nat.lt_floor_add_one x).le (by positivity)
++    (by norm_num) (by norm_num) h₁ h₂
++  rw [add_sub_cancel_left,one_pow,← Real.sqrt_eq_rpow] at hc
++  have hdens : Discrete.Lift.density P.q₀ * (1/(4*x)) ≤ δ/2 := by
++    rw [← mul_div_assoc,div_le_iff₀ (by positivity)]
++    linarith only [(div_le_iff₀ (by positivity : 0 < 2*δ)).mp hxq]
++  have hrem : δ/2 ≤ δ/2 * profile (log x) * √x :=
++    (le_mul_of_one_le_right (by positivity) hprof).trans
++      (le_mul_of_one_le_right (by positivity) (Real.one_le_sqrt.mpr hx1))
++  linarith only [hc,hdens,hrem]
++
++theorem sharp_unit (P : Parameters) :
++    ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤
++      (log x)^10 * exp (4 * √(20 * log x * log ((891/log 2) * log x))) * √x := by
++  simpa only [one_mul,profile,root,ell,slope] using sharp_real P zero_lt_one
++
++#print axioms sharp_real
++#print axioms sharp_unit
++end AegisOmega.Sharp
+diff --git a/research/ideas/mbr/AEGIS2112/sharp/AegisSharpGainV1.lean b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpGainV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpGainV1.lean
+@@ -0,0 +1,101 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++Licensed under the Apache License, Version 2.0. See LICENSE in the parent project.
++AEGIS research extension. See the accompanying note for the upstream inputs.
++-/
++import AegisSharpRealV1
++
++/-! # Comparison on the same signal before any terminal result -/
++noncomputable section
++namespace AegisOmega.Sharp
++open Real Filter New
++
++lemma log_tax (K : ℝ) (hK : 0 < K) (p : ℕ) :
++    ∀ᶠ y : ℝ in atTop, K * (ell y)^p ≤ y := by
++  have hs : 0 < slope := by linarith only [slopes.1]
++  have ht : Tendsto (fun y : ℝ => slope * y) atTop atTop := tendsto_id.const_mul_atTop hs
++  have hh := (Real.tendsto_pow_log_div_mul_add_atTop 1 0 p one_ne_zero).comp ht
++  filter_upwards [large,hh.eventually (gt_mem_nhds
++      (show (0:ℝ) < 1/(K*slope) by positivity))] with y h hf
++  have hy := h.pos
++  change log (slope * y) ^ p / (1 * (slope * y) + 0) < _ at hf
++  rw [one_mul,add_zero,div_lt_div_iff₀ (by positivity) (by positivity)] at hf
++  unfold ell
++  apply le_of_mul_le_mul_left _ hs
++  linarith only [hf]
++
++/-- Improvement over the actual short-fibre profile, measured before
++    weakening both bounds to the same limiting leading coefficient. -/
++theorem gain (p : ℕ) :
++    ∀ᶠ y : ℝ in atTop, y^p * profile y ≤
++      (3*y)^11 * exp (Discrete.Lift.fibreBudget y)^12 := by
++  let K := (p:ℝ) + 10
++  have hk : 0 < K := by unfold K; positivity
++  filter_upwards [large,log_tax (K^2) (by positivity) 3] with y h ht
++  have hy := h.pos
++  have he := h.ep
++  let z := Discrete.Lift.shorter y
++  have hz : 0 < z := by unfold z Discrete.Lift.shorter; positivity
++  have hl : ell y + 1 ≤ Discrete.Lift.ell z := by
++    have hs : 0 < slope := by linarith only [slopes.1]
++    have hl' : slope*y * 2^2 ≤ 20736*z := by
++      unfold z Discrete.Lift.shorter
++      linarith only [mul_le_mul_of_nonneg_right slopes.2.le hy.le,hy]
++    have hh := Real.log_le_log (by positivity) hl'
++    rw [Real.log_mul (by positivity) (by norm_num),Real.log_pow] at hh
++    push_cast at hh
++    unfold ell Discrete.Lift.ell
++    linarith only [hh,Real.log_two_gt_d9]
++  have hlp : 0 ≤ Discrete.Lift.ell z := by linarith only [h.he,hl]
++  have hside : root y + K * ell y ≤ Discrete.Lift.side z := by
++    apply Real.le_sqrt_of_sq_le
++    rw [show 22*z = 20*y by unfold z Discrete.Lift.shorter;ring]
++    have hi : (K * ell y)^2 ≤ y := by
++      linarith only [mul_le_mul_of_nonneg_left (show 1 ≤ ell y by linarith only [h.he])
++        (sq_nonneg (K*ell y)),ht]
++    have hj : 2 * root y * (K * ell y) ≤ 12 * y := by
++      apply le_of_mul_le_mul_right _ he
++      linarith only [sq_nonneg (root y - 2 * ell y * (K * ell y)), h.sqroot,
++        mul_le_mul_of_nonneg_right ht he.le, mul_pos hy he]
++    linarith only [hi,hj,h.sqroot,mul_le_mul_of_nonneg_left hl hy.le,hy,hlp]
++  have hprice : (↑p:ℝ)*log y + (10:ℝ)*log y + 4 * root y ≤
++      12 * Discrete.Lift.fibreBudget y := by
++    change _ ≤ 12 * ((Discrete.Lift.side z + Discrete.Lift.ell z)/3)
++    have h₁ := mul_le_mul_of_nonneg_left h.ly hk.le
++    linarith only [h₁,hside,hlp,mul_pos hk he,show K * log y = p*log y + 10*log y by unfold K;ring]
++  refine le_trans ?_ (le_mul_of_one_le_left (by positivity)
++    (show 1 ≤ (3*y)^11 from one_le_pow₀ (by linarith only [h.hy])))
++  unfold profile
++  rw [← Real.log_le_log_iff (by positivity) (by positivity),
++    Real.log_mul (by positivity) (by positivity),Real.log_mul (by positivity) (by positivity),
++    Real.log_pow,Real.log_pow,Real.log_exp,Real.log_pow,Real.log_exp]
++  push_cast
++  linarith only [hprice]
++
++theorem sharp_power (P : Parameters) {β : ℝ} (hb : 1/2 < β) :
++    ∀ᶠ x : ℝ in atTop, x * primeRemainder P.d P.q₀ x ≤ x ^ β := by
++  let a := β - 1/2
++  have ha : 0 < a := sub_pos.mpr hb
++  filter_upwards [sharp_real P zero_lt_one, Real.tendsto_log_atTop.eventually large,
++    Real.tendsto_log_atTop.eventually (log_tax (500 / a^2) (by positivity) 1),
++    eventually_gt_atTop (1:ℝ)] with x hx h hh hx'
++  have hp := zero_lt_one.trans hx'
++  have hy := h.pos
++  rw [one_mul] at hx
++  rw [pow_one,div_mul_eq_mul_div, div_le_iff₀ (by positivity)] at hh
++  have hs : 5 * root (log x) ≤ a * log x := by
++    apply le_of_sq_le_sq _ (mul_pos ha hy).le
++    linarith only [mul_le_mul_of_nonneg_right hh hy.le, h.sqroot]
++  apply hx.trans
++  unfold profile
++  rw [Real.sqrt_eq_rpow x,Real.rpow_def_of_pos hp,Real.rpow_def_of_pos hp,
++    ← Real.log_le_log_iff (by positivity) (by positivity),
++    Real.log_mul (by positivity) (by positivity),Real.log_mul (by positivity) (by positivity),
++    Real.log_pow,Real.log_exp,Real.log_exp,Real.log_exp]
++  push_cast
++  unfold a at hs
++  linarith only [hs,h.ly,h.slack,h.he]
++
++#print axioms gain
++#print axioms sharp_power
++end AegisOmega.Sharp
+diff --git a/research/ideas/mbr/AEGIS2112/sharp/AegisSharpRootsV1.lean b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpRootsV1.lean
+new file mode 100644
+--- /dev/null
++++ b/research/ideas/mbr/AEGIS2112/sharp/AegisSharpRootsV1.lean
+@@ -0,0 +1,74 @@
++/-
++Copyright 2026 The Formal Conjectures Authors.
++Licensed under the Apache License, Version 2.0. See LICENSE in the parent project.
++AEGIS research extension. See the accompanying note for the upstream inputs.
++-/
++import AegisSharpGainV1
++import AegisCharactersV1
++import AegisERH.Cyclotomic
++
++/-! # One arithmetic input for three targets
++
++The transfer at the node is adapted from AegisFibreStripV1.
++The independent character selector here means that its parameter is
++chosen after obtaining the bound for every fixed set of parameters.
++The method still uses Alpöge's geometry (Anthropic readable edition).
++The field factorization is from TauCeti through Research Lanes.
++-/
++namespace AegisOmega.Sharp
++open New Real Filter Discrete.Lift
++
++theorem sharp_caps : allCaps := by
++  intro P β hb
++  obtain ⟨X,hX⟩ := eventually_atTop.mp (sharp_power P hb)
++  let a := |centre P.d P.q₀| + density P.q₀
++  have ha : 0 ≤ a := add_nonneg (abs_nonneg _) (density_pos _).le
++  have hβ : 0 ≤ β := by linarith
++  refine ⟨2^β + a, by positivity, ?_⟩
++  filter_upwards [eventually_ge_atTop (1:ℕ),
++    (tendsto_natCast_atTop_atTop (R:=ℝ)).eventually_ge_atTop X] with n hn hx
++  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
++  have hnode := (node_interval P.d P.q₀ n).2
++  have hz : ((n:ℝ)+1) * primeRemainder P.d P.q₀ ((n:ℝ)+1) ≤ (↑n+1)^β :=
++    hX _ (hx.trans (le_add_of_nonneg_right zero_le_one))
++  have hu : ((n:ℝ)+1)^β ≤ (2:ℝ)^β * (n:ℝ)^β := by
++    rw [← mul_rpow (by norm_num) (by positivity)]
++    exact rpow_le_rpow (by positivity) (by linarith) hβ
++  have ha' := le_mul_of_one_le_right ha (one_le_rpow hn' hβ)
++  unfold a at *
++  linarith only [hnode, hz, hu, ha', le_abs_self (centre P.d P.q₀)]
++
++theorem samples_of_caps (h : allCaps) : SampleInput := by
++  intro d inst hd β hb _
++  let P : Parameters := ⟨18480,d,dvd_rfl,inst.out,by omega⟩
++  obtain ⟨c,hc,hp⟩ := h P β hb
++  obtain ⟨R,hR⟩ := eventually_atTop.mp hp
++  refine ⟨c,hc,?_⟩
++  filter_upwards [eventually_ge_atTop R] with r hr
++  refine ⟨r^4,le_rfl,Nat.pow_le_pow_left (Nat.le_succ _) 4,?_⟩
++  exact hR (r^4) (hr.trans (Nat.le_self_pow (by decide : 4 ≠ 0) _))
++
++theorem sharp_riemannHypothesis : _root_.RiemannHypothesis := by
++  exact rh_of_samples (samples_of_caps sharp_caps)
++
++theorem sharp_dirichlet : AegisERH.DirichletLZerosOnLine :=
++  fun _ _ χ _ h₀ h₁ hz => strip_of_caps sharp_caps χ h₀ h₁ hz
++
++theorem sharp_cyclotomic (n : ℕ) [NeZero n]
++    (K : Type*) [Field K] [NumberField K] [IsCyclotomicExtension {n} ℚ K] :
++    (∃ Z, AegisERH.IsDedekindZeta K Z) ∧ AegisERH.ExtendedRiemannHypothesis K :=
++  ⟨AegisERH.exists_isDedekindZeta n K, AegisERH.erh_cyclotomic sharp_dirichlet n K⟩
++
++#print _root_.RiemannHypothesis
++#print AegisERH.DirichletLZerosOnLine
++#print AegisERH.IsDedekindZeta
++#print AegisERH.ExtendedRiemannHypothesis
++#print sharp_riemannHypothesis
++#print sharp_dirichlet
++#print sharp_cyclotomic
++#print axioms sharp_caps
++#print axioms samples_of_caps
++#print axioms sharp_riemannHypothesis
++#print axioms sharp_dirichlet
++#print axioms sharp_cyclotomic
++end AegisOmega.Sharp
