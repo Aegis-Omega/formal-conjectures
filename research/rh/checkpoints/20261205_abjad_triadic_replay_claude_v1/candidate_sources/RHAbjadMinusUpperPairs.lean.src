@@ -1,0 +1,30 @@
+import RHAbjadMod101SchurV1
+
+namespace AEGIS.RHAbjadMod101SchurV1
+open AEGIS.WeilMixedAlgebraV2 AEGIS.WeilDisjointEnergyV2
+open AEGIS.RHAbjadMod101V1
+
+/-- In the signed Q16.16 consumer each unordered pair needs one node-six test. -/
+theorem upper_pairs_suffice {n : ℕ} (gs : Fin (n + 1) → WeilCompactSmoothGV1)
+    (cost : Fin (n + 1) → Fin (n + 1) → ℕ) (weight : Fin (n + 1) → ℕ) :
+    let bound := fun i j =>
+      (((cost i j : ℝ) * (weight j : ℝ) /
+        ((weight i : ℝ) * 65536)) * energy (gs i).1 +
+       ((cost j i : ℝ) * (weight i : ℝ) /
+        ((weight j : ℝ) * 65536)) * energy (gs j).1)
+    (∀ i j, i < j → 0 ≤ WeilTwoPointValueV1 (bound i j) (B (gs i) (gs j)) (AbjadPhaseV1 6)) ↔
+      (∀ i j, i ≠ j → 0 ≤ WeilTwoPointValueV1 (bound i j) (B (gs i) (gs j)) (AbjadPhaseV1 6)) := by
+  dsimp only
+  constructor
+  · intro h i j hij
+    rcases lt_or_gt_of_ne hij with hlt | hlt
+    · exact h i j hlt
+    · have hp := (negative_one_phase_iff _ _).mp (h j i hlt)
+      rw [B_hermitian (gs i) (gs j), Complex.conj_re] at hp
+      apply (negative_one_phase_iff _ _).mpr
+      exact hp.trans_eq (add_comm _ _)
+  · intro h i j hij
+    exact h i j hij.ne
+
+end AEGIS.RHAbjadMod101SchurV1
+#print axioms AEGIS.RHAbjadMod101SchurV1.upper_pairs_suffice

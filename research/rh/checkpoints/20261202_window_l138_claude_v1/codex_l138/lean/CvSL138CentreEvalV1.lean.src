@@ -1,0 +1,322 @@
+import CvSL138CentreScalarsV1
+
+open Finset
+open scoped BigOperators
+
+namespace AEGIS.CvSL138CentreEvalV1
+
+open AEGIS.CvSL138CentredMatrixV1 AEGIS.CvSL138CentreGramV1
+open AEGIS.CvSL138CentreScalarsV1 AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138FastBoxDataV1
+open AEGIS.CvSL138FrequencyBasisV1 (basis mode modes)
+open AEGIS.CvSL138GramFormV1 (compress)
+
+local notation "P" => precision
+local notation "L" => (13 / 8 : ℝ)
+local notation:50 I " ∋ᵢ " x => Iv.Mem P I x
+local infixl:65 " +ᵢ " => Iv.add
+local infixl:65 " -ᵢ " => Iv.sub
+local infixl:70 " *ᵢ " => Iv.mul P
+
+def col0 (i : Fin 719) : Iv :=
+  Iv.exact P (mode i - 1) *ᵢ weightIv (mode i) *ᵢ denomIv 0
+
+def col1 (i : Fin 719) : Iv :=
+  (Iv.exact P (mode i) *ᵢ weightIv (mode i)).neg *ᵢ denomIv 1
+
+private theorem weight_as_inv (n : ℤ) :
+    frequencyWeight n = ((2 * Real.pi * (n : ℝ) / L) ^ 2 + 1 / 4)⁻¹ :=
+  one_div _
+
+theorem mem_col0 (i : Fin 719) : col0 i ∋ᵢ coeffMatrix pivot0 i := by
+  unfold coeffMatrix basis
+  simp only [pivot0, if_true]
+  rw [weight_as_inv 0, div_inv_eq_mul]
+  have h := Iv.mem_mul P (Iv.mem_mul P (Iv.mem_exact P (mode i - 1))
+    (mem_weight (mode i))) (mem_denom 0)
+  simpa only [col0, Int.cast_sub, Int.cast_one, Int.cast_zero] using h
+
+theorem mem_col1 (i : Fin 719) : col1 i ∋ᵢ coeffMatrix pivot1 i := by
+  unfold coeffMatrix basis
+  simp only [pivot1, one_ne_zero, if_false, if_true]
+  rw [weight_as_inv 1, div_inv_eq_mul]
+  have h := Iv.mem_mul P (Iv.mem_neg P (Iv.mem_mul P (Iv.mem_exact P (mode i))
+    (mem_weight (mode i)))) (mem_denom 1)
+  simpa only [col1, Int.cast_one] using h
+
+def applyColumnIv (f : Band → Iv) (i : Fin 719) : Iv :=
+  f pivot0 *ᵢ col0 i +ᵢ f pivot1 *ᵢ col1 i +ᵢ f (bandMode i)
+
+theorem mem_applyColumn (f : Band → Iv) (g : Band → ℝ) (i : Fin 719)
+    (h : ∀ n, f n ∋ᵢ g n) :
+    applyColumnIv f i ∋ᵢ applyColumn g i :=
+  Iv.mem_add P (Iv.mem_add P (Iv.mem_mul P (h pivot0) (mem_col0 i))
+    (Iv.mem_mul P (h pivot1) (mem_col1 i))) (h (bandMode i))
+
+def compressIv (A : Band → Band → Iv) (i j : Fin 719) : Iv :=
+  applyColumnIv (fun n => applyColumnIv (A n) j) i
+
+theorem mem_compress (A : Band → Band → Iv) (B : Band → Band → ℝ)
+    (h : ∀ n m, A n m ∋ᵢ B n m) (i j : Fin 719) :
+    compressIv A i j ∋ᵢ compress coeffMatrix B i j := by
+  rw [compress_sparse]
+  exact mem_applyColumn _ _ _ fun n => mem_applyColumn _ _ _ (h n)
+
+def harmonicIv (k : ℤ) : Iv := Iv.sum (range k.toNat) fun j => Iv.rat P 1 (j + 1)
+
+theorem mem_harmonic (k : ℤ) : harmonicIv k ∋ᵢ H k := by
+  unfold harmonicIv H harmonic
+  push_cast
+  refine Iv.mem_sum P _ _ _ fun j _ => ?_
+  simpa only [Int.cast_one, one_div, Nat.cast_add, Nat.cast_one] using
+    Iv.mem_rat P 1 (d := j + 1) (Nat.succ_pos j)
+
+def psiIv (x : ℤ) : Iv :=
+  let u := invInt x
+  u +ᵢ u.square P *ᵢ Iv.rat P 1 2 +ᵢ u.square P *ᵢ u *ᵢ Iv.rat P 1 6
+
+theorem mem_psi (x : ℤ) (hx : x ≠ 0) : psiIv x ∋ᵢ psi x := by
+  have h := mem_invInt hx
+  have h₂ : Iv.rat P 1 2 ∋ᵢ (1 / 2 : ℝ) := by
+    simpa only [Int.cast_one, Nat.cast_ofNat] using Iv.mem_rat P 1 (d := 2) (by decide)
+  have h₆ : Iv.rat P 1 6 ∋ᵢ (1 / 6 : ℝ) := by
+    simpa only [Int.cast_one, Nat.cast_ofNat] using Iv.mem_rat P 1 (d := 6) (by decide)
+  have hs : (x : ℝ) ≠ 0 := by exact_mod_cast hx
+  have he : psi x = (x : ℝ)⁻¹ + ((x : ℝ)⁻¹) ^ 2 * (1 / 2) +
+      (((x : ℝ)⁻¹) ^ 2 * (x : ℝ)⁻¹) * (1 / 6) := by
+    unfold psi
+    field_simp
+  rw [he]
+  exact Iv.mem_add P (Iv.mem_add P h (Iv.mem_mul P (Iv.mem_square P h) h₂))
+    (Iv.mem_mul P (Iv.mem_mul P (Iv.mem_square P h) h) h₆)
+
+def tailGramIv (n m : Band) : Iv :=
+  if n.val = m.val then psiIv (1500 - n.val + 1) +ᵢ psiIv (1500 + n.val + 1)
+  else (harmonicIv (1500 - m.val) -ᵢ harmonicIv (1500 - n.val) +ᵢ
+      (harmonicIv (1500 + n.val) -ᵢ harmonicIv (1500 + m.val))) *ᵢ invInt (n.val - m.val)
+
+theorem mem_tailGram (n m : Band) : tailGramIv n m ∋ᵢ tailGram n m := by
+  by_cases h : n.val = m.val
+  · have hn := n.property
+    simp only [modes, mem_Icc] at hn
+    simp only [tailGramIv, tailGram, if_pos h]
+    have h₁ := mem_psi (1500 - n.val + 1) (by omega)
+    have h₂ := mem_psi (1500 + n.val + 1) (by omega)
+    simpa only [Int.cast_add, Int.cast_sub, Int.cast_ofNat, Int.cast_one] using Iv.mem_add P h₁ h₂
+  · simp only [tailGramIv, tailGram, if_neg h]
+    rw [div_eq_mul_inv]
+    apply Iv.mem_mul P (Iv.mem_add P (Iv.mem_sub P (mem_harmonic _) (mem_harmonic _))
+      (Iv.mem_sub P (mem_harmonic _) (mem_harmonic _)))
+    simpa only [Int.cast_sub] using mem_invInt (sub_ne_zero.mpr h)
+
+def complementIv (b : Bool) (n : Band) : Iv :=
+  if b then Iv.exact P n.val *ᵢ weightIv n else weightIv n
+
+theorem mem_complement (b : Bool) (n : Band) :
+    complementIv b n ∋ᵢ complement b n := by
+  cases b
+  · exact mem_weight n
+  · exact Iv.mem_mul P (Iv.mem_exact P n.val) (mem_weight n)
+
+def nearDenomIv (b : Bool) : Iv := Iv.sum univ fun n : Band => (complementIv b n).square P
+
+theorem mem_nearDenom (b : Bool) : nearDenomIv b ∋ᵢ nearDenom b :=
+  Iv.mem_sum P _ _ _ fun n _ => Iv.mem_square P (mem_complement b n)
+
+set_option maxRecDepth 12000 in
+theorem nearDenomIv_pos (b : Bool) : 0 < (nearDenomIv b).lo := by
+  let pivot := if b then pivot1 else pivot0
+  have hp : 0 < ((complementIv b pivot).square P).lo := by
+    cases b <;> decide +kernel
+  refine hp.trans_le ?_
+  unfold nearDenomIv Iv.sum
+  exact single_le_sum (f := fun n : Band => ((complementIv b n).square P).lo)
+    (fun _ _ => le_max_left _ _) (mem_univ pivot)
+
+def nearNumerIv (b : Bool) (n : Band) : Iv :=
+  Iv.sum univ fun m : Band => complementIv b m *ᵢ (twoPiIv *ᵢ entryIv m n)
+
+theorem mem_nearNumer (b : Bool) (n : Band) : nearNumerIv b n ∋ᵢ nearNumer b n :=
+  Iv.mem_sum P _ _ _ fun m _ =>
+    Iv.mem_mul P (mem_complement b m) (Iv.mem_mul P mem_twoPi (mem_entry m n))
+
+def normNearIv (b : Bool) (i : Fin 719) : Iv := applyColumnIv (nearNumerIv b) i
+
+theorem mem_normNear (b : Bool) (i : Fin 719) : normNearIv b i ∋ᵢ normNear b i := by
+  unfold normNear
+  rw [applyColumn_eq]
+  exact mem_applyColumn _ _ _ (mem_nearNumer b)
+
+def nearGramIv (i j : Fin 719) : Iv :=
+  Iv.sum univ fun b => (normNearIv b i *ᵢ normNearIv b j).div P (nearDenomIv b)
+
+theorem mem_nearGram (i j : Fin 719) :
+    nearGramIv i j ∋ᵢ ∑ b, normNear b i * normNear b j / nearDenom b :=
+  Iv.mem_sum P _ _ _ fun b _ =>
+    Iv.mem_div P (.inl (nearDenomIv_pos b))
+      (Iv.mem_mul P (mem_normNear b i) (mem_normNear b j)) (mem_nearDenom b)
+
+def rateIv : Iv := lengthIv.div P piIv
+theorem mem_rate : rateIv ∋ᵢ (L / Real.pi) :=
+  Iv.mem_div P (.inl (by decide +kernel)) mem_length mem_pi
+
+theorem far_sub_ne (m : Far) (n : Band) : m.val - n.val ≠ 0 := by
+  intro h
+  exact far_diff m n (by exact_mod_cast h)
+
+private def farNeg : ℕ ↪ ℤ := ⟨fun n => (n : ℤ) - 1500, by
+  intro n m h
+  change (n : ℤ) - 1500 = (m : ℤ) - 1500 at h
+  omega⟩
+
+private def farPos : ℕ ↪ ℤ := ⟨fun n => (n : ℤ) + 361, by
+  intro n m h
+  change (n : ℤ) + 361 = (m : ℤ) + 361 at h
+  omega⟩
+
+def farIndices : Finset ℤ :=
+  ((range 1140).map farNeg).disjUnion ((range 1140).map farPos) (by
+    refine Finset.disjoint_left.mpr fun n hlo hhi => ?_
+    obtain ⟨i, hi, he⟩ := Finset.mem_map.mp hlo
+    obtain ⟨j, _, he'⟩ := Finset.mem_map.mp hhi
+    simp only [mem_range] at hi
+    change (i : ℤ) - 1500 = n at he
+    change (j : ℤ) + 361 = n at he'
+    omega)
+
+theorem farIndices_eq : farIndices = Icc (-1500 : ℤ) 1500 \ modes := by
+  ext n
+  simp only [farIndices, mem_disjUnion, mem_map, mem_range, mem_Icc, mem_sdiff, modes]
+  constructor
+  · rintro (⟨i, hi, he⟩ | ⟨i, hi, he⟩)
+    · change (i : ℤ) - 1500 = n at he
+      omega
+    · change (i : ℤ) + 361 = n at he
+      omega
+  · intro hn
+    by_cases h : n < -360
+    · left
+      exact ⟨(n + 1500).toNat, by omega, by change _ - 1500 = n; omega⟩
+    · right
+      exact ⟨(n - 361).toNat, by omega, by change _ + 361 = n; omega⟩
+
+private def tNumer (n : ℤ) : ℤ :=
+  (fastTauBox n).1 + (fastTauBox n).2
+
+private theorem tNumer_eq (n : ℤ) : t n = (tNumer n : ℝ) / 2 ^ 49 := by
+  rw [t, CvSL138CentredMatrixV1.midpoint, tNumer, fastTauBox_eq, Int.cast_add]
+
+private def scaledRatio (a d : ℤ) (bits : ℕ) : Iv :=
+  Iv.rat P (if 0 ≤ d then a else -a) (d.natAbs * 2 ^ bits)
+
+private theorem mem_scaledRatio (a : ℤ) {d : ℤ} (hd : d ≠ 0) (bits : ℕ) :
+    scaledRatio a d bits ∋ᵢ (a : ℝ) / (d * 2 ^ bits) := by
+  have hpos : 0 < d.natAbs * 2 ^ bits := Nat.mul_pos (by omega) (by positivity)
+  unfold scaledRatio
+  split_ifs with h
+  · have hn : (d.natAbs : ℝ) = d := by
+      rw [Nat.cast_natAbs, abs_of_nonneg (by exact_mod_cast h)]
+    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, hn] using Iv.mem_rat P a hpos
+  · have hn : (d.natAbs : ℝ) = -(d : ℝ) := by
+      rw [Nat.cast_natAbs, abs_of_neg (by exact_mod_cast lt_of_not_ge h), Int.cast_neg]
+    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, hn, Int.cast_neg, neg_mul,
+      neg_div_neg_eq] using Iv.mem_rat P (-a) hpos
+
+def momentIv (p : ℕ) (n : Band) : Iv :=
+  Iv.sum farIndices fun m => scaledRatio (tNumer m ^ p) (m - n.val) (49 * p)
+
+theorem mem_moment (p : ℕ) (n : Band) : momentIv p n ∋ᵢ moment p n := by
+  unfold moment
+  rw [Finset.sum_coe_sort _ (fun m : ℤ => t m ^ p / ((m : ℝ) - n.val)), ← farIndices_eq]
+  refine Iv.mem_sum P _ _ _ fun m hm => ?_
+  rw [farIndices_eq] at hm
+  rw [tNumer_eq, div_pow, ← pow_mul, div_div, mul_comm ((2 : ℝ) ^ (49 * p))]
+  simpa only [Int.cast_sub, Int.cast_pow] using
+    mem_scaledRatio (tNumer m ^ p) (far_sub_ne ⟨m, hm⟩ n) (49 * p)
+
+def farDiagIv (n : Band) : Iv :=
+  Iv.sum farIndices fun m =>
+    scaledRatio ((tNumer m - tNumer n) ^ 2) ((m - n.val) ^ 2) 98
+
+theorem mem_farDiag (n : Band) :
+    farDiagIv n ∋ᵢ ∑ m : Far, ((t m - t n) / ((m.val : ℝ) - n.val)) ^ 2 := by
+  rw [Finset.sum_coe_sort _ (fun m : ℤ => ((t m - t n) / ((m : ℝ) - n.val)) ^ 2),
+    ← farIndices_eq]
+  refine Iv.mem_sum P _ _ _ fun m hm => ?_
+  rw [farIndices_eq] at hm
+  rw [tNumer_eq, tNumer_eq, ← sub_div, div_div, div_pow, mul_pow, ← pow_mul,
+    mul_comm ((2 : ℝ) ^ (49 * 2))]
+  have h := mem_scaledRatio ((tNumer m - tNumer n) ^ 2)
+    (pow_ne_zero 2 (far_sub_ne ⟨m, hm⟩ n)) 98
+  push_cast at h
+  exact h
+
+def farBaseIv (n j : Band) : Iv :=
+  rateIv.square P *ᵢ
+    if n = j then farDiagIv n
+    else ((momentIv 2 n -ᵢ momentIv 2 j) -ᵢ (tIv n +ᵢ tIv j) *ᵢ (momentIv 1 n -ᵢ momentIv 1 j) +ᵢ
+      tIv n *ᵢ tIv j *ᵢ (momentIv 0 n -ᵢ momentIv 0 j)) *ᵢ invInt (n.val - j.val)
+
+theorem mem_farBase (n j : Band) : farBaseIv n j ∋ᵢ farBase n j := by
+  apply Iv.mem_mul P (Iv.mem_square P mem_rate)
+  by_cases h : n = j
+  · simpa only [if_pos h] using mem_farDiag n
+  · simp only [if_neg h]
+    rw [div_eq_mul_inv]
+    refine Iv.mem_mul P (Iv.mem_add P (Iv.mem_sub P ?_ ?_) ?_) ?_
+    · exact Iv.mem_sub P (mem_moment 2 n) (mem_moment 2 j)
+    · exact Iv.mem_mul P (Iv.mem_add P (mem_t n) (mem_t j))
+        (Iv.mem_sub P (mem_moment 1 n) (mem_moment 1 j))
+    · exact Iv.mem_mul P (Iv.mem_mul P (mem_t n) (mem_t j))
+        (Iv.mem_sub P (mem_moment 0 n) (mem_moment 0 j))
+    · simpa only [Int.cast_sub] using mem_invInt (sub_ne_zero.mpr fun e => h (Subtype.ext e))
+
+def c1Iv : Iv := rateIv.square P *ᵢ Iv.rat P 12 5
+def c0Iv : Iv := rateIv.square P *ᵢ Iv.rat P 12 7 *ᵢ Iv.exact P 361
+
+theorem mem_c1 : c1Iv ∋ᵢ c₁ := by
+  unfold c₁
+  rw [show (1 + 7 / 5 : ℝ) = 12 / 5 by norm_num]
+  exact Iv.mem_mul P (Iv.mem_square P mem_rate) (Iv.mem_rat P 12 (d := 5) (by decide))
+
+theorem mem_c0 : c0Iv ∋ᵢ c₀ := by
+  unfold c₀
+  rw [show (1 + 1 / (7 / 5) : ℝ) = 12 / 7 by norm_num, show (19 : ℝ) ^ 2 = 361 by norm_num]
+  exact Iv.mem_mul P (Iv.mem_mul P (Iv.mem_square P mem_rate) (Iv.mem_rat P 12 (d := 7) (by decide)))
+    (Iv.mem_exact P 361)
+
+def tailIv (n m : Band) : Iv :=
+  tailGramIv n m *ᵢ (c1Iv *ᵢ tIv n *ᵢ tIv m +ᵢ c0Iv)
+
+theorem mem_tail (n m : Band) : tailIv n m ∋ᵢ tailMid n m :=
+  Iv.mem_mul P (mem_tailGram n m)
+    (Iv.mem_add P (Iv.mem_mul P (Iv.mem_mul P mem_c1 (mem_t n)) (mem_t m)) mem_c0)
+
+def allowanceIv : Iv := Iv.rat P 331193072669257693603099 (2 ^ 112)
+
+theorem mem_allowance : allowanceIv ∋ᵢ allowance := by
+  have h := Iv.mem_rat P 331193072669257693603099 (d := 2 ^ 112) (by decide)
+  rw [show ((2 ^ 112 : ℕ) : ℝ) = (2 : ℝ) ^ 112 by norm_num] at h
+  exact h
+
+def lowerIv (i j : Fin 719) : Iv :=
+  Iv.exact P 63 *ᵢ compressIv (fun n m => entryIv n m) i j -ᵢ nearGramIv i j -ᵢ
+  compressIv farBaseIv i j -ᵢ compressIv tailIv i j -ᵢ
+  (if i = j then allowanceIv else Iv.exact P 0)
+
+theorem mem_lower (i j : Fin 719) : lowerIv i j ∋ᵢ lowerForm i j := by
+  unfold lowerIv
+  rw [lowerForm_eval]
+  refine Iv.mem_sub P (Iv.mem_sub P (Iv.mem_sub P (Iv.mem_sub P
+    (Iv.mem_mul P (Iv.mem_exact P 63) (mem_compress _ _ (fun n m => mem_entry n m) i j))
+    (mem_nearGram i j)) (mem_compress _ _ mem_farBase i j))
+    (mem_compress _ _ mem_tail i j)) ?_
+  by_cases h : i = j
+  · simpa only [CvSL138GapBoundV1.diagonal, if_pos h] using mem_allowance
+  · simpa only [CvSL138GapBoundV1.diagonal, if_neg h, Int.cast_zero] using Iv.mem_exact P 0
+
+end AEGIS.CvSL138CentreEvalV1
+
+#print axioms AEGIS.CvSL138CentreEvalV1.mem_compress
+#print axioms AEGIS.CvSL138CentreEvalV1.mem_tailGram
+#print axioms AEGIS.CvSL138CentreEvalV1.mem_lower

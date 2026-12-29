@@ -1,0 +1,112 @@
+import CvSL138CentreGramV1
+import CvSL138FastBoxDataV1
+import CvSL138FixedPointV1
+import CvSL138PiSineV1
+
+open Finset
+
+namespace AEGIS.CvSL138CentreScalarsV1
+
+open AEGIS.CvSL138BoxDataV1 AEGIS.CvSL138CentredMatrixV1
+open AEGIS.CvSL138FastBoxDataV1
+open AEGIS.CvSL138FixedPointV1
+open AEGIS.CvSL138PiBoundsV1 (piLo piHi pi_mem)
+
+abbrev precision : ℕ := 224
+local notation "P" => precision
+local notation "L" => (13 / 8 : ℝ)
+local notation:50 I " ∋ᵢ " x => Iv.Mem P I x
+
+def piIv : Iv :=
+  ⟨84697170390693080676774248196214871167529695045294340224650723654296,
+    84697170390693080676774248196214871167529695045294340224650723654297⟩
+
+theorem mem_pi : piIv ∋ᵢ Real.pi := by
+  have h := pi_mem
+  norm_num [piLo, piHi, piIv, Iv.Mem, precision] at h ⊢
+  exact h
+
+def lengthIv : Iv := Iv.rat P 13 8
+def quarterIv : Iv := Iv.rat P 1 4
+def twoPiIv : Iv := (Iv.exact P 2).mul P piIv
+
+theorem mem_length : lengthIv ∋ᵢ L := by
+  exact Iv.mem_rat P 13 (d := 8) (by decide)
+theorem mem_quarter : quarterIv ∋ᵢ (1 / 4 : ℝ) := by
+  unfold quarterIv
+  simpa only [Int.cast_one, Nat.cast_ofNat] using Iv.mem_rat P 1 (d := 4) (by decide)
+theorem mem_twoPi : twoPiIv ∋ᵢ (2 * Real.pi) := by
+  exact Iv.mem_mul P (Iv.mem_exact P 2) mem_pi
+
+def invInt (k : ℤ) : Iv := Iv.rat P (if 0 ≤ k then 1 else -1) k.natAbs
+
+theorem mem_invInt {k : ℤ} (hk : k ≠ 0) : invInt k ∋ᵢ (k : ℝ)⁻¹ := by
+  have hp : 0 < k.natAbs := by omega
+  unfold invInt
+  split_ifs with h
+  · have h' : (k.natAbs : ℝ) = (k : ℝ) := by rw [Nat.cast_natAbs, abs_of_nonneg (by exact_mod_cast h)]
+    simpa only [Int.cast_one, one_div, h'] using Iv.mem_rat P 1 hp
+  · have h' : (k.natAbs : ℝ) = -(k : ℝ) := by
+      rw [Nat.cast_natAbs, abs_of_neg (by exact_mod_cast lt_of_not_ge h)]
+      exact Int.cast_neg _
+    simpa only [Int.cast_neg, Int.cast_one, h', neg_div_neg_eq, one_div] using Iv.mem_rat P (-1) hp
+
+def midIv (b : ℤ × ℤ) : Iv := Iv.rat P (b.1 + b.2) (2 ^ 49)
+
+theorem mem_mid (b : ℤ × ℤ) : midIv b ∋ᵢ CvSL138CentredMatrixV1.midpoint b := by
+  have h := Iv.mem_rat P (b.1 + b.2) (d := 2 ^ 49) (by decide)
+  rw [show ((2 ^ 49 : ℕ) : ℝ) = (2 : ℝ) ^ 49 by norm_num, Int.cast_add] at h
+  exact h
+
+def tIv (n : ℤ) : Iv := midIv (fastTauBox n)
+
+theorem mem_t (n : ℤ) : tIv n ∋ᵢ CvSL138CentreGramV1.t n := by
+  rw [tIv, fastTauBox_eq]
+  exact mem_mid _
+
+def offScaleIv : Iv :=
+  lengthIv.div P ((Iv.exact P 2).mul P (piIv.square P))
+
+theorem mem_offScale : offScaleIv ∋ᵢ (L / (2 * Real.pi ^ 2)) := by
+  refine Iv.mem_div P (.inl ?_) mem_length (Iv.mem_mul P (Iv.mem_exact P 2) (Iv.mem_square P mem_pi))
+  decide +kernel
+
+def entryIv (n m : ℤ) : Iv :=
+  if n = m then midIv (fastDiagBox n)
+  else offScaleIv.mul P (((tIv n).sub (tIv m)).mul P (invInt (n - m)))
+
+theorem mem_entry (n m : ℤ) : entryIv n m ∋ᵢ entryMid n m := by
+  by_cases h : n = m
+  · simp only [entryIv, entryMid, if_pos h]
+    rw [fastDiagBox_eq]
+    exact mem_mid _
+  · simp only [entryIv, entryMid, if_neg h]
+    rw [div_eq_mul_inv ((midpoint _ : ℝ) - midpoint _)]
+    refine Iv.mem_mul P mem_offScale (Iv.mem_mul P (Iv.mem_sub P (mem_t n) (mem_t m)) ?_)
+    simpa only [Int.cast_sub] using mem_invInt (sub_ne_zero.mpr h)
+
+def freqScaleIv : Iv := twoPiIv.div P lengthIv
+
+theorem mem_freqScale : freqScaleIv ∋ᵢ (2 * Real.pi / L) := by
+  exact Iv.mem_div P (.inl (by decide +kernel)) mem_twoPi mem_length
+
+def denomIv (n : ℤ) : Iv :=
+  ((freqScaleIv.mul P (Iv.exact P n)).square P).add quarterIv
+
+theorem mem_denom (n : ℤ) : denomIv n ∋ᵢ ((2 * Real.pi * (n : ℝ) / L) ^ 2 + 1 / 4) := by
+  rw [mul_div_right_comm]
+  exact Iv.mem_add P (Iv.mem_square P (Iv.mem_mul P mem_freqScale (Iv.mem_exact P n))) mem_quarter
+
+def weightIv (n : ℤ) : Iv := (denomIv n).invPos P
+
+theorem mem_weight (n : ℤ) : weightIv n ∋ᵢ frequencyWeight n := by
+  unfold weightIv frequencyWeight
+  rw [one_div]
+  refine Iv.mem_invPos P ?_ (mem_denom n)
+  change 0 < max 0 _ + quarterIv.lo
+  exact add_pos_of_nonneg_of_pos (le_max_left _ _) (by decide +kernel)
+
+end AEGIS.CvSL138CentreScalarsV1
+
+#print axioms AEGIS.CvSL138CentreScalarsV1.mem_entry
+#print axioms AEGIS.CvSL138CentreScalarsV1.mem_weight

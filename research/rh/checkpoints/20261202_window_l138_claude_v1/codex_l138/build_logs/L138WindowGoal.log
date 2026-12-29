@@ -1,0 +1,19 @@
+AEGIS.CvSWindowL138InterfaceV1.window_13_16_of_hB
+  AEGIS.CvSL138ProjectorV1.lam : (∀ (c : Fin 719 → ℂ),
+    AEGIS.CvSWindowL138GramV1.rowBudget AEGIS.CvSL138ProjectorV1.lam c ≤ 63 * AEGIS.CvSWindowL138GramV1.lowForm c) →
+  ∀ (g : WeilCompactSmoothGV1),
+    WeilMomentConditionsV1 g →
+      ∀ (r a : ℝ),
+        AEGIS.RHDyadicDiagonalV13.HalfWidthAt g r a →
+          2 * r ≤ 13 / 8 →
+            0 ≤ (∑' (rho : RiemannNontrivialZeroIndexV2), WeilZeroIndexSummandV1 (WeilAutocorrelationV1 g) rho).re
+/tmp/claude-0/-home-user/5add41bc-219b-5e43-8af9-fa8032db80c5/scratchpad/codex_l138/L138_codex_handoff/lean/L138WindowGoal.lean:8:90: error: unsolved goals
+⊢ ∀ (c : Fin 719 → ℂ),
+    AEGIS.CvSWindowL138GramV1.rowBudget AEGIS.CvSL138ProjectorV1.lam c ≤ 63 * AEGIS.CvSWindowL138GramV1.lowForm c
+AEGIS.CvSWindowL138InterfaceV1.window_13_16_of_hB AEGIS.CvSL138ProjectorV1.lam
+  sorry : ∀ (g : WeilCompactSmoothGV1),
+  WeilMomentConditionsV1 g →
+    ∀ (r a : ℝ),
+      AEGIS.RHDyadicDiagonalV13.HalfWidthAt g r a →
+        2 * r ≤ 13 / 8 →
+          0 ≤ (∑' (rho : RiemannNontrivialZeroIndexV2), WeilZeroIndexSummandV1 (WeilAutocorrelationV1 g) rho).re

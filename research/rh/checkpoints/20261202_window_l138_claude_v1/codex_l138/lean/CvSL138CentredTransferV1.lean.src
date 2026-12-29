@@ -1,0 +1,138 @@
+import CvSL138CentredMatrixV1
+
+open Finset
+open scoped BigOperators ComplexConjugate
+
+noncomputable section
+
+namespace AEGIS.CvSL138CentredTransferV1
+
+open AEGIS.CvSL138BoxDataV1 AEGIS.CvSL138CentredMatrixV1 AEGIS.CvSL138FrequencyBasisV1
+open AEGIS.CvSL138GramFormV1 AEGIS.CvSL138GapBoundV1 AEGIS.CvSL138PerturbationV1
+
+def nearOf (E : ℤ → ℤ → ℝ) (b : Bool) (n : Band) : ℝ :=
+  ∑ m : Band, unitComplement b m * (2 * Real.pi * E m n)
+
+def farOf (E : ℤ → ℤ → ℝ) (m : Far) (n : Band) : ℝ := 2 * Real.pi * E m n
+
+def compressedGap (E : ℤ → ℤ → ℝ) (τ : ℤ → ℝ) : Fin 719 → Fin 719 → ℝ :=
+  gap (compress coeffMatrix fun n m => E n m) (composeRows (nearOf E)) (composeRows (farOf E))
+    (compress coeffMatrix (tail (fun n m => tailGram n m) (fun n => τ n) c₁ c₀))
+
+private theorem rowSum_le_max {κ μ : Type*} [Fintype κ] [Fintype μ] [Nonempty κ]
+    (Y : κ → μ → ℝ) (k : κ) : ∑ j, Y k j ≤ maxRow Y :=
+  Finset.le_sup' (f := fun i => ∑ j, Y i j) (Finset.mem_univ k)
+
+private theorem maxRow_nonneg {κ μ : Type*} [Fintype κ] [Fintype μ] [Nonempty κ]
+    (Y : κ → μ → ℝ) (hY : ∀ i j, 0 ≤ Y i j) : 0 ≤ maxRow Y := by
+  let i : κ := Classical.choice inferInstance
+  exact (sum_nonneg fun j _ => hY i j).trans (rowSum_le_max Y i)
+
+private theorem frobenius_error {κ : Type*} [Fintype κ]
+    (E R : κ → Fin 719 → ℝ) (hE : ∀ i j, |E i j| ≤ R i j) (z : Fin 719 → ℂ) :
+    energy (rowEval E z) ≤ frobenius R ^ 2 * energy z := by
+  have hR : 0 ≤ ∑ i, ∑ j, R i j ^ 2 := sum_nonneg fun _ _ => sum_nonneg fun _ _ => sq_nonneg _
+  refine (frobenius_bound E z).trans ?_
+  rw [frobenius, Real.sq_sqrt hR]
+  refine mul_le_mul_of_nonneg_right ?_ (sum_nonneg fun _ _ => sq_nonneg _)
+  refine sum_le_sum fun i _ => sum_le_sum fun j _ => ?_
+  rw [← sq_abs (E i j)]
+  exact pow_le_pow_left₀ (abs_nonneg _) (hE i j) 2
+
+private theorem ordinary_frobenius {κ : Type*} [Fintype κ]
+    (Y : κ → Fin 719 → ℝ) (z : Fin 719 → ℂ) :
+    energy (rowEval Y z) ≤ frobenius Y ^ 2 * energy z := by
+  rw [frobenius, Real.sq_sqrt (sum_nonneg fun _ _ => sum_nonneg fun _ _ => sq_nonneg _)]
+  exact frobenius_bound Y z
+
+set_option maxRecDepth 1800 in
+set_option maxHeartbeats 400000 in
+/-- Bound transport for the pinned box and matrix formulas at all 719
+coordinates. The remaining scalar computation is the concrete allowance. -/
+theorem lower_bound (E : ℤ → ℤ → ℝ) (τ : ℤ → ℝ)
+    (hE : ∀ (m : ℤ) (n : Band), m ∈ Icc (-1500 : ℤ) 1500 →
+      |E m n - entryMid m n| ≤ entryRadius m n)
+    (hτ : ∀ n : Band, |τ n - midpoint (tauBox n)| ≤ radius (tauBox n))
+    (hδ : requiredAllowance ≤ allowance) (z : Fin 719 → ℂ) :
+    form lowerForm z ≤ form (compressedGap E τ) z := by
+  classical
+  have hband (n : Band) : n.val ∈ Icc (-1500 : ℤ) 1500 := by
+    have hn := n.property
+    simp only [modes, mem_Icc] at *
+    omega
+  have hfar (n : Far) : n.val ∈ Icc (-1500 : ℤ) 1500 := (mem_sdiff.mp n.property).1
+  have cross_bound (m : ℤ) (n : Band) (hm : m ∈ Icc (-1500 : ℤ) 1500) :
+      |2 * Real.pi * E m n - 2 * Real.pi * entryMid m n| ≤ 2 * Real.pi * entryRadius m n := by
+    rw [← mul_sub, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * Real.pi)]
+    exact mul_le_mul_of_nonneg_left (hE m n hm) (by positivity)
+  have hlo : ∀ i j : Fin 719,
+      |compress coeffMatrix (fun n m => E n m) i j -
+        compress coeffMatrix (fun n m => entryMid n m) i j| ≤ lowError i j :=
+    compress_error coeffMatrix _ _ _ (fun n m => hE n m (hband n))
+  have hslo : ∀ i j, lowError i j = lowError j i :=
+    compress_symm _ _ (fun n m : Band => entryRadius_symm n m)
+  have hnear : ∀ b i, |composeRows (nearOf E) b i - composeRows near b i| ≤ nearError b i := by
+    intro b i
+    have hrow (n : Band) :
+        |nearOf E b n - near b n| ≤
+          ∑ m : Band, |unitComplement b m| * (2 * Real.pi * entryRadius m n) :=
+      projection_error (unitComplement b) _ _ _ (fun m n => cross_bound m n (hband m)) n
+    simpa only [nearError, composeRows, mul_comm] using
+      (projection_error (fun n => coeffMatrix n i) (fun n (_ : Unit) => nearOf E b n)
+        (fun n _ => near b n)
+        (fun n _ => ∑ m : Band, |unitComplement b m| * (2 * Real.pi * entryRadius m n))
+        (fun n _ => hrow n) ())
+  have hfar' : ∀ m i, |composeRows (farOf E) m i - composeRows far m i| ≤ farError m i := by
+    intro m i
+    simpa only [farError, composeRows, mul_comm] using
+      (projection_error (fun n => coeffMatrix n i) (fun n (_ : Unit) => farOf E m n)
+        (fun n _ => far m n) (fun n _ => 2 * Real.pi * entryRadius m n)
+        (fun n _ => cross_bound m n (hfar m)) ())
+  let T := tail (fun n m : Band => tailGram n m) (fun n : Band => τ n) c₁ c₀
+  have ht : ∀ i j, |compress coeffMatrix T i j - compress coeffMatrix tailMid i j| ≤ tailError i j :=
+    compress_error coeffMatrix T tailMid _ (fun n m =>
+      tail_entry_error _ _ _ _ _ _ (by unfold c₁; positivity) hτ n m)
+  have hst : ∀ i j, tailError i j = tailError j i := by
+    apply compress_symm
+    intro n m
+    rw [tailGram_symm n m]
+    ring
+  have hnon : Nonempty Far := ⟨⟨1500, by norm_num [modes]⟩⟩
+  let _ : Nonempty Far := hnon
+  have hfnon (m i) : 0 ≤ farError m i := (abs_nonneg _).trans (hfar' m i)
+  have hr : 0 ≤ maxRow farError := maxRow_nonneg _ hfnon
+  have hc : 0 ≤ maxRow (fun i m => farError m i) := maxRow_nonneg _ (fun i m => hfnon m i)
+  have hfarBound :
+      energy (rowEval (fun m i => composeRows (farOf E) m i - composeRows far m i) z) ≤
+        farErrorNorm ^ 2 * energy z := by
+    rw [farErrorNorm, Real.sq_sqrt (mul_nonneg hr hc)]
+    exact row_col_bound _ z farError hfar' (rowSum_le_max farError)
+      (rowSum_le_max (fun i m => farError m i)) hr
+  have hshift :
+      63 * maxRow lowError +
+        (2 * frobenius (composeRows near) * nearErrorNorm + nearErrorNorm ^ 2) +
+        (2 * frobenius (composeRows far) * farErrorNorm + farErrorNorm ^ 2) +
+        maxRow tailError ≤ allowance := by
+    unfold requiredAllowance at hδ
+    nlinarith only [hδ]
+  have hnear₀ :
+      energy (rowEval (composeRows near) z) ≤ frobenius (composeRows near) ^ 2 * energy z :=
+    ordinary_frobenius (κ := Bool) (composeRows near) z
+  have hfar₀ :
+      energy (rowEval (composeRows far) z) ≤ frobenius (composeRows far) ^ 2 * energy z :=
+    ordinary_frobenius (κ := Far) (composeRows far) z
+  exact box_gap_lower (ι := Fin 719) (κ := Bool) (ν := Far)
+    (compress coeffMatrix fun n m => E n m) (compress coeffMatrix fun n m => entryMid n m)
+    (compress coeffMatrix T) (compress coeffMatrix tailMid) lowError tailError
+    (composeRows (nearOf E)) (composeRows near) (composeRows (farOf E)) (composeRows far)
+    z (maxRow lowError) (maxRow tailError) (frobenius (composeRows near)) nearErrorNorm
+    (frobenius (composeRows far)) farErrorNorm allowance
+    hlo hslo (rowSum_le_max lowError) ht hst (rowSum_le_max tailError)
+    (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    hnear₀
+    (frobenius_error (fun b i => composeRows (nearOf E) b i - composeRows near b i) nearError hnear z)
+    hfar₀ hfarBound hshift
+
+end AEGIS.CvSL138CentredTransferV1
+
+#print axioms AEGIS.CvSL138CentredTransferV1.lower_bound

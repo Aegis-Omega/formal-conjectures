@@ -1,0 +1,270 @@
+name: RH L138 window close (CentreIntervals + allowance + hB)
+
+# Assembles `CvSWindowL138ClosedV1.window_13_16` (half-width r with 2r <= 13/8):
+#   window_13_16_of_checks centreIntervals allowance_ok
+# Reused objects (all sha256-checked against the receipts of the runs that built them):
+#   * centre base of run 49767942307: restored/ = the 868 objects of models run
+#     47645691140 (checked against that run's final/OLEANS.sha256), base/olean,
+#   * the 40 centre shards of run 49767942307 and the centre final of run
+#     49840303685 (checked against that final's OLEANS.sha256).
+# Everything else in the import closure (hB chain, interface, Diag/Tau certificates)
+# is compiled here from pinned sources with `lean --trust=0`, then `leanchecker`.
+# The 118 CvSDiagL138D* modules are compiled in the `diag` matrix (one runner each, one module
+# at a time); `close` checks and merges their outputs and builds the rest.
+# Not RH: windows above 13/16 (hLarge) stay open.
+
+on:
+  push:
+    branches:
+      - 'claude/prime-only-rh-derivation-b8tazu'
+    paths:
+      - '.github/workflows/rh-l138-window-close-v1.yml'
+      - 'research/rh/checkpoints/20261216_l138_window_close_v1/**'
+      - '.github/actions/l138-close-setup/**'
+  workflow_dispatch:
+
+concurrency:
+  group: rh-l138-window-close-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
+  LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
+  CODEX_SHA: 140181ebc48fa66fd12911cee10fa95622a0f12a
+  FC_PIN: 0663bb96d81a59348246972ee519c86f25f34047
+  LI_CRITERION_SHA: 35df682f3b709ffe5fbcfdd452dfa964bd622b87
+  LI_CRITERION_ORIGINAL_MATHLIB_SHA: de5ce8a9a66a4aa68a9bdbb35b63a06d34d9ca11
+  FACTORIZATION_SOURCE_BLOB: 10d38a54580ff72d698a30be64fe1c3c44f862a2
+  CK: research/rh/checkpoints/20261216_l138_window_close_v1
+  K: research/rh/checkpoints/20261202_window_l138_claude_v1
+  CENTRE_CK: research/rh/checkpoints/20261216_l138_centre_ci_v1
+  CENTRE_BASE_RUN: '49767942307'
+  CENTRE_FINAL_RUN: '49840303685'
+  MODELS_RUN: '47645691140'
+  SHARDS: '40'
+  # Run 49913322162 built 356/503 modules before the 6 h limit; run 49978710522 resumed from it and
+  # checked 381/503 (all but the 118 CvSDiagL138D* modules and the 5 above them) before one
+  # D module (~10.5 GB, >20 min) together with a second one hit the memory cap. The D modules
+  # are now built in DIAG_SHARDS parallel jobs, one module at a time, and the close job
+  # assembles them. Its resume source is the -final release of RESUME_RUN.
+  RESUME_RUN: '49978710522'
+  # Run 49984563469 checked 34 of the 40 shards (5 lost their runner, 1 hit a git error). A
+  # shard whose release in DIAG_REUSE_RUN has every module at lean --trust=0 exit=0 and
+  # leanchecker exit=0, with byte-equal sources, is republished instead of recompiled.
+  DIAG_REUSE_RUN: '49984563469'
+  DIAG_SHARDS: '40'
+  TAG: l138-close-run-${{ github.run_id }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+                20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    steps:
+      - name: Checkout exact head, codex checkpoint and interface pin (plain git)
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          git init -q . && git fetch -q --depth=1 "$url" "$GITHUB_SHA" && git checkout -q FETCH_HEAD
+          git init -q .codex && git -C .codex fetch -q --depth=1 "$url" "$CODEX_SHA" && git -C .codex checkout -q FETCH_HEAD
+          git init -q .fcpin && git -C .fcpin fetch -q --depth=1 "$url" "$FC_PIN" && git -C .fcpin checkout -q FETCH_HEAD
+          test "$(git -C .codex rev-parse HEAD)" = "$CODEX_SHA"
+          test "$(git -C .fcpin rev-parse HEAD)" = "$FC_PIN"
+
+      - uses: ./.github/actions/l138-close-setup
+
+      - name: Select this shard's diagonal modules
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import os, re
+          from pathlib import Path
+          rest = Path('close/order.rest.txt').read_text().split()
+          d = [m for m in rest if re.fullmatch(r'CvSDiagL138D\d+V1', m)]
+          assert len(d) == 118, len(d)
+          mine = d[int(os.environ['SHARD'])::int(os.environ['DIAG_SHARDS'])]
+          Path('close/diag.txt').write_text('\n'.join(mine) + '\n')
+          print('shard', os.environ['SHARD'], mine, flush=True)
+          PY
+
+      - name: Reuse this shard from DIAG_REUSE_RUN if it was fully checked there
+        id: reuse
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          if ! gh release download "l138-close-run-$DIAG_REUSE_RUN-diag-$SHARD" -p "diag-$SHARD.tar.gz" -O prev.tar.gz; then
+            echo "no shard $SHARD release in run $DIAG_REUSE_RUN"; exit 0
+          fi
+          mkdir prev && tar xzf prev.tar.gz -C prev
+          if python3 -I - <<'PY'
+          import shutil, sys
+          from pathlib import Path
+          part, cur = Path('prev/part'), Path('close')
+          mine = cur.joinpath('diag.txt').read_text().split()
+          ok = part.joinpath('diag.txt').is_file() and part.joinpath('diag.txt').read_text().split() == mine
+          for m in mine if ok else []:
+              ll, cl, o = part / 'out/logs' / f'{m}.lean.log', part / 'out/logs' / f'{m}.leanchecker.log', part / 'out/olean' / f'{m}.olean'
+              ok = ok and o.is_file() and ll.is_file() and cl.is_file() \
+                  and ll.read_text().endswith('lean --trust=0 exit=0\n') and cl.read_text().endswith('leanchecker exit=0\n') \
+                  and (part / 'src' / f'{m}.lean').read_bytes() == (cur / 'src' / f'{m}.lean').read_bytes()
+          if not ok:
+              print('shard release incomplete; recompiling'); sys.exit(1)
+          for m in mine:
+              for f in (part / 'out/olean' / f'{m}.olean', part / 'out/logs' / f'{m}.lean.log', part / 'out/logs' / f'{m}.leanchecker.log'):
+                  shutil.copy2(f, cur / 'out' / f.parent.name / f.name)
+          print('reused', mine, flush=True)
+          PY
+          then
+            cp prev/part/heartbeat.log close/heartbeat.log 2>/dev/null || true
+            echo "$DIAG_REUSE_RUN" > close/reused_from.txt
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compile this shard's diagonal modules with lean --trust=0 and leanchecker
+        if: steps.reuse.outputs.done != 'true'
+        shell: bash
+        env:
+          CI_BUILD_TIMEOUT: 19800s
+        run: bash "$CK/build_scoped.sh" close/diag.txt 1
+
+      - name: Publish shard outputs
+        if: always()
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          mkdir -p part/out/olean part/out/logs part/src
+          for m in $(cat close/diag.txt 2>/dev/null); do
+            cp "close/src/$m.lean" part/src/
+            for f in "close/out/olean/$m.olean" "close/out/logs/$m.lean.log" "close/out/logs/$m.leanchecker.log"; do
+              if [ -f "$f" ]; then cp "$f" "part/${f#close/}"; fi
+            done
+          done
+          cp close/diag.txt close/heartbeat.log close/reused_from.txt part/ 2>/dev/null || true
+          tar czf "diag-$SHARD.tar.gz" part
+          gh release create "$TAG-diag-$SHARD" "diag-$SHARD.tar.gz" --target "$GITHUB_SHA" --prerelease \
+            --title "L138 window close CI run ${GITHUB_RUN_ID} diagonal shard $SHARD (build outputs, not a release)" \
+            --notes "CvSDiagL138D* modules of shard $SHARD/$DIAG_SHARDS, run ${GITHUB_RUN_ID} at ${GITHUB_SHA}."
+
+  close:
+    needs: diag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout exact head, codex checkpoint and interface pin (plain git)
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          git init -q . && git fetch -q --depth=1 "$url" "$GITHUB_SHA" && git checkout -q FETCH_HEAD
+          git init -q .codex && git -C .codex fetch -q --depth=1 "$url" "$CODEX_SHA" && git -C .codex checkout -q FETCH_HEAD
+          git init -q .fcpin && git -C .fcpin fetch -q --depth=1 "$url" "$FC_PIN" && git -C .fcpin checkout -q FETCH_HEAD
+          test "$(git -C .codex rev-parse HEAD)" = "$CODEX_SHA"
+          test "$(git -C .fcpin rev-parse HEAD)" = "$FC_PIN"
+
+      - uses: ./.github/actions/l138-close-setup
+
+      - name: Take the diagonal modules from the shards
+        shell: bash
+        run: |
+          set -euo pipefail
+          for s in $(seq 0 $((DIAG_SHARDS - 1))); do
+            gh release download "$TAG-diag-$s" -p "diag-$s.tar.gz"
+            mkdir -p "d$s" && tar xzf "diag-$s.tar.gz" -C "d$s" && rm "diag-$s.tar.gz"
+          done
+          python3 -I - <<'PY'
+          import os, re, shutil
+          from pathlib import Path
+          cur = Path('close')
+          rest = cur.joinpath('order.rest.txt').read_text().split()
+          want = [m for m in rest if re.fullmatch(r'CvSDiagL138D\d+V1', m)]
+          got, reused = [], []
+          for s in range(int(os.environ['DIAG_SHARDS'])):
+              part = Path(f'd{s}/part')
+              for m in part.joinpath('diag.txt').read_text().split():
+                  o, ll, cl = part / 'out/olean' / f'{m}.olean', part / 'out/logs' / f'{m}.lean.log', part / 'out/logs' / f'{m}.leanchecker.log'
+                  assert ll.read_text().endswith('lean --trust=0 exit=0\n'), m
+                  assert cl.read_text().endswith('leanchecker exit=0\n'), m
+                  assert (part / 'src' / f'{m}.lean').read_bytes() == (cur / 'src' / f'{m}.lean').read_bytes(), m
+                  for f in (o, ll, cl):
+                      shutil.copy2(f, cur / 'out' / f.parent.name / f.name)
+                  got.append(m)
+              src = part / 'reused_from.txt'
+              if src.is_file():
+                  reused.append(f'shard {s} compiled in run {src.read_text().strip()}')
+          assert sorted(got) == sorted(want), (len(got), len(want))
+          left = [m for m in rest if m not in set(got)]
+          cur.joinpath('order.final.txt').write_text('\n'.join(left) + '\n')
+          cur.joinpath('diag_shards.txt').write_text(f"run {os.environ['GITHUB_RUN_ID']}\n" + ''.join(r + '\n' for r in reused) + '\n'.join(got) + '\n')
+          print(f'diagonal modules from shards: {len(got)}; compiling {len(left)}: {left}', flush=True)
+          PY
+
+      - name: Compile with lean --trust=0 and leanchecker
+        shell: bash
+        run: bash "$CK/build_scoped.sh" close/order.final.txt 1
+
+      - name: Check axioms and write receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import json, re
+          from pathlib import Path
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          bad, n = [], 0
+          for log in sorted(Path('close/out/logs').glob('*.lean.log')):
+              for name, ax in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log.read_text()):
+                  n += 1
+                  s = {x.strip() for x in ax.split(',') if x.strip()}
+                  if not s <= allowed:
+                      bad.append((log.name, name, sorted(s)))
+          log = Path('close/out/logs/CvSWindowL138ClosedV1.lean.log').read_text()
+          m = re.search(r"'AEGIS\.CvSWindowL138ClosedV1\.window_13_16' depends on axioms: \[([^\]]*)\]", log)
+          if not m or bad:
+              raise SystemExit(f'BLOCKED: window report={bool(m)} nonstandard={bad[:10]}')
+          built = Path('close/order.txt').read_text().split()
+          receipt = {'lean_trust0': 'PASS', 'leanchecker': 'PASS', 'built_modules': len(built),
+                     'axiom_reports': n, 'nonstandard': 0,
+                     'window_13_16': sorted(x.strip() for x in m.group(1).split(',')),
+                     'statement': '2r <= 13/8 -> 0 <= Re(sum over zeros) for moment-zero g',
+                     'hLarge': 'OPEN', 'RH': 'OPEN'}
+          shards = Path('close/diag_shards.txt')
+          if shards.exists():
+              receipt['diagonal_modules_from_shards_of_this_run'] = len([x for x in shards.read_text().split('\n')[1:] if x])
+          resumed = Path('close/resumed.txt')
+          if resumed.exists():
+              lines = resumed.read_text().split('\n')
+              receipt['reused_from_' + lines[0].replace(' ', '_')] = len([x for x in lines[1:] if x])
+          Path('close/kernel-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+          print(json.dumps(receipt, indent=2))
+          PY
+          (cd close/out/olean && sha256sum *.olean) > close/OLEANS.sha256
+
+      - name: Publish evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p close
+          tar czf close.tar.gz close
+          files=(close.tar.gz)
+          if [ -f close/kernel-receipt.json ]; then files+=(close/kernel-receipt.json); fi
+          gh release create "$TAG-final" "${files[@]}" --target "$GITHUB_SHA" --prerelease \
+            --title "L138 window close CI run ${GITHUB_RUN_ID} (build outputs, not a release)" \
+            --notes "Window 13/16 assembly of run ${GITHUB_RUN_ID} at ${GITHUB_SHA}."

@@ -1,0 +1,34 @@
+import CvSWindowL138GramV1
+import CvSL138HfinDefinitionsV1
+
+/-!
+# Identification of the two 13/8 budget conventions
+
+Both sides use the same 719 centres, cross rows, sharp Gram tail and unscaled
+low form. These equalities fix the definitions used by the certificate consumer.
+-/
+
+namespace AEGIS.CvSWindowL138HfinIdentitiesV1
+
+theorem center_eq : Hfin1500Binding.center = CvSWindowL138ProbeV1.center := rfl
+
+theorem rowBudget_eq (lam : (Fin 719 → ℂ) → Fin 719 → ℂ) (c : Fin 719 → ℂ) :
+    Hfin1500Binding.rowBudget lam c = CvSWindowL138GramV1.rowBudget lam c := rfl
+
+theorem brow63_eq (c : Fin 719 → ℂ) :
+    Hfin1500Binding.brow63 5 Hfin1500Binding.center c =
+      63 * CvSWindowL138GramV1.lowForm c := rfl
+
+theorem hB_of_brow63 (lam : (Fin 719 → ℂ) → Fin 719 → ℂ)
+    (h : ∀ c, Hfin1500Binding.rowBudget lam c ≤ Hfin1500Binding.brow63 5 Hfin1500Binding.center c) :
+    ∀ c, CvSWindowL138GramV1.rowBudget lam c ≤ 63 * CvSWindowL138GramV1.lowForm c := by
+  intro c
+  rw [← rowBudget_eq, ← brow63_eq]
+  exact h c
+
+end AEGIS.CvSWindowL138HfinIdentitiesV1
+
+#print axioms AEGIS.CvSWindowL138HfinIdentitiesV1.center_eq
+#print axioms AEGIS.CvSWindowL138HfinIdentitiesV1.rowBudget_eq
+#print axioms AEGIS.CvSWindowL138HfinIdentitiesV1.brow63_eq
+#print axioms AEGIS.CvSWindowL138HfinIdentitiesV1.hB_of_brow63

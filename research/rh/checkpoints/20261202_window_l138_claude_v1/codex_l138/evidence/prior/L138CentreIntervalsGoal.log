@@ -1,0 +1,7 @@
+lean/L138CentreIntervalsGoal.lean:11:51: error: unsolved goals
+z : Fin 719 → ℂ
+⊢ ∀ (i j : Fin AEGIS.CvSL138IntegerCheckV1.dim),
+    have e := (AEGIS.CvSL138IntegerCheckV1.witness i).entries.getD ↑j { mid := 0, rad := 0 };
+    |AEGIS.CvSL138CentredMatrixV1.lowerForm i j - ↑e.mid / 2 ^ AEGIS.CvSL138IntegerCheckV1.matrixBits| ≤
+      ↑e.rad / 2 ^ AEGIS.CvSL138IntegerCheckV1.matrixBits
+lean --trust=0 exit=1

@@ -1,0 +1,26 @@
+Build completed successfully (3413 jobs).
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+AEGIS.RHGaussianMeshBoundV1.mesh_lower_of_spectral_bounded_remainder.{u_1} {ι : Type u_1} (P : ℝ → ℝ) (K : ℝ → ℂ)
+  (c exponent : ι → ℂ) (hc : Summable fun i => ‖c i‖) (hexponent : ∀ (i : ι), (exponent i).re ≤ 0)
+  (hK : ∀ s ≥ 0, K s = ∑' (i : ι), c i * Complex.exp (exponent i * ↑s)) (d b : ℕ → ℕ → ℝ)
+  (hd : ∀ (j : ℕ), Tendsto (d j) atTop atTop) (hb : ∀ (j : ℕ), ∀ᶠ (n : ℕ) in atTop, 0 < b j n)
+  (hint :
+    ∀ (j n : ℕ),
+      IntegrableOn (fun s => AEGIS.RHGaussianMeshBoundV1.density (d j n) (b j n) s * P s) (Icc (d j n / 2) (2 * d j n))
+        volume)
+  {T D : ℝ} (hD : 0 ≤ D) (hcompare : ∀ s ≥ T, |P s + (K s).re| ≤ D) (j : ℕ) :
+  ∃ N, ∀ n ≥ N, -(D + ∑' (i : ι), ‖c i‖) ≤ AEGIS.RHGaussianMeshBoundV1.band P (d j n) (b j n)
+'AEGIS.RHGaussianMeshBoundV1.density_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.RHGaussianMeshBoundV1.band_lower_of_pointwise_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.RHGaussianMeshBoundV1.mesh_centers_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.RHGaussianMeshBoundV1.mesh_lower_of_orbit_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.RHGaussianMeshBoundV1.mesh_lower_of_orbit_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.RHGaussianMeshBoundV1.spectral_orbit_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEGIS.RHGaussianMeshBoundV1.gaussian_rate_nonpos_on_critical_line' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEGIS.RHGaussianMeshBoundV1.mesh_lower_of_spectral_bounded_remainder' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+lean --trust=0 exit=0
+leanchecker exit=0

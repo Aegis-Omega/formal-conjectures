@@ -1,0 +1,42 @@
+import CvSL138CentreEvalV1
+import CvSL138IntegerCheckV1
+
+namespace AEGIS.CvSL138CentreIntervalV1
+
+open AEGIS.CvSL138FixedPointV1 AEGIS.CvSL138IntegerCheckV1
+open AEGIS.CvSL138CentreScalarsV1 (precision)
+open AEGIS.CvSL138CentreEvalV1 (lowerIv mem_lower)
+open AEGIS.CvSL138CentredMatrixV1 (lowerForm)
+
+private def multiplier : ℤ := 2 ^ (precision - matrixBits)
+
+def enclosed (iv : Iv) (e : Entry) : Bool :=
+  decide (multiplier * (e.mid - (e.rad : ℤ)) ≤ iv.lo) &&
+  decide (iv.hi ≤ multiplier * (e.mid + (e.rad : ℤ)))
+
+theorem enclosure_sound (iv : Iv) (e : Entry) (a : ℝ)
+    (h : iv.Mem precision a) (he : enclosed iv e = true) :
+    |a - (e.mid : ℝ) / 2 ^ matrixBits| ≤ (e.rad : ℝ) / 2 ^ matrixBits := by
+  simp only [enclosed, Bool.and_eq_true, decide_eq_true_eq] at he
+  have hl : (multiplier : ℝ) * ((e.mid : ℝ) - e.rad) ≤ iv.lo := by exact_mod_cast he.1
+  have hh : (iv.hi : ℝ) ≤ (multiplier : ℝ) * ((e.mid : ℝ) + e.rad) := by exact_mod_cast he.2
+  have H (x y : ℝ) : ((multiplier : ℝ) * (x + y)) / 2 ^ precision =
+      x / 2 ^ matrixBits + y / 2 ^ matrixBits := by
+    unfold multiplier precision matrixBits
+    push_cast
+    norm_num
+    ring
+  have dLo := div_le_div_of_nonneg_right hl (by positivity : 0 ≤ (2 : ℝ) ^ precision)
+  have dHi := div_le_div_of_nonneg_right hh (by positivity : 0 ≤ (2 : ℝ) ^ precision)
+  rw [sub_eq_add_neg, H, neg_div] at dLo
+  rw [H] at dHi
+  rw [abs_le]
+  exact ⟨by linarith only [dLo, h.1], by linarith only [dHi, h.2]⟩
+
+theorem lower_mem_entry (i j : Fin 719) (e : Entry) (h : enclosed (lowerIv i j) e = true) :
+    |lowerForm i j - (e.mid : ℝ) / 2 ^ matrixBits| ≤ (e.rad : ℝ) / 2 ^ matrixBits :=
+  enclosure_sound _ _ _ (mem_lower i j) h
+
+end AEGIS.CvSL138CentreIntervalV1
+
+#print axioms AEGIS.CvSL138CentreIntervalV1.lower_mem_entry

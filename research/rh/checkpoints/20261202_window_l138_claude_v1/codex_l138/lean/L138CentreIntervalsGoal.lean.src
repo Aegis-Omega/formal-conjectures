@@ -1,0 +1,11 @@
+import CvSL138MatrixWitnessV1
+import CvSL138CentredTransferV1
+
+open AEGIS.CvSL138IntegerCheckV1
+open AEGIS.CvSL138CentredMatrixV1
+open AEGIS.CvSL138GramFormV1
+
+set_option pp.fullNames true in
+example (z : Fin 719 → ℂ) : 0 ≤ form lowerForm z := by
+  rw [form_conj_first]
+  exact matrix_nonneg lowerForm lowerForm_symm (by done) z
