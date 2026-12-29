@@ -103,7 +103,6 @@ A1p = d / 'CvSRelRowDataA1L3120V1.lean'
 A1 = A1p.read_text()
 if mode == 'test':
     j = A1.index('def SLit')
-    v = int(re.search(r'-?\d+', A1[A1.index('[', A1.index('[', j) + 1, ) + 0:][1:]).group()) if False else None
     sl = re.findall(r'-?\d+', A1[A1.index('[', j) + 1:A1.index('def Sq')])
     v10 = int(sl[313])  # SLit[1][0] = Sraw 1 (-156)
     lic = A0[:A0.index('import ')]
