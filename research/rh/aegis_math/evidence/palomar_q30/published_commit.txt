@@ -20,3 +20,10 @@ Public registry  https://data.palomar-registry.org (documented in https://paloma
   with a GitHub sign-in in the browser (account with write access to the repository). Here GET /submissions
   answers 403 "Submission recovery did not begin here". POST /register publishes permanently and is only for
   the user's explicit instruction after reading the review.
+
+Submission page (user's screenshot of submit.palomar-registry.org "Your submission", phone clock 00:56)
+  Repository Aegis-Omega/AEGIS-RH-GRH-ERH, commit 3105cc502f7e723bb00230f82189b6aae05c7296, Comparator
+  configuration comparator.json, submitted 2026-12-28T23:54:43Z, verification run 52412320096.
+  State shown: "Mechanically verifying your submission", progress "verification queued"; the page says the option
+  to register appears there only if verification succeeds and the review finds no blocking problems.
+  This ties run 52412320096 to commit 3105cc50 on Palomar's own page (external_claim, screenshot).

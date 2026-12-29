@@ -222,7 +222,7 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
     * The other new Drive packages: MOVING-02 (§7.29), Arithmetic-437/`quadratic_many` (§7.28), Eta108-Join, fix1 and JOIN-REVIEW-01.
   * Addendum, 2026-12-29 (`evidence/palomar_q30/published_commit.txt`). The user reports that SOURCE-437 is public at `Aegis-Omega/AEGIS-RH-GRH-ERH` `3105cc50`. They also report that Palomar's official run `52412320096` passed all five targets with Lean, con-ron and NanoDa.
     * The commit's tree `f1393733…` equals the tree in §7.30. Its 1,367 files (1,351 Lean) are blob-identical to the SOURCE-437 package replayed above.
-    * The run itself is not readable here (GitHub API and web return 403 for that repository), so its result stays `external_claim`.
+    * The run itself is not readable here (GitHub API and web return 403 for that repository), so its result stays `external_claim`. The user's screenshot of the Palomar submission page ties run `52412320096` to commit `3105cc50`; it shows `comparator.json`, a submission time of 2026-12-28T23:54:43Z, and the state "verification queued".
     * The public registry has no entry yet: the data API returns 404 for the repository.
     * The review is private until registration. It needs the submission token, or the user's GitHub sign-in at "Find my submissions".
     * Registering publishes permanently and needs the user's explicit word after the review.
