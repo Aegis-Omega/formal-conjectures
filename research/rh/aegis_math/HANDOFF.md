@@ -231,6 +231,12 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
       * The challenge trust level is high, with mathlib4 as its only dependency (allowlisted).
       * The tool digests equal the pins checked locally above.
       * This closes the clean-build item above, done by that pipeline rather than here. The registry's own run `52412320096` and the editorial review remain the user's view.
+* Q32 (2026-12-29, local Prime–Walsh extraction, #104 reference `e236cf03`). This evidence applies to the following distinct archives. It does not certify another Q32 snapshot or change Q30.
+  * `AEGIS-Prime-Walsh-SOURCE.zip` SHA-256 `2b5077e44f3d71ee53c0c08d738df030ae82e704c3f95743a206524f29b9d302`. `AEGIS-Prime-Walsh-EVIDENCE.zip` SHA-256 `726fbccd8b883f7cd52b0e1e5ba75106bac607897472c6f1ef39ed7a206e80b9`.
+  * `AegisSubmission` exposes `h64_fixed`, `h64_balance`, `bagua_optimal`, `bagua_gram_optimal` and `many_centres`. Each reproduced the original named selection from the five 437 archives. The union takes 1,019 declarations from 177 original modules. The two H64 proofs use the sharp constant 567. The Gram constant 931840 is a separate result.
+  * The erasure budget is 49% of the full window's primes. One capped law chosen after erasure is exact at the anchor and tracks 64 arithmetic and 64 linked Walsh readings. The sparse zero mixture may differ. U is sufficiently large for each sufficiently large r. No polynomial cutoff or zeta-zero result is claimed.
+  * Lean 4.37.0-rc1, Mathlib `31ce06eaadf4`, `--trust=0` passed for 17 proof modules and both entry points. The isolated Challenge contains five intentional holes and no cache resets. All solution roots use only the three standard axioms. The only external Lean import is Mathlib. The NOTICE credits the shared analytic definitions and ideas.
+  * On the local prepared exports, `leanchecker --fresh` accepted the closed Solution environment. Lake Comparator, con-ron and NanoDa passed. The 49 to 50 witness-count mutation failed comparison as intended. See `lineage/targets.tsv` and `checks/`. The mask 61 supplement is outside the five roots. The full hosted pipeline for this distribution has not run.
 
 ## 6. Standing constraints
 
