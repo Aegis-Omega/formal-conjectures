@@ -242,7 +242,7 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
     * The challenge trust level is high, with mathlib4 as its only dependency (allowlisted). One warning: `Challenge.lean` has 499 lines, above the preferred 300-line review surface.
     * Same pipeline commit, profile, Lean toolchain commit `0b77e129` and Mathlib pin `31ce06ea` as Q30. The lean, lake, leanchecker, leanexport, con-ron and nanoda digests equal Q30's; only the bwrap sandbox binary differs (same source tag v0.12.0).
     * The user reports that both papers passed (`external_claim`). Registry entries and the editorial review remain the user's view; registering publishes permanently and needs the user's word.
-    * Pending here: a file-by-file comparison of commit `90b3c4fd` with SOURCE `2b5077e4…`.
+    * Checked here: commit `90b3c4fd` ("Publish approved Prime–Walsh source-only formalization") has the same 30 files as SOURCE `2b5077e4…`, all blob-identical (19 Lean), so the run checked exactly that SOURCE.
 * Status, 2026-12-29, PR #104 at `d2ebdd33`: that commit removed the two dead `if False` lines flagged by code quality (threads resolved). Open: the appwrite thread on `rh-krein-full-replay-v1.yml` (proposed fix: read-only jobs for PR code, refs written by a separate job that runs none; needs the user's approval); Q31 and `evidence/krein_workflow_q31/` (still local, uncommitted); two answered assert threads; the merge (only on the user's word).
 
 ## 6. Standing constraints
