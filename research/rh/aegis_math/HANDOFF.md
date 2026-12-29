@@ -226,6 +226,11 @@ blueprints (Buzzard, Tao; the Equational Theories Project: many small verified t
     * The public registry has no entry yet: the data API returns 404 for the repository.
     * The review is private until registration. It needs the submission token, or the user's GitHub sign-in at "Find my submissions".
     * Registering publishes permanently and needs the user's explicit word after the review.
+    * The full mechanical preflight was read from its own artifact (`evidence/palomar_q30/palomar_preflight/`), not from the user report. It is Palomar's pinned pipeline (`submission.yml@e6254aed`, mode full, profile palomar-standard-v1), run in the proof repository's Actions as run `52406235685` on `3105cc50`. The run built from source: "Build completed successfully (20994 jobs)", 1,351 module files checked.
+      * `status: pass`, no errors or warnings. Comparator: "Lean default kernel accepts the solution"; con-ron `--verified` accepted 136,018 declarations; NanoDa accepted.
+      * The challenge trust level is high, with mathlib4 as its only dependency (allowlisted).
+      * The tool digests equal the pins checked locally above.
+      * This closes the clean-build item above, done by that pipeline rather than here. The registry's own run `52412320096` and the editorial review remain the user's view.
 
 ## 6. Standing constraints
 
